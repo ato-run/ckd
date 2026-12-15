@@ -173,7 +173,7 @@ fn tools() -> Vec<Value> {
                         "id":{"type":"string"},"path":{"type":"string"},"status":{"type":"integer","minimum":100,"maximum":599},
                         "body_sha256":report
                     }), &["id","path","status"])},
-                    "process_routes":{"type":"array","maxItems":4,"description":"Single-process alternatives for Python source without a capsule.toml. Declare cooperating services in the manifest.", "items":object(json!({
+                    "process_routes":{"type":"array","maxItems":4,"description":"Single-process alternatives for Python source without ckd.toml or capsule.toml. Declare cooperating services in the manifest.", "items":object(json!({
                         "script":{"type":"string","description":"Source-relative Python entry script"},
                         "python_version":{"type":"string","description":"Pinned Python version such as 3.11"},
                         "guest_port":{"type":"integer","minimum":1024,"maximum":65535},

@@ -50,7 +50,7 @@ fn help_groups_expose_public_tasks_and_the_init_example_works() {
 
     let root = tempfile::tempdir().unwrap();
     let help = assert_success(ato().args(["init", "--help"]).output().unwrap());
-    let (_, example) = help.split_once("Example project/capsule.toml").unwrap();
+    let (_, example) = help.split_once("Example project/ckd.toml").unwrap();
     let (manifest, _) = example.split_once("Initialize:").unwrap();
     let manifest = manifest
         .lines()
@@ -61,7 +61,15 @@ fn help_groups_expose_public_tasks_and_the_init_example_works() {
     for (directory, command) in [("legacy", &["init"][..]), ("project", &["project", "init"])] {
         let project = root.path().join(directory);
         fs::create_dir(&project).unwrap();
-        fs::write(project.join("capsule.toml"), &manifest).unwrap();
+        fs::write(
+            project.join(if directory == "legacy" {
+                "capsule.toml"
+            } else {
+                "ckd.toml"
+            }),
+            &manifest,
+        )
+        .unwrap();
         assert_success(
             ato()
                 .args(command)
@@ -147,7 +155,7 @@ required = true
 
 [contract]"#,
         );
-    fs::write(project.join("capsule.toml"), &manifest).unwrap();
+    fs::write(project.join("ckd.toml"), &manifest).unwrap();
     fs::write(project.join("fixture.txt"), "a non-empty workspace").unwrap();
     let bundle = root.path().join("test app.capsule");
     let (bytes, _) = ato_portable_application::build_authored_bundle_v2(&project).unwrap();
@@ -345,4 +353,36 @@ fn documented_specialist_entry_points_keep_their_existing_shape() {
         let help = assert_success(ato().args(args).output().unwrap());
         assert!(help.contains(required), "{help}");
     }
+}
+
+#[test]
+fn manifest_rename_preserves_the_bundle_and_ambiguous_sources_fail() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("source");
+    fs::create_dir(&root).unwrap();
+    let fixture = sample("portable-multi-process-authored");
+    for name in ["app.py", "capsule.toml"] {
+        fs::copy(fixture.join(name), root.join(name)).unwrap();
+    }
+    let pack = |out: &str| {
+        Command::new(env!("CARGO_BIN_EXE_ckd"))
+            .arg("pack")
+            .arg(&root)
+            .arg("-o")
+            .arg(tmp.path().join(out))
+            .output()
+            .unwrap()
+    };
+    assert_success(pack("legacy.capsule"));
+    fs::rename(root.join("capsule.toml"), root.join("ckd.toml")).unwrap();
+    assert_success(pack("new.capsule"));
+    assert_eq!(
+        fs::read(tmp.path().join("legacy.capsule")).unwrap(),
+        fs::read(tmp.path().join("new.capsule")).unwrap()
+    );
+    fs::write(root.join("capsule.toml"), "schema = 1").unwrap();
+    let output = pack("ambiguous.capsule");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("both ckd.toml and capsule.toml"));
+    assert!(!tmp.path().join("ambiguous.capsule").exists());
 }

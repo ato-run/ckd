@@ -606,6 +606,7 @@ dependencies = [
  "ato-compose",
  "ato-computation",
  "ato-contracts",
+ "ato-formation",
  "ato-materializer-api",
  "ato-materializer-replay",
  "ato-materializer-snapshot",

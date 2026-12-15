@@ -136,7 +136,7 @@ Authored project upload
 ///
 /// CKD is the product name; `ato` remains the compatible alias. The name only
 /// affects how the CLI refers to itself in help and version output. Wire
-/// formats, identifiers, URLs, `capsule.toml`, and the on-disk layout are
+/// formats, identifiers, URLs, `ckd.toml`, and the on-disk layout are
 /// unaffected.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ProgramName {
@@ -236,9 +236,9 @@ enum Commands {
     /// Prepare, verify, approve, and publish a pinned app through MCP or CLI.
     #[command(subcommand)]
     Publish(publication::PublicationCommand),
-    /// Initialize a directory with an existing capsule.toml and start recording.
+    /// Initialize a directory with an existing ckd.toml and start recording.
     #[command(
-        after_long_help = ProgramName::example("Example project/capsule.toml (requires Python 3 to start):\n\n  schema = 1\n\n  [[process]]\n  id = \"app\"\n  command = [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\n\n  [[adapter]]\n  use = \"ato.process@1\"\n  target = \"app\"\n\nInitialize: ato init ./project --initial-only\nStart the project: ato resume ./project")
+        after_long_help = ProgramName::example("Example project/ckd.toml (requires Python 3 to start):\n\n  schema = 1\n\n  [[process]]\n  id = \"app\"\n  command = [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\n\n  [[adapter]]\n  use = \"ato.process@1\"\n  target = \"app\"\n\nInitialize: ato init ./project --initial-only\nStart the project: ato resume ./project")
     )]
     Init(InitArgs),
     /// Continue a branch or create a new future from a historical Record.
@@ -468,7 +468,7 @@ enum FormationCommands {
 
 #[derive(Subcommand)]
 enum ProjectCommands {
-    /// Initialize an authored directory with a capsule.toml.
+    /// Initialize an authored directory with a ckd.toml.
     Init(InitArgs),
     /// Continue the selected branch or start a new branch from history.
     Resume(ResumeArgs),
@@ -553,13 +553,13 @@ enum DesktopCommands {
 
 #[derive(Debug, Args)]
 struct InitArgs {
-    /// Path to an existing project directory containing a schema 1 capsule.toml.
+    /// Path to an existing project directory containing a schema 1 ckd.toml.
     #[arg(value_name = "DIRECTORY")]
     capsule: String,
     /// Seal the initial state without starting a Run. Start later with `ckd resume`.
     #[arg(long)]
     initial_only: bool,
-    /// Supply a value for a [[binding]] ID in this project's capsule.toml.
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
     #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
@@ -571,7 +571,7 @@ struct ResumeArgs {
     /// Continue from the selected point on a new named branch.
     #[arg(long)]
     branch: Option<String>,
-    /// Supply a value for a [[binding]] ID in this project's capsule.toml.
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
     #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
@@ -590,7 +590,7 @@ struct EncapArgs {
 
 #[derive(Debug, Args)]
 struct PackArgs {
-    /// Source directory with an ato.capsule/2 capsule.toml declaring the app and its routes.
+    /// Source directory with an ato.capsule/2 ckd.toml declaring the app and its routes.
     #[arg(default_value = ".")]
     source: PathBuf,
     #[arg(short, long, default_value = "application.capsule")]
@@ -770,7 +770,7 @@ struct NativeBundleArgs {
     /// The source directory whose tree the bundle carries.
     #[arg(default_value = ".")]
     source: PathBuf,
-    /// The `ato.capsule/1` manifest. Defaults to `<source>/capsule.toml`.
+    /// The `ato.capsule/1` manifest. Defaults to `<source>/ckd.toml`.
     #[arg(long)]
     manifest: Option<PathBuf>,
     /// Application title, part of the bundled Application object.
@@ -795,7 +795,7 @@ struct StaticBundleArgs {
     /// Portable tree schema: v1 (default) or v2. v2 carries arbitrary binary media.
     #[arg(long, default_value = "v1")]
     tree_schema: String,
-    /// Pack a source that has no capsule.toml with this App Preset. Required
+    /// Pack a source that has no ckd.toml with this App Preset. Required
     /// when the source has no manifest and refused when it has one.
     #[arg(long, value_enum)]
     preset: Option<StaticBundlePreset>,
@@ -923,7 +923,7 @@ struct LoginArgs {
 
 /// The request IS the whole statement: which directory, which Runtime
 /// ('local' only in Phase 1), whether build steps may reach the network, and
-/// how many candidates to try. A 'capsule.toml' inside the directory is
+/// how many candidates to try. A 'ckd.toml' inside the directory is
 /// honored strictly; without one, every preset the source honestly fits is
 /// tried in turn.
 #[derive(Debug, Args)]
@@ -1013,8 +1013,8 @@ struct FormArgs {
         env = "ATO_RUNTIME_NETWORK_TOKEN_FILE"
     )]
     token_file: Option<PathBuf>,
-    /// An authorized route (capsule.toml). Repeatable; default: the
-    /// directory's own capsule.toml. Every route must bind to the same K.
+    /// An authorized route (ckd.toml). Repeatable; default: the
+    /// directory's own ckd.toml. Every route must bind to the same K.
     #[arg(long = "route", help_heading = "Runtime Network")]
     routes: Vec<PathBuf>,
     /// Run only on this Runtime (runner id). No fallback elsewhere.
@@ -1465,7 +1465,10 @@ fn source_oci_build(args: SourceOciBuildArgs) -> Result<()> {
     let authored = if let Some(capsule_toml) = &materialized.capsule_toml {
         let authored = args.out.join("authored");
         fs::create_dir(&authored)?;
-        fs::write(authored.join("capsule.toml"), capsule_toml)?;
+        fs::write(
+            authored.join(ato_formation::capsule_toml::CKD_FILE_NAME),
+            capsule_toml,
+        )?;
         fs::write(authored.join(PROVENANCE_FILE), &provenance)?;
         Some(authored)
     } else {
@@ -1542,7 +1545,7 @@ fn source_oci_acquire_base(args: SourceOciAcquireBaseArgs) -> Result<()> {
 }
 
 fn pack(args: PackArgs) -> Result<()> {
-    let manifest = args.source.join("capsule.toml");
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
     let compiled = build_authored_bundle_v2(&args.source);
     if let Err(ato_portable_application::PortableApplicationError::Io { path, source }) = &compiled
         && path == &manifest
@@ -1734,10 +1737,10 @@ fn preflight_portable_route(
 }
 
 fn native_bundle(args: NativeBundleArgs) -> Result<()> {
-    let manifest = args.manifest.unwrap_or_else(|| {
-        args.source
-            .join(ato_formation::capsule_toml::CAPSULE_FILE_NAME)
-    });
+    let manifest = match args.manifest {
+        Some(path) => path,
+        None => ato_formation::capsule_toml::manifest_path(&args.source)?,
+    };
     let (bytes, bundle) =
         ato_portable_application::build_native_bundle(&args.source, &manifest, &args.title)
             .with_context(|| {
@@ -1767,13 +1770,11 @@ fn static_bundle(args: StaticBundleArgs) -> Result<()> {
         "v2" => "ato.portable-tree/2",
         other => anyhow::bail!("unknown --tree-schema {other}"),
     };
-    let manifest = args
-        .source
-        .join(ato_formation::capsule_toml::CAPSULE_FILE_NAME);
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
     let packed = if manifest.exists() {
         if args.preset.is_some() {
             anyhow::bail!(
-                "{} already exists; --preset is only for a source without capsule.toml",
+                "{} already exists; --preset is only for a source without ckd.toml or capsule.toml",
                 manifest.display()
             );
         }
@@ -1784,7 +1785,7 @@ fn static_bundle(args: StaticBundleArgs) -> Result<()> {
         let preset = args.preset.with_context(|| {
             format!(
                 "no {} in {}; pass --preset single-html or --preset static-files",
-                ato_formation::capsule_toml::CAPSULE_FILE_NAME,
+                ato_formation::capsule_toml::CKD_FILE_NAME,
                 args.source.display()
             )
         })?;
@@ -2381,7 +2382,7 @@ fn init(args: InitArgs) -> Result<()> {
     let project = Path::new(&args.capsule);
     let config = load_config(project).with_context(|| {
         format!(
-            "`ato init` needs a valid schema 1 capsule.toml in {}. See `ato init --help`",
+            "`ato init` needs a valid schema 1 ckd.toml (legacy: capsule.toml) in {}. See `ato init --help`",
             project.display()
         )
     })?;
@@ -2857,7 +2858,7 @@ fn run_capsule(mut args: RunArgs) -> Result<()> {
             }
             if args.list_bindings {
                 bail!(
-                    "--list-bindings requires a portable application bundle. Authored computation bundles declare their bindings in capsule.toml"
+                    "--list-bindings requires a portable application bundle. Authored computation bundles declare their bindings in ckd.toml"
                 );
             }
             if args.list_derivations {

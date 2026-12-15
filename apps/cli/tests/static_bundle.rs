@@ -208,7 +208,7 @@ fn refuses_a_preset_when_the_source_has_a_manifest() {
     );
     let stderr = String::from_utf8_lossy(&run.stderr);
     assert!(
-        stderr.contains("--preset is only for a source without capsule.toml"),
+        stderr.contains("--preset is only for a source without ckd.toml or capsule.toml"),
         "{stderr}"
     );
     assert!(!output.exists(), "no bundle may be written on refusal");

@@ -37,6 +37,7 @@ name = "ato_local_execution"
 path = "src/lib.rs"
 
 [dependencies]
+ato-formation = { path = "../formation", version = "0.1.0", default-features = false }
 anyhow = "1"
 blake3 = "1"
 ato-adapter-api = { path = "../../extensions/adapters/api", version = "0.1.0" }

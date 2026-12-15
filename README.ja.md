@@ -53,6 +53,8 @@ ato --version # 0.9.4
 
 CKDはComputation、Contract、Derivationの略です。このソースからは `ckd` と互換コマンド `ato` の両方をビルドできます。v0.9.4を使う場合は、以下の例の `ckd` を `ato` に読み替えてください。
 
+新しいプロジェクトの設定ファイルは `ckd.toml` です。既存の `capsule.toml` も使用できます。プロジェクト直下にはどちらか一方だけを置いてください。配布ファイルの拡張子は `.capsule` のままです。
+
 ### 2. 誰かが作ったWorkspaceを取ってくる
 
 リリースには、ビルド済みのCapsule 3つと、そのSHA-256 digestを固定した`workspace.toml`が入っています。コンパイルは不要です。

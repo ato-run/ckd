@@ -53,6 +53,8 @@ ato --version # 0.9.4
 
 CKD stands for Computation, Contract, and Derivation. This checkout builds both `ckd` and its compatible alias `ato`. With v0.9.4, use `ato` in place of `ckd` in the examples below.
 
+Use `ckd.toml` for new projects. Existing `capsule.toml` files still work. Keep only one of these files at the project root. The bundle extension remains `.capsule`.
+
 ### 2. Grab a workspace somebody already made
 
 The release includes three prebuilt Capsules and a `workspace.toml` that pins their SHA-256 digests. Nothing to compile.

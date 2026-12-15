@@ -10,6 +10,8 @@ repository build and verification guide.
 
 This checkout provides `ckd` and the compatible `ato` command. For earlier releases that ship only `ato`, use that name in the examples below.
 
+Place `ckd.toml` at the project root. To migrate, rename `capsule.toml` to `ckd.toml` without changing its contents. Both commands accept either name and reject a directory containing both. Older releases require `capsule.toml`. The output remains a `.capsule` bundle.
+
 From a checkout of this repository (works before a release is published):
 
 ```sh
