@@ -116,7 +116,7 @@ Public listing
   Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
 
 Authored project upload
-  ato upload ./project --api-url https://api.ato.run --visibility private
+  ato upload ./project --api-url https://api.openexplore.app --visibility private
   Sends the project's object graph to the API using CLI login or a token.
   The API receives the graph objects. Visibility controls access and the command writes an upload receipt.\n\nBrowse published apps at https://ato.run/capsules.";
 
@@ -129,7 +129,7 @@ Encrypted link
   ato share pull instead; the encrypted store and the link format are unchanged.
 
 Authored project upload
-  ato upload ./project --api-url https://api.ato.run --visibility private
+  ato upload ./project --api-url https://api.openexplore.app --visibility private
   Sends the project's object graph to the API using CLI login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
 
 /// Which executable name the process was invoked under.

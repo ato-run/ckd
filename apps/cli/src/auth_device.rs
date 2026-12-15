@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// The default API origin that `ato login` authenticates against.
-pub const DEFAULT_API_URL: &str = "https://api.ato.run";
+pub const DEFAULT_API_URL: &str = "https://api.openexplore.app";
 
 const CREDENTIALS_FILE_NAME: &str = "credentials.json";
 /// The API accepts at most 200 polls per bridge session.
