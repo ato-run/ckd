@@ -2,7 +2,7 @@
 name = "ato-cli"
 version = "0.9.6-stg"
 edition = "2024"
-description = "Ato command line interface for addressable computations"
+description = "CKD command line interface for addressable computations"
 authors = ["ato-run"]
 homepage = "https://ato.run"
 license = "MPL-2.0"
@@ -21,6 +21,12 @@ eula = false
 [[bin]]
 name = "ato"
 path = "src/main.rs"
+
+# The CKD runtime ships under the new name; `ato` above stays as the
+# compatibility alias. Both executables are the same product.
+[[bin]]
+name = "ckd"
+path = "src/bin/ckd.rs"
 
 [[bin]]
 name = "ato-object-graph-upload"

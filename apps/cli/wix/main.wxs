@@ -69,7 +69,7 @@
 
         <Package Id='*'
             Keywords='Installer'
-            Description='Ato command line interface for addressable computations'
+            Description='CKD command line interface for addressable computations'
             Manufacturer='ato-run'
             InstallerVersion='450'
             Languages='1033'
@@ -152,6 +152,14 @@
                                 Source='$(var.CargoTargetBinDir)\ato-object-graph-upload.exe'
                                 KeyPath='yes'/>
                         </Component>
+                        <Component Id='binary4' Guid='*'>
+                            <File
+                                Id='exe4'
+                                Name='ckd.exe'
+                                DiskId='1'
+                                Source='$(var.CargoTargetBinDir)\ckd.exe'
+                                KeyPath='yes'/>
+                        </Component>
                     </Directory>
                 </Directory>
             </Directory>
@@ -177,6 +185,7 @@
             <ComponentRef Id='binary1'/>
             <ComponentRef Id='binary2'/>
             <ComponentRef Id='binary3'/>
+            <ComponentRef Id='binary4'/>
 
             <Feature
                 Id='Environment'

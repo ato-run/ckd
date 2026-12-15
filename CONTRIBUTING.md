@@ -1,6 +1,6 @@
-# Contributing to Ato
+# Contributing to CKD
 
-Start with [What is Ato?](README.md), the [documentation map](docs/README.md),
+Start with [What is CKD?](README.md), the [documentation map](docs/README.md),
 and [Core Concepts](docs/concepts/application-contracts.md). Read
 [AGENTS.md](AGENTS.md) and the applicable component instructions before
 changing code. The workspace above this repository has additional instructions.
