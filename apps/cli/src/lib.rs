@@ -113,16 +113,16 @@ const SHARE_HELP: &str = "Encrypted link
 
 Public listing
   ato hub publish ./app.capsule --name owner/app
-  Requires Ato login or a publisher token. Anyone can run capsules/owner/app.
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
 
 Authored project upload
   ato upload ./project --api-url https://api.ato.run --visibility private
-  Sends the project's object graph to the API using Ato login or a token.
+  Sends the project's object graph to the API using CLI login or a token.
   The API receives the graph objects. Visibility controls access and the command writes an upload receipt.\n\nBrowse published apps at https://ato.run/capsules.";
 
 const HUB_HELP: &str = "Public listing
   ato hub publish ./app.capsule --name owner/app
-  Requires Ato login or a publisher token. Anyone can run capsules/owner/app.
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
 
 Encrypted link
   ato hub push and ato hub pull are deprecated aliases. Use ato share push and
@@ -130,7 +130,7 @@ Encrypted link
 
 Authored project upload
   ato upload ./project --api-url https://api.ato.run --visibility private
-  Sends the project's object graph to the API using Ato login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
+  Sends the project's object graph to the API using CLI login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
 
 /// Which executable name the process was invoked under.
 ///
@@ -294,9 +294,9 @@ enum Commands {
         after_long_help = ProgramName::example("Example: ato export ./app.capsule --portability offline -o app-offline.capsule\nUse ato export-plan first to check what dependencies can be embedded.\nThe receiving machine still needs the runtime and host capabilities declared by the chosen route.")
     )]
     Export(ExportArgs),
-    /// Authenticate this CLI with an Ato API using the browser device flow.
+    /// Authenticate this CLI with an API using the browser device flow.
     Login(LoginArgs),
-    /// Upload an authored project's object graph to the Ato API.
+    /// Upload an authored project's object graph to the API.
     #[command(after_long_help = ProgramName::example(SHARE_HELP))]
     Upload(UploadArgs),
     /// Read and write DataResources on a Coordinator (hosted API or selfhost).
@@ -668,7 +668,7 @@ struct RunArgs {
     /// install one.
     #[arg(long)]
     allow_native_source_build: bool,
-    /// Ato API origin used to resolve `capsules/<owner>/<name>` references and
+    /// API origin used to resolve `capsules/<owner>/<name>` references and
     /// to report a successful Run's receipt. Same origin as
     /// `ckd login --api-url`.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
@@ -698,7 +698,7 @@ struct AppInstallArgs {
     /// Select a declared route. Find its reference with `ckd run <CAPSULE> --list-derivations`.
     #[arg(long)]
     derivation: Option<String>,
-    /// Ato API origin for resolving Hub references.
+    /// API origin for resolving Hub references.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     /// Approve downloading a managed Rust toolchain and building the declared native route.
@@ -829,7 +829,7 @@ struct PortableInstanceWorkerArgs {
 struct ExportPlanArgs {
     /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
-    /// Ato API URL used for public Hub references. Local files are read directly.
+    /// API URL used for public Hub references. Local files are read directly.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     #[arg(long, value_enum, default_value_t = PortableExportProfile::Cached)]
@@ -845,7 +845,7 @@ struct ExportPlanArgs {
 struct ExportArgs {
     /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
-    /// Ato API URL used for public Hub references. Local files are read directly.
+    /// API URL used for public Hub references. Local files are read directly.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     #[arg(long, value_enum)]
@@ -913,7 +913,7 @@ struct UploadArgs {
 
 #[derive(Debug, Args)]
 struct LoginArgs {
-    /// Ato API origin to authenticate against.
+    /// API origin to authenticate against.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     /// Print the approval URL and wait instead of opening a browser.
@@ -2830,7 +2830,7 @@ fn run_capsule(mut args: RunArgs) -> Result<()> {
             {
                 let origin = url.origin().ascii_serialization();
                 return anyhow::anyhow!(
-                    "Could not fetch the Capsule from the Ato Hub at {origin}. Check your connection and the --api-url, then retry. Use --verbose for connection details"
+                    "Could not fetch the Capsule from Capsule Hub at {origin}. Check your connection and the --api-url, then retry. Use --verbose for connection details"
                 );
             }
             error

@@ -1,4 +1,4 @@
-//! Device-authorization login and the local Ato credential store.
+//! Device-authorization login and the local CLI credential store.
 //!
 //! The ato API exposes a browser-approved PKCE bridge at
 //! /v1/auth/bridge/{init,poll,exchange}. This module owns that protocol so
@@ -20,7 +20,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-/// The default Ato API origin that `ato login` authenticates against.
+/// The default API origin that `ato login` authenticates against.
 pub const DEFAULT_API_URL: &str = "https://api.ato.run";
 
 const CREDENTIALS_FILE_NAME: &str = "credentials.json";
@@ -247,7 +247,7 @@ pub struct CredentialStore {
 ///
 /// Trailing slashes, paths, and host case do not create separate entries.
 pub fn api_origin(api_url: &str) -> Result<String> {
-    let parsed = reqwest::Url::parse(api_url).context("invalid Ato API URL")?;
+    let parsed = reqwest::Url::parse(api_url).context("invalid API URL")?;
     Ok(parsed.origin().ascii_serialization())
 }
 
@@ -307,7 +307,7 @@ fn resolve_token_at(path: &Path, explicit: Option<String>, api_url: &str) -> Res
         return Ok(credential.token);
     }
     bail!(
-        "no Ato credential for {}; run `ato login --api-url {}` first",
+        "no CLI credential for {}; run `ato login --api-url {}` first",
         api_origin(api_url)?,
         api_url.trim_end_matches('/')
     )
@@ -316,12 +316,12 @@ fn resolve_token_at(path: &Path, explicit: Option<String>, api_url: &str) -> Res
 fn read_store(path: &Path) -> Result<CredentialStore> {
     match fs::read(path) {
         Ok(bytes) => serde_json::from_slice(&bytes)
-            .with_context(|| format!("read Ato credentials {}", path.display())),
+            .with_context(|| format!("read CLI credentials {}", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             Ok(CredentialStore::default())
         }
         Err(error) => {
-            Err(error).with_context(|| format!("read Ato credentials {}", path.display()))
+            Err(error).with_context(|| format!("read CLI credentials {}", path.display()))
         }
     }
 }
@@ -329,8 +329,8 @@ fn read_store(path: &Path) -> Result<CredentialStore> {
 fn write_store(path: &Path, store: &CredentialStore) -> Result<()> {
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent)
-        .with_context(|| format!("create Ato credentials directory {}", parent.display()))?;
-    let bytes = serde_json::to_vec_pretty(store).context("encode Ato credentials")?;
+        .with_context(|| format!("create CLI credentials directory {}", parent.display()))?;
+    let bytes = serde_json::to_vec_pretty(store).context("encode CLI credentials")?;
     let file_name = path
         .file_name()
         .and_then(|value| value.to_str())
@@ -342,7 +342,7 @@ fn write_store(path: &Path, store: &CredentialStore) -> Result<()> {
     ));
     let result = write_private_file(&temporary, &bytes).and_then(|()| {
         fs::rename(&temporary, path)
-            .with_context(|| format!("replace Ato credentials {}", path.display()))
+            .with_context(|| format!("replace CLI credentials {}", path.display()))
     });
     if result.is_err() {
         let _ = fs::remove_file(&temporary);
@@ -360,11 +360,11 @@ fn write_private_file(path: &Path, bytes: &[u8]) -> Result<()> {
     }
     let mut file = options
         .open(path)
-        .with_context(|| format!("create Ato credentials {}", path.display()))?;
+        .with_context(|| format!("create CLI credentials {}", path.display()))?;
     file.write_all(bytes)
-        .with_context(|| format!("write Ato credentials {}", path.display()))?;
+        .with_context(|| format!("write CLI credentials {}", path.display()))?;
     file.sync_all()
-        .with_context(|| format!("flush Ato credentials {}", path.display()))
+        .with_context(|| format!("flush CLI credentials {}", path.display()))
 }
 
 fn unix_now() -> u64 {
@@ -524,7 +524,7 @@ mod tests {
         )
         .unwrap_err();
         assert!(
-            error.to_string().contains("read Ato credentials"),
+            error.to_string().contains("read CLI credentials"),
             "{error:#}"
         );
         assert_eq!(fs::read(&path).unwrap(), b"{\"credentials\":");
