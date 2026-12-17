@@ -1,7 +1,5 @@
 # CKD
 
-CKD stands for Computation, Contract, and Derivation. The published CLI uses the command `ato`.
-
 **There's a whole world of software out there. Let's run it.**
 
 A game someone rescued from an old machine. A tiny tool built over a weekend. An open-source app that deserves more than a screenshot in a README.
