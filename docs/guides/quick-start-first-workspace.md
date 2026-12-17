@@ -14,9 +14,9 @@ v0.9.1 bundle.
 
 - macOS/Linux (Homebrew): `brew install ato-run/ato/ato`
 - Linux/macOS without Homebrew:
-  `curl -fsSL https://github.com/ato-run/ato/releases/download/v0.9.1/ato-cli-installer.sh | sh`
+  `curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.1/ato-cli-installer.sh | sh`
 - Windows x86_64: run the
-  [`ato-cli-x86_64-pc-windows-msvc.msi`](https://github.com/ato-run/ato/releases/download/v0.9.1/ato-cli-x86_64-pc-windows-msvc.msi)
+  [`ato-cli-x86_64-pc-windows-msvc.msi`](https://github.com/ato-run/ckd/releases/download/v0.9.1/ato-cli-x86_64-pc-windows-msvc.msi)
   release asset
 
 `ato --version` should print `0.9.1`. The CLI is the only thing you install.

@@ -15,7 +15,7 @@ Place `ckd.toml` at the project root. To migrate, rename `capsule.toml` to `ckd.
 From a checkout of this repository (works before a release is published):
 
 ```sh
-cargo install --locked --git https://github.com/ato-run/ato.git \
+cargo install --locked --git https://github.com/ato-run/ckd.git \
   --rev <reviewed-commit> --bin ckd --bin ato ato-cli
 ckd version --json
 ```

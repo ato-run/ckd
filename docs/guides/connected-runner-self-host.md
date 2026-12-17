@@ -12,7 +12,7 @@ This guide uses the current Connected Realization Worker, not retired
 On Linux or macOS with Rust installed:
 
 ```sh
-cargo install --locked --git https://github.com/ato-run/ato.git ato-connected-realization-worker
+cargo install --locked --git https://github.com/ato-run/ckd.git ato-connected-realization-worker
 ato-connected-realization-worker doctor --work-root "$HOME/.local/share/ato-runner"
 ```
 

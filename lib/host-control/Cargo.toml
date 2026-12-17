@@ -5,7 +5,7 @@ edition = "2024"
 license = "MPL-2.0"
 description = "Host-agnostic process supervision — starts, watches, and tears down the ato CLI process tree. The desktop shell is one host."
 homepage = "https://ato.run"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 # The ato CLI remains the sole owner of Capsule execution, isolation, and
 # runner control. This crate does not execute Capsules — it supervises the CLI
