@@ -1158,7 +1158,7 @@ fn prepare_frozen_submission(
     let route_files: Vec<PathBuf> = if explicit_contract.is_some() && routes.is_empty() {
         Vec::new()
     } else if routes.is_empty() {
-        vec![frozen.root.join("capsule.toml")]
+        vec![ato_formation::capsule_toml::manifest_path(&frozen.root)?]
     } else {
         routes.to_vec()
     };
@@ -1179,7 +1179,7 @@ fn prepare_frozen_submission(
         .collect::<Result<_>>()?;
     if auto_known {
         if let Some(text) = ato_formation::capsule_toml::read_capsule_toml(&frozen.root)? {
-            recipes.push(("source capsule.toml".into(), text));
+            recipes.push(("source manifest".into(), text));
         } else if let Ok(drafts) = ato_formation::preset::candidate_authoring(&evidence) {
             for draft in drafts {
                 if let Ok(text) = ato_formation::capsule_toml::render_capsule_toml(&draft) {

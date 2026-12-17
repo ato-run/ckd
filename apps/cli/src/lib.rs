@@ -113,16 +113,16 @@ const SHARE_HELP: &str = "Encrypted link
 
 Public listing
   ato hub publish ./app.capsule --name owner/app
-  Requires Ato login or a publisher token. Anyone can run capsules/owner/app.
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
 
 Authored project upload
   ato upload ./project --api-url https://api.ato.run --visibility private
-  Sends the project's object graph to the API using Ato login or a token.
+  Sends the project's object graph to the API using CLI login or a token.
   The API receives the graph objects. Visibility controls access and the command writes an upload receipt.\n\nBrowse published apps at https://ato.run/capsules.";
 
 const HUB_HELP: &str = "Public listing
   ato hub publish ./app.capsule --name owner/app
-  Requires Ato login or a publisher token. Anyone can run capsules/owner/app.
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
 
 Encrypted link
   ato hub push and ato hub pull are deprecated aliases. Use ato share push and
@@ -130,14 +130,56 @@ Encrypted link
 
 Authored project upload
   ato upload ./project --api-url https://api.ato.run --visibility private
-  Sends the project's object graph to the API using Ato login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
+  Sends the project's object graph to the API using CLI login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
+
+/// Which executable name the process was invoked under.
+///
+/// CKD is the product name; `ato` remains the compatible alias. The name only
+/// affects how the CLI refers to itself in help and version output. Wire
+/// formats, identifiers, URLs, `ckd.toml`, and the on-disk layout are
+/// unaffected.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ProgramName {
+    Ato,
+    Ckd,
+}
+
+impl ProgramName {
+    fn current() -> Self {
+        Self::from_argv0(std::env::args().next().as_deref())
+    }
+
+    fn example(text: &str) -> String {
+        text.replace("ato ", &format!("{} ", Self::current().as_str()))
+    }
+
+    /// Resolve the name the user invoked from argv[0].
+    ///
+    /// Any other executable name keeps the historical `ato` presentation, so
+    /// renamed or wrapped copies of the binary stay compatible.
+    fn from_argv0(argv0: Option<&str>) -> Self {
+        let Some(argv0) = argv0 else {
+            return Self::Ato;
+        };
+        match Path::new(argv0).file_stem().and_then(|stem| stem.to_str()) {
+            Some("ckd") => Self::Ckd,
+            _ => Self::Ato,
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Ato => "ato",
+            Self::Ckd => "ckd",
+        }
+    }
+}
 
 #[derive(Parser)]
 #[command(
     name = "ato",
     version,
-    about = "Run, create, and share Capsule applications",
-    long_about = "Run, create, and share Capsule applications.\n\nOpen an app:      ato run ./application.capsule\nManage app data:  ato app storage\nBuild from HTML:  ato form ./site --out ./formed\nShare a bundle:   ato share push ./application.capsule --hub-url <URL>"
+    about = "CKD - Run, create, and share Capsule applications"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -148,12 +190,12 @@ struct Cli {
 enum Commands {
     /// Open a local or Hub app and choose what to keep when it stops.
     #[command(
-        after_long_help = "Open an app: ato run ./application.capsule\nCtrl-C stops the app. Decide whether to keep its managed local data, then use the same command to reopen it.\nWithout a terminal, use --on-exit save or --on-exit discard. An omitted policy keeps the working copy for later recovery.\nSee data and cache usage with ato app storage."
+        after_long_help = ProgramName::example("Open an app: ato run ./application.capsule\nCtrl-C stops the app. Decide whether to keep its managed local data, then use the same command to reopen it.\nWithout a terminal, use --on-exit save or --on-exit discard. An omitted policy keeps the working copy for later recovery.\nSee data and cache usage with ato app storage.")
     )]
     Run(RunArgs),
     /// Manage app data, the bundle cache, and installed Instances.
     #[command(
-        after_long_help = "Open an app with ato run ./application.capsule. View saved data and the bundle cache with ato app storage.\nUse ato app list to find installed Instances, then ato app stop <INSTANCE> or ato app start <INSTANCE>."
+        after_long_help = ProgramName::example("Open an app with ato run ./application.capsule. View saved data and the bundle cache with ato app storage.\nUse ato app list to find installed Instances, then ato app stop <INSTANCE> or ato app start <INSTANCE>.")
     )]
     App {
         #[command(subcommand)]
@@ -161,10 +203,10 @@ enum Commands {
     },
     /// Build and verify an application from a source directory.
     #[command(
-        long_about = "Build and verify an application from a source directory.\n\nExample: ato form ./site --out ./formed (./site contains index.html)\nSee preview and inspection commands with ato formation --help."
+        long_about = ProgramName::example("Build and verify an application from a source directory.\n\nExample: ato form ./site --out ./formed (./site contains index.html)\nSee preview and inspection commands with ato formation --help.")
     )]
     Form(Box<FormArgs>),
-    /// Open a loopback preview of a static artifact saved by `ato form`.
+    /// Open a loopback preview of a static artifact saved by `ckd form`.
     FormPreview(FormPreviewArgs),
     /// Build, inspect, and preview Formation artifacts.
     #[command(subcommand)]
@@ -177,7 +219,7 @@ enum Commands {
     Runtime(RuntimeCommands),
     /// Share an encrypted private link to a `.capsule` bundle.
     #[command(
-        after_long_help = SHARE_HELP
+        after_long_help = ProgramName::example(SHARE_HELP)
     )]
     Share {
         #[command(subcommand)]
@@ -185,7 +227,7 @@ enum Commands {
     },
     /// Publish apps to the public Hub. Push and Pull are deprecated aliases.
     #[command(
-        after_long_help = HUB_HELP
+        after_long_help = ProgramName::example(HUB_HELP)
     )]
     Hub {
         #[command(subcommand)]
@@ -194,27 +236,27 @@ enum Commands {
     /// Prepare, verify, approve, and publish a pinned app through MCP or CLI.
     #[command(subcommand)]
     Publish(publication::PublicationCommand),
-    /// Initialize a directory with an existing capsule.toml and start recording.
+    /// Initialize a directory with an existing ckd.toml and start recording.
     #[command(
-        after_long_help = "Example project/capsule.toml (requires Python 3 to start):\n\n  schema = 1\n\n  [[process]]\n  id = \"app\"\n  command = [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\n\n  [[adapter]]\n  use = \"ato.process@1\"\n  target = \"app\"\n\nInitialize: ato init ./project --initial-only\nStart the project: ato resume ./project"
+        after_long_help = ProgramName::example("Example project/ckd.toml (requires Python 3 to start):\n\n  schema = 1\n\n  [[process]]\n  id = \"app\"\n  command = [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\n\n  [[adapter]]\n  use = \"ato.process@1\"\n  target = \"app\"\n\nInitialize: ato init ./project --initial-only\nStart the project: ato resume ./project")
     )]
     Init(InitArgs),
     /// Continue a branch or create a new future from a historical Record.
     #[command(
-        after_long_help = "Continue the main branch: ato resume ./project\nContinue a historical record on a new branch: ato resume './project@main#3' --branch experiment"
+        after_long_help = ProgramName::example("Continue the main branch: ato resume ./project\nContinue a historical record on a new branch: ato resume './project@main#3' --branch experiment")
     )]
     Resume(ResumeArgs),
     /// Stop an authored project's Run and save its branch head.
-    #[command(after_long_help = "Example: ato stop ./project")]
+    #[command(after_long_help = ProgramName::example("Example: ato stop ./project"))]
     Stop(ProjectStopArgs),
     /// Materialize one selected point into a portable .capsule bundle.
     #[command(
-        after_long_help = "Export main: ato encap ./project -o project.capsule\nExport a sealed record: ato encap './project@main#3' -o recorded.capsule"
+        after_long_help = ProgramName::example("Export main: ato encap ./project -o project.capsule\nExport a sealed record: ato encap './project@main#3' -o recorded.capsule")
     )]
     Encap(EncapArgs),
     /// Compile an ato.capsule/2 source directory into a portable Application.
     #[command(
-        after_long_help = "Example in the Ato source repository: ato pack samples/oci-service-group-proof -o app.capsule\nCopy and adapt that sample's ato.capsule/2 manifest, or run ato form ./site for a directory with index.html."
+        after_long_help = ProgramName::example("Example in the CKD source repository: ato pack samples/oci-service-group-proof -o app.capsule\nCopy and adapt that sample's ato.capsule/2 manifest, or run ato form ./site for a directory with index.html.")
     )]
     Pack(PackArgs),
     /// Experimental: compile an ato.capsule/1 route that declares a native
@@ -231,7 +273,7 @@ enum Commands {
     Reform(ReformArgs),
     /// Manage verified Model Sets on this host.
     #[command(
-        after_long_help = "Prepare a host for an offline Model Set route: ato model-set import --manifest <FILE> --digest <SHA256> --source <DIRECTORY>. Use the manifest and digest declared by that route."
+        after_long_help = ProgramName::example("Prepare a host for an offline Model Set route: ato model-set import --manifest <FILE> --digest <SHA256> --source <DIRECTORY>. Use the manifest and digest declared by that route.")
     )]
     ModelSet {
         #[command(subcommand)]
@@ -244,18 +286,18 @@ enum Commands {
     },
     /// Preview dependency size and guarantees before a portable export.
     #[command(
-        after_long_help = "Examples:\n  ato export-plan ./app.capsule --portability offline\n  ato export-plan capsules/owner/app --portability cached"
+        after_long_help = ProgramName::example("Examples:\n  ato export-plan ./app.capsule --portability offline\n  ato export-plan capsules/owner/app --portability cached")
     )]
     ExportPlan(ExportPlanArgs),
     /// Repack portable application dependencies without changing the app's contract or routes.
     #[command(
-        after_long_help = "Example: ato export ./app.capsule --portability offline -o app-offline.capsule\nUse ato export-plan first to check what dependencies can be embedded.\nThe receiving machine still needs the runtime and host capabilities declared by the chosen route."
+        after_long_help = ProgramName::example("Example: ato export ./app.capsule --portability offline -o app-offline.capsule\nUse ato export-plan first to check what dependencies can be embedded.\nThe receiving machine still needs the runtime and host capabilities declared by the chosen route.")
     )]
     Export(ExportArgs),
-    /// Authenticate this CLI with an Ato API using the browser device flow.
+    /// Authenticate this CLI with an API using the browser device flow.
     Login(LoginArgs),
-    /// Upload an authored project's object graph to the Ato API.
-    #[command(after_long_help = SHARE_HELP)]
+    /// Upload an authored project's object graph to the API.
+    #[command(after_long_help = ProgramName::example(SHARE_HELP))]
     Upload(UploadArgs),
     /// Read and write DataResources on a Coordinator (hosted API or selfhost).
     Data {
@@ -270,25 +312,25 @@ enum Commands {
     /// Inspect repository execution evidence without building or launching it.
     #[command(
         display_order = 90,
-        after_long_help = "Example: ato form-inspect ./project\nInspect source hints before building. With --derivation and --contract, also show the route and what it must satisfy."
+        after_long_help = ProgramName::example("Example: ato form-inspect ./project\nInspect source hints before building. With --derivation and --contract, also show the route and what it must satisfy.")
     )]
     FormInspect(FormInspectArgs),
     /// Automation: inspect or supply scoped input to an existing Formation Search.
     #[command(
         display_order = 90,
-        after_long_help = "When a remote Formation reports needs_input, take its search_id and run:\n  ato form-input --search-id <SEARCH_ID> --api <API> --token-file <FILE>\nRun without --item first to inspect the list. After supplying input, repeat the original Formation command."
+        after_long_help = ProgramName::example("When a remote Formation reports needs_input, take its search_id and run:\n  ato form-input --search-id <SEARCH_ID> --api <API> --token-file <FILE>\nRun without --item first to inspect the list. After supplying input, repeat the original Formation command.")
     )]
     FormInput(formation_input::InputArgs),
     /// Automation: propose a route through a scoped Formation Session bridge.
     #[command(
         display_order = 90,
-        after_long_help = "The owner starts remote Formation with a Session provider and --session-bridge <FILE>.\nWith that scoped connection, use ato form-session --connection <FILE> status, then next for the current exchange."
+        after_long_help = ProgramName::example("The owner starts remote Formation with a Session provider and --session-bridge <FILE>.\nWith that scoped connection, use ato form-session --connection <FILE> status, then next for the current exchange.")
     )]
     FormSession(formation_session::SessionArgs),
     /// Automation: authorize a retained Formation result for functional verification.
     #[command(
         display_order = 90,
-        after_long_help = "Use the Search ID and retained result from a completed Source Formation.\n  ato form-verify --source-search-id <ID> --plan <PLAN> --owner-token-file <FILE> --api <API> --authorize-functional-verification"
+        after_long_help = ProgramName::example("Use the Search ID and retained result from a completed Source Formation.\n  ato form-verify --source-search-id <ID> --plan <PLAN> --owner-token-file <FILE> --api <API> --authorize-functional-verification")
     )]
     FormVerify(formation_verify::VerifyArgs),
     /// Take part in the Runtime Network: advertise this host's execution
@@ -296,7 +338,7 @@ enum Commands {
     #[command(
         subcommand,
         display_order = 90,
-        after_long_help = "Register and run remote Formation work on this host with ato runtime-network serve. See its help for the Coordinator URL, token file, and local work directories."
+        after_long_help = ProgramName::example("Register and run remote Formation work on this host with ato runtime-network serve. See its help for the Coordinator URL, token file, and local work directories.")
     )]
     RuntimeNetwork(RuntimeNetworkCommand),
     /// Report this binary's build identity (version, commit, profile).
@@ -380,7 +422,7 @@ struct SourceOciBuildArgs {
 
 #[derive(Debug, Args)]
 struct FormPreviewArgs {
-    /// Artifact directory printed by `ato form`.
+    /// Artifact directory printed by `ckd form`.
     artifact: PathBuf,
     /// Print the URL and keep serving without opening a browser.
     #[arg(long)]
@@ -389,7 +431,7 @@ struct FormPreviewArgs {
 
 #[derive(Debug, Args)]
 struct ProjectStopArgs {
-    /// Path to a project directory initialized by `ato init`.
+    /// Path to a project directory initialized by `ckd init`.
     capsule: String,
 }
 
@@ -426,7 +468,7 @@ enum FormationCommands {
 
 #[derive(Subcommand)]
 enum ProjectCommands {
-    /// Initialize an authored directory with a capsule.toml.
+    /// Initialize an authored directory with a ckd.toml.
     Init(InitArgs),
     /// Continue the selected branch or start a new branch from history.
     Resume(ResumeArgs),
@@ -460,7 +502,7 @@ enum AppCommands {
     /// Install a local or Hub Capsule as an independent Instance and open it.
     #[command(
         display_order = 90,
-        after_long_help = "Compatibility command for creating and starting a separately managed Instance. The existing workflow remains supported.\nFind the Instance ID with ato app list. Stop and restart it with ato app stop and ato app start."
+        after_long_help = ProgramName::example("Compatibility command for creating and starting a separately managed Instance. The existing workflow remains supported.\nFind the Instance ID with ato app list. Stop and restart it with ato app stop and ato app start.")
     )]
     Install(AppInstallArgs),
     /// List apps installed or imported on this machine and their Run status.
@@ -475,12 +517,12 @@ enum AppCommands {
     Start(AppStartArgs),
     /// Stop the active Run without deleting the Instance.
     Stop {
-        /// Local Instance ID from `ato app list`.
+        /// Local Instance ID from `ckd app list`.
         instance: String,
     },
     /// Print Instance metadata and its active Run, if any.
     Inspect {
-        /// Local Instance ID from `ato app list`.
+        /// Local Instance ID from `ckd app list`.
         instance: String,
     },
     /// Export the immutable Application and this Instance's saved snapshot.
@@ -489,14 +531,14 @@ enum AppCommands {
     Storage,
     /// Decide what to do with an earlier Run's pending data.
     Recover {
-        /// ID from ato app storage.
+        /// ID from ckd app storage.
         data_id: String,
         #[arg(value_enum)]
         policy: run_data::ExitPolicy,
     },
     /// Delete a saved local Run state. Downloaded bundles stay cached.
     DataRemove {
-        /// ID from ato app storage.
+        /// ID from ckd app storage.
         data_id: String,
     },
     /// Delete cached bundles. Saved and pending data are kept.
@@ -511,13 +553,13 @@ enum DesktopCommands {
 
 #[derive(Debug, Args)]
 struct InitArgs {
-    /// Path to an existing project directory containing a schema 1 capsule.toml.
+    /// Path to an existing project directory containing a schema 1 ckd.toml.
     #[arg(value_name = "DIRECTORY")]
     capsule: String,
-    /// Seal the initial state without starting a Run. Start later with `ato resume`.
+    /// Seal the initial state without starting a Run. Start later with `ckd resume`.
     #[arg(long)]
     initial_only: bool,
-    /// Supply a value for a [[binding]] ID in this project's capsule.toml.
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
     #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
@@ -529,7 +571,7 @@ struct ResumeArgs {
     /// Continue from the selected point on a new named branch.
     #[arg(long)]
     branch: Option<String>,
-    /// Supply a value for a [[binding]] ID in this project's capsule.toml.
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
     #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
@@ -548,7 +590,7 @@ struct EncapArgs {
 
 #[derive(Debug, Args)]
 struct PackArgs {
-    /// Source directory with an ato.capsule/2 capsule.toml declaring the app and its routes.
+    /// Source directory with an ato.capsule/2 ckd.toml declaring the app and its routes.
     #[arg(default_value = ".")]
     source: PathBuf,
     #[arg(short, long, default_value = "application.capsule")]
@@ -609,7 +651,7 @@ struct RunArgs {
     /// Start with independent data and resolve the requested app revision again.
     #[arg(long, conflicts_with_all = ["data_id", "no_open", "inspection"])]
     fresh: bool,
-    /// Continue this ID from ato app storage at its saved app revision.
+    /// Continue this ID from ckd app storage at its saved app revision.
     #[arg(long, conflicts_with_all = ["no_open", "inspection"])]
     data_id: Option<String>,
     /// Write the shared Contract verification receipt as canonical JSON.
@@ -626,9 +668,9 @@ struct RunArgs {
     /// install one.
     #[arg(long)]
     allow_native_source_build: bool,
-    /// Ato API origin used to resolve `capsules/<owner>/<name>` references and
+    /// API origin used to resolve `capsules/<owner>/<name>` references and
     /// to report a successful Run's receipt. Same origin as
-    /// `ato login --api-url`.
+    /// `ckd login --api-url`.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
 }
@@ -653,10 +695,10 @@ struct ReformArgs {
 struct AppInstallArgs {
     /// Portable application file or Hub reference (capsules/<owner>/<name>).
     capsule: PathBuf,
-    /// Select a declared route. Find its reference with `ato run <CAPSULE> --list-derivations`.
+    /// Select a declared route. Find its reference with `ckd run <CAPSULE> --list-derivations`.
     #[arg(long)]
     derivation: Option<String>,
-    /// Ato API origin for resolving Hub references.
+    /// API origin for resolving Hub references.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     /// Approve downloading a managed Rust toolchain and building the declared native route.
@@ -696,7 +738,7 @@ struct AppStartArgs {
     /// Allow this Run's declared local unsigned-native override.
     #[arg(long)]
     allow_unsigned_native: bool,
-    /// Local Instance ID from `ato app list`.
+    /// Local Instance ID from `ckd app list`.
     instance: String,
     /// Set a declared connection for this Run. Use --list-bindings for IDs and protocols.
     ///
@@ -708,7 +750,7 @@ struct AppStartArgs {
     #[arg(long)]
     list_bindings: bool,
     /// Start the Run without opening its Surface. The Run stays active after
-    /// the CLI exits. Stop it with `ato app stop <INSTANCE>`.
+    /// the CLI exits. Stop it with `ckd app stop <INSTANCE>`.
     #[arg(long)]
     no_open: bool,
     /// Copy the Run-scoped canonical verification receipt to this path.
@@ -728,7 +770,7 @@ struct NativeBundleArgs {
     /// The source directory whose tree the bundle carries.
     #[arg(default_value = ".")]
     source: PathBuf,
-    /// The `ato.capsule/1` manifest. Defaults to `<source>/capsule.toml`.
+    /// The `ato.capsule/1` manifest. Defaults to `<source>/ckd.toml`.
     #[arg(long)]
     manifest: Option<PathBuf>,
     /// Application title, part of the bundled Application object.
@@ -753,7 +795,7 @@ struct StaticBundleArgs {
     /// Portable tree schema: v1 (default) or v2. v2 carries arbitrary binary media.
     #[arg(long, default_value = "v1")]
     tree_schema: String,
-    /// Pack a source that has no capsule.toml with this App Preset. Required
+    /// Pack a source that has no ckd.toml with this App Preset. Required
     /// when the source has no manifest and refused when it has one.
     #[arg(long, value_enum)]
     preset: Option<StaticBundlePreset>,
@@ -787,7 +829,7 @@ struct PortableInstanceWorkerArgs {
 struct ExportPlanArgs {
     /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
-    /// Ato API URL used for public Hub references. Local files are read directly.
+    /// API URL used for public Hub references. Local files are read directly.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     #[arg(long, value_enum, default_value_t = PortableExportProfile::Cached)]
@@ -803,7 +845,7 @@ struct ExportPlanArgs {
 struct ExportArgs {
     /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
-    /// Ato API URL used for public Hub references. Local files are read directly.
+    /// API URL used for public Hub references. Local files are read directly.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     #[arg(long, value_enum)]
@@ -845,10 +887,10 @@ struct UploadArgs {
     /// materializers when set, otherwise ato.replay@2.
     #[arg(long = "materialize")]
     materializers: Vec<String>,
-    /// Destination API URL. Use the same URL with ato login.
+    /// Destination API URL. Use the same URL with ckd login.
     #[arg(long, env = "ATO_API_URL")]
     api_url: String,
-    /// Bearer token; defaults to ATO_API_TOKEN, then a credential saved by `ato login`.
+    /// Bearer token; defaults to ATO_API_TOKEN, then a credential saved by `ckd login`.
     #[arg(long, env = "ATO_API_TOKEN", hide_env_values = true)]
     auth_token: Option<String>,
     /// API access to the uploaded graph. Defaults to private.
@@ -871,7 +913,7 @@ struct UploadArgs {
 
 #[derive(Debug, Args)]
 struct LoginArgs {
-    /// Ato API origin to authenticate against.
+    /// API origin to authenticate against.
     #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     /// Print the approval URL and wait instead of opening a browser.
@@ -881,7 +923,7 @@ struct LoginArgs {
 
 /// The request IS the whole statement: which directory, which Runtime
 /// ('local' only in Phase 1), whether build steps may reach the network, and
-/// how many candidates to try. A 'capsule.toml' inside the directory is
+/// how many candidates to try. A 'ckd.toml' inside the directory is
 /// honored strictly; without one, every preset the source honestly fits is
 /// tried in turn.
 #[derive(Debug, Args)]
@@ -900,7 +942,7 @@ struct FormArgs {
     /// Candidate Derivations to try before giving up.
     #[arg(long, default_value_t = 8)]
     max_attempts: usize,
-    /// Where verified artifacts are saved. Defaults to the Ato formation cache.
+    /// Where verified artifacts are saved. Defaults to the CKD formation cache.
     #[arg(long)]
     out: Option<PathBuf>,
     /// Scratch space for attempts: staged workspaces, build caches.
@@ -971,8 +1013,8 @@ struct FormArgs {
         env = "ATO_RUNTIME_NETWORK_TOKEN_FILE"
     )]
     token_file: Option<PathBuf>,
-    /// An authorized route (capsule.toml). Repeatable; default: the
-    /// directory's own capsule.toml. Every route must bind to the same K.
+    /// An authorized route (ckd.toml). Repeatable; default: the
+    /// directory's own ckd.toml. Every route must bind to the same K.
     #[arg(long = "route", help_heading = "Runtime Network")]
     routes: Vec<PathBuf>,
     /// Run only on this Runtime (runner id). No fallback elsewhere.
@@ -1128,12 +1170,12 @@ impl BuildIdentity {
     }
 }
 
-fn version(json: bool) -> Result<()> {
+fn version(json: bool, program: ProgramName) -> Result<()> {
     let identity = BuildIdentity::current();
     if json {
         println!("{}", serde_json::to_string(&identity)?);
     } else {
-        println!("ato {}", identity.version);
+        println!("{} {}", program.as_str(), identity.version);
         println!("commit: {}", identity.git_commit);
         println!("dirty: {}", identity.git_dirty);
         println!("profile: {}", identity.profile);
@@ -1149,13 +1191,20 @@ pub fn cli_exit_code(error: &anyhow::Error) -> i32 {
     derivation_selection::exit_code(error)
 }
 
-fn command_with_help(full: bool) -> clap::Command {
-    let command = Cli::command().arg(
-        clap::Arg::new("help-all")
-            .long("help-all")
-            .help("Show all commands, including authoring and automation tools")
-            .action(clap::ArgAction::HelpLong),
+fn command_with_help(full: bool, program: ProgramName) -> clap::Command {
+    let program_name = program.as_str();
+    let long_about = format!(
+        "CKD - Run, create, and share Capsule applications.\n\nOpen an app:      {program_name} run ./application.capsule\nManage app data:  {program_name} app storage\nBuild from HTML:  {program_name} form ./site --out ./formed\nShare a bundle:   {program_name} share push ./application.capsule --hub-url <URL>\n\nThe ato executable remains available as a compatibility alias."
     );
+    let command = Cli::command()
+        .name(program_name)
+        .long_about(long_about)
+        .arg(
+            clap::Arg::new("help-all")
+                .long("help-all")
+                .help("Show all commands, including authoring and automation tools")
+                .action(clap::ArgAction::HelpLong),
+        );
     let groups: &[(&str, &[&str])] = if full {
         &[
             ("Use apps", &["run", "app", "workspace", "hub", "login"]),
@@ -1222,7 +1271,9 @@ fn command_with_help(full: bool) -> clap::Command {
     }
     template.push_str("\n{options}{after-help}");
     if !full {
-        template.push_str("\nSee all commands with ato --help-all.");
+        template.push_str(&format!(
+            "\nSee all commands with {program_name} --help-all."
+        ));
     }
     command.help_template(template)
 }
@@ -1237,9 +1288,9 @@ fn command_usage_error(mut error: clap::Error, args: &[String]) -> clap::Error {
     {
         error.insert(
             ContextKind::Suggested,
-            ContextValue::StyledStrs(vec![StyledStr::from(
+            ContextValue::StyledStrs(vec![StyledStr::from(ProgramName::example(
                 "Find the required route reference with `ato run <REFERENCE> --list-derivations`.",
-            )]),
+            ))]),
         );
         return error;
     }
@@ -1263,7 +1314,7 @@ fn command_usage_error(mut error: clap::Error, args: &[String]) -> clap::Error {
         error.remove(ContextKind::SuggestedSubcommand);
         error.insert(
             ContextKind::Suggested,
-            ContextValue::StyledStrs(vec![StyledStr::from(hint)]),
+            ContextValue::StyledStrs(vec![StyledStr::from(ProgramName::example(hint))]),
         );
     } else if let Some(ContextValue::Strings(mut suggestions)) =
         error.remove(ContextKind::SuggestedSubcommand)
@@ -1287,16 +1338,17 @@ pub fn run() -> Result<()> {
     // binary with sandbox-exec as argv[1]. Not a user-facing subcommand, so
     // it is handled before clap ever sees argv.
     let argv: Vec<String> = std::env::args().collect();
+    let program = ProgramName::from_argv0(argv.first().map(String::as_str));
     if argv.get(1).is_some_and(|arg| arg == "sandbox-exec") {
         return ato_formation_worker::sandbox_exec::sandbox_exec(&argv[2..]);
     }
     let full_help = argv.get(1).is_some_and(|arg| arg == "--help-all");
-    let cli = command_with_help(full_help)
+    let cli = command_with_help(full_help, program)
         .try_get_matches_from(&argv)
         .and_then(|matches| Cli::from_arg_matches(&matches))
         .unwrap_or_else(|error| command_usage_error(error, &argv).exit());
     match cli.command {
-        Commands::Version { json } => version(json),
+        Commands::Version { json } => version(json, program),
         Commands::Init(args) => init(args),
         Commands::Resume(args) => resume(args),
         Commands::Stop(args) => stop(&args.capsule),
@@ -1388,6 +1440,17 @@ pub fn run() -> Result<()> {
     }
 }
 
+/// Process entry point shared by the `ato` and `ckd` executables.
+///
+/// The first argv element selects the name the CLI presents; everything else
+/// is identical, so either executable is the same runtime.
+pub fn run_process() {
+    if let Err(error) = run() {
+        eprintln!("error: {error:#}");
+        std::process::exit(cli_exit_code(&error));
+    }
+}
+
 fn source_oci_build(args: SourceOciBuildArgs) -> Result<()> {
     use ato_portable_application::source_oci::{PROVENANCE_FILE, SourceOciRequest, prepare};
     let request: SourceOciRequest = serde_json::from_slice(
@@ -1402,7 +1465,10 @@ fn source_oci_build(args: SourceOciBuildArgs) -> Result<()> {
     let authored = if let Some(capsule_toml) = &materialized.capsule_toml {
         let authored = args.out.join("authored");
         fs::create_dir(&authored)?;
-        fs::write(authored.join("capsule.toml"), capsule_toml)?;
+        fs::write(
+            authored.join(ato_formation::capsule_toml::CKD_FILE_NAME),
+            capsule_toml,
+        )?;
         fs::write(authored.join(PROVENANCE_FILE), &provenance)?;
         Some(authored)
     } else {
@@ -1479,7 +1545,7 @@ fn source_oci_acquire_base(args: SourceOciAcquireBaseArgs) -> Result<()> {
 }
 
 fn pack(args: PackArgs) -> Result<()> {
-    let manifest = args.source.join("capsule.toml");
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
     let compiled = build_authored_bundle_v2(&args.source);
     if let Err(ato_portable_application::PortableApplicationError::Io { path, source }) = &compiled
         && path == &manifest
@@ -1511,8 +1577,8 @@ fn pack(args: PackArgs) -> Result<()> {
 
 /// Print whether each declared Derivation can run on this host, and why.
 ///
-/// `ato pack` still succeeds: the bundle is immutable and this host's
-/// capabilities are not part of it. This is the diagnosis `ato run` acts on,
+/// `ckd pack` still succeeds: the bundle is immutable and this host's
+/// capabilities are not part of it. This is the diagnosis `ckd run` acts on,
 /// produced from the same observed facts, so the two cannot disagree.
 fn report_route_capabilities(bundle: &ato_objects::PortableApplicationBundle) {
     let mut routes = Vec::new();
@@ -1552,7 +1618,7 @@ fn report_route_capabilities(bundle: &ato_objects::PortableApplicationBundle) {
 
 /// The capability lines for one validated route.
 ///
-/// `ato pack`'s report and the Hub Run preflight both print these, so a route
+/// `ckd pack`'s report and the Hub Run preflight both print these, so a route
 /// is diagnosed with one vocabulary whether it was packed locally or fetched
 /// from the Hub.
 fn route_capability_lines(
@@ -1671,10 +1737,10 @@ fn preflight_portable_route(
 }
 
 fn native_bundle(args: NativeBundleArgs) -> Result<()> {
-    let manifest = args.manifest.unwrap_or_else(|| {
-        args.source
-            .join(ato_formation::capsule_toml::CAPSULE_FILE_NAME)
-    });
+    let manifest = match args.manifest {
+        Some(path) => path,
+        None => ato_formation::capsule_toml::manifest_path(&args.source)?,
+    };
     let (bytes, bundle) =
         ato_portable_application::build_native_bundle(&args.source, &manifest, &args.title)
             .with_context(|| {
@@ -1704,13 +1770,11 @@ fn static_bundle(args: StaticBundleArgs) -> Result<()> {
         "v2" => "ato.portable-tree/2",
         other => anyhow::bail!("unknown --tree-schema {other}"),
     };
-    let manifest = args
-        .source
-        .join(ato_formation::capsule_toml::CAPSULE_FILE_NAME);
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
     let packed = if manifest.exists() {
         if args.preset.is_some() {
             anyhow::bail!(
-                "{} already exists; --preset is only for a source without capsule.toml",
+                "{} already exists; --preset is only for a source without ckd.toml or capsule.toml",
                 manifest.display()
             );
         }
@@ -1721,7 +1785,7 @@ fn static_bundle(args: StaticBundleArgs) -> Result<()> {
         let preset = args.preset.with_context(|| {
             format!(
                 "no {} in {}; pass --preset single-html or --preset static-files",
-                ato_formation::capsule_toml::CAPSULE_FILE_NAME,
+                ato_formation::capsule_toml::CKD_FILE_NAME,
                 args.source.display()
             )
         })?;
@@ -2318,7 +2382,7 @@ fn init(args: InitArgs) -> Result<()> {
     let project = Path::new(&args.capsule);
     let config = load_config(project).with_context(|| {
         format!(
-            "`ato init` needs a valid schema 1 capsule.toml in {}. See `ato init --help`",
+            "`ato init` needs a valid schema 1 ckd.toml (legacy: capsule.toml) in {}. See `ato init --help`",
             project.display()
         )
     })?;
@@ -2767,7 +2831,7 @@ fn run_capsule(mut args: RunArgs) -> Result<()> {
             {
                 let origin = url.origin().ascii_serialization();
                 return anyhow::anyhow!(
-                    "Could not fetch the Capsule from the Ato Hub at {origin}. Check your connection and the --api-url, then retry. Use --verbose for connection details"
+                    "Could not fetch the Capsule from Capsule Hub at {origin}. Check your connection and the --api-url, then retry. Use --verbose for connection details"
                 );
             }
             error
@@ -2794,7 +2858,7 @@ fn run_capsule(mut args: RunArgs) -> Result<()> {
             }
             if args.list_bindings {
                 bail!(
-                    "--list-bindings requires a portable application bundle. Authored computation bundles declare their bindings in capsule.toml"
+                    "--list-bindings requires a portable application bundle. Authored computation bundles declare their bindings in ckd.toml"
                 );
             }
             if args.list_derivations {
@@ -3995,7 +4059,10 @@ fn confirm_permissions(candidate: &DerivationCandidate) -> Result<()> {
 
 fn route_listing_command(capsule: &Path, api_url: &str) -> String {
     let input = display_path_argument(capsule);
-    let mut next = format!("ato run {input} --list-derivations");
+    let mut next = format!(
+        "{} run {input} --list-derivations",
+        ProgramName::current().as_str()
+    );
     if !capsule.exists()
         && api_url != auth_device::DEFAULT_API_URL
         && let Ok(mut url) = reqwest::Url::parse(api_url)
@@ -4222,7 +4289,10 @@ fn run_portable_application(
         bail!("the Run did not start: {}", failure.message);
     }
     let shutdown = terminal_shutdown_flag()?;
-    let cancelled: &AtomicBool = &shutdown;
+    #[cfg(unix)]
+    let cancelled = shutdown.as_ref();
+    #[cfg(windows)]
+    let cancelled = shutdown;
     let binding_environment = run_bindings::resolve(
         &validated.application,
         std::mem::take(&mut args.bindings),
@@ -5190,7 +5260,7 @@ mod tests {
         assert!(serde_json::from_str::<LocalWorkerLaunch>(r#"{"bindings":{},"approve_source_build":false,"allow_unsigned_native":false,"unknown":true}"#).is_err());
     }
 
-    /// The words `ato pack` prints are part of what an operator acts on, so
+    /// The words `ckd pack` prints are part of what an operator acts on, so
     /// they are pinned here: a reason code and its message, or a warning and
     /// its message, but never a bare "unavailable".
     #[test]
@@ -5241,7 +5311,7 @@ mod tests {
     }
 
     /// A Hub Run of a route this host cannot run is refused with the same
-    /// `capability_lines` vocabulary `ato pack` prints, before anything starts.
+    /// `capability_lines` vocabulary `ckd pack` prints, before anything starts.
     #[test]
     fn a_hub_run_refusal_reuses_the_pack_capability_vocabulary() {
         let source =

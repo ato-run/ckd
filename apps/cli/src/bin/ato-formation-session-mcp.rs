@@ -12,7 +12,7 @@ use clap::{ArgGroup, Parser, error::ErrorKind};
     group(ArgGroup::new("mode").required(true).multiple(false).args(["connection", "relay"]))
 )]
 struct Args {
-    /// Owner-provided scoped Session connection; never an Ato credential file.
+    /// Owner-provided scoped Session connection; never a CLI credential file.
     #[arg(long, value_name = "PATH")]
     connection: Option<PathBuf>,
 

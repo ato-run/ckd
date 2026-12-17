@@ -208,7 +208,7 @@ fn refuses_a_preset_when_the_source_has_a_manifest() {
     );
     let stderr = String::from_utf8_lossy(&run.stderr);
     assert!(
-        stderr.contains("--preset is only for a source without capsule.toml"),
+        stderr.contains("--preset is only for a source without ckd.toml or capsule.toml"),
         "{stderr}"
     );
     assert!(!output.exists(), "no bundle may be written on refusal");
@@ -318,10 +318,14 @@ fn local_formation_prints_a_working_static_preview_command() {
         .unwrap();
     let stdout = preview.stdout.take().unwrap();
     let (send, receive) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
+    let reader = std::thread::spawn(move || {
+        let mut stdout = BufReader::new(stdout);
         let mut line = String::new();
-        let output = BufReader::new(stdout).read_line(&mut line).map(|_| line);
+        let output = stdout.read_line(&mut line).map(|_| line);
         let _ = send.send(output);
+        // The child also prints shutdown instructions after the URL. Keep
+        // draining the pipe until it exits so that write cannot hit EPIPE.
+        std::io::copy(&mut stdout, &mut std::io::sink())
     });
     let result = (|| -> anyhow::Result<_> {
         let line = receive.recv_timeout(Duration::from_secs(10))??;
@@ -343,7 +347,9 @@ fn local_formation_prints_a_working_static_preview_command() {
     })();
     // SAFETY: send SIGTERM to the specific child started above.
     unsafe { libc::kill(preview.id().try_into().unwrap(), libc::SIGTERM) };
-    assert!(preview.wait().unwrap().success());
+    let status = preview.wait().unwrap();
+    reader.join().unwrap().unwrap();
+    assert!(status.success(), "{status}");
     let (url, html, css) = result.unwrap();
     assert!(url.starts_with("http://127.0.0.1:"), "{url}");
     assert!(html.contains("Formed site"), "{html}");

@@ -294,7 +294,8 @@ pub fn project_project(
             || present("package.json")
             || e.static_web.as_ref().is_some_and(|s| s.has_package_json),
         manifest: [
-            "capsule.toml",
+            crate::capsule_toml::CKD_FILE_NAME,
+            crate::capsule_toml::CAPSULE_FILE_NAME,
             "pyproject.toml",
             "package.json",
             "requirements.txt",

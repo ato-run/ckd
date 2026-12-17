@@ -686,7 +686,7 @@ pub struct PublishArgs {
     /// Free-form porter credit.
     #[arg(long)]
     pub porter: Option<String>,
-    /// Ato API origin. Same origin as `ato login --api-url`.
+    /// API origin. Same origin as `ato login --api-url`.
     #[arg(long, env = "ATO_API_URL", default_value = crate::auth_device::DEFAULT_API_URL)]
     pub api_url: String,
     /// Bearer token. Falls back to `ATO_API_TOKEN`, then to the credential
@@ -847,7 +847,7 @@ fn resolve_remote(client: &Client, base: &str, reference: &HubRef) -> Result<Res
         .get(&url)
         .header(ACCEPT, "application/json")
         .send()
-        .with_context(|| format!("failed to reach the Ato API at {base}"))?;
+        .with_context(|| format!("failed to reach the API at {base}"))?;
     let status = response.status();
     let body = response.text().unwrap_or_default();
     if !status.is_success() {
@@ -887,7 +887,7 @@ fn fetch_artifact(
         .get(&url)
         .header(ACCEPT, "application/octet-stream")
         .send()
-        .with_context(|| format!("failed to reach the Ato API at {base}"))?;
+        .with_context(|| format!("failed to reach the API at {base}"))?;
     let status = response.status();
     if status.is_redirection() {
         bail!(hub_error(
@@ -1057,7 +1057,7 @@ fn fetch_download_url(
         .map_err(|error| {
             DownloadRefusal::Fatal(hub_error(
                 ERR_API_FAILED,
-                format!("failed to reach the Ato API at {base}: {error}"),
+                format!("failed to reach the API at {base}: {error}"),
             ))
         })?;
     let status = response.status();
@@ -1171,7 +1171,7 @@ fn unix_now_nanos() -> u128 {
 
 /// The API origin, validated the same way `ato login` validates its URL.
 pub(super) fn api_base(api_url: &str) -> Result<String> {
-    let url = reqwest::Url::parse(api_url).context("invalid Ato API URL")?;
+    let url = reqwest::Url::parse(api_url).context("invalid API URL")?;
     ensure!(
         url.scheme() == "https"
             || matches!(
@@ -1181,7 +1181,7 @@ pub(super) fn api_base(api_url: &str) -> Result<String> {
         hub_error(
             ERR_API_FAILED,
             format!(
-                "the Ato API URL `{api_url}` must use HTTPS (plain HTTP is allowed only for a loopback host)"
+                "the API URL `{api_url}` must use HTTPS (plain HTTP is allowed only for a loopback host)"
             )
         )
     );
@@ -1189,7 +1189,7 @@ pub(super) fn api_base(api_url: &str) -> Result<String> {
         url.query().is_none() && url.fragment().is_none(),
         hub_error(
             ERR_API_FAILED,
-            format!("the Ato API URL `{api_url}` must not carry a query or fragment")
+            format!("the API URL `{api_url}` must not carry a query or fragment")
         )
     );
     Ok(api_url.trim_end_matches('/').to_owned())
@@ -1202,13 +1202,13 @@ fn api_client() -> Result<Client> {
         .timeout(REQUEST_TIMEOUT)
         .user_agent(concat!("ato/", env!("CARGO_PKG_VERSION")))
         .build()
-        .context("failed to build the Ato API HTTP client")
+        .context("failed to build the API HTTP client")
 }
 
 /// An artifact download may be redirected, but only within the API origin.
 fn artifact_client(base: &str) -> Result<Client> {
     let origin = reqwest::Url::parse(base)
-        .context("invalid Ato API URL")?
+        .context("invalid API URL")?
         .origin()
         .ascii_serialization();
     Client::builder()
@@ -1225,7 +1225,7 @@ fn artifact_client(base: &str) -> Result<Client> {
         .timeout(REQUEST_TIMEOUT)
         .user_agent(concat!("ato/", env!("CARGO_PKG_VERSION")))
         .build()
-        .context("failed to build the Ato API HTTP client")
+        .context("failed to build the API HTTP client")
 }
 
 /// Map a non-success API response onto a coded error.
@@ -1670,7 +1670,7 @@ fn start_large_upload(
         .map_err(|error| {
             LargePublish::Fatal(hub_error(
                 ERR_API_FAILED,
-                format!("failed to reach the Ato API at {}: {error}", prepared.base),
+                format!("failed to reach the API at {}: {error}", prepared.base),
             ))
         })?;
     let status = response.status();
@@ -1797,7 +1797,7 @@ fn complete_large_upload(
         .map_err(|error| {
             CompletionRefusal::Fatal(hub_error(
                 ERR_API_FAILED,
-                format!("failed to reach the Ato API at {}: {error}", prepared.base),
+                format!("failed to reach the API at {}: {error}", prepared.base),
             ))
         })?;
     let status = response.status();
@@ -1959,7 +1959,7 @@ fn put_publish(
         .header(CONTENT_TYPE, "application/json")
         .json(request)
         .send()
-        .with_context(|| format!("failed to reach the Ato API at {base}"))?;
+        .with_context(|| format!("failed to reach the API at {base}"))?;
     let status = response.status();
     let body = response.text().unwrap_or_default();
     if !status.is_success() {
@@ -2002,13 +2002,13 @@ fn post_run(resolved: &ResolvedHubCapsule, receipt: &ContractVerificationReceipt
         .timeout(REPORT_TIMEOUT)
         .user_agent(concat!("ato/", env!("CARGO_PKG_VERSION")))
         .build()
-        .context("failed to build the Ato API HTTP client")?;
+        .context("failed to build the API HTTP client")?;
     let response = client
         .post(&url)
         .header(CONTENT_TYPE, "application/json")
         .json(&body)
         .send()
-        .with_context(|| format!("failed to reach the Ato API at {base}"))?;
+        .with_context(|| format!("failed to reach the API at {base}"))?;
     let status = response.status();
     let text = response.text().unwrap_or_default();
     if !status.is_success() {

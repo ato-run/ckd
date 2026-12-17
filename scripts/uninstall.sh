@@ -205,6 +205,7 @@ fi
 confirm_purge
 
 remove_target "$ATO_INSTALL_DIR/ato" binaries
+remove_target "$ATO_INSTALL_DIR/ckd" binaries
 remove_target "$ATO_INSTALL_DIR/nacelle" binaries
 
 case "$(uname -s)" in
@@ -222,9 +223,13 @@ case "$(uname -s)" in
 esac
 
 remove_target "$HOME/.local/share/bash-completion/completions/ato" completions
+remove_target "$HOME/.local/share/bash-completion/completions/ckd" completions
 remove_target "$HOME/.zsh/completions/_ato" completions
+remove_target "$HOME/.zsh/completions/_ckd" completions
 remove_target "$HOME/.local/share/zsh/site-functions/_ato" completions
+remove_target "$HOME/.local/share/zsh/site-functions/_ckd" completions
 remove_target "$HOME/.config/fish/completions/ato.fish" completions
+remove_target "$HOME/.config/fish/completions/ckd.fish" completions
 remove_target "$HOME/.local/share/applications/ato.desktop" desktop-integration
 remove_target "$HOME/.local/share/applications/ato-desktop.desktop" desktop-integration
 remove_target "$HOME/.local/share/icons/hicolor/512x512/apps/ato.png" desktop-integration

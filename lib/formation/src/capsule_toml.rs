@@ -50,6 +50,40 @@ use crate::native_surface::{
 
 /// The file an author writes, at the root of the source they upload.
 pub const CAPSULE_FILE_NAME: &str = "capsule.toml";
+/// Default for new projects. CAPSULE_FILE_NAME remains the legacy public constant.
+pub const CKD_FILE_NAME: &str = "ckd.toml";
+
+/// Resolve exactly one root authoring file. A missing file uses the new name
+/// for diagnostics and creation. Never fall back from a broken or invalid entry.
+pub fn manifest_path(root: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+    use std::io::{Error, ErrorKind};
+    let mut found = None;
+    for name in [CKD_FILE_NAME, CAPSULE_FILE_NAME] {
+        let path = root.join(name);
+        match path.symlink_metadata() {
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            Err(e) => return Err(e),
+            Ok(meta) if !meta.is_file() => {
+                return Err(Error::new(
+                    ErrorKind::InvalidInput,
+                    format!("{} must be a regular file", path.display()),
+                ));
+            }
+            Ok(_) => {}
+        }
+        if found.is_some() {
+            return Err(Error::new(
+                ErrorKind::InvalidInput,
+                format!(
+                    "both ckd.toml and capsule.toml exist in {}; keep only one",
+                    root.display()
+                ),
+            ));
+        }
+        found = Some(path);
+    }
+    Ok(found.unwrap_or_else(|| root.join(CKD_FILE_NAME)))
+}
 
 /// This parser's document type.
 pub const CAPSULE_SCHEMA_V1: &str = "ato.capsule/1";
@@ -160,11 +194,14 @@ pub fn declared_schema(text: &str) -> Result<Option<String>, CapsuleTomlError> {
 pub fn read_capsule_toml(
     source_root: &std::path::Path,
 ) -> Result<Option<String>, CapsuleTomlError> {
-    match std::fs::read_to_string(source_root.join(CAPSULE_FILE_NAME)) {
+    let path = manifest_path(source_root).map_err(|error| CapsuleTomlError::Syntax {
+        detail: error.to_string(),
+    })?;
+    match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(CapsuleTomlError::Syntax {
-            detail: format!("cannot read {CAPSULE_FILE_NAME}: {error}"),
+            detail: format!("cannot read {}: {error}", path.display()),
         }),
     }
 }

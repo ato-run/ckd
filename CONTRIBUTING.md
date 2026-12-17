@@ -1,6 +1,6 @@
-# Contributing to Ato
+# Contributing to CKD
 
-Start with [What is Ato?](README.md), the [documentation map](docs/README.md),
+Start with [What is CKD?](README.md), the [documentation map](docs/README.md),
 and [Core Concepts](docs/concepts/application-contracts.md). Read
 [AGENTS.md](AGENTS.md) and the applicable component instructions before
 changing code. The workspace above this repository has additional instructions.
@@ -12,7 +12,7 @@ Check branch, HEAD, remote and worktree state, and preserve other tasks'
 uncommitted work. Main promotion requires a separately reviewed release
 candidate, and merge permission does not imply deployment permission.
 
-Track work in [GitHub Issues](https://github.com/ato-run/ato/issues) (and GitHub
+Track work in [GitHub Issues](https://github.com/ato-run/ckd/issues) (and GitHub
 Projects when a board is used). Do not add a Markdown roadmap: the archived
 [OPEN_ISSUES_ROADMAP](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/2026/legacy/OPEN_ISSUES_ROADMAP.md) is
 historical evidence, and Formation stage state lives in

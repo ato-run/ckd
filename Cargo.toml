@@ -62,7 +62,7 @@ exclude = [
 
 [workspace.package]
 edition = "2024"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 homepage = "https://ato.run"
 authors = ["ato-run"]
 

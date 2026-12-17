@@ -162,15 +162,18 @@ fn default_binding_protocol() -> String {
     "ato.binding@1".to_owned()
 }
 
+pub use ato_formation::capsule_toml::manifest_path;
+
 pub fn load_config(project: &Path) -> Result<AuthoringConfig> {
-    let path = project.join("capsule.toml");
+    let path = manifest_path(project)?;
     let text = fs::read_to_string(&path)
         .with_context(|| format!("failed to read authoring config {}", path.display()))?;
     let config: AuthoringConfig = toml::from_str(&text)
         .with_context(|| format!("invalid authoring config {}", path.display()))?;
     if config.schema != 1 {
         bail!(
-            "unsupported capsule.toml schema {}; expected 1",
+            "unsupported {} schema {}; expected 1",
+            path.file_name().unwrap_or_default().to_string_lossy(),
             config.schema
         );
     }

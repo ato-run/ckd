@@ -1661,7 +1661,7 @@ fn authored_bundle_spec_v2(
     source_root: &Path,
     contract_required: bool,
 ) -> Result<PortableAuthoredBundleSpec, PortableApplicationError> {
-    let text = read(source_root.join(CAPSULE_FILE_NAME))?;
+    let text = read_manifest(source_root)?;
     let text = std::str::from_utf8(&text)
         .map_err(|error| profile(format!("capsule.toml is not UTF-8: {error}")))?;
     let draft = if contract_required {
@@ -4510,7 +4510,7 @@ enum ObjectToEncode {
 }
 
 fn read_authoring_draft(source_root: &Path) -> Result<AuthoringDraft, PortableApplicationError> {
-    let capsule_toml = read(source_root.join(CAPSULE_FILE_NAME))?;
+    let capsule_toml = read_manifest(source_root)?;
     let capsule_toml = std::str::from_utf8(&capsule_toml)
         .map_err(|error| profile(format!("capsule.toml is not UTF-8: {error}")))?;
     parse_capsule_toml(capsule_toml)
@@ -4695,7 +4695,9 @@ fn collect_portable_files(
                 .to_str()
                 .ok_or_else(|| profile("source path is not UTF-8"))?
                 .replace(std::path::MAIN_SEPARATOR, "/");
-            if relative == CAPSULE_FILE_NAME {
+            if relative == CAPSULE_FILE_NAME
+                || relative == ato_formation::capsule_toml::CKD_FILE_NAME
+            {
                 continue;
             }
             validate_relative_path(&relative).map_err(|error| profile(error.to_string()))?;
@@ -4756,6 +4758,16 @@ fn collect_materialized_files(root: &Path) -> Result<BTreeSet<String>, PortableA
     let mut output = BTreeSet::new();
     visit(root, root, &mut output)?;
     Ok(output)
+}
+
+fn read_manifest(root: &Path) -> Result<Vec<u8>, PortableApplicationError> {
+    let path = ato_formation::capsule_toml::manifest_path(root).map_err(|source| {
+        PortableApplicationError::Io {
+            path: root.to_owned(),
+            source,
+        }
+    })?;
+    read(path)
 }
 
 fn read(path: PathBuf) -> Result<Vec<u8>, PortableApplicationError> {

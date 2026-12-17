@@ -28,7 +28,7 @@ use anyhow::{Context, Result};
 use ato_formation::authoring::{
     HTTP_CONTRACT_VERIFIER, SCENARIO_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, TlsStart,
 };
-use ato_formation::capsule_toml::{CAPSULE_FILE_NAME, declared_schema};
+use ato_formation::capsule_toml::{declared_schema, manifest_path};
 use ato_formation::capsule_toml_v2::{
     CAPSULE_SCHEMA_V2, PortableAuthoringDraftV2, parse_capsule_toml_v2,
 };
@@ -117,7 +117,13 @@ pub(crate) fn run(mut request: V2Request<'_>) -> Result<JobOutcome> {
     // 1. The control plane's copy is the document it accepted and recorded.
     //    `capsule.toml` is excluded from the bundle's workspace digest, so
     //    writing it here cannot change the source closure or the tree.
-    let manifest_path = request.source_root.join(CAPSULE_FILE_NAME);
+    let manifest_path = manifest_path(request.source_root).map_err(|error| {
+        formation_failure(
+            CAPSULE_V2_MANIFEST_NOT_MATERIALIZED,
+            FailureStage::Authoring,
+            error.to_string(),
+        )
+    })?;
     fs::write(&manifest_path, request.manifest).map_err(|error| {
         formation_failure(
             CAPSULE_V2_MANIFEST_NOT_MATERIALIZED,

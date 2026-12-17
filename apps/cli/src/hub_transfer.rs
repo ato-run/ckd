@@ -178,7 +178,7 @@ pub(crate) fn transfer_client() -> Result<Client> {
         .timeout(TRANSFER_TIMEOUT)
         .user_agent(concat!("ato/", env!("CARGO_PKG_VERSION")))
         .build()
-        .context("failed to build the Ato transfer HTTP client")
+        .context("failed to build the Capsule transfer HTTP client")
 }
 
 /// A presigned URL must stay HTTPS, or plain HTTP on a literal loopback host so

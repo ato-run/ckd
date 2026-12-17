@@ -484,7 +484,7 @@ fn prepare(store: &Store, workspace: &Path, mut request: Prepare) -> Result<Valu
             FileVerifiedArchive::verify(file, &bundle_sha256(&archive), archive_size, limits)?;
         let source_ref = frozen.closure_ref("")?.to_string();
         let path = frozen.materialize(&temporary.path().join("source"), "", limits)?;
-        let manifest = path.join("capsule.toml");
+        let manifest = ato_formation::capsule_toml::manifest_path(&path)?;
         let bytes = if manifest.is_file() {
             ensure!(
                 request.process_routes.is_empty(),

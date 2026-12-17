@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Connected Runtime Worker for portable Capsule realizations"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 [package.metadata.dist]
 dist = false
