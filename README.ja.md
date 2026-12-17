@@ -1,4 +1,6 @@
-# Ato
+# CKD
+
+CKD は Computation、Contract、Derivation の略です。公開版の CLI では `ato` コマンドを使います。
 
 **世界には、まだ触ったことのないソフトウェアがたくさんある。動かしてみよう。**
 
@@ -6,13 +8,13 @@
 
 それを試して、自分のコンピュータで動くようにして、次の人へ渡す。毎回ゼロからやり直さずに、そうできたらどうでしょう。
 
-**Atoは、ソフトウェアを実行環境をまたいで動かし、保存し、続けるためのオープンソースの仕組みです。** アプリケーションに「何が必要か」のポータブルな記述と、それを満たす方法と、実際に何が動いたかの記録を与えます。独立したアプリをWorkspaceに並べ、明示的に許可したデータだけをやり取りさせ、作業の続きから再開できます。
+**CKDは、ソフトウェアを実行環境をまたいで動かし、保存し、続けるためのオープンソースの仕組みです。** アプリケーションに「何が必要か」のポータブルな記述と、それを満たす方法と、実際に何が動いたかの記録を与えます。独立したアプリをWorkspaceに並べ、明示的に許可したデータだけをやり取りさせ、作業の続きから再開できます。
 
 私たちが作りたいのは、ランタイム以上のものです。**人がお互いのためにソフトウェアを動くようにする場所**です。
 
-[**76秒のデモを見る**](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4) · [今のリリースを動かす](#今すぐatoを試す) · [次に作るもの](#次の実験capsule-hub) · [English](README.md) · [ato.run](https://ato.run/)
+[**76秒のデモを見る**](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4) · [今のリリースを動かす](#今すぐckdを試す) · [次に作るもの](#次の実験capsule-hub) · [English](README.md) · [OpenExplore](https://ato.run/)
 
-[![タスクボード、カレンダー、ホワイトボードを並べたAtoのWorkspace](docs/assets/oss-quick-start/demo-poster.png)](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4)
+[![タスクボード、カレンダー、ホワイトボードを並べたCKDのWorkspace](docs/assets/oss-quick-start/demo-poster.png)](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4)
 
 ## ひとつの仕組みに、思いがけない使い方がたくさん
 
@@ -25,9 +27,9 @@
 - **動かし方を共有する。** 次の人が同じパズルを解き直さなくていいように。
 - **その上に積み上げる。** ソフトウェアを作った人と、動くようにした人の両方をクレジットする。
 
-目的は、すべてのアプリをAtoのアプリに作り変えることではありません。**既存のソフトウェアをそのままに、動かす・組み合わせる・共有するのを簡単にすることです。**
+目的は、すべてのアプリをCKDのアプリに作り変えることではありません。**既存のソフトウェアをそのままに、動かす・組み合わせる・共有するのを簡単にすることです。**
 
-## 今すぐAtoを試す
+## 今すぐCKDを試す
 
 **v0.9.1で使えること:** 3つの独立したアプリでできた既製のWorkspaceを起動し、実際のデータを編集し、Checkpointして停止し、同じWorkspaceを再開します。Rustツールチェーンも`npm`もアカウントも不要です。
 
@@ -42,10 +44,10 @@ brew install ato-run/ato/ato
 **Linux / macOS（Homebrewなし）**
 
 ```sh
-curl -fsSL https://github.com/ato-run/ato/releases/download/v0.9.4/ato-cli-installer.sh | sh
+curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-installer.sh | sh
 ```
 
-**Windows x86_64:** [v0.9.1のMSI](https://github.com/ato-run/ato/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi)をインストールします。
+**Windows x86_64:** [v0.9.4のMSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi)をインストールします。
 
 ```sh
 ato --version # 0.9.4
@@ -69,7 +71,7 @@ cd ato-oss-quick-start-v0.9.1
 ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
-AtoがローカルCoordinatorを起動し、ブラウザでWorkspaceを開きます。**タスクボード＋カレンダー＋ホワイトボード**が横に並びます。
+CKDがローカルCoordinatorを起動し、ブラウザでWorkspaceを開きます。**タスクボード＋カレンダー＋ホワイトボード**が横に並びます。
 
 何か描いてみてください。期限付きのタスクを追加すると、カレンダーに表示されます。アプリは独立したままです。カレンダーが見るのは宣言された期限のprojectionだけで、タスクボードのdocument全体は見ません。
 
@@ -82,7 +84,7 @@ ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
   --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
-データと分割レイアウトが戻ります。復元できないペインがある場合、空のペインを黙って出すのではなく、Atoは再開自体を失敗させます。
+データと分割レイアウトが戻ります。復元できないペインがある場合、空のペインを黙って出すのではなく、CKDは再開自体を失敗させます。
 
 **別のコンピュータで続けるには？** `workspace.toml`、Capsule一式、checkpoint（**`.state/`を含む**）をコピーし、同じ再開コマンドを実行します。Capsuleのバイト列は、テストしたmacOS・Linux・Windowsのビルド間で同一です。2台で同じデータを同時に使うには、`--coordinator`と`--token`で同じCoordinatorにつなぎます。そのleaseが2人目の同時writerを防ぎ、引き継ぎ時にepochを進めます。checkpointをオフラインでコピーしても、live writerの権限は移りません。
 
@@ -105,7 +107,7 @@ ato run capsules/game-sample
 
 正しいアーカイブを探し回る必要も、10ステップのセットアップ手順もありません。ただ、**これ何をするんだろう。動かしてみよう。**
 
-もし自分のマシンで動かなかったら？ どのコンピュータも同じふりをする代わりに、Atoは互換性のある**Derivation**を探したり、同じ**Contract**を満たす新しいDerivationを作る手助けをしたりできるかもしれません。誰かがやり方を見つけたら、その経路は次の人のために公開できるものになります。
+もし自分のマシンで動かなかったら？ どのコンピュータも同じふりをする代わりに、CKDは互換性のある**Derivation**を探したり、同じ**Contract**を満たす新しいDerivationを作る手助けをしたりできるかもしれません。誰かがやり方を見つけたら、その経路は次の人のために公開できるものになります。
 
 それが**Capsule Hub**の考え方です。動かせるソフトウェア、共有された環境、そしてそれを動かすための様々な方法が集まるコミュニティのレジストリです。
 
@@ -118,7 +120,7 @@ ato run capsules/game-sample
 
 **変なプロジェクトを持ってきてください。役に立つものも。ここで動くとは誰も思わなかったものも。**
 
-## Atoはソフトウェアをどう捉えるか
+## CKDはソフトウェアをどう捉えるか
 
 1コマンドで動かすという遊び心のある目標の下には、厳密なモデルがあります。
 
