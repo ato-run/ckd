@@ -1,4 +1,4 @@
-# Ato
+# CKD
 
 **There's a whole world of software out there. Let's run it.**
 
@@ -6,13 +6,13 @@ A game someone rescued from an old machine. A tiny tool built over a weekend. An
 
 What if you could try it, make it work on your computer, and pass it on—without starting from scratch every time?
 
-**Ato is an open-source way to run, save, and continue software across computing environments.** It gives applications a portable description of what they need, ways to realize those requirements, and a record of what actually ran. You can compose independent apps into a workspace, let them exchange only explicitly permitted data, and pick up where you left off.
+**CKD is an open-source way to run, save, and continue software across computing environments.** It gives applications a portable description of what they need, ways to realize those requirements, and a record of what actually ran. You can compose independent apps into a workspace, let them exchange only explicitly permitted data, and pick up where you left off.
 
 We want to make something bigger than a runtime: **a place where people make software runnable for one another.**
 
-[**Try the 76-second demo**](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4) · [Run the current release](#try-ato-today) · [What's next](#the-next-experiment-capsule-hub) · [日本語](README.ja.md) · [ato.run](https://ato.run/)
+[**Try the 76-second demo**](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4) · [Run the current release](#try-ckd-today) · [What's next](#the-next-experiment-capsule-hub) · [日本語](README.ja.md) · [OpenExplore](https://ato.run/)
 
-[![Ato workspace with a task board, calendar, and whiteboard](docs/assets/oss-quick-start/demo-poster.png)](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4)
+[![CKD workspace with a task board, calendar, and whiteboard](docs/assets/oss-quick-start/demo-poster.png)](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4)
 
 ## One idea, a thousand unexpected uses
 
@@ -25,9 +25,9 @@ We think the interesting part starts **after** somebody gets it working.
 - **Share the way you made it work.** Someone else shouldn't have to solve the same puzzle again.
 - **Keep building on it.** Credit the people who created the software and the people who made it runnable.
 
-The goal isn't to turn every app into an Ato app. **It's to let existing software remain itself—and make it easier to run, combine, and share.**
+The goal isn't to turn every app into a CKD app. **It's to let existing software remain itself—and make it easier to run, combine, and share.**
 
-## Try Ato today
+## Try CKD today
 
 **Available in v0.9.1:** launch a ready-made workspace of three independent apps, edit real data, checkpoint it, stop, and resume the same workspace. No Rust toolchain, no `npm`, no account.
 
@@ -42,10 +42,10 @@ brew install ato-run/ato/ato
 **Linux / macOS (without Homebrew)**
 
 ```sh
-curl -fsSL https://github.com/ato-run/ato/releases/download/v0.9.4/ato-cli-installer.sh | sh
+curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-installer.sh | sh
 ```
 
-**Windows x86_64:** install the [v0.9.4 MSI](https://github.com/ato-run/ato/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi).
+**Windows x86_64:** install the [v0.9.4 MSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi).
 
 ```sh
 ato --version # 0.9.4
@@ -69,7 +69,7 @@ cd ato-oss-quick-start-v0.9.1
 ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
-Ato starts a local Coordinator and opens a workspace in your browser: **task board + calendar + whiteboard**, side by side.
+CKD starts a local Coordinator and opens a workspace in your browser: **task board + calendar + whiteboard**, side by side.
 
 Draw something. Add a task with a due date. Watch the calendar pick it up. The apps stay independent: the calendar sees only the declared due-date projection, not the task board's whole document.
 
@@ -82,7 +82,7 @@ ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
   --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
-Your data and split layout come back. If a pane cannot be restored, Ato fails the resume instead of silently giving you an empty one.
+Your data and split layout come back. If a pane cannot be restored, CKD fails the resume instead of silently giving you an empty one.
 
 **Another computer?** Copy `workspace.toml`, the Capsules, and the checkpoint **including `.state/`**, then run that same resume command. The Capsule bytes are identical across the tested macOS, Linux, and Windows builds. To use both computers live against shared data, connect to the same Coordinator with `--coordinator` and `--token`; its lease prevents a second simultaneous writer and advances the epoch on hand-over. An offline checkpoint copy doesn't transfer live writer authority.
 
@@ -105,7 +105,7 @@ ato run capsules/game-sample
 
 No hunting for the right archive. No ten-step setup guide. Just: **I wonder what this does. Let's find out.**
 
-And if it doesn't work on your machine? Instead of pretending every computer is the same, Ato could look for a compatible **Derivation**—or help form a new one that satisfies the same **Contract**. When somebody figures it out, that route becomes something they can publish for the next person.
+And if it doesn't work on your machine? Instead of pretending every computer is the same, CKD could look for a compatible **Derivation**—or help form a new one that satisfies the same **Contract**. When somebody figures it out, that route becomes something they can publish for the next person.
 
 That's the idea behind **Capsule Hub**: a community registry of runnable software, shared environments, and the many ways people make them work.
 
@@ -118,7 +118,7 @@ We don't want a directory of software that *might* run. We want a community that
 
 **Bring the weird projects. Bring the useful ones. Bring the ones nobody thought would run here.**
 
-## How Ato thinks about software
+## How CKD thinks about software
 
 Underneath the playful one-command ambition is a precise model:
 
