@@ -1175,7 +1175,7 @@ pub fn cli_exit_code(error: &anyhow::Error) -> i32 {
 fn command_with_help(full: bool, program: ProgramName) -> clap::Command {
     let program_name = program.as_str();
     let long_about = format!(
-        "CKD - Run, create, and share Capsule applications.\n\nOpen an app:      {program_name} run ./application.capsule\nManage app data:  {program_name} app storage\nBuild from HTML:  {program_name} form ./site --out ./formed\nShare a bundle:   {program_name} share push ./application.capsule --hub-url <URL>\n\nThe ckd executable remains available as a compatibility alias."
+        "CKD - Run, create, and share Capsule applications.\n\nOpen an app:      {program_name} run ./application.capsule\nManage app data:  {program_name} app storage\nBuild from HTML:  {program_name} form ./site --out ./formed\nShare a bundle:   {program_name} share push ./application.capsule --hub-url <URL>"
     );
     let command = Cli::command()
         .name(program_name)
