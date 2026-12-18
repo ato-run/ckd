@@ -4,7 +4,7 @@ Status: Draft
 
 ## Decision boundary
 
-`ato.materialize.vm.snapshot@1` is a restore-capable physical
+`ckd.materialize.vm.snapshot@1` is a restore-capable physical
 Materializer for an already-existing `ComputationRef`. Firecracker is one
 backend implementation; it is not the public semantic identity.
 
@@ -18,8 +18,8 @@ target ComputationRef
 != backend or capture provenance
 ```
 
-`ato.snapshot@1` remains a legacy compatibility reader. New workspace
-snapshots use `ato.materialize.workspace.snapshot@1`.
+`ckd.snapshot@1` remains a legacy compatibility reader. New workspace
+snapshots use `ckd.materialize.workspace.snapshot@1`.
 
 ## Descriptor
 

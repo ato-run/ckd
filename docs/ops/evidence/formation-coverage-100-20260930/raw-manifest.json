@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-100-evidence/1",
+  "schema": "ckd.formation-coverage-100-evidence/1",
   "archive": "raw-evidence.tar.gz",
   "archive_sha256": "890ec59520ccb37ce789b8e5d5c0fa5c9e28c406b52a4a1daa5d6521608a330a",
   "files": [

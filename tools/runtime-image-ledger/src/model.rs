@@ -1,4 +1,4 @@
-//! The `ato.runtime-image-inventory/1` data model.
+//! The `ckd.runtime-image-inventory/1` data model.
 //!
 //! Every record here is a *declaration*: what a human or an operator says it
 //! checked. Nothing in this crate observes an image, produces an SBOM, scans a
@@ -10,9 +10,9 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// The only inventory schema this tool understands.
-pub const INVENTORY_SCHEMA: &str = "ato.runtime-image-inventory/1";
+pub const INVENTORY_SCHEMA: &str = "ckd.runtime-image-inventory/1";
 
-/// A versioned inventory file, reviewed in the ato repository.
+/// A versioned inventory file, reviewed in the ckd repository.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Inventory {
@@ -209,7 +209,7 @@ mod tests {
 
     fn inventory_with_image(image: &str) -> String {
         format!(
-            r#"{{"schema": "ato.runtime-image-inventory/1", "images": [{image}], "patch_candidates": []}}"#
+            r#"{{"schema": "ckd.runtime-image-inventory/1", "images": [{image}], "patch_candidates": []}}"#
         )
     }
 
@@ -248,7 +248,7 @@ mod tests {
     #[test]
     fn accepts_patch_candidates_and_new_contract_flag() {
         let json = r#"{
-            "schema": "ato.runtime-image-inventory/1",
+            "schema": "ckd.runtime-image-inventory/1",
             "images": [],
             "patch_candidates": [{
                 "from_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
@@ -268,7 +268,7 @@ mod tests {
     #[test]
     fn new_contract_defaults_to_false() {
         let json = r#"{
-            "schema": "ato.runtime-image-inventory/1",
+            "schema": "ckd.runtime-image-inventory/1",
             "images": [],
             "patch_candidates": [{
                 "from_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
@@ -284,7 +284,7 @@ mod tests {
 
     #[test]
     fn rejects_unknown_fields() {
-        let unknown_top_level = r#"{"schema": "ato.runtime-image-inventory/1", "images": [], "patch_candidates": [], "surprise": 1}"#;
+        let unknown_top_level = r#"{"schema": "ckd.runtime-image-inventory/1", "images": [], "patch_candidates": [], "surprise": 1}"#;
         assert!(serde_json::from_str::<Inventory>(unknown_top_level).is_err());
 
         let image_with_extra_field = FULL_IMAGE.replace(
@@ -325,7 +325,7 @@ mod tests {
     #[test]
     fn rejects_unknown_top_level_schema_shapes() {
         let missing_patch_candidates =
-            r#"{"schema": "ato.runtime-image-inventory/1", "images": []}"#;
+            r#"{"schema": "ckd.runtime-image-inventory/1", "images": []}"#;
         assert!(serde_json::from_str::<Inventory>(missing_patch_candidates).is_err());
     }
 }

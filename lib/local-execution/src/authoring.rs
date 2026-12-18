@@ -28,10 +28,10 @@ use ato_objects::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const AUTHORING_SEMANTICS_ID: &str = "ato.authoring@1";
-const BROWSER_PROTOCOL_ID: &str = "ato.browser@1";
-const BROWSER_NODE_ID: &str = "ato.browser";
-const SOURCE_NODE_ID: &str = "ato.source";
+pub const AUTHORING_SEMANTICS_ID: &str = "ckd.authoring@1";
+const BROWSER_PROTOCOL_ID: &str = "ckd.browser@1";
+const BROWSER_NODE_ID: &str = "ckd.browser";
+const SOURCE_NODE_ID: &str = "ckd.source";
 const AUTHORING_STATE_VERSION: u32 = 1;
 const MAX_AUTHORING_STATE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_WORKSPACE_SNAPSHOT_BYTES: u64 = 64 * 1024 * 1024;
@@ -159,7 +159,7 @@ fn default_cwd() -> PathBuf {
 }
 
 fn default_binding_protocol() -> String {
-    "ato.binding@1".to_owned()
+    "ckd.binding@1".to_owned()
 }
 
 pub use ato_formation::capsule_toml::manifest_path;
@@ -273,26 +273,26 @@ fn seal_authored_root(
         return seal_authored_source(objects, config, snapshot);
     }
     let [browser_adapter] = browser_adapters.as_slice() else {
-        bail!("one authored Capsule may declare exactly one ato.browser@1 Adapter");
+        bail!("one authored Capsule may declare exactly one ckd.browser@1 Adapter");
     };
     let browser_port_id = browser_adapter
         .port
         .as_deref()
-        .context("ato.browser@1 adapter requires port")?;
+        .context("ckd.browser@1 adapter requires port")?;
     let browser_port = config
         .port
         .iter()
         .find(|port| port.id == browser_port_id)
-        .with_context(|| format!("ato.browser@1 adapter names unknown port `{browser_port_id}`"))?;
+        .with_context(|| format!("ckd.browser@1 adapter names unknown port `{browser_port_id}`"))?;
     if browser_port.protocol != BROWSER_PROTOCOL_ID || browser_port.role != "server" {
-        bail!("authored ato.browser@1 application port must use the server role");
+        bail!("authored ckd.browser@1 application port must use the server role");
     }
     if config
         .connection
         .iter()
         .any(|connection| connection.from == browser_port_id || connection.to == browser_port_id)
     {
-        bail!("authored ato.browser@1 application port cannot also be explicitly connected");
+        bail!("authored ckd.browser@1 application port cannot also be explicitly connected");
     }
 
     // The application declaration is authoring sugar for a generic Browser
@@ -479,7 +479,7 @@ pub fn adapter_instances(
                 let target = adapter
                     .target
                     .as_deref()
-                    .context("ato.process@1 adapter requires target")?;
+                    .context("ckd.process@1 adapter requires target")?;
                 if pty_targets.contains(target) {
                     continue;
                 }
@@ -501,24 +501,24 @@ pub fn adapter_instances(
                 listen: adapter
                     .listen
                     .as_deref()
-                    .context("ato.http@1 adapter requires listen")?
+                    .context("ckd.http@1 adapter requires listen")?
                     .parse()?,
                 upstream: adapter
                     .upstream
                     .as_deref()
-                    .context("ato.http@1 adapter requires upstream")?
+                    .context("ckd.http@1 adapter requires upstream")?
                     .parse()?,
                 port_id: adapter
                     .port
                     .clone()
-                    .context("ato.http@1 adapter requires port")?,
+                    .context("ckd.http@1 adapter requires port")?,
                 ready_path: adapter.ready_path.clone(),
             })?,
             PTY_ADAPTER_ID => {
                 let target = adapter
                     .target
                     .as_deref()
-                    .context("ato.pty@1 adapter requires target")?;
+                    .context("ckd.pty@1 adapter requires target")?;
                 let process = config
                     .process
                     .iter()
@@ -844,8 +844,8 @@ pub fn evolve_workspace(
             let payload = repository.objects().put(&encode_mutation(&mutation)?)?;
             let record = repository.append_record(RecordEnvelope {
                 id: RecordId::new(branch, 0),
-                adapter_id: "ato.workspace@1".to_owned(),
-                protocol_id: ProtocolId::parse("ato.workspace@1")?,
+                adapter_id: "ckd.workspace@1".to_owned(),
+                protocol_id: ProtocolId::parse("ckd.workspace@1")?,
                 port_id: PortId::parse("workspace.main")?,
                 direction: Direction::Inbound,
                 payload_ref: payload,
@@ -896,8 +896,8 @@ pub fn evolve_workspace(
         let payload = repository.objects().put(&encode_mutation(&mutation)?)?;
         let record = repository.append_record(RecordEnvelope {
             id: RecordId::new(branch, 0),
-            adapter_id: "ato.workspace@1".to_owned(),
-            protocol_id: ProtocolId::parse("ato.workspace@1")?,
+            adapter_id: "ckd.workspace@1".to_owned(),
+            protocol_id: ProtocolId::parse("ckd.workspace@1")?,
             port_id: PortId::parse("workspace.main")?,
             direction: Direction::Inbound,
             payload_ref: payload,
@@ -1124,11 +1124,11 @@ command = ["app"]
 [[port]]
 id = "app.browser"
 node = "app"
-protocol = "ato.browser@1"
+protocol = "ckd.browser@1"
 role = "server"
 
 [[adapter]]
-use = "ato.browser@1"
+use = "ckd.browser@1"
 port = "app.browser"
 
 [adapter.config]
@@ -1140,7 +1140,7 @@ expected_origin = "http://127.0.0.1:3000"
         let instances = adapter_instances(&config, &BTreeMap::new(), false, false)
             .expect("generic Adapter should lower");
         assert_eq!(instances.len(), 1);
-        assert_eq!(instances[0].adapter_id, "ato.browser@1");
+        assert_eq!(instances[0].adapter_id, "ckd.browser@1");
         assert_eq!(instances[0].config["port_id"], "app.browser");
         assert_eq!(
             instances[0].config["expected_origin"],
@@ -1162,11 +1162,11 @@ command = ["app"]
 [[port]]
 id = "app.browser"
 node = "app"
-protocol = "ato.browser@1"
+protocol = "ckd.browser@1"
 role = "server"
 
 [[adapter]]
-use = "ato.browser@1"
+use = "ckd.browser@1"
 port = "app.browser"
 
 [adapter.config]
@@ -1175,7 +1175,7 @@ expected_origin = "http://127.0.0.1:3000"
 [[port]]
 id = "app.http"
 node = "app"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 "#,
         )
@@ -1262,11 +1262,11 @@ mod tests {
                     "ready_path": null,
                     "target": "app",
                     "upstream": null,
-                    "use": "ato.process@1"
+                    "use": "ckd.process@1"
                 }],
                 "binding": [],
                 "connection": [],
-                "encap": { "materializers": ["ato.replay@1"] },
+                "encap": { "materializers": ["ckd.replay@1"] },
                 "port": [],
                 "process": [{ "command": ["true"], "cwd": ".", "id": "app" }],
                 "schema": 1,
@@ -1281,7 +1281,7 @@ mod tests {
     fn legacy_null_adapter_config_is_a_projection_only_compatibility_field() {
         let state = decode_legacy_authoring_state(legacy_state(serde_json::Value::Null)).unwrap();
         assert_eq!(state.config.adapter.len(), 1);
-        assert_eq!(state.config.adapter[0].use_adapter, "ato.process@1");
+        assert_eq!(state.config.adapter[0].use_adapter, "ckd.process@1");
     }
 
     #[test]
@@ -1312,8 +1312,8 @@ mod tests {
         .unwrap();
         let payload = objects.put(b"ArrowLeft").unwrap();
         let observation = AdapterObservation {
-            adapter_id: "ato.browser@1".to_owned(),
-            protocol_id: ProtocolId::parse("ato.browser.keyboard@1").unwrap(),
+            adapter_id: "ckd.browser@1".to_owned(),
+            protocol_id: ProtocolId::parse("ckd.browser.keyboard@1").unwrap(),
             port_id: PortId::parse("keyboard").unwrap(),
             direction: Direction::Inbound,
             payload: b"ArrowLeft".to_vec(),

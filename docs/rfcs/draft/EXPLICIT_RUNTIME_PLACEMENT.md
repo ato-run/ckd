@@ -6,7 +6,7 @@ Date: 2026-10-24
 ## Decision
 
 `--require-explicit-runtime-placement` (environment
-`ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT`) is a default-off operator
+`CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT`) is a default-off operator
 restriction on a connected Runner. When enabled, the Runner advertises
 `runtime_feature=explicit_runner_assignment_v1` and only advertises the
 intersection of its actually supported lease kinds with `runtime_launch`.

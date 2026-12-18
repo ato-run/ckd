@@ -34,9 +34,9 @@ OUT = None
 BASELINE_G1 = None
 RUNS = []
 CANARY = "CONTEXT_PRIVATE_CANARY_5BB"
-CAPTURE_ENV = "ATO_ACCEPTANCE_GENERATION_INPUT"
-CONTEXT_SCHEMA = "ato.formation-generation-context/1"
-PROMPT_VERSION = "ato.formation-generation-prompt/2"
+CAPTURE_ENV = "CKD_ACCEPTANCE_GENERATION_INPUT"
+CONTEXT_SCHEMA = "ckd.formation-generation-context/1"
+PROMPT_VERSION = "ckd.formation-generation-prompt/2"
 
 
 def encoded(value):
@@ -179,26 +179,26 @@ def start(case, *, mode="fixed:entry_app", enabled=True, known=1,
     h.wait_for(lambda: h.sql("SELECT environment_id FROM runtime_environments WHERE runtime_id=?", rid),
                "Runtime registered", timeout=120)
     env = {k: value for k, value in h.ENV.items()
-           if not k.startswith("ATO_ACCEPTANCE_") and k not in
-           ("ATO_GENERATION_JEV_API_KEY", "ATO_DECISION_JEV_API_KEY")}
-    env.update(ATO_ACCEPTANCE_SETTLE_SECS="180", ATO_ACCEPTANCE_EXACT_RUNTIME=rid)
+           if not k.startswith("CKD_ACCEPTANCE_") and k not in
+           ("CKD_GENERATION_JEV_API_KEY", "CKD_DECISION_JEV_API_KEY")}
+    env.update(CKD_ACCEPTANCE_SETTLE_SECS="180", CKD_ACCEPTANCE_EXACT_RUNTIME=rid)
     if enabled:
-        env["ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS"] = json.dumps(run.entries)
+        env["CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS"] = json.dumps(run.entries)
         if context:
-            env["ATO_ACCEPTANCE_GENERATION_CONTEXT"] = "v2"
+            env["CKD_ACCEPTANCE_GENERATION_CONTEXT"] = "v2"
     if mode is not None:
-        env["ATO_ACCEPTANCE_GENERATION_PROVIDER"] = mode
-        env["ATO_ACCEPTANCE_GENERATION_LOG"] = str(root / "generation-calls.jsonl")
+        env["CKD_ACCEPTANCE_GENERATION_PROVIDER"] = mode
+        env["CKD_ACCEPTANCE_GENERATION_LOG"] = str(root / "generation-calls.jsonl")
         env[CAPTURE_ENV] = str(root / "provider-request.json")
     if mode == "jev_v2":
         if case != "G9" or not v1.KEY:
             raise RuntimeError("live provider permitted only for explicit G9 with dedicated key")
-        env["ATO_GENERATION_JEV_API_KEY"] = v1.KEY
+        env["CKD_GENERATION_JEV_API_KEY"] = v1.KEY
     if inspection:
         # One known D: choices are Attempt, candidate_refusals Inspect, Stop.
-        env["ATO_ACCEPTANCE_DECISION_POLICY"] = "2,30000"
-        env["ATO_ACCEPTANCE_DECISION_PROVIDER"] = "seq:0=1,1=0"
-        env["ATO_ACCEPTANCE_DECISION_LOG"] = str(root / "decision-calls.jsonl")
+        env["CKD_ACCEPTANCE_DECISION_POLICY"] = "2,30000"
+        env["CKD_ACCEPTANCE_DECISION_PROVIDER"] = "seq:0=1,1=0"
+        env["CKD_ACCEPTANCE_DECISION_LOG"] = str(root / "decision-calls.jsonl")
     if mode == "jev_v2":
         if not h.REQ.is_file() or not os.access(h.REQ, os.X_OK):
             raise RuntimeError("requester executable missing; live allowance not consumed")
@@ -470,7 +470,7 @@ def G8():
     check(run, post_once("/claim", {"revision": winners[0]["revision"]})[0] == 409,
           "restart cannot authorize a second provider invocation")
     body = {"revision": winners[0]["revision"], "draft": {
-        "schema": "ato.formation-derivation-draft/1", "operation": "python_script", "entrypoint_id": "entry_app"},
+        "schema": "ckd.formation-derivation-draft/1", "operation": "python_script", "entrypoint_id": "entry_app"},
         "provenance": {"provider": "acceptance", "model": "manual-fixed", "prompt_version": "acceptance/1",
                        "usage": {"input_tokens": 0, "output_tokens": 0}}}
     rejected = {}
@@ -562,7 +562,7 @@ def main():
     results = {}
     try:
         if "G9" in cases and not v1.KEY:
-            raise RuntimeError("G9 requires ATO_GENERATION_JEV_API_KEY")
+            raise RuntimeError("G9 requires CKD_GENERATION_JEV_API_KEY")
         h.start_coordinator("generation-context")
         for case in cases:
             first = len(RUNS)

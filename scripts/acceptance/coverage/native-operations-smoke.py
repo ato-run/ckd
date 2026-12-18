@@ -66,7 +66,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         info = tarfile.TarInfo('ato_fixture_app-1.0.0/pyproject.toml'); info.size = len(pyproject)
         archive.addfile(info, io.BytesIO(pyproject))
     requirements = source / 'requirements.txt'; requirements.write_text(sdist.as_uri() + '\n' + backend.as_uri() + '\n')
-    plan = dict(schema='ato.python-build-plan/1', python_version=sys.version.split()[0], root=str(source / 'operation'), requirements=str(requirements),
+    plan = dict(schema='ckd.python-build-plan/1', python_version=sys.version.split()[0], root=str(source / 'operation'), requirements=str(requirements),
                 requirements_sha256=sha(requirements), build_dependencies=[dict(name='ato-fixture-backend', version='1.0.0')],
                 toolchains=[], build_network='denied', lock_operation=(HELPERS / 'python-lock-operation.py').read_text())
     environment = dict(os.environ, PIP_NO_INDEX='1', PIP_FIND_LINKS=str(source), TMPDIR=str(root / 'tmp'))
@@ -153,7 +153,7 @@ def node_case(root):
     packed=source/'node_modules/fixture-packed';packed.mkdir()
     (packed/'package.json').write_text(json.dumps(dict(name='fixture-packed',version='1.0.0',
         scripts={'prepare':"node -e \"require('fs').writeFileSync('publish-only','unexpected')\""})))
-    plan = dict(schema='ato.npm-native-plan/1', manifest=str(manifest),lockfile=str(lock),
+    plan = dict(schema='ckd.npm-native-plan/1', manifest=str(manifest),lockfile=str(lock),
                 manifest_sha256=sha(manifest),lockfile_sha256=sha(lock),npm=npm,
                 npm_version=subprocess.check_output([npm,'--version'],text=True).strip(),
                 node_root=str(Path(node).parent.parent),node_version=subprocess.check_output([node,'-p','process.versions.node'],text=True).strip(),receipt_directory=str(source / 'receipt'),
@@ -220,7 +220,7 @@ def main():
     args = parser.parse_args()
     root = (args.work_root or REPO / '.tmp' / ('native-operation-smoke-' + uuid.uuid4().hex)).resolve()
     root.mkdir(parents=True,exist_ok=False); (root / 'tmp').mkdir()
-    result = dict(schema='ato.native-operation-smoke/1', python=python_case(root),
+    result = dict(schema='ckd.native-operation-smoke/1', python=python_case(root),
                   wheel_metadata=wheel_metadata_refusals(root), node=node_case(root),
                   runtime_scripts=runtime_scripts_case(root),
                   actual_Coordinator_Runtime=False, provider_calls=0)

@@ -11,7 +11,7 @@ usage() {
     "  --work-root NEW_ABSOLUTE_PATH [--run-user USER]"
 }
 
-ATO_BIN=""
+CKD_BIN=""
 BUNDLE=""
 DERIVATION=""
 WORK_ROOT=""
@@ -20,7 +20,7 @@ RUN_USER="${SUDO_USER:-}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --ato)
-      ATO_BIN="${2:-}"
+      CKD_BIN="${2:-}"
       shift 2
       ;;
     --bundle)
@@ -50,12 +50,12 @@ if [[ ${EUID} -ne 0 ]]; then
   printf 'portable air-gap acceptance requires root for a private network namespace\n' >&2
   exit 77
 fi
-if [[ -z "$ATO_BIN" || -z "$BUNDLE" || -z "$DERIVATION" || -z "$WORK_ROOT" || -z "$RUN_USER" ]]; then
+if [[ -z "$CKD_BIN" || -z "$BUNDLE" || -z "$DERIVATION" || -z "$WORK_ROOT" || -z "$RUN_USER" ]]; then
   usage >&2
   exit 64
 fi
-if [[ ! -x "$ATO_BIN" || ! -r "$BUNDLE" ]]; then
-  printf 'ato must be executable and bundle must be readable\n' >&2
+if [[ ! -x "$CKD_BIN" || ! -r "$BUNDLE" ]]; then
+  printf 'ckd must be executable and bundle must be readable\n' >&2
   exit 66
 fi
 if [[ "$WORK_ROOT" != /* || "$WORK_ROOT" == "/" || "$WORK_ROOT" == "/home" ]]; then
@@ -68,7 +68,7 @@ if [[ ! "$DERIVATION" =~ ^sha256:[0-9a-f]{64}$ ]]; then
 fi
 id "$RUN_USER" >/dev/null
 
-if [[ "${ATO_AIRGAP_INSIDE:-0}" != "1" ]]; then
+if [[ "${CKD_AIRGAP_INSIDE:-0}" != "1" ]]; then
   if [[ -e "$WORK_ROOT" ]]; then
     printf 'refusing to reuse work root: %s\n' "$WORK_ROOT" >&2
     exit 73
@@ -77,8 +77,8 @@ if [[ "${ATO_AIRGAP_INSIDE:-0}" != "1" ]]; then
   # network namespace is part of this acceptance boundary; isolating mounts
   # here would hide Docker's overlay rootfs from the host container runtime.
   exec unshare --net \
-    env ATO_AIRGAP_INSIDE=1 "$0" \
-      --ato "$ATO_BIN" \
+    env CKD_AIRGAP_INSIDE=1 "$0" \
+      --ato "$CKD_BIN" \
       --bundle "$BUNDLE" \
       --derivation "$DERIVATION" \
       --work-root "$WORK_ROOT" \
@@ -174,7 +174,7 @@ runuser -u "$RUN_USER" -- env \
   -u http_proxy -u https_proxy -u all_proxy \
   HOME="$RUN_HOME" \
   DOCKER_HOST="unix://$SOCKET" \
-  "$ATO_BIN" run "$BUNDLE" \
+  "$CKD_BIN" run "$BUNDLE" \
     --derivation "$DERIVATION" \
     --no-open \
     --verification-receipt "$RECEIPT"

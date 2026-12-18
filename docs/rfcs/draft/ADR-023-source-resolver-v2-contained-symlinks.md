@@ -8,7 +8,7 @@
 
 ## The question
 
-Resolver v1 (`ato.source-resolver.v1`) defines a source tree as regular files
+Resolver v1 (`ckd.source-resolver.v1`) defines a source tree as regular files
 and directories, and refuses everything else — including a symlink that
 points at a sibling file. Real repositories carry such links (searxng:
 `utils/templates/etc/apache2 -> httpd`). Accepting them is not a parser fix:
@@ -18,7 +18,7 @@ it changes what a source tree *is*, and therefore what its identity covers.
 
 ### What v2 admits
 
-`ato.source-resolver.v2` = v1 + **contained relative symlinks** as entries of
+`ckd.source-resolver.v2` = v1 + **contained relative symlinks** as entries of
 their own. A link at tree path `p` with target `t` is contained when:
 
 - `t` is non-empty, UTF-8, has no NUL, is not absolute and has no `\`;
@@ -114,11 +114,11 @@ VerifiedRoute:
   this rule — a follow-up.
 - **Control plane**: ato-api's submission wizard records
   `resolver_contract_version` as a fixed literal
-  (`ato.capsule-program-source-projection/v1`), not the version this crate
+  (`ckd.capsule-program-source-projection/v1`), not the version this crate
   measured under. **Hosted / control-plane source projection alignment
-  remains a follow-up**: whether that literal and `ato.source-resolver.v1`
+  remains a follow-up**: whether that literal and `ckd.source-resolver.v1`
   name the same semantic contract has to be settled first; it is not renamed
-  to `ato.source-resolver.v2` mechanically. Hosted sources with symlinks are
+  to `ckd.source-resolver.v2` mechanically. Hosted sources with symlinks are
   therefore not accepted end to end; the hosted path for symlink-free trees
   is unchanged.
 - Windows cannot materialize links (refused with a message).

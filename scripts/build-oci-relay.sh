@@ -25,19 +25,19 @@
 # toolchain:
 #   rustup target add --toolchain 1.96.0 aarch64-unknown-linux-musl x86_64-unknown-linux-musl
 #
-# Run from the repository root. Set ATO_RELAY_ZIG to override the zig binary.
+# Run from the repository root. Set CKD_RELAY_ZIG to override the zig binary.
 set -eu
 
 PINNED_ZIG=0.15.2
 PINNED_TOOLCHAIN=1.96.0
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-zig=${ATO_RELAY_ZIG:-zig}
+zig=${CKD_RELAY_ZIG:-zig}
 
 have_zig=$("$zig" version 2>/dev/null || true)
 if [ "$have_zig" != "$PINNED_ZIG" ]; then
   echo "build-oci-relay: zig $PINNED_ZIG is required, found ${have_zig:-none}" >&2
-  echo "build-oci-relay: install it or set ATO_RELAY_ZIG" >&2
+  echo "build-oci-relay: install it or set CKD_RELAY_ZIG" >&2
   exit 1
 fi
 

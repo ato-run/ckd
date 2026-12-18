@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-native-source-acceptance/1",
+  "schema": "ckd.formation-native-source-acceptance/1",
   "measurement_id": "formation-native-source-20261004-claude-svg",
   "agent": {
     "kind": "claude_code",
@@ -30,7 +30,7 @@
     "exchanges_remaining": 3,
     "exchanges_used": 3,
     "input": null,
-    "input_projection_schema": "ato.formation-session-public-input/1",
+    "input_projection_schema": "ckd.formation-session-public-input/1",
     "input_sha256_scope": "owner_saved_input",
     "inspection_elapsed_ms": 0,
     "inspection_exchanges_completed": 0,
@@ -113,7 +113,7 @@
       "unresolved_attempts": 0
     },
     "responses_reconciled_after_deadline": 0,
-    "schema": "ato.formation-session-view/1",
+    "schema": "ckd.formation-session-view/1",
     "search_elapsed_ms": 193054,
     "search_id": "search_075722c5457a16152d500b77fdfdb5de",
     "source_identity": {
@@ -154,7 +154,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }
@@ -192,7 +192,7 @@
     "cleanup": "not_applicable_without_variable_inputs"
   },
   "cut_and_conflict": {
-    "schema": "ato.native-live-response-conflict-cut/1",
+    "schema": "ckd.native-live-response-conflict-cut/1",
     "agent": "claude-code",
     "new_Search_created_by_test": false,
     "new_inference_for_saved_response": false,
@@ -213,7 +213,7 @@
   "remaining_Runtime_attempts_at_reconnect": 1,
   "original_deadline_and_limits_preserved": true,
   "canary_scan": {
-    "schema": "ato.formation-agent-output-leak-scan/1",
+    "schema": "ckd.formation-agent-output-leak-scan/1",
     "canary_count": 3,
     "records": [
       {

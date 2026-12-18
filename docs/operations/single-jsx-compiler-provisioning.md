@@ -33,7 +33,7 @@ builder already, at the same path the plan names. As of 2026-10-24 that is
 On the builder, with a network:
 
 ```sh
-cd <ato checkout>/apps/formation-worker/assets/single-jsx/v1
+cd <ckd checkout>/apps/formation-worker/assets/single-jsx/v1
 ./provision.sh                 # defaults to /opt/ato/assets/single-jsx/v1
 ```
 

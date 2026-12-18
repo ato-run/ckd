@@ -11,12 +11,12 @@ fn fixture() -> (Value, Vec<BoundPort>, Vec<BoundStep>) {
             "max_output_bytes":4096, "timeout_ms":1000}]
     });
     let ports = serde_json::from_value(json!([
-        {"id":"app.terminal", "protocol":"ato.pty@1", "from":"serve", "guest_port":1026},
-        {"id":"app.probe", "protocol":"ato.http@1", "from":"serve", "guest_port":8081}
+        {"id":"app.terminal", "protocol":"ckd.pty@1", "from":"serve", "guest_port":1026},
+        {"id":"app.probe", "protocol":"ckd.http@1", "from":"serve", "guest_port":8081}
     ]))
     .unwrap();
     let steps = serde_json::from_value(json!([
-        {"id":"serve", "protocol":"ato.oci@1", "op":"serve"}
+        {"id":"serve", "protocol":"ckd.oci@1", "op":"serve"}
     ]))
     .unwrap();
     (native, ports, steps)
@@ -78,7 +78,7 @@ fn native_surface_and_probe_cannot_target_sibling_or_aliased_ports() {
     for mutate in [
         |p: &mut Vec<BoundPort>| p[1].from = "sibling".to_owned(),
         |p: &mut Vec<BoundPort>| p[1].guest_port = p[0].guest_port,
-        |p: &mut Vec<BoundPort>| p[1].protocol = "ato.tcp@1".to_owned(),
+        |p: &mut Vec<BoundPort>| p[1].protocol = "ckd.tcp@1".to_owned(),
         |p: &mut Vec<BoundPort>| p.push(p[0].clone()),
     ] {
         let mut invalid = ports.clone();
@@ -90,7 +90,7 @@ fn native_surface_and_probe_cannot_target_sibling_or_aliased_ports() {
 #[test]
 fn native_pixel_capture_has_fixed_bgrx32_size_and_matching_operation_kind() {
     let (_, mut ports, steps) = fixture();
-    ports[0].protocol = "ato.tcp@1".to_owned();
+    ports[0].protocol = "ckd.tcp@1".to_owned();
     let value = json!({
         "surface":{"kind":"pixel_stream","port":"app.terminal","width":640,"height":480},
         "probe_port":"app.probe",
@@ -119,7 +119,7 @@ fn native_pixel_capture_has_fixed_bgrx32_size_and_matching_operation_kind() {
 
 #[test]
 fn omission_preserves_old_canonical_derivation_bytes() {
-    let old = json!({"schema":"ato.derivation/1","inputs":[],"steps":[],"ports":[],"state":[],"effects":"pure"});
+    let old = json!({"schema":"ckd.derivation/1","inputs":[],"steps":[],"ports":[],"state":[],"effects":"pure"});
     let old_bytes = serde_jcs::to_vec(&old).unwrap();
     let derivation: BoundDerivation = serde_json::from_value(old).unwrap();
     assert!(derivation.native_surface.is_none());

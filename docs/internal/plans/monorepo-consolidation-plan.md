@@ -79,7 +79,7 @@ ato/                              # github.com/ato-run/ato (新リポジトリ)
 │   ├── wix.wxs
 │   ├── ato-desktop.desktop
 │   ├── ato-desktop.appdata.xml
-│   └── homebrew/Casks/ato.rb
+│   └── homebrew/Casks/ckd.rb
 │
 ├── docs/
 │   ├── specs/
@@ -159,7 +159,7 @@ sandbox-exec # OS sandbox driver
    b. ato-desktop が `std::process::Command` で spawn する子プロセス
 
 3. **禁則:** ato-cli から ato-desktop を spawn してはならない。
-   - `ato gui` / `ato desktop` / `ato open --gui` 系のサブコマンドは作らない
+   - `ckd gui` / `ckd desktop` / `ckd open --gui` 系のサブコマンドは作らない
    - 例外なし。VS Code 方式の "messenger" すら v0.x では実装しない
      (将来許可するとしても、それは `ato-cli` でなく別の小さな
       `ato-open` バイナリとして切り出す)
@@ -254,8 +254,8 @@ tracing = "0.1"
 |---|---|---|
 | `apps/ato-desktop/.tmp/vendor/gpui-component-local/` | `crates/ato-desktop/vendor/gpui-component/` に正式昇格 | ✅ **不要だった** — 元 repo で gitignore されており subtree merge で持ち込まれなかった。Cargo.toml は既に `git = "https://github.com/ato-run/gpui-component"` で fork を参照済み（rev pinning あり）。 |
 | `gpui` Zed fork | git submodule として `vendor/gpui` に固定 | ⏸ **保留** — git dep + rev pinning で実用上 deterministic。submodule 化は (a) `gpui-component` を patch する用途が出たとき、(b) Zed 上流の breaking 変更を local で当てたいときに再検討。それまでは Cargo.toml の `rev` 文字列 1 行で pin する現状を維持。 |
-| `apps/ato-cli/.tmp/scratch` | `.ato/` に統合済み、引き続き `.gitignore` | ✅ 完了 (commit `e68234b`)。monorepo 側は root `.gitignore` に `.ato/`/`**/.ato/`、`crates/ato-cli/.gitignore` と `crates/ato-desktop/.gitignore` にも `.ato/` を追加して二重防御。 |
-| **追加発見**: `crates/ato-desktop/.ato/` に runtime cache が 25MB tracked | — | ✅ **修正済み** — subtree merge 経由で `crates/ato-desktop/.ato/` に CI artifact (25MB) や lockfile snapshot が混入していた。`git rm -r --cached` で untrack、ローカルからも削除。`.gitignore` に `.ato/` を追加して再発防止。元 repo の `.gitignore` には `.ato/` がなく、`.tmp/` だけだったのが原因。 |
+| `apps/ato-cli/.tmp/scratch` | `.ckd/` に統合済み、引き続き `.gitignore` | ✅ 完了 (commit `e68234b`)。monorepo 側は root `.gitignore` に `.ckd/`/`**/.ckd/`、`crates/ato-cli/.gitignore` と `crates/ato-desktop/.gitignore` にも `.ckd/` を追加して二重防御。 |
+| **追加発見**: `crates/ato-desktop/.ckd/` に runtime cache が 25MB tracked | — | ✅ **修正済み** — subtree merge 経由で `crates/ato-desktop/.ckd/` に CI artifact (25MB) や lockfile snapshot が混入していた。`git rm -r --cached` で untrack、ローカルからも削除。`.gitignore` に `.ckd/` を追加して再発防止。元 repo の `.gitignore` には `.ckd/` がなく、`.tmp/` だけだったのが原因。 |
 | **追加**: `tests/.git` (embedded repository) | — | ✅ 削除 — capsuled-dev 側で `tests/` 配下に独立 git repo があり、subtree merge ではなく単純コピーで持ち込んだ際に `.git` ディレクトリも同梱されていた。M2 commit 直前に削除。 |
 
 **Vendor 戦略決定 (確定):** 当面は Cargo の `git = "..." rev = "..."` による pinning を採用。submodule 移行は「fork で patch を当てたい」要件が具体化した時点で別 PR として実施する（GPUI 周りで上流 breaking が来た場合など）。
@@ -330,7 +330,7 @@ M6 後の workspace は (1) `capsule` がまだ `crates/ato-cli/core/` の入れ
 ```
 ato-protocol    ← IPC surface (DAG root, no ato-* deps)
 capsule    ← runtime / orchestration / packers / engine / contract
-ato-cli         ← CLI バイナリ (`ato`)
+ato-cli         ← CLI バイナリ (`ckd`)
 ato-desktop     ← GPUI バイナリ
 lock-draft-engine ← lock-draft WASM (現状のまま、ato-cli 配下に nest)
 ```
@@ -345,13 +345,13 @@ CCP envelope (`ccp/`)、handle 分類 (`routing/handle.rs`)、`ConfigField` / `C
 
 `ato-protocol` の deps は `serde` / `dirs` / `thiserror` / `tracing` のみ。handle.rs が必要としていた `CapsuleError::Config` は slim な `WireError::Config` として local に再定義し、capsule 側に `impl From<WireError> for CapsuleError` を置くことで CLI の `?` 連鎖は無改変で通る。
 
-ATO_DESKTOP の link 表面が劇的に縮む下地が整う。
+CKD_DESKTOP の link 表面が劇的に縮む下地が整う。
 
 #### N3 — `ato-desktop` の wire 移行
 
 `capsule::{handle, types::{ConfigField, ConfigKind}, ccp}` への参照を `ato_protocol::{handle, config::*, ccp}` に置換 (cli_envelope / state / orchestrator / ui / ui/modals/config_form / webview の 6 ファイル)。
 
-**意図的に残したもの**: `crates/ato-desktop/src/orchestrator.rs` が `capsule::share::execute_share` を library 呼び出ししている部分 (4 箇所)。これは share タブから `ato share` を spawn するランタイム経路であり、wire 型ではない。ato-protocol に share executor を入れると "純粋な IPC 表面" のセマンティクスが崩れるため、 ato-desktop が capsule に持つ依存はこの経路のためだけに保持する。完全な解消は (a) execute_share 呼び出しを `Command::new("ato share")` に置き換えるか、(b) share executor を第 3 のクレートに切り出すかの follow-up となる。
+**意図的に残したもの**: `crates/ato-desktop/src/orchestrator.rs` が `capsule::share::execute_share` を library 呼び出ししている部分 (4 箇所)。これは share タブから `ckd share` を spawn するランタイム経路であり、wire 型ではない。ato-protocol に share executor を入れると "純粋な IPC 表面" のセマンティクスが崩れるため、 ato-desktop が capsule に持つ依存はこの経路のためだけに保持する。完全な解消は (a) execute_share 呼び出しを `Command::new("ckd share")` に置き換えるか、(b) share executor を第 3 のクレートに切り出すかの follow-up となる。
 
 #### N4 — dep-direction CI lint
 
@@ -359,7 +359,7 @@ ATO_DESKTOP の link 表面が劇的に縮む下地が整う。
 
 1. `ato-protocol` is a DAG root: `ato-cli` / `capsule` / `ato-desktop` / `ato-desktop-xtask` / `lock-draft-engine` のいずれも依存に出てこない。
 2. `ato-protocol` は GUI / runtime / clap / heavy-network deps を引き込まない (`tokio` / `hyper` / `reqwest` / `axum` / `tonic` / `bollard` / `gpui*` / `wry` / `rusqlite` / `wasmtime` / `clap` / `jsonschema` / `toml` ほか)。
-3. `ato-desktop` は `ato-cli` クレートを Cargo dep として linkしない (process-spawn 境界; `ato` バイナリは subprocess としてのみ起動する)。
+3. `ato-desktop` は `ato-cli` クレートを Cargo dep として linkしない (process-spawn 境界; `ckd` バイナリは subprocess としてのみ起動する)。
 4. `ato-cli` は `ato-desktop` / `gpui*` / `wry` を引き込まない (一方向の矢印を保つ)。
 
 ローカル検証では 4 clauses すべて PASS。Workflow trigger は `Cargo.toml` / `Cargo.lock` / `.github/workflows/dep-direction.yml` のいずれかが変わった PR / push のみで、グラフ変更を伴わない通常 PR には負荷をかけない。

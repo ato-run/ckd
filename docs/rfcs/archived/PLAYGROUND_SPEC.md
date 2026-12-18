@@ -62,7 +62,7 @@ related:
 ### 3.4 Launchpad 推薦ポリシー（MVP v1）
 
 - `Continue Building`:
-  - `localStorage` の `ato.play.recent_slugs` を LRU で管理（最大20件）。
+  - `localStorage` の `ckd.play.recent_slugs` を LRU で管理（最大20件）。
   - 直近利用順で最大6件を表示する。
 - `Made for You`:
   - 直近利用 Capsule をアンカーに、`category/type/playground_target/publisher` 類似で最大4件を表示する。
@@ -70,7 +70,7 @@ related:
 - `Fresh & Trending`:
   - 10件中8件は engaged 上位、2件は探索枠を混在させる。
   - 探索候補は「新着14日以内」または「低露出（downloads 下位帯）」を優先する。
-  - 探索枠は `YYYY-MM-DD + ato.play.anon_id` を seed にして日次で安定化する。
+  - 探索枠は `YYYY-MM-DD + ckd.play.anon_id` を seed にして日次で安定化する。
   - `Continue Building` / `Made for You` と重複させない。
 - 最低限の Launchpad 計測:
   - クリック時に `row_type`, `position`, `slug`, `clicked` をクライアントイベントとして記録する。
@@ -188,15 +188,15 @@ related:
 ## 7. `postMessage` 契約
 
 - Sandbox -> Theater 送信イベント:
-  - `ato.play.ready`
-  - `ato.play.resize`
-  - `ato.play.permission.request`
-  - `ato.play.error`
-  - `ato.play.auth.request`
+  - `ckd.play.ready`
+  - `ckd.play.resize`
+  - `ckd.play.permission.request`
+  - `ckd.play.error`
+  - `ckd.play.auth.request`
 - Theater -> Sandbox 送信イベント:
-  - `ato.play.auth.byok`
-  - `ato.play.auth.tvm`
-  - `ato.play.auth.clear`
+  - `ckd.play.auth.byok`
+  - `ckd.play.auth.tvm`
+  - `ckd.play.auth.clear`
 - Theater は `event.origin === sandbox_origin` を必須検証する。
 - Sandbox の `targetOrigin` は `play origin` を固定し、`*` を禁止する。
 

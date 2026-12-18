@@ -144,18 +144,18 @@ impl NodeStaticWorkspaceAuthorization {
         // All text below is Ato-owned or taken from frozen K/authorization.
         // No shell, no provider-supplied argv/cwd/output/runtime/network.
         let document = json!({
-            "schema":"ato.capsule/1",
-            "input":[{"id":"workspace","use":"ato.workspace@1","path":"."}],
+            "schema":"ckd.capsule/1",
+            "input":[{"id":"workspace","use":"ckd.workspace@1","path":"."}],
             "runtime":[{"name":"node","version":install.node_version},
                 {"name":manager,"version":install.package_manager_version}],
             "derive":{"step":[
-                {"id":"install","use":"ato.process@1","op":"exec","cwd":".",
+                {"id":"install","use":"ckd.process@1","op":"exec","cwd":".",
                     "argv":[manager,"install",install.install_mode],"network":"dependency-resolution"},
-                {"id":"build","use":"ato.process@1","op":"exec","cwd":workspace.cwd,
+                {"id":"build","use":"ckd.process@1","op":"exec","cwd":workspace.cwd,
                     "argv":[manager,"run","build"]},
-                {"id":"site","use":"ato.browser@1","op":"serve","cwd":".","source":"workspace",
+                {"id":"site","use":"ckd.browser@1","op":"serve","cwd":".","source":"workspace",
                     "root":workspace.output_root,"entry":"index.html","spa_fallback":true}]},
-            "port":[{"id":WORKSPACE_HTTP_PORT,"use":"ato.http@1","from":"site"}],
+            "port":[{"id":WORKSPACE_HTTP_PORT,"use":"ckd.http@1","from":"site"}],
             "contract":{"require":contract_requirements(k)}
         });
         let failed = |_| ProposalError("proposal_compilation_failed");

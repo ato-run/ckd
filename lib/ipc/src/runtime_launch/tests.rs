@@ -24,7 +24,7 @@ fn process_and_oci_fixtures_parse_and_validate() {
 
 #[test]
 fn hosted_datasette_oci_spec_parses_and_digests() {
-    let raw = r#"{"protocol":"ato.runtime-launch-spec.v1","context":{"run_id":"run_01M2MEX5VPDXJ1A2JDA1GDR080","compute_id":"cmp_01M2MEX5JAX8VWCWQHJQZ8PW4B","compute_schema_id":"csch_01M2MEX5N37GN60AGTZ4EPVS8D","compute_instance_id":"cinst_01M2MEX5Q8TX4VP45Q2QN32CXM"},"workspace":{"materialization_ref":"sha256:069d07bc4486336a54a9dc8f5949c48a4f28ae73535d0d5f783f8f667121fab4","cwd_relative":""},"realization":{"kind":"oci","image_digest_ref":"sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","image_reference":"docker.io/datasetteproject/datasette@sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","platform":"linux/amd64","resource_limits":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128},"argv":["datasette","--immutable","/app/catalog.db","--host","0.0.0.0","--port","8000"],"working_dir":"/app"},"public_env":[],"secret_grants":[],"state_attachments":[],"endpoints":[{"name":"app.http","protocol":"http","guest_port":8000,"allocation":"automatic"}],"readiness":{"kind":"http","endpoint_name":"app.http","path":"/","timeout_ms":60000},"lifecycle":{"graceful_shutdown_ms":10000,"force_kill_after_ms":15000}}"#;
+    let raw = r#"{"protocol":"ckd.runtime-launch-spec.v1","context":{"run_id":"run_01M2MEX5VPDXJ1A2JDA1GDR080","compute_id":"cmp_01M2MEX5JAX8VWCWQHJQZ8PW4B","compute_schema_id":"csch_01M2MEX5N37GN60AGTZ4EPVS8D","compute_instance_id":"cinst_01M2MEX5Q8TX4VP45Q2QN32CXM"},"workspace":{"materialization_ref":"sha256:069d07bc4486336a54a9dc8f5949c48a4f28ae73535d0d5f783f8f667121fab4","cwd_relative":""},"realization":{"kind":"oci","image_digest_ref":"sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","image_reference":"docker.io/datasetteproject/datasette@sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","platform":"linux/amd64","resource_limits":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128},"argv":["datasette","--immutable","/app/catalog.db","--host","0.0.0.0","--port","8000"],"working_dir":"/app"},"public_env":[],"secret_grants":[],"state_attachments":[],"endpoints":[{"name":"app.http","protocol":"http","guest_port":8000,"allocation":"automatic"}],"readiness":{"kind":"http","endpoint_name":"app.http","path":"/","timeout_ms":60000},"lifecycle":{"graceful_shutdown_ms":10000,"force_kill_after_ms":15000}}"#;
     let spec = RuntimeLaunchSpecV1::parse(raw).expect("hosted OCI spec is valid");
     assert_eq!(
         spec.canonical_digest().unwrap(),
@@ -97,7 +97,7 @@ fn an_oci_reference_must_be_content_addressed() {
         });
         assert_eq!(
             spec.validate().unwrap_err().code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST",
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST",
             "reference {reference:?} should be refused"
         );
     }
@@ -162,7 +162,7 @@ fn an_empty_identity_is_refused() {
         mutate(&mut spec);
         assert_eq!(
             spec.validate().unwrap_err().code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY",
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY",
             "{label} should be refused"
         );
     }
@@ -178,7 +178,7 @@ fn endpoint_allocation_and_ports_must_agree() {
     spec.endpoints[0].preferred_port = None;
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT"
     );
 
     let mut spec = process_spec();
@@ -190,7 +190,7 @@ fn endpoint_allocation_and_ports_must_agree() {
     spec.endpoints[0].preferred_port = Some(9000);
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT"
     );
 
     let mut spec = process_spec();
@@ -206,7 +206,7 @@ fn probed_readiness_requires_a_reachable_endpoint() {
     spec.endpoints[0].guest_port = None;
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS"
     );
 }
 
@@ -216,7 +216,7 @@ fn zero_and_inconsistent_timeouts_are_refused() {
     spec.readiness = ReadinessV1::Process { timeout_ms: 0 };
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE"
     );
 
     let mut spec = process_spec();
@@ -228,7 +228,7 @@ fn zero_and_inconsistent_timeouts_are_refused() {
     spec.lifecycle.force_kill_after_ms = spec.lifecycle.graceful_shutdown_ms;
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE"
     );
 }
 
@@ -259,11 +259,11 @@ fn canonical_digest_is_stable_across_field_order() {
 #[test]
 fn an_unsupported_protocol_is_refused_rather_than_guessed() {
     let mut spec = process_spec();
-    spec.protocol = "ato.runtime-launch-spec.v2".into();
+    spec.protocol = "ckd.runtime-launch-spec.v2".into();
     let error = spec.validate().unwrap_err();
     assert_eq!(
         error.code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
     );
     // A digest must not exist for a spec no executor would accept.
     assert!(spec.canonical_digest().is_err());
@@ -279,7 +279,7 @@ fn empty_argv_is_refused() {
     });
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV"
     );
 }
 
@@ -297,7 +297,7 @@ fn a_cwd_that_leaves_the_workspace_is_refused() {
         spec.workspace.cwd_relative = cwd.into();
         assert_eq!(
             spec.validate().unwrap_err().code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD",
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD",
             "cwd {cwd:?} should be refused"
         );
     }
@@ -312,7 +312,7 @@ fn a_duplicate_environment_name_is_refused() {
     });
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT"
     );
 }
 
@@ -327,7 +327,7 @@ fn a_secret_may_not_share_a_name_with_a_public_variable() {
     });
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT"
     );
 }
 
@@ -339,7 +339,7 @@ fn duplicate_state_keys_and_mount_targets_are_refused() {
     spec.state_attachments.push(second);
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
     );
 
     let mut spec = process_spec();
@@ -348,7 +348,7 @@ fn duplicate_state_keys_and_mount_targets_are_refused() {
     spec.state_attachments.push(second);
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT"
     );
 }
 
@@ -366,7 +366,7 @@ fn a_mount_target_must_be_an_absolute_normal_guest_path() {
         spec.state_attachments[0].mount_target = target.into();
         assert_eq!(
             spec.validate().unwrap_err().code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET",
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET",
             "target {target:?} should be refused"
         );
     }
@@ -385,7 +385,7 @@ fn readiness_must_name_a_declared_endpoint() {
     };
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS"
     );
 }
 
@@ -469,7 +469,7 @@ fn an_optional_numeric_oci_user_preserves_old_bytes_and_refuses_root() {
         oci.user = Some(user);
         assert_eq!(
             spec.validate().unwrap_err().code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
         );
     }
 }
@@ -565,7 +565,7 @@ fn host_native_ports_launch_golden_is_canonical_and_digest_bound() {
 
 fn single_oci_volume_spec(backing: &str) -> String {
     format!(
-        r#"{{"protocol":"ato.runtime-launch-spec.v1","context":{{"run_id":"run_01M5VOLUME000000000000001","compute_id":"cmp_01M5VOLUME00000000000001","compute_schema_id":"csch_01M5VOLUME0000000000001","compute_instance_id":"cinst_01M5VOLUME000000000001"}},"workspace":{{"materialization_ref":"sha256:069d07bc4486336a54a9dc8f5949c48a4f28ae73535d0d5f783f8f667121fab4","cwd_relative":""}},"realization":{{"kind":"oci","image_digest_ref":"sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","image_reference":"docker.io/neosmemo/memos@sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","platform":"linux/amd64","resource_limits":{{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128}},"argv":["--port","5230"],"working_dir":"/app"}},"public_env":[],"secret_grants":[],"state_attachments":[{{"state_key":"data","revision_ref":null,"mount_target":"/var/opt/memos","access":"read_write","writer_fence":7,"backing":{backing}}}],"endpoints":[{{"name":"app.http","protocol":"http","guest_port":5230,"allocation":"automatic"}}],"readiness":{{"kind":"http","endpoint_name":"app.http","path":"/","timeout_ms":60000}},"lifecycle":{{"graceful_shutdown_ms":10000,"force_kill_after_ms":15000}}}}"#
+        r#"{{"protocol":"ckd.runtime-launch-spec.v1","context":{{"run_id":"run_01M5VOLUME000000000000001","compute_id":"cmp_01M5VOLUME00000000000001","compute_schema_id":"csch_01M5VOLUME0000000000001","compute_instance_id":"cinst_01M5VOLUME000000000001"}},"workspace":{{"materialization_ref":"sha256:069d07bc4486336a54a9dc8f5949c48a4f28ae73535d0d5f783f8f667121fab4","cwd_relative":""}},"realization":{{"kind":"oci","image_digest_ref":"sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","image_reference":"docker.io/neosmemo/memos@sha256:0f57db16cf4eb6cca57f1cedaa0a696bca1c65a1d75b8f7ee372c2dd909a32a0","platform":"linux/amd64","resource_limits":{{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128}},"argv":["--port","5230"],"working_dir":"/app"}},"public_env":[],"secret_grants":[],"state_attachments":[{{"state_key":"data","revision_ref":null,"mount_target":"/var/opt/memos","access":"read_write","writer_fence":7,"backing":{backing}}}],"endpoints":[{{"name":"app.http","protocol":"http","guest_port":5230,"allocation":"automatic"}}],"readiness":{{"kind":"http","endpoint_name":"app.http","path":"/","timeout_ms":60000}},"lifecycle":{{"graceful_shutdown_ms":10000,"force_kill_after_ms":15000}}}}"#
     )
 }
 

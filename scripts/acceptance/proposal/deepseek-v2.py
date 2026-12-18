@@ -15,7 +15,7 @@ spec = importlib.util.spec_from_file_location('d3_v1', HERE / 'deepseek-live.py'
 v1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v1)
 V1_SHA = 'b67607c6cff1de5339f79822bd3e5d6610d1663dcce6e3f0d6b418ef8a2a1585'
-SCHEMA = 'ato.formation-deepseek-d3-plan/2'
+SCHEMA = 'ckd.formation-deepseek-d3-plan/2'
 REASON = 'post-claim dynamic timeout required in-process exact request evidence'
 FILES = {
     'capture': 'apps/formation-worker/src/runtime_network/proposal/deepseek.rs',

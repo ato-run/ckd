@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Bookmarks"
@@ -6,12 +6,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/shiori"
 access = "read-write"
 
@@ -20,7 +20,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "app-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -29,7 +29,7 @@ body_digest = "sha256:54469ae48219336ee29aeba3686ceacaaedab56903e96ce7429e5cc46d
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["server"]
 cwd = "."
 guest_port = 8080

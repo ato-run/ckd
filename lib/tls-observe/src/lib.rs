@@ -486,7 +486,7 @@ mod tests {
         let address: SocketAddr = "127.0.0.1:9".parse().unwrap();
         let result = observe_tls(
             address,
-            "mail.ato.test",
+            "mail.ckd.test",
             TlsStart::Implicit,
             Duration::ZERO,
             TrustAnchors::PublicRoots,

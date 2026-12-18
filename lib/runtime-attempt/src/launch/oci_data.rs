@@ -7,7 +7,7 @@ use ato_adapter_oci::OciMount;
 
 use super::resolved::ResolvedRuntimeLaunchContext;
 
-const GUEST_ROOT: &str = "/.ato-data";
+const GUEST_ROOT: &str = "/.ckd-data";
 
 fn directory(path: &Path) -> Result<()> {
     ensure!(path.is_absolute(), "OCI data path must be absolute");
@@ -46,10 +46,10 @@ pub(super) fn attach(
     let mut names = BTreeSet::new();
     for input in context.read_only_inputs() {
         ensure!(
-            (input.env_name == "ATO_INPUT_ASSETS_DIR"
+            (input.env_name == "CKD_INPUT_ASSETS_DIR"
                 || input
                     .env_name
-                    .strip_prefix("ATO_INPUT_PATH_")
+                    .strip_prefix("CKD_INPUT_PATH_")
                     .is_some_and(|id| !id.is_empty()
                         && id
                             .bytes()
@@ -62,7 +62,7 @@ pub(super) fn attach(
     }
     if let Some(output) = context.output_dir() {
         ensure!(
-            !environment.contains_key("ATO_OUTPUT_DIR"),
+            !environment.contains_key("CKD_OUTPUT_DIR"),
             "OCI data output is already bound"
         );
         ensure!(
@@ -103,7 +103,7 @@ pub(super) fn attach(
     }
     if let Some(output) = context.output_dir() {
         let target = format!("{GUEST_ROOT}/outputs");
-        environment.insert("ATO_OUTPUT_DIR".into(), target.clone());
+        environment.insert("CKD_OUTPUT_DIR".into(), target.clone());
         mounts.push(OciMount {
             host_path: output.to_path_buf(),
             guest_path: target,
@@ -141,15 +141,15 @@ mod tests {
         let context = context(&workspace)
             .with_read_only_inputs(vec![ResolvedReadOnlyInput {
                 input_id: None,
-                env_name: "ATO_INPUT_ASSETS_DIR".into(),
+                env_name: "CKD_INPUT_ASSETS_DIR".into(),
                 path: assets.clone(),
             }])
             .with_output_dir(Some(output.clone()));
         let mut mounts = vec![];
         let mut env = BTreeMap::new();
         attach(&context, "/app", &mut mounts, &mut env).unwrap();
-        assert_eq!(env["ATO_INPUT_ASSETS_DIR"], "/.ato-data/inputs/0");
-        assert_eq!(env["ATO_OUTPUT_DIR"], "/.ato-data/outputs");
+        assert_eq!(env["CKD_INPUT_ASSETS_DIR"], "/.ckd-data/inputs/0");
+        assert_eq!(env["CKD_OUTPUT_DIR"], "/.ckd-data/outputs");
         assert!(output.is_dir());
         assert_eq!(mounts[0].host_path, assets);
         assert!(!mounts[0].writable);
@@ -166,26 +166,26 @@ mod tests {
         let root = crate::launch::test_temp_dir();
         let context = context(root.path()).with_read_only_inputs(vec![ResolvedReadOnlyInput {
             input_id: None,
-            env_name: "ATO_INPUT_ASSETS_DIR".into(),
+            env_name: "CKD_INPUT_ASSETS_DIR".into(),
             path: root.path().to_path_buf(),
         }]);
-        for workspace in ["/.ato-data", "/.ato-data/app", "/"] {
+        for workspace in ["/.ckd-data", "/.ckd-data/app", "/"] {
             assert!(attach(&context, workspace, &mut vec![], &mut BTreeMap::new()).is_err());
         }
         let mut mounts = vec![OciMount {
             host_path: root.path().to_path_buf(),
-            guest_path: "/.ato-data/state".into(),
+            guest_path: "/.ckd-data/state".into(),
             writable: true,
         }];
         assert!(attach(&context, "/app", &mut mounts, &mut BTreeMap::new()).is_err());
-        let mut env = BTreeMap::from([("ATO_INPUT_ASSETS_DIR".into(), "authored".into())]);
+        let mut env = BTreeMap::from([("CKD_INPUT_ASSETS_DIR".into(), "authored".into())]);
         assert!(attach(&context, "/app", &mut vec![], &mut env).is_err());
     }
 
     #[test]
     fn input_names_and_output_overlap_are_refused_before_creation() {
         let root = crate::launch::test_temp_dir();
-        for name in ["HOME", "ATO_INPUT_PATH_", "ATO_INPUT_PATH_lowercase"] {
+        for name in ["HOME", "CKD_INPUT_PATH_", "CKD_INPUT_PATH_lowercase"] {
             let c = context(root.path()).with_read_only_inputs(vec![ResolvedReadOnlyInput {
                 input_id: None,
                 env_name: name.into(),
@@ -199,7 +199,7 @@ mod tests {
         assert!(!output.exists());
         let duplicate = ResolvedReadOnlyInput {
             input_id: None,
-            env_name: "ATO_INPUT_ASSETS_DIR".into(),
+            env_name: "CKD_INPUT_ASSETS_DIR".into(),
             path: root.path().to_path_buf(),
         };
         let c = context(root.path()).with_read_only_inputs(vec![duplicate.clone(), duplicate]);
@@ -214,7 +214,7 @@ mod tests {
         std::os::unix::fs::symlink(root.path(), &link).unwrap();
         let c = context(root.path()).with_read_only_inputs(vec![ResolvedReadOnlyInput {
             input_id: None,
-            env_name: "ATO_INPUT_ASSETS_DIR".into(),
+            env_name: "CKD_INPUT_ASSETS_DIR".into(),
             path: link.clone(),
         }]);
         assert!(attach(&c, "/app", &mut vec![], &mut BTreeMap::new()).is_err());

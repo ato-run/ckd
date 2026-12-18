@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-100-ledger/1",
+  "schema": "ckd.formation-exploration-100-ledger/1",
   "plan_sha256": "5b5253ff1540ad5716344b2732395534df828a8334cad7561d198b48b08fa73e",
   "ato_pin": "10473525efa26416ef63025dbb5003c910a43c70",
   "ato_api_pin": "b20bba7ab9daf282f8d5b1e22affe549ad3492a3",
@@ -357,9 +357,9 @@
             "kind": "llm",
             "latency_ms": 1683,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7915,
               "output_tokens": 304
@@ -374,9 +374,9 @@
             "kind": "llm",
             "latency_ms": 1792,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7922,
               "output_tokens": 314
@@ -391,9 +391,9 @@
             "kind": "llm",
             "latency_ms": 1015,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7922,
               "output_tokens": 22
@@ -558,9 +558,9 @@
             "kind": "llm",
             "latency_ms": 3212,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7686,
               "output_tokens": 782
@@ -575,9 +575,9 @@
             "kind": "llm",
             "latency_ms": 3408,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7794,
               "output_tokens": 806
@@ -769,16 +769,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:ede8a1c9d2b2b5d90c6f11b7ccbe32329d4e391b1089d8709a1eb9628371d297",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:c6d3a140b92484e956e6f43f5774acccd986d2ec8d119373f266849eb75777f3",
         "derivation": {
@@ -787,24 +787,24 @@
             {
               "content_ref": "sha256:ede8a1c9d2b2b5d90c6f11b7ccbe32329d4e391b1089d8709a1eb9628371d297",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -842,7 +842,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1005,9 +1005,9 @@
             "kind": "llm",
             "latency_ms": 1151,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7061,
               "output_tokens": 22
@@ -1022,9 +1022,9 @@
             "kind": "llm",
             "latency_ms": 1675,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7061,
               "output_tokens": 291
@@ -1039,9 +1039,9 @@
             "kind": "llm",
             "latency_ms": 1940,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7688,
               "output_tokens": 289
@@ -1205,9 +1205,9 @@
             "kind": "llm",
             "latency_ms": 1780,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7113,
               "output_tokens": 279
@@ -1222,9 +1222,9 @@
             "kind": "llm",
             "latency_ms": 1673,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8416,
               "output_tokens": 282
@@ -1239,9 +1239,9 @@
             "kind": "llm",
             "latency_ms": 953,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8418,
               "output_tokens": 22
@@ -1411,9 +1411,9 @@
             "kind": "llm",
             "latency_ms": 1951,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6814,
               "output_tokens": 280
@@ -1428,9 +1428,9 @@
             "kind": "llm",
             "latency_ms": 2734,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5689,
               "output_tokens": 622
@@ -1445,9 +1445,9 @@
             "kind": "llm",
             "latency_ms": 968,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6888,
               "output_tokens": 22
@@ -1495,7 +1495,7 @@
           "failure": {
             "code": "authority_denied",
             "stage": "admission",
-            "message": "runtime Bind requirement missing for ato.http@1 app.http"
+            "message": "runtime Bind requirement missing for ckd.http@1 app.http"
           },
           "attestation": {
             "environment_id": "native",
@@ -1654,9 +1654,9 @@
             "kind": "llm",
             "latency_ms": 2708,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6883,
               "output_tokens": 546
@@ -1671,9 +1671,9 @@
             "kind": "llm",
             "latency_ms": 2957,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7434,
               "output_tokens": 683
@@ -1688,9 +1688,9 @@
             "kind": "llm",
             "latency_ms": 3221,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7434,
               "output_tokens": 769
@@ -1893,9 +1893,9 @@
             "kind": "llm",
             "latency_ms": 1464,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6976,
               "output_tokens": 290
@@ -1910,9 +1910,9 @@
             "kind": "llm",
             "latency_ms": 1488,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8216,
               "output_tokens": 285
@@ -1927,9 +1927,9 @@
             "kind": "llm",
             "latency_ms": 886,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8217,
               "output_tokens": 22
@@ -2094,9 +2094,9 @@
             "kind": "llm",
             "latency_ms": 1631,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6111,
               "output_tokens": 276
@@ -2111,9 +2111,9 @@
             "kind": "llm",
             "latency_ms": 2538,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5501,
               "output_tokens": 445
@@ -2128,9 +2128,9 @@
             "kind": "llm",
             "latency_ms": 1440,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5500,
               "output_tokens": 300
@@ -2296,9 +2296,9 @@
             "kind": "llm",
             "latency_ms": 1646,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7791,
               "output_tokens": 288
@@ -2313,9 +2313,9 @@
             "kind": "llm",
             "latency_ms": 1851,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7268,
               "output_tokens": 288
@@ -2330,9 +2330,9 @@
             "kind": "llm",
             "latency_ms": 2198,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7270,
               "output_tokens": 441
@@ -2496,9 +2496,9 @@
             "kind": "llm",
             "latency_ms": 765,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8117,
               "output_tokens": 22
@@ -2513,9 +2513,9 @@
             "kind": "llm",
             "latency_ms": 1779,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8117,
               "output_tokens": 331
@@ -2530,9 +2530,9 @@
             "kind": "llm",
             "latency_ms": 684,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7985,
               "output_tokens": 22
@@ -2696,9 +2696,9 @@
             "kind": "llm",
             "latency_ms": 1526,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8605,
               "output_tokens": 293
@@ -2713,9 +2713,9 @@
             "kind": "llm",
             "latency_ms": 1576,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6774,
               "output_tokens": 222
@@ -2730,9 +2730,9 @@
             "kind": "llm",
             "latency_ms": 3497,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6776,
               "output_tokens": 820
@@ -2894,9 +2894,9 @@
             "kind": "llm",
             "latency_ms": 843,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7790,
               "output_tokens": 22
@@ -2911,9 +2911,9 @@
             "kind": "llm",
             "latency_ms": 771,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7790,
               "output_tokens": 22
@@ -2928,9 +2928,9 @@
             "kind": "llm",
             "latency_ms": 1023,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7790,
               "output_tokens": 22
@@ -3092,9 +3092,9 @@
             "kind": "llm",
             "latency_ms": 1746,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7725,
               "output_tokens": 284
@@ -3109,9 +3109,9 @@
             "kind": "llm",
             "latency_ms": 969,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5775,
               "output_tokens": 22
@@ -3126,9 +3126,9 @@
             "kind": "llm",
             "latency_ms": 1630,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5775,
               "output_tokens": 280
@@ -3292,9 +3292,9 @@
             "kind": "llm",
             "latency_ms": 1336,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8052,
               "output_tokens": 22
@@ -3309,9 +3309,9 @@
             "kind": "llm",
             "latency_ms": 1719,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8052,
               "output_tokens": 299
@@ -3326,9 +3326,9 @@
             "kind": "llm",
             "latency_ms": 1766,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8058,
               "output_tokens": 230
@@ -3491,9 +3491,9 @@
             "kind": "llm",
             "latency_ms": 1987,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8062,
               "output_tokens": 293
@@ -3508,9 +3508,9 @@
             "kind": "llm",
             "latency_ms": 954,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8069,
               "output_tokens": 22
@@ -3525,9 +3525,9 @@
             "kind": "llm",
             "latency_ms": 1417,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8069,
               "output_tokens": 200
@@ -3692,9 +3692,9 @@
             "kind": "llm",
             "latency_ms": 918,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6709,
               "output_tokens": 22
@@ -3709,9 +3709,9 @@
             "kind": "llm",
             "latency_ms": 870,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6709,
               "output_tokens": 35
@@ -3877,9 +3877,9 @@
             "kind": "llm",
             "latency_ms": 1648,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8164,
               "output_tokens": 228
@@ -3894,9 +3894,9 @@
             "kind": "llm",
             "latency_ms": 1522,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8169,
               "output_tokens": 227
@@ -3911,9 +3911,9 @@
             "kind": "llm",
             "latency_ms": 2445,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8172,
               "output_tokens": 484
@@ -4081,9 +4081,9 @@
             "kind": "llm",
             "latency_ms": 1135,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6398,
               "output_tokens": 22
@@ -4098,9 +4098,9 @@
             "kind": "llm",
             "latency_ms": 3110,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6398,
               "output_tokens": 595
@@ -4115,9 +4115,9 @@
             "kind": "llm",
             "latency_ms": 715,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6403,
               "output_tokens": 22
@@ -4277,9 +4277,9 @@
             "kind": "llm",
             "latency_ms": 964,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7513,
               "output_tokens": 22
@@ -4294,9 +4294,9 @@
             "kind": "llm",
             "latency_ms": 963,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7513,
               "output_tokens": 22
@@ -4311,9 +4311,9 @@
             "kind": "llm",
             "latency_ms": 772,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7513,
               "output_tokens": 22
@@ -4469,16 +4469,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:1b92a5799e48141d70e3f0246626833c985e51885f2a037e5ebdfefc1c5f1aa4",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:13c013fe68ab460c3d3a360574f5a9fb53969860fb457ca3aef4ee0ae38abfa0",
         "derivation": {
@@ -4487,24 +4487,24 @@
             {
               "content_ref": "sha256:1b92a5799e48141d70e3f0246626833c985e51885f2a037e5ebdfefc1c5f1aa4",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -4542,7 +4542,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -4699,16 +4699,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:8cb73cfaf666bcc045d70b9f9ab4dcd63e6a32605bea3d6ff8170dee1b1694c0",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:fd914e5b069707d5c6c0723cfbbd2cfe8733f6f06554f6d8e40a77b7bf08eb24",
         "derivation": {
@@ -4717,24 +4717,24 @@
             {
               "content_ref": "sha256:8cb73cfaf666bcc045d70b9f9ab4dcd63e6a32605bea3d6ff8170dee1b1694c0",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -4772,7 +4772,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -4936,9 +4936,9 @@
             "kind": "llm",
             "latency_ms": 1018,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8033,
               "output_tokens": 22
@@ -4953,9 +4953,9 @@
             "kind": "llm",
             "latency_ms": 3017,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8033,
               "output_tokens": 741
@@ -4970,9 +4970,9 @@
             "kind": "llm",
             "latency_ms": 2032,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8041,
               "output_tokens": 386
@@ -5135,9 +5135,9 @@
             "kind": "llm",
             "latency_ms": 2446,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8187,
               "output_tokens": 540
@@ -5152,9 +5152,9 @@
             "kind": "llm",
             "latency_ms": 1178,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8195,
               "output_tokens": 22
@@ -5169,9 +5169,9 @@
             "kind": "llm",
             "latency_ms": 2935,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8195,
               "output_tokens": 589
@@ -5334,9 +5334,9 @@
             "kind": "llm",
             "latency_ms": 999,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5699,
               "output_tokens": 22
@@ -5351,9 +5351,9 @@
             "kind": "llm",
             "latency_ms": 774,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5699,
               "output_tokens": 22
@@ -5368,9 +5368,9 @@
             "kind": "llm",
             "latency_ms": 1547,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5699,
               "output_tokens": 292
@@ -5534,9 +5534,9 @@
             "kind": "llm",
             "latency_ms": 700,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8937,
               "output_tokens": 22
@@ -5551,9 +5551,9 @@
             "kind": "llm",
             "latency_ms": 798,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8937,
               "output_tokens": 22
@@ -5568,9 +5568,9 @@
             "kind": "llm",
             "latency_ms": 800,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8937,
               "output_tokens": 22
@@ -5734,9 +5734,9 @@
             "kind": "llm",
             "latency_ms": 1808,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7995,
               "output_tokens": 285
@@ -5751,9 +5751,9 @@
             "kind": "llm",
             "latency_ms": 1107,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6749,
               "output_tokens": 22
@@ -5768,9 +5768,9 @@
             "kind": "llm",
             "latency_ms": 2961,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6749,
               "output_tokens": 566
@@ -5960,9 +5960,9 @@
             "kind": "llm",
             "latency_ms": 3143,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7658,
               "output_tokens": 768
@@ -5977,9 +5977,9 @@
             "kind": "llm",
             "latency_ms": 1732,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7983,
               "output_tokens": 299
@@ -5994,9 +5994,9 @@
             "kind": "llm",
             "latency_ms": 4946,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7989,
               "output_tokens": 1400
@@ -6205,9 +6205,9 @@
             "kind": "llm",
             "latency_ms": 1493,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7765,
               "output_tokens": 295
@@ -6222,9 +6222,9 @@
             "kind": "llm",
             "latency_ms": 2154,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7675,
               "output_tokens": 468
@@ -6239,9 +6239,9 @@
             "kind": "llm",
             "latency_ms": 1495,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7677,
               "output_tokens": 277
@@ -6403,9 +6403,9 @@
             "kind": "llm",
             "latency_ms": 787,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8050,
               "output_tokens": 22
@@ -6420,9 +6420,9 @@
             "kind": "llm",
             "latency_ms": 1233,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8050,
               "output_tokens": 22
@@ -6437,9 +6437,9 @@
             "kind": "llm",
             "latency_ms": 671,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8050,
               "output_tokens": 22
@@ -6601,9 +6601,9 @@
             "kind": "llm",
             "latency_ms": 1594,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7568,
               "output_tokens": 289
@@ -6618,9 +6618,9 @@
             "kind": "llm",
             "latency_ms": 1443,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6606,
               "output_tokens": 224
@@ -6635,9 +6635,9 @@
             "kind": "llm",
             "latency_ms": 840,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6607,
               "output_tokens": 22
@@ -6800,9 +6800,9 @@
             "kind": "llm",
             "latency_ms": 686,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7673,
               "output_tokens": 22
@@ -6817,9 +6817,9 @@
             "kind": "llm",
             "latency_ms": 821,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7673,
               "output_tokens": 22
@@ -6834,9 +6834,9 @@
             "kind": "llm",
             "latency_ms": 2968,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7673,
               "output_tokens": 678
@@ -6999,9 +6999,9 @@
             "kind": "llm",
             "latency_ms": 2292,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6648,
               "output_tokens": 281
@@ -7016,9 +7016,9 @@
             "kind": "llm",
             "latency_ms": 1455,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6007,
               "output_tokens": 291
@@ -7033,9 +7033,9 @@
             "kind": "llm",
             "latency_ms": 909,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6009,
               "output_tokens": 22
@@ -7199,9 +7199,9 @@
             "kind": "llm",
             "latency_ms": 1690,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6281,
               "output_tokens": 222
@@ -7216,9 +7216,9 @@
             "kind": "llm",
             "latency_ms": 1803,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7145,
               "output_tokens": 286
@@ -7233,9 +7233,9 @@
             "kind": "llm",
             "latency_ms": 947,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7147,
               "output_tokens": 22
@@ -7399,9 +7399,9 @@
             "kind": "llm",
             "latency_ms": 1766,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7635,
               "output_tokens": 297
@@ -7416,9 +7416,9 @@
             "kind": "llm",
             "latency_ms": 1837,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6326,
               "output_tokens": 296
@@ -7433,9 +7433,9 @@
             "kind": "llm",
             "latency_ms": 829,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6328,
               "output_tokens": 22
@@ -7600,9 +7600,9 @@
             "kind": "llm",
             "latency_ms": 1672,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8053,
               "output_tokens": 222
@@ -7617,9 +7617,9 @@
             "kind": "llm",
             "latency_ms": 1438,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 4686,
               "output_tokens": 287
@@ -7634,9 +7634,9 @@
             "kind": "llm",
             "latency_ms": 1510,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 4687,
               "output_tokens": 279
@@ -7802,9 +7802,9 @@
             "kind": "llm",
             "latency_ms": 2237,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7742,
               "output_tokens": 439
@@ -7819,9 +7819,9 @@
             "kind": "llm",
             "latency_ms": 1362,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7747,
               "output_tokens": 153
@@ -7836,9 +7836,9 @@
             "kind": "llm",
             "latency_ms": 1419,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5803,
               "output_tokens": 286
@@ -8002,9 +8002,9 @@
             "kind": "llm",
             "latency_ms": 2848,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7490,
               "output_tokens": 550
@@ -8019,9 +8019,9 @@
             "kind": "llm",
             "latency_ms": 870,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7490,
               "output_tokens": 22
@@ -8036,9 +8036,9 @@
             "kind": "llm",
             "latency_ms": 2606,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7490,
               "output_tokens": 623
@@ -8196,9 +8196,9 @@
             "kind": "llm",
             "latency_ms": 1781,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7612,
               "output_tokens": 289
@@ -8213,9 +8213,9 @@
             "kind": "llm",
             "latency_ms": 1117,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7618,
               "output_tokens": 35
@@ -8230,9 +8230,9 @@
             "kind": "llm",
             "latency_ms": 886,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7618,
               "output_tokens": 22
@@ -8394,9 +8394,9 @@
             "kind": "llm",
             "latency_ms": 1514,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6312,
               "output_tokens": 137
@@ -8411,9 +8411,9 @@
             "kind": "llm",
             "latency_ms": 1700,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6312,
               "output_tokens": 208
@@ -8428,9 +8428,9 @@
             "kind": "llm",
             "latency_ms": 1028,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6317,
               "output_tokens": 22
@@ -8589,9 +8589,9 @@
             "kind": "llm",
             "latency_ms": 1909,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7541,
               "output_tokens": 285
@@ -8606,9 +8606,9 @@
             "kind": "llm",
             "latency_ms": 1710,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6503,
               "output_tokens": 288
@@ -8763,9 +8763,9 @@
             "kind": "llm",
             "latency_ms": 1126,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7473,
               "output_tokens": 22
@@ -8780,9 +8780,9 @@
             "kind": "llm",
             "latency_ms": 1892,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7473,
               "output_tokens": 362
@@ -8797,9 +8797,9 @@
             "kind": "llm",
             "latency_ms": 1422,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7481,
               "output_tokens": 233
@@ -8964,9 +8964,9 @@
             "kind": "llm",
             "latency_ms": 1690,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8550,
               "output_tokens": 162
@@ -8981,9 +8981,9 @@
             "kind": "llm",
             "latency_ms": 1741,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7898,
               "output_tokens": 265
@@ -8998,9 +8998,9 @@
             "kind": "llm",
             "latency_ms": 3871,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7900,
               "output_tokens": 990
@@ -9166,9 +9166,9 @@
             "kind": "llm",
             "latency_ms": 1804,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8035,
               "output_tokens": 294
@@ -9183,9 +9183,9 @@
             "kind": "llm",
             "latency_ms": 1608,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7224,
               "output_tokens": 288
@@ -9200,9 +9200,9 @@
             "kind": "llm",
             "latency_ms": 1319,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7226,
               "output_tokens": 115
@@ -9367,9 +9367,9 @@
             "kind": "llm",
             "latency_ms": 1693,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8636,
               "output_tokens": 349
@@ -9384,9 +9384,9 @@
             "kind": "llm",
             "latency_ms": 693,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8643,
               "output_tokens": 22
@@ -9401,9 +9401,9 @@
             "kind": "llm",
             "latency_ms": 1589,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8643,
               "output_tokens": 302
@@ -9564,9 +9564,9 @@
             "kind": "llm",
             "latency_ms": 944,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7866,
               "output_tokens": 22
@@ -9581,9 +9581,9 @@
             "kind": "llm",
             "latency_ms": 1142,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7866,
               "output_tokens": 22
@@ -9598,9 +9598,9 @@
             "kind": "llm",
             "latency_ms": 1074,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7866,
               "output_tokens": 27
@@ -9757,9 +9757,9 @@
             "kind": "llm",
             "latency_ms": 845,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7513,
               "output_tokens": 22
@@ -9774,9 +9774,9 @@
             "kind": "llm",
             "latency_ms": 1040,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7513,
               "output_tokens": 162
@@ -9791,9 +9791,9 @@
             "kind": "llm",
             "latency_ms": 819,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5214,
               "output_tokens": 22
@@ -9959,9 +9959,9 @@
             "kind": "llm",
             "latency_ms": 895,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6974,
               "output_tokens": 22
@@ -9976,9 +9976,9 @@
             "kind": "llm",
             "latency_ms": 726,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6974,
               "output_tokens": 22
@@ -9993,9 +9993,9 @@
             "kind": "llm",
             "latency_ms": 1405,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6974,
               "output_tokens": 283
@@ -10160,9 +10160,9 @@
             "kind": "llm",
             "latency_ms": 665,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7577,
               "output_tokens": 22
@@ -10177,9 +10177,9 @@
             "kind": "llm",
             "latency_ms": 1985,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7577,
               "output_tokens": 285
@@ -10194,9 +10194,9 @@
             "kind": "llm",
             "latency_ms": 2293,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6301,
               "output_tokens": 290
@@ -10244,7 +10244,7 @@
           "failure": {
             "code": "authority_denied",
             "stage": "admission",
-            "message": "runtime Bind requirement missing for ato.http@1 app.http"
+            "message": "runtime Bind requirement missing for ckd.http@1 app.http"
           },
           "attestation": {
             "environment_id": "native",
@@ -10400,9 +10400,9 @@
             "kind": "llm",
             "latency_ms": 1082,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6398,
               "output_tokens": 22
@@ -10417,9 +10417,9 @@
             "kind": "llm",
             "latency_ms": 1091,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6398,
               "output_tokens": 22
@@ -10434,9 +10434,9 @@
             "kind": "llm",
             "latency_ms": 1082,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6398,
               "output_tokens": 154
@@ -10599,9 +10599,9 @@
             "kind": "llm",
             "latency_ms": 2627,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7263,
               "output_tokens": 526
@@ -10616,9 +10616,9 @@
             "kind": "llm",
             "latency_ms": 2703,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7268,
               "output_tokens": 642
@@ -10633,9 +10633,9 @@
             "kind": "llm",
             "latency_ms": 740,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7270,
               "output_tokens": 22
@@ -10793,16 +10793,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:bfadf064d016e168c8cf880d5a3b2354f5137de16f74268be776dc52eb6aa10e",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:7e4bddf44a3edc33cc10bad17d2a1437a9984231582421e0fbabda37b77f9c31",
         "derivation": {
@@ -10811,24 +10811,24 @@
             {
               "content_ref": "sha256:bfadf064d016e168c8cf880d5a3b2354f5137de16f74268be776dc52eb6aa10e",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -10866,7 +10866,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -11023,16 +11023,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:5f476bddef33ca04729d4ef789acf3c57aec4a86cb3b56464da71f9044752b0c",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:35372e623b3b66a885cf50510a79e021752a3a07625503028d0eebebcdc8f8a1",
         "derivation": {
@@ -11041,24 +11041,24 @@
             {
               "content_ref": "sha256:5f476bddef33ca04729d4ef789acf3c57aec4a86cb3b56464da71f9044752b0c",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -11096,7 +11096,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -11253,16 +11253,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:aa91343568149762ada081f312fd5a70973dbe402ab6c8cfda5f1dc15d60da0f",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:a2beb4c1ee623f27aea307e1e31e6bb1a98262cfce31346fb0e16640ce1c6e8a",
         "derivation": {
@@ -11271,24 +11271,24 @@
             {
               "content_ref": "sha256:aa91343568149762ada081f312fd5a70973dbe402ab6c8cfda5f1dc15d60da0f",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -11326,7 +11326,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -11483,16 +11483,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:9c9eb2420a054a805407ff6b283bfeede5f6e90df76de09f6eaf3253eea41723",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:e22a831acbc9dd03a96b5b09af48c7dc7657343e61549f4e362b7429b2ce9e9e",
         "derivation": {
@@ -11501,24 +11501,24 @@
             {
               "content_ref": "sha256:9c9eb2420a054a805407ff6b283bfeede5f6e90df76de09f6eaf3253eea41723",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "site",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
               "entry": "index.html",
               "id": "site",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "source": "workspace",
               "spa_fallback": false
             }
@@ -11556,7 +11556,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -11719,9 +11719,9 @@
             "kind": "llm",
             "latency_ms": 915,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8217,
               "output_tokens": 22
@@ -11736,9 +11736,9 @@
             "kind": "llm",
             "latency_ms": 1506,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8217,
               "output_tokens": 273
@@ -11753,9 +11753,9 @@
             "kind": "llm",
             "latency_ms": 1595,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8223,
               "output_tokens": 289
@@ -11953,9 +11953,9 @@
             "kind": "llm",
             "latency_ms": 4148,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6602,
               "output_tokens": 869
@@ -11970,9 +11970,9 @@
             "kind": "llm",
             "latency_ms": 4269,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7893,
               "output_tokens": 923
@@ -11987,9 +11987,9 @@
             "kind": "llm",
             "latency_ms": 4564,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7892,
               "output_tokens": 981
@@ -12277,9 +12277,9 @@
             "kind": "llm",
             "latency_ms": 1987,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8643,
               "output_tokens": 281
@@ -12294,9 +12294,9 @@
             "kind": "llm",
             "latency_ms": 1886,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7427,
               "output_tokens": 276
@@ -12311,9 +12311,9 @@
             "kind": "llm",
             "latency_ms": 1475,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7429,
               "output_tokens": 276
@@ -12478,9 +12478,9 @@
             "kind": "llm",
             "latency_ms": 3036,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7008,
               "output_tokens": 707
@@ -12495,9 +12495,9 @@
             "kind": "llm",
             "latency_ms": 3127,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7013,
               "output_tokens": 660
@@ -12512,9 +12512,9 @@
             "kind": "llm",
             "latency_ms": 2796,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7013,
               "output_tokens": 647
@@ -12683,9 +12683,9 @@
             "kind": "llm",
             "latency_ms": 1521,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6116,
               "output_tokens": 326
@@ -12700,9 +12700,9 @@
             "kind": "llm",
             "latency_ms": 2678,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6121,
               "output_tokens": 578
@@ -12717,9 +12717,9 @@
             "kind": "llm",
             "latency_ms": 2563,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6123,
               "output_tokens": 640
@@ -12891,9 +12891,9 @@
             "kind": "llm",
             "latency_ms": 1140,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6948,
               "output_tokens": 22
@@ -12908,9 +12908,9 @@
             "kind": "llm",
             "latency_ms": 826,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6948,
               "output_tokens": 22
@@ -12925,9 +12925,9 @@
             "kind": "llm",
             "latency_ms": 2915,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6948,
               "output_tokens": 564
@@ -13093,9 +13093,9 @@
             "kind": "llm",
             "latency_ms": 925,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6959,
               "output_tokens": 22
@@ -13110,9 +13110,9 @@
             "kind": "llm",
             "latency_ms": 1070,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6959,
               "output_tokens": 22
@@ -13127,9 +13127,9 @@
             "kind": "llm",
             "latency_ms": 1749,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6959,
               "output_tokens": 275
@@ -13292,9 +13292,9 @@
             "kind": "llm",
             "latency_ms": 3778,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7736,
               "output_tokens": 850
@@ -13309,9 +13309,9 @@
             "kind": "llm",
             "latency_ms": 1493,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7746,
               "output_tokens": 221
@@ -13326,9 +13326,9 @@
             "kind": "llm",
             "latency_ms": 3210,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7744,
               "output_tokens": 746
@@ -13493,9 +13493,9 @@
             "kind": "llm",
             "latency_ms": 935,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6814,
               "output_tokens": 99
@@ -13510,9 +13510,9 @@
             "kind": "llm",
             "latency_ms": 1556,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6371,
               "output_tokens": 287
@@ -13527,9 +13527,9 @@
             "kind": "llm",
             "latency_ms": 920,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6373,
               "output_tokens": 35
@@ -13692,9 +13692,9 @@
             "kind": "llm",
             "latency_ms": 2705,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7338,
               "output_tokens": 486
@@ -13709,9 +13709,9 @@
             "kind": "llm",
             "latency_ms": 951,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7338,
               "output_tokens": 22
@@ -13726,9 +13726,9 @@
             "kind": "llm",
             "latency_ms": 2584,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7338,
               "output_tokens": 553
@@ -13888,9 +13888,9 @@
             "kind": "llm",
             "latency_ms": 1506,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7793,
               "output_tokens": 283
@@ -13905,9 +13905,9 @@
             "kind": "llm",
             "latency_ms": 3530,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7550,
               "output_tokens": 723
@@ -13922,9 +13922,9 @@
             "kind": "llm",
             "latency_ms": 1593,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7551,
               "output_tokens": 293
@@ -14090,9 +14090,9 @@
             "kind": "llm",
             "latency_ms": 1619,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6850,
               "output_tokens": 283
@@ -14107,9 +14107,9 @@
             "kind": "llm",
             "latency_ms": 1638,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6238,
               "output_tokens": 189
@@ -14124,9 +14124,9 @@
             "kind": "llm",
             "latency_ms": 1404,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6239,
               "output_tokens": 283
@@ -14291,9 +14291,9 @@
             "kind": "llm",
             "latency_ms": 1602,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7577,
               "output_tokens": 244
@@ -14308,9 +14308,9 @@
             "kind": "llm",
             "latency_ms": 2015,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7584,
               "output_tokens": 311
@@ -14325,9 +14325,9 @@
             "kind": "llm",
             "latency_ms": 2036,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7584,
               "output_tokens": 273
@@ -14496,9 +14496,9 @@
             "kind": "llm",
             "latency_ms": 1447,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7685,
               "output_tokens": 225
@@ -14513,9 +14513,9 @@
             "kind": "llm",
             "latency_ms": 1555,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7892,
               "output_tokens": 101
@@ -14530,9 +14530,9 @@
             "kind": "llm",
             "latency_ms": 1552,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7370,
               "output_tokens": 285
@@ -14698,9 +14698,9 @@
             "kind": "llm",
             "latency_ms": 1524,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7554,
               "output_tokens": 22
@@ -14715,9 +14715,9 @@
             "kind": "llm",
             "latency_ms": 3052,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7554,
               "output_tokens": 444
@@ -14732,9 +14732,9 @@
             "kind": "llm",
             "latency_ms": 3249,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7673,
               "output_tokens": 572
@@ -14941,9 +14941,9 @@
             "kind": "llm",
             "latency_ms": 1186,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7427,
               "output_tokens": 22
@@ -14958,9 +14958,9 @@
             "kind": "llm",
             "latency_ms": 1755,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7427,
               "output_tokens": 289
@@ -14975,9 +14975,9 @@
             "kind": "llm",
             "latency_ms": 1935,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6950,
               "output_tokens": 293
@@ -15141,9 +15141,9 @@
             "kind": "llm",
             "latency_ms": 3021,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6180,
               "output_tokens": 661
@@ -15158,9 +15158,9 @@
             "kind": "llm",
             "latency_ms": 1714,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6185,
               "output_tokens": 290
@@ -15175,9 +15175,9 @@
             "kind": "llm",
             "latency_ms": 974,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7481,
               "output_tokens": 35
@@ -15468,9 +15468,9 @@
             "kind": "llm",
             "latency_ms": 1597,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7556,
               "output_tokens": 22
@@ -15485,9 +15485,9 @@
             "kind": "llm",
             "latency_ms": 1858,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7556,
               "output_tokens": 227
@@ -15502,9 +15502,9 @@
             "kind": "llm",
             "latency_ms": 1804,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8162,
               "output_tokens": 293
@@ -15667,9 +15667,9 @@
             "kind": "llm",
             "latency_ms": 1043,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7859,
               "output_tokens": 22
@@ -15684,9 +15684,9 @@
             "kind": "llm",
             "latency_ms": 2065,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7859,
               "output_tokens": 301
@@ -15701,9 +15701,9 @@
             "kind": "llm",
             "latency_ms": 889,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7864,
               "output_tokens": 22
@@ -15863,9 +15863,9 @@
             "kind": "llm",
             "latency_ms": 1044,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8716,
               "output_tokens": 22
@@ -15880,9 +15880,9 @@
             "kind": "llm",
             "latency_ms": 950,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8716,
               "output_tokens": 22
@@ -15897,9 +15897,9 @@
             "kind": "llm",
             "latency_ms": 1086,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8716,
               "output_tokens": 22
@@ -16061,9 +16061,9 @@
             "kind": "llm",
             "latency_ms": 1571,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7968,
               "output_tokens": 159
@@ -16078,9 +16078,9 @@
             "kind": "llm",
             "latency_ms": 927,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6654,
               "output_tokens": 22
@@ -16095,9 +16095,9 @@
             "kind": "llm",
             "latency_ms": 2545,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6654,
               "output_tokens": 512
@@ -16260,9 +16260,9 @@
             "kind": "llm",
             "latency_ms": 1591,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7058,
               "output_tokens": 22
@@ -16277,9 +16277,9 @@
             "kind": "llm",
             "latency_ms": 3093,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7058,
               "output_tokens": 625
@@ -16294,9 +16294,9 @@
             "kind": "llm",
             "latency_ms": 3258,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7058,
               "output_tokens": 597
@@ -16454,9 +16454,9 @@
             "kind": "llm",
             "latency_ms": 1217,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6911,
               "output_tokens": 22
@@ -16471,9 +16471,9 @@
             "kind": "llm",
             "latency_ms": 1096,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6911,
               "output_tokens": 22
@@ -16488,9 +16488,9 @@
             "kind": "llm",
             "latency_ms": 1655,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6911,
               "output_tokens": 272
@@ -16653,9 +16653,9 @@
             "kind": "llm",
             "latency_ms": 3398,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8157,
               "output_tokens": 617
@@ -16670,9 +16670,9 @@
             "kind": "llm",
             "latency_ms": 2973,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8164,
               "output_tokens": 581
@@ -16687,9 +16687,9 @@
             "kind": "llm",
             "latency_ms": 2836,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8162,
               "output_tokens": 542
@@ -16855,9 +16855,9 @@
             "kind": "llm",
             "latency_ms": 1736,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7602,
               "output_tokens": 226
@@ -16872,9 +16872,9 @@
             "kind": "llm",
             "latency_ms": 2041,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8552,
               "output_tokens": 285
@@ -16889,9 +16889,9 @@
             "kind": "llm",
             "latency_ms": 3275,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8554,
               "output_tokens": 585
@@ -17055,9 +17055,9 @@
             "kind": "llm",
             "latency_ms": 922,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7334,
               "output_tokens": 22
@@ -17072,9 +17072,9 @@
             "kind": "llm",
             "latency_ms": 1048,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7334,
               "output_tokens": 22
@@ -17089,9 +17089,9 @@
             "kind": "llm",
             "latency_ms": 2105,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7334,
               "output_tokens": 384
@@ -17253,9 +17253,9 @@
             "kind": "llm",
             "latency_ms": 1155,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6623,
               "output_tokens": 22
@@ -17270,9 +17270,9 @@
             "kind": "llm",
             "latency_ms": 1125,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6623,
               "output_tokens": 22
@@ -17287,9 +17287,9 @@
             "kind": "llm",
             "latency_ms": 2181,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6623,
               "output_tokens": 312
@@ -17451,9 +17451,9 @@
             "kind": "llm",
             "latency_ms": 2161,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7615,
               "output_tokens": 329
@@ -17468,9 +17468,9 @@
             "kind": "llm",
             "latency_ms": 1525,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7622,
               "output_tokens": 22
@@ -17485,9 +17485,9 @@
             "kind": "llm",
             "latency_ms": 1463,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7622,
               "output_tokens": 98
@@ -17650,9 +17650,9 @@
             "kind": "llm",
             "latency_ms": 2387,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7118,
               "output_tokens": 308
@@ -17667,9 +17667,9 @@
             "kind": "llm",
             "latency_ms": 901,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7126,
               "output_tokens": 22
@@ -17684,9 +17684,9 @@
             "kind": "llm",
             "latency_ms": 931,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7126,
               "output_tokens": 22
@@ -17848,9 +17848,9 @@
             "kind": "llm",
             "latency_ms": 1146,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7318,
               "output_tokens": 22
@@ -17865,9 +17865,9 @@
             "kind": "llm",
             "latency_ms": 796,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7318,
               "output_tokens": 22
@@ -17882,9 +17882,9 @@
             "kind": "llm",
             "latency_ms": 1320,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7318,
               "output_tokens": 89
@@ -18047,9 +18047,9 @@
             "kind": "llm",
             "latency_ms": 1755,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7567,
               "output_tokens": 287
@@ -18064,9 +18064,9 @@
             "kind": "llm",
             "latency_ms": 1845,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8798,
               "output_tokens": 282
@@ -18081,9 +18081,9 @@
             "kind": "llm",
             "latency_ms": 1347,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8800,
               "output_tokens": 22
@@ -18250,9 +18250,9 @@
             "kind": "llm",
             "latency_ms": 1131,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7192,
               "output_tokens": 22
@@ -18267,9 +18267,9 @@
             "kind": "llm",
             "latency_ms": 1087,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7192,
               "output_tokens": 22
@@ -18284,9 +18284,9 @@
             "kind": "llm",
             "latency_ms": 1758,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7192,
               "output_tokens": 165
@@ -18449,9 +18449,9 @@
             "kind": "llm",
             "latency_ms": 1977,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6922,
               "output_tokens": 232
@@ -18466,9 +18466,9 @@
             "kind": "llm",
             "latency_ms": 1490,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6929,
               "output_tokens": 198
@@ -18483,9 +18483,9 @@
             "kind": "llm",
             "latency_ms": 2004,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8171,
               "output_tokens": 314
@@ -18651,9 +18651,9 @@
             "kind": "llm",
             "latency_ms": 1047,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6651,
               "output_tokens": 22
@@ -18668,9 +18668,9 @@
             "kind": "llm",
             "latency_ms": 699,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6651,
               "output_tokens": 22
@@ -18685,9 +18685,9 @@
             "kind": "llm",
             "latency_ms": 1172,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6651,
               "output_tokens": 22
@@ -18850,9 +18850,9 @@
             "kind": "llm",
             "latency_ms": 1540,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6232,
               "output_tokens": 157
@@ -18867,9 +18867,9 @@
             "kind": "llm",
             "latency_ms": 3051,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8337,
               "output_tokens": 561
@@ -18884,9 +18884,9 @@
             "kind": "llm",
             "latency_ms": 1894,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8336,
               "output_tokens": 385
@@ -19055,9 +19055,9 @@
             "kind": "llm",
             "latency_ms": 1610,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 4758,
               "output_tokens": 22
@@ -19072,9 +19072,9 @@
             "kind": "llm",
             "latency_ms": 1632,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 4758,
               "output_tokens": 287
@@ -19089,9 +19089,9 @@
             "kind": "llm",
             "latency_ms": 1798,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8214,
               "output_tokens": 298
@@ -19252,9 +19252,9 @@
             "kind": "llm",
             "latency_ms": 1075,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6965,
               "output_tokens": 22
@@ -19269,9 +19269,9 @@
             "kind": "llm",
             "latency_ms": 1093,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6965,
               "output_tokens": 22
@@ -19286,9 +19286,9 @@
             "kind": "llm",
             "latency_ms": 1049,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6965,
               "output_tokens": 22
@@ -19450,9 +19450,9 @@
             "kind": "llm",
             "latency_ms": 1028,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8282,
               "output_tokens": 89
@@ -19467,9 +19467,9 @@
             "kind": "llm",
             "latency_ms": 2430,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6513,
               "output_tokens": 405
@@ -19484,9 +19484,9 @@
             "kind": "llm",
             "latency_ms": 1106,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6512,
               "output_tokens": 89
@@ -19651,9 +19651,9 @@
             "kind": "llm",
             "latency_ms": 1524,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7815,
               "output_tokens": 158
@@ -19668,9 +19668,9 @@
             "kind": "llm",
             "latency_ms": 1653,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8008,
               "output_tokens": 278
@@ -19685,9 +19685,9 @@
             "kind": "llm",
             "latency_ms": 2402,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8010,
               "output_tokens": 278
@@ -19852,9 +19852,9 @@
             "kind": "llm",
             "latency_ms": 1766,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 6881,
               "output_tokens": 281
@@ -19869,9 +19869,9 @@
             "kind": "llm",
             "latency_ms": 2008,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8096,
               "output_tokens": 285
@@ -19886,9 +19886,9 @@
             "kind": "llm",
             "latency_ms": 920,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8098,
               "output_tokens": 22
@@ -20052,9 +20052,9 @@
             "kind": "llm",
             "latency_ms": 2280,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7965,
               "output_tokens": 282
@@ -20069,9 +20069,9 @@
             "kind": "llm",
             "latency_ms": 1501,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8059,
               "output_tokens": 141
@@ -20086,9 +20086,9 @@
             "kind": "llm",
             "latency_ms": 767,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8060,
               "output_tokens": 22
@@ -20249,9 +20249,9 @@
             "kind": "llm",
             "latency_ms": 1689,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7461,
               "output_tokens": 282
@@ -20266,9 +20266,9 @@
             "kind": "llm",
             "latency_ms": 1244,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7461,
               "output_tokens": 22
@@ -20283,9 +20283,9 @@
             "kind": "llm",
             "latency_ms": 1137,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7461,
               "output_tokens": 22
@@ -20443,9 +20443,9 @@
             "kind": "llm",
             "latency_ms": 2079,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7775,
               "output_tokens": 293
@@ -20460,9 +20460,9 @@
             "kind": "llm",
             "latency_ms": 1606,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5813,
               "output_tokens": 275
@@ -20477,9 +20477,9 @@
             "kind": "llm",
             "latency_ms": 1013,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 5815,
               "output_tokens": 22
@@ -20644,9 +20644,9 @@
             "kind": "llm",
             "latency_ms": 1762,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7986,
               "output_tokens": 286
@@ -20661,9 +20661,9 @@
             "kind": "llm",
             "latency_ms": 2568,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8116,
               "output_tokens": 535
@@ -20678,9 +20678,9 @@
             "kind": "llm",
             "latency_ms": 3165,
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/3",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/3",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 8115,
               "output_tokens": 523

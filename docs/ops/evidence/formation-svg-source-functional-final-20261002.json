@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-final-source-regression-proof/1",
+  "schema": "ckd.formation-final-source-regression-proof/1",
   "application": "SVGOMG",
   "code_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
   "API_pin": "02a9e58bbf2f8b27c6f976107995c5c14f662a8f",
@@ -14,7 +14,7 @@
   "search_id": "search_690a9cdc20fbff89b13abcc21bd83b5d",
   "satisfy_id": "01M3XSXYFSSDJKK4SHE50Z6WEH",
   "search_budget": {
-    "budget_version": "ato.runtime-network.search-budget/0",
+    "budget_version": "ckd.runtime-network.search-budget/0",
     "mode": "first_pass",
     "created_at": "2026-10-02T07:58:14.985Z",
     "deadline_at": "2026-10-02T08:28:14.985Z",
@@ -115,7 +115,7 @@
       "configuration_ref": "sha256:aefd26e024548e6cf63f9cf5f60045729fd0e4e2d4eac54f50fef4ca4d77f822",
       "provider": "codex_session",
       "provider_transport": null,
-      "schema": "ato.formation-reasoning-accounting/1",
+      "schema": "ckd.formation-reasoning-accounting/1",
       "session_cost": "not_exposed",
       "session_token_usage": "not_exposed; no fabricated usage"
     },
@@ -139,7 +139,7 @@
       "failure": {
         "code": "authority_denied",
         "stage": "admission",
-        "message": "runtime Bind requirement missing for ato.http@1 app.http"
+        "message": "runtime Bind requirement missing for ckd.http@1 app.http"
       },
       "formation_attempt": {
         "attempt_id": "01M3XT26NATD1W182C10JXS7M6",
@@ -148,7 +148,7 @@
         "derivation_ref": "sha256:cea220a62e6fc19ae69275e10b745487b8390904f522ff138603efec0284843c",
         "failure": {
           "code": "authority_denied",
-          "message": "runtime Bind requirement missing for ato.http@1 app.http",
+          "message": "runtime Bind requirement missing for ckd.http@1 app.http",
           "stage": "admission"
         },
         "outcomes": {
@@ -242,7 +242,7 @@
             {
               "operation": "bind",
               "phase": "runtime",
-              "protocol": "ato.http@1",
+              "protocol": "ckd.http@1",
               "resource": "app.http"
             }
           ]
@@ -395,7 +395,7 @@
             },
             {
               "exit_code": 0,
-              "log_tail": "[native-1] {\"schema\":\"ato.npm-native-plan/1\",\"operation\":\"initialize\"} \n",
+              "log_tail": "[native-1] {\"schema\":\"ckd.npm-native-plan/1\",\"operation\":\"initialize\"} \n",
               "signal": null,
               "stage": "build",
               "step": "native-1"
@@ -409,7 +409,7 @@
             },
             {
               "exit_code": 1,
-              "log_tail": "[native-3] ATO_FORMATION_FAILURE {\"code\":\"npm_lifecycle_plan_required\",\"message\":\"{\\\"packages\\\":[\\\"es5-ext\\\"],\\\"root_lifecycle\\\":[]}\"} \n",
+              "log_tail": "[native-3] CKD_FORMATION_FAILURE {\"code\":\"npm_lifecycle_plan_required\",\"message\":\"{\\\"packages\\\":[\\\"es5-ext\\\"],\\\"root_lifecycle\\\":[]}\"} \n",
               "signal": null,
               "stage": "build",
               "step": "native-3"
@@ -543,7 +543,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -645,14 +645,14 @@
             },
             {
               "exit_code": 0,
-              "log_tail": "[native-3] \n> es5-ext@0.10.62 postinstall \n> node -e \"try{require('./_postinstall')}catch(e){}\" || exit 0 \n\nrebuilt dependencies successfully \n{\"schema\":\"ato.npm-native-evidence/1\",\"operation\":\"rebuild\",\"dependency_packages\":1,\"root_lifecycle\":[]} \n",
+              "log_tail": "[native-3] \n> es5-ext@0.10.62 postinstall \n> node -e \"try{require('./_postinstall')}catch(e){}\" || exit 0 \n\nrebuilt dependencies successfully \n{\"schema\":\"ckd.npm-native-evidence/1\",\"operation\":\"rebuild\",\"dependency_packages\":1,\"root_lifecycle\":[]} \n",
               "signal": null,
               "stage": "build",
               "step": "native-3"
             },
             {
               "exit_code": 0,
-              "log_tail": "[native-4] {\"schema\":\"ato.npm-native-evidence/1\",\"operation\":\"audit\",\"dependency_packages\":1,\"root_lifecycle\":[]} \n",
+              "log_tail": "[native-4] {\"schema\":\"ckd.npm-native-evidence/1\",\"operation\":\"audit\",\"dependency_packages\":1,\"root_lifecycle\":[]} \n",
               "signal": null,
               "stage": "build",
               "step": "native-4"
@@ -789,7 +789,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }
@@ -810,7 +810,7 @@
   },
   "plan_sha256": "f8c636cc6b9002c2c2e4022748e8942b5225a833ba55d0028173b952292a0731",
   "ACK": {
-    "schema": "ato.formation-readonly-ACK-observation/1",
+    "schema": "ckd.formation-readonly-ACK-observation/1",
     "acknowledged_attempt_ids": [
       "01M3XT26NATD1W182C10JXS7M6",
       "01M3XT6JJTHTJ5M7XFAHX59RMD",
@@ -836,7 +836,7 @@
       "measurement": "separate functional acceptance",
       "normal_run_authorized": false,
       "retained_ref": "sha256:5218c2dc105ab06d7e51ec529faa587f1bd11c3a1ace6e9a7f1b1579a3e7d784",
-      "schema": "ato.formation-functional-observation/1",
+      "schema": "ckd.formation-functional-observation/1",
       "functional_pass": true,
       "typed_K_changed": false,
       "browser_version": "149.0.7827.0",
@@ -867,11 +867,11 @@
           "status": 200
         },
         {
-          "url": "http://127.0.0.1:43251/__ato/instance-state-bridge-v1.js",
+          "url": "http://127.0.0.1:43251/__ckd/instance-state-bridge-v1.js",
           "status": 200
         },
         {
-          "url": "http://127.0.0.1:43251/__ato/browser-runner-bridge-v0.1.2.js",
+          "url": "http://127.0.0.1:43251/__ckd/browser-runner-bridge-v0.1.2.js",
           "status": 200
         },
         {
@@ -932,7 +932,7 @@
         "destroyed": false
       },
       "receipt": {
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
         "derivation_ref": "sha256:fe4eb03ac49e1c1feb7675e3288dd86e5137865ec50a6b9c684b420759215c6e",
         "target": {

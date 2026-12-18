@@ -228,9 +228,9 @@ with Server(path, Health) as server: server.serve_forever()
             reservation.bind(('127.0.0.1', 0))
             port = reservation.getsockname()[1]
         outputs = self.root / 'main-outputs'
-        environment = dict(os.environ, TMPDIR=str(self.root), ATO_OUTPUT_DIR=str(outputs),
-                           ATO_ENDPOINT_APP_HTTP_PORT=str(port), ATO_INPUT_PATH_SOFTWARE=str(self.root / 'software'),
-                           ATO_INPUT_PATH_MODELS=str(self.root / 'models'))
+        environment = dict(os.environ, TMPDIR=str(self.root), CKD_OUTPUT_DIR=str(outputs),
+                           CKD_ENDPOINT_APP_HTTP_PORT=str(port), CKD_INPUT_PATH_SOFTWARE=str(self.root / 'software'),
+                           CKD_INPUT_PATH_MODELS=str(self.root / 'models'))
         script = "import app; from engine_startup import EngineStartup; app.EngineStartup=lambda *args: EngineStartup(*args, abi_check=lambda *_: {'fixture': True}); app.main()"
         child = subprocess.Popen([sys.executable, '-B', '-c', script], cwd=Path(__file__).parents[1], env=environment,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)

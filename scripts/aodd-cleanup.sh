@@ -4,7 +4,7 @@
 # - uvicorn / node workers holding ports
 # - blinko server processes
 # - port 1111 (Blinko default)
-# - stale ato import child processes
+# - stale ckd import child processes
 #
 # macOS and Linux compatible. No `xargs -r` (macOS xargs doesn't support it).
 # No `pkill --` (macOS pkill doesn't accept `--`).
@@ -59,7 +59,7 @@ kill_pattern "uvicorn"
 kill_pattern "blinko"
 
 # ── stale Ato import child processes ──
-kill_pattern "ato import github.com/blinkospace/blinko"
+kill_pattern "ckd import github.com/blinkospace/blinko"
 
 # ── allow processes a moment to exit ──
 sleep 1

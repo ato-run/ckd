@@ -64,7 +64,7 @@ use ato_sandbox::SandboxPolicy;
 
 /// Host-side inputs a portable Run needs from whoever starts it.
 ///
-/// The CLI answers with `~/.ato/cache`, its own binary as the sandbox shim and
+/// The CLI answers with `~/.ckd/cache`, its own binary as the sandbox shim and
 /// the `__portable-sandbox-exec` subcommand. The Formation worker answers with
 /// its work root and its own shim subcommand. Neither value belongs to the
 /// bundle, K, D or the receipt.
@@ -77,7 +77,7 @@ pub struct PortableRunContext<'a> {
     pub sandbox_subcommand: &'a str,
     /// What this host can do, measured once by the caller. `None` means the
     /// executor probes for itself at admission time; a caller that already
-    /// probed (the CLI) passes its own so `ato pack` and `ato run` cannot
+    /// probed (the CLI) passes its own so `ckd pack` and `ckd run` cannot
     /// disagree.
     pub host: Option<&'a ato_host_facts::HostFacts>,
     /// The explicit local decision to run an unsigned/ad-hoc native artifact.
@@ -284,7 +284,7 @@ pub fn execution_requirements_for(
         }
     };
     // A state slot that declares it can be found through
-    // `ATO_STATE_PATH_<ID>` does not need the Linux sandbox's mount namespace,
+    // `CKD_STATE_PATH_<ID>` does not need the Linux sandbox's mount namespace,
     // so it is not a state requirement for admission. Linux still bind-mounts
     // it; the host facts decide only what the host must provide.
     if !derivation.state.is_empty() && !declares_path_delivery(&derivation.state) {
@@ -335,7 +335,7 @@ fn refused(code: &str, message: impl Into<String>) -> Option<AttemptFailure> {
 /// Whether this host delivers the route's state by path instead of by mount.
 ///
 /// Only a route that says every slot can be found through
-/// `ATO_STATE_PATH_<ID>` (`mount_required = false`) qualifies, and only on a
+/// `CKD_STATE_PATH_<ID>` (`mount_required = false`) qualifies, and only on a
 /// host whose process sandbox has no mount namespace: macOS Seatbelt. There
 /// the state working copy is handed to the workload as its real host path and
 /// only that path is made writable. Anything else keeps the pre-existing
@@ -784,7 +784,7 @@ fn resolve_model_inputs(
         );
     }
     let cache = ModelCache::open_existing(cache_root)
-        .context("import declared Model Sets with ato model-set import first")?;
+        .context("import declared Model Sets with ckd model-set import first")?;
     let manifests: Vec<ModelSetManifest> = sets
         .iter()
         .map(|set| ModelSetManifest {
@@ -960,7 +960,7 @@ impl PortableBundleExecutor<'_> {
         fs::create_dir_all(&process_home).context("create the process home directory")?;
         if control.is_none() && (state_mounts.is_empty() || state_by_path) {
             environment.insert(
-                "ATO_RUNTIME_DIR".to_owned(),
+                "CKD_RUNTIME_DIR".to_owned(),
                 process_runtime.display().to_string(),
             );
             for name in ["TMPDIR", "TMP", "TEMP"] {
@@ -972,7 +972,7 @@ impl PortableBundleExecutor<'_> {
                 process_home.join(".cache").display().to_string(),
             );
         } else {
-            for name in ["ATO_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "HOME"] {
+            for name in ["CKD_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "HOME"] {
                 environment.insert(name.to_owned(), "/tmp".to_owned());
             }
             environment.insert("XDG_CACHE_HOME".to_owned(), "/tmp/.cache".to_owned());
@@ -1441,7 +1441,7 @@ impl PortableBundleExecutor<'_> {
     /// only after the previous one accepts TCP, and each receiving only its
     /// own Ports, Bindings, and declared peer edges.
     ///
-    /// A service's Port is bound from `ATO_ENDPOINT_<PORT_ID>_PORT`; this path
+    /// A service's Port is bound from `CKD_ENDPOINT_<PORT_ID>_PORT`; this path
     /// never rewrites an argv element, so a hardcoded guest port fails in the
     /// sandbox instead of being silently replaced. A declared peer edge is
     /// reached through a runtime-owned loopback shim and Unix-socket broker,
@@ -1561,7 +1561,7 @@ impl PortableBundleExecutor<'_> {
                 );
             }
             environment.insert(
-                "ATO_RUNTIME_DIR".to_owned(),
+                "CKD_RUNTIME_DIR".to_owned(),
                 service_runtime.display().to_string(),
             );
             for name in ["TMPDIR", "TMP", "TEMP"] {
@@ -2063,7 +2063,7 @@ impl Drop for PortableProcessCandidate {
         // The handle's own Drop terminates and reaps the group first.
         drop(self.handle.take());
         if let Err(error) = remove_owned(&self.owned) {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2139,7 +2139,7 @@ impl ProcessServiceGroupCandidate {
 impl Drop for ProcessServiceGroupCandidate {
     fn drop(&mut self) {
         if let Err(error) = self.shutdown() {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2185,7 +2185,7 @@ impl Drop for PortableStaticCandidate {
         // Stop serving first, then remove the tree it served from.
         drop(self.server.take());
         if let Err(error) = remove_owned(std::slice::from_ref(&self.workspace)) {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2409,7 +2409,7 @@ mod model_input_tests {
         let set = model_set("models", b"weights");
         populate(&cache_root, &set, b"weights");
         let mounts = resolve_model_inputs(&[set], &cache_root, &runtime_root, true).unwrap();
-        assert_eq!(mounts[0].env_name, "ATO_INPUT_PATH_MODELS");
+        assert_eq!(mounts[0].env_name, "CKD_INPUT_PATH_MODELS");
         assert!(
             !mounts[0]
                 .host_path
@@ -2886,7 +2886,7 @@ fn portable_process_bwrap_command(
         .allow_read_only(
             [
                 PathBuf::from("/app"),
-                PathBuf::from("/.ato"),
+                PathBuf::from("/.ckd"),
                 interpreter_root.to_path_buf(),
                 PathBuf::from("/usr"),
                 PathBuf::from("/bin"),
@@ -2930,19 +2930,19 @@ fn portable_process_bwrap_command(
     }
     command.extend([
         "--dir".to_owned(),
-        "/.ato".to_owned(),
+        "/.ckd".to_owned(),
         "--ro-bind".to_owned(),
         sandbox_shim.display().to_string(),
-        "/.ato/ato".to_owned(),
+        "/.ckd/ato".to_owned(),
         "--ro-bind".to_owned(),
         policy_path.display().to_string(),
-        "/.ato/sandbox-policy.json".to_owned(),
+        "/.ckd/sandbox-policy.json".to_owned(),
         "--chdir".to_owned(),
         format!("/app/{working_dir}"),
-        "/.ato/ato".to_owned(),
+        "/.ckd/ato".to_owned(),
         sandbox_subcommand.to_owned(),
         "--policy".to_owned(),
-        "/.ato/sandbox-policy.json".to_owned(),
+        "/.ckd/sandbox-policy.json".to_owned(),
         "--".to_owned(),
     ]);
     command.extend(workload.iter().cloned());
@@ -3014,7 +3014,7 @@ fn process_bwrap_base(
 
 pub(crate) fn endpoint_port_env_name(port_id: &str) -> String {
     format!(
-        "ATO_ENDPOINT_{}_PORT",
+        "CKD_ENDPOINT_{}_PORT",
         port_id
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {
@@ -3057,7 +3057,7 @@ pub struct PortableBundleAttemptOutcome {
 /// Everything a caller decides before a portable bundle can run.
 ///
 /// The bundle, K, D and tree travel as bytes; everything host-specific is a
-/// field here, so the same function serves `ato run`, a local Instance and a
+/// field here, so the same function serves `ckd run`, a local Instance and a
 /// hosted Formation attempt.
 pub struct PortableBundleAttempt<'a> {
     /// The bundle file as it arrived (transport bytes).
@@ -3225,7 +3225,7 @@ mod state_path_tests {
     }
 
     const AUTHORED_SOURCE: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Native state"
@@ -3233,12 +3233,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 MOUNT_REQUIRED
@@ -3248,14 +3248,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[derivation]]
 id = "serve"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -3378,7 +3378,7 @@ default = "pure"
     /// sandbox *would* allow is asserted by
     /// `a_path_delivered_slot_is_the_only_extra_writable_path_and_is_not_mounted`;
     /// this test pins the delivery itself: the host path is in
-    /// `ATO_STATE_PATH_DATA`, and the second Run reads what the first wrote.
+    /// `CKD_STATE_PATH_DATA`, and the second Run reads what the first wrote.
     #[cfg(target_os = "macos")]
     #[test]
     fn a_restarted_process_finds_the_state_the_previous_run_wrote() {
@@ -3387,7 +3387,7 @@ import json, os, sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-root = os.environ["ATO_STATE_PATH_DATA"]
+root = os.environ["CKD_STATE_PATH_DATA"]
 path = os.path.join(root, "counter")
 value = int(open(path).read()) + 1 if os.path.exists(path) else 1
 open(path, "w").write(str(value))
@@ -3413,7 +3413,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-Server(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
+Server(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
 "#;
 
         let root = tempfile::tempdir().unwrap();
@@ -3436,7 +3436,7 @@ Server(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Handler).se
         std::fs::write(
             &shim,
             "#!/bin/sh\nwhile [ \"$1\" != \"--\" ]; do shift; done\nshift\n\
-             exec \"$@\" >> \"$ATO_RUNTIME_DIR/workload.log\" 2>&1\n",
+             exec \"$@\" >> \"$CKD_RUNTIME_DIR/workload.log\" 2>&1\n",
         )
         .unwrap();
         use std::os::unix::fs::PermissionsExt;

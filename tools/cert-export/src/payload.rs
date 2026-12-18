@@ -16,8 +16,8 @@ use serde::Serialize;
 use crate::allowlist::Entry;
 use crate::export::{Exported, Validation, days_remaining};
 
-pub const UPDATE_SCHEMA: &str = "ato.certificate-binding-update/1";
-pub const PLAN_SCHEMA: &str = "ato.certificate-binding-plan/1";
+pub const UPDATE_SCHEMA: &str = "ckd.certificate-binding-update/1";
+pub const PLAN_SCHEMA: &str = "ckd.certificate-binding-plan/1";
 pub const UPDATE_METHOD: &str = "POST";
 
 /// The one endpoint an operator-scoped updater exposes (ADR-044).

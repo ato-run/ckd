@@ -1,17 +1,17 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 [application]
 title = "Component Contract fixture"
 surface_path = "/"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [contract]
 mode = "all"
 
 [[contract.observation]]
 id = "backend-health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "backend.http"
 path = "/health"
 status = 200
@@ -19,7 +19,7 @@ body_digest = "sha256:0a749feba689ae7885aa286b66065484daa713667216cf2a260f88b5b0
 
 [[contract.observation]]
 id = "web-health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
@@ -27,7 +27,7 @@ body_digest = "sha256:7f489a4761bdf16235e2e6a86d14a29b1fa6b09e0ce544014048505eec
 
 [[contract.observation]]
 id = "sibling-connection"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/joined"
 status = 200
@@ -35,7 +35,7 @@ body_digest = "sha256:ff412ed914362f3d8df687ccd13dcf5c5449a1bb194f5e0a3c39bcda45
 
 [[derivation]]
 id = "group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]

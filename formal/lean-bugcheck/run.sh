@@ -77,9 +77,9 @@ rustc --edition 2024 "$HERE/repro/semantic_compose_wiring.rs" \
   --extern "ato_compose=$TARGET_DIR/debug/libato_compose.rlib" \
   -L "dependency=$TARGET_DIR/debug/deps" -o "$OUT/semantic-wiring"
 "$OUT/semantic-wiring"
-ATO_LOCAL_EXECUTION="$(ls -t "$TARGET_DIR"/debug/deps/libato_local_execution-*.rlib | head -1)"
+CKD_LOCAL_EXECUTION="$(ls -t "$TARGET_DIR"/debug/deps/libato_local_execution-*.rlib | head -1)"
 rustc --edition 2024 "$HERE/repro/semantic_authoring_gate.rs" \
-  --extern "ato_local_execution=$ATO_LOCAL_EXECUTION" \
+  --extern "ato_local_execution=$CKD_LOCAL_EXECUTION" \
   -L "dependency=$TARGET_DIR/debug/deps" -o "$OUT/semantic-authoring"
 mkdir -p "$OUT/lean-bugcheck"
 (cd "$OUT/lean-bugcheck" && "$OUT/semantic-authoring")
@@ -99,14 +99,14 @@ for repro in bundle_v2_closure bundle_v3_shape bundle_v3_closure; do
   "$OUT/$repro"
 done
 echo '== rejected resume overwrites the workspace snapshot'
-ATO_CLI="${ATO_CLI:-$TARGET_DIR/debug/ato}"
-if [ ! -x "$ATO_CLI" ]; then
+CKD_CLI="${CKD_CLI:-$TARGET_DIR/debug/ato}"
+if [ ! -x "$CKD_CLI" ]; then
   (cd "$REPO" && cargo build -p ato-cli)
 fi
-ATO_CLI="$ATO_CLI" "$HERE/repro/cli_resume.sh"
+CKD_CLI="$CKD_CLI" "$HERE/repro/cli_resume.sh"
 echo '== CLI lifecycle ordering, symlink escape and stale lease'
 mkdir -p "$OUT/lifecycle"
-OUT="$OUT/lifecycle" ATO_CLI="$ATO_CLI" "$HERE/repro/cli_lifecycle_order.sh"
+OUT="$OUT/lifecycle" CKD_CLI="$CKD_CLI" "$HERE/repro/cli_lifecycle_order.sh"
 if [ -n "${ATO_API_DIR:-}" ]; then
   echo '== ato-api resident restart after Runner recovery (AlwaysOnRecovery)'
   (cd "$ATO_API_DIR" && ./node_modules/.bin/vitest run src/tests/always-on-policy.test.ts src/tests/runner-lease-state-authz.test.ts)

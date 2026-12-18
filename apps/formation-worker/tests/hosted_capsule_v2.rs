@@ -1,4 +1,4 @@
-//! Hosted Formation of an `ato.capsule/2` source: the bundle, the receipt and
+//! Hosted Formation of an `ckd.capsule/2` source: the bundle, the receipt and
 //! the additive result the control plane accepts. The API is a local fixture;
 //! the bundle builder, the runtime attempt and the verifier are real.
 //!
@@ -150,8 +150,8 @@ impl ApiFixture {
                         .nth(1)
                         .unwrap_or_default()
                         .to_owned();
-                    let contract_ref = header_value(&header, "x-ato-contract-ref");
-                    let derivation_ref = header_value(&header, "x-ato-derivation-ref");
+                    let contract_ref = header_value(&header, "x-ckd-contract-ref");
+                    let derivation_ref = header_value(&header, "x-ckd-derivation-ref");
                     let content_address = |value: &Option<String>| {
                         value
                             .as_deref()
@@ -214,7 +214,7 @@ fn scratch_dir() -> tempfile::TempDir {
 #[test]
 #[ignore = "requires the pinned Geany source and operator-configured native Pixel runtime"]
 fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
-    let source = std::env::var_os("ATO_NATIVE_GEANY_SOURCE").expect("pinned Geany src subtree");
+    let source = std::env::var_os("CKD_NATIVE_GEANY_SOURCE").expect("pinned Geany src subtree");
     let fetcher = Fetcher {
         bytes: ato_formation_worker::pack::pack_tree(Path::new(&source)).unwrap(),
     };
@@ -240,7 +240,7 @@ fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
         attempt_id: "geany_attempt".into(),
         attempt_fence: 1,
     };
-    let manifest = match std::env::var_os("ATO_NATIVE_GEANY_MANIFEST") {
+    let manifest = match std::env::var_os("CKD_NATIVE_GEANY_MANIFEST") {
         Some(path) => std::fs::read_to_string(path).expect("frozen Geany manifest"),
         None => {
             include_str!("../../../docs/ops/fixtures/native-geany-source-linux-amd64-20261104.toml")
@@ -254,7 +254,7 @@ fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
         "policy":{"policy_version":"formation-policy-v1","network":"denied","publish_enabled":false},
         "authoring":{"manifest_toml":manifest}
     });
-    if std::env::var("ATO_NATIVE_GEANY_PRIVATE").as_deref() == Ok("1") {
+    if std::env::var("CKD_NATIVE_GEANY_PRIVATE").as_deref() == Ok("1") {
         job["policy"]["private_isolated"] = json!(true);
     }
     let result = run_claimed_job(
@@ -272,7 +272,7 @@ fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
         result["provenance"]["isolation"],
         "oci-network-none;native-pixel"
     );
-    if let Some(path) = std::env::var_os("ATO_NATIVE_GEANY_RESULT") {
+    if let Some(path) = std::env::var_os("CKD_NATIVE_GEANY_RESULT") {
         std::fs::write(path, serde_json::to_vec_pretty(result).unwrap()).unwrap();
     }
     assert_eq!(
@@ -281,7 +281,7 @@ fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
     );
     assert_eq!(
         result["derivation_ref"],
-        std::env::var("ATO_NATIVE_GEANY_DERIVATION").unwrap_or_else(|_| {
+        std::env::var("CKD_NATIVE_GEANY_DERIVATION").unwrap_or_else(|_| {
             "sha256:84cc0aefc3e05d888e9ba7bed711e55f51f593ae135bd9f8ccfdfc82391caa3d".into()
         })
     );
@@ -302,7 +302,7 @@ fn actual_native_geany_job_publishes_the_original_contract_after_cleanup() {
 fn process_manifest(runtime: &str, version: &str, server: &str) -> String {
     format!(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Hosted v2"
@@ -310,7 +310,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -318,14 +318,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["{runtime}", "{server}"]
 cwd = "."
 guest_port = 8000
@@ -345,12 +345,12 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b'hosted portable v2')
-HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
+HTTPServer(('127.0.0.1', int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
 "#;
 
 const NODE_SERVER: &str = r#"require('http').createServer((req, res) => {
   res.writeHead(200); res.end('hosted portable v2');
-}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT), '127.0.0.1');
+}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT), '127.0.0.1');
 "#;
 
 struct Hosted {
@@ -461,7 +461,7 @@ fn refusal_code(error: &anyhow::Error) -> String {
 fn an_unknown_capsule_schema_is_refused_typed() {
     let hosted = hosted_with(
         r#"
-schema = "ato.capsule/3"
+schema = "ckd.capsule/3"
 [application]
 title = "Unsupported"
 "#,
@@ -487,7 +487,7 @@ fn an_invalid_capsule_v2_document_is_refused_typed() {
     // nothing is built or uploaded.
     let hosted = hosted_with(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Invalid v2"
@@ -495,7 +495,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -503,21 +503,21 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/other"
 status = 200
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -541,7 +541,7 @@ default = "pure"
 fn a_portable_oci_route_without_an_admitted_network_is_refused_typed() {
     let hosted = hosted_with(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Memos-like"
@@ -549,12 +549,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/opt/memos"
 access = "read-write"
 
@@ -563,14 +563,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "app-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["--addr", "0.0.0.0", "--port", "5230", "--data", "/var/opt/memos"]
 cwd = "."
 guest_port = 5230
@@ -647,14 +647,14 @@ fn a_portable_v2_process_source_publishes_the_additive_result() {
 
     // Additive facts: the control plane needs the bundle and the route it ran.
     assert_eq!(result["formation_kind"], "portable_v2");
-    assert_eq!(result["schema_profile"], "ato.portable-application/1");
+    assert_eq!(result["schema_profile"], "ckd.portable-application/1");
     assert_eq!(
         result["realization_candidates"][0]["kind"],
         "portable_application"
     );
     assert_eq!(
         result["realization_candidates"][0]["schema_profile"],
-        "ato.portable-application/1"
+        "ckd.portable-application/1"
     );
     assert_eq!(
         result["realization_candidates"][0]["bundle_artifact_ref"],
@@ -676,7 +676,7 @@ fn a_portable_v2_process_source_publishes_the_additive_result() {
     );
     assert_eq!(
         result["materializations"][0]["media_type"],
-        "application/vnd.ato.portable-application.v3"
+        "application/vnd.ckd.portable-application.v3"
     );
     assert_eq!(result["materializations"][0]["digest"], bundle_sha);
     // The registration named the identity the API checks. A worker that sent
@@ -713,7 +713,7 @@ fn a_portable_v2_process_source_publishes_the_additive_result() {
         "the published K is the bundle root Contract"
     );
     assert_eq!(
-        result["protocol"], "ato.formation-result.v2",
+        result["protocol"], "ckd.formation-result.v2",
         "v2 keeps the v1 result protocol"
     );
     assert_eq!(

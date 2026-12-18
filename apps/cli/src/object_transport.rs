@@ -197,7 +197,7 @@ impl HttpObjectTransportApi {
     /// direct R2 presigned PUTs are unavailable from the staging runner.
     pub fn with_staging_proxy_upload(mut self) -> Result<Self> {
         ensure!(
-            self.base_url == "https://staging.api.ato.run",
+            self.base_url == "https://stg-api.openexplore.app",
             "proxy upload override is restricted to the staging API"
         );
         self.staging_proxy_upload = true;
@@ -576,7 +576,7 @@ pub fn upload_staging_negative_test_object_graph(
     config: UploadConfig,
 ) -> Result<ObjectUploadReceipt> {
     ensure!(
-        api.base_url == "https://staging.api.ato.run",
+        api.base_url == "https://stg-api.openexplore.app",
         "negative validator test is restricted to the staging API"
     );
     ensure!(
@@ -778,14 +778,14 @@ mod tests {
     #[test]
     fn proxy_upload_override_is_staging_only() {
         let production = HttpObjectTransportApi::new(
-            "https://api.ato.run",
+            "https://api.openexplore.app",
             "ato_dev_test-only-placeholder".to_owned(),
         )
         .unwrap();
         assert!(production.with_staging_proxy_upload().is_err());
 
         let staging = HttpObjectTransportApi::new(
-            "https://staging.api.ato.run",
+            "https://stg-api.openexplore.app",
             "ato_dev_test-only-placeholder".to_owned(),
         )
         .unwrap();

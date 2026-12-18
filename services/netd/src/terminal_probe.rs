@@ -49,7 +49,7 @@ pub enum TerminalProbeError {
     InvalidGatewayHeaders,
     #[error("terminal readiness WebSocket failed: {0}")]
     WebSocket(#[source] tokio_tungstenite::tungstenite::Error),
-    #[error("terminal gateway did not negotiate ato.terminal.v1")]
+    #[error("terminal gateway did not negotiate ckd.terminal.v1")]
     MissingSubprotocol,
     #[error("terminal gateway returned an invalid readiness frame")]
     InvalidReadyFrame,

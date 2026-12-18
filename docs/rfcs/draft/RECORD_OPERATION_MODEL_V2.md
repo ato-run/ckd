@@ -12,7 +12,7 @@ identity to replay routing, and puts persistence on the computation execution
 path.
 
 This draft defines a new, versioned boundary. It does not silently change the
-legacy `ato.replay@1` reader or legacy `RecordEnvelope`.
+legacy `ckd.replay@1` reader or legacy `RecordEnvelope`.
 
 ## Semantic boundary
 
@@ -78,7 +78,7 @@ The v2 Record path admits only operations that have an Actuator contract.
 - Process output, exit observations, metrics, screenshots, DOM dumps, and
   diagnostics remain outside the Record Store.
 
-The built-in `ato.adapter@1` add, remove, and configure operations are ordinary
+The built-in `ckd.adapter@1` add, remove, and configure operations are ordinary
 Records. Their payload semantics are implemented by an Actuator Provider, not
 by Player Core.
 
@@ -94,16 +94,16 @@ Record effects. It does not infer that a later browser operation is invalid
 from an earlier adapter removal. The selected Actuator reports that error when
 the operation is applied.
 
-`required_operations` in an `ato.replay@2` descriptor is a cached summary. The
+`required_operations` in an `ckd.replay@2` descriptor is a cached summary. The
 reader derives `RequiredOperationSet` from the complete Record closure and
 fails closed if the summary differs.
 
 ## Versioning and migration
 
-- `ato.replay@1` and legacy `RecordEnvelope` remain readable compatibility
+- `ckd.replay@1` and legacy `RecordEnvelope` remain readable compatibility
   formats. They retain adapter identity, computation-head chaining, and legacy
   evidence behavior only for existing bundles.
-- `ato.replay@2` uses `RecordEnvelopeV2` and operation routing. New v2 capture
+- `ckd.replay@2` uses `RecordEnvelopeV2` and operation routing. New v2 capture
   must not generate computation heads from Record data.
 - Legacy records are not mechanically reinterpreted as v2 operations when the
   old event is not applicable. Migration requires an explicit protocol

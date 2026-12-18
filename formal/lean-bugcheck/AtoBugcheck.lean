@@ -1288,14 +1288,14 @@ def SameCapsule (a b : Computation × MaterializationRequest) : Prop := a.1 = b.
 theorem request_changes_identity_BUG :
     ∃ c r1 r2, r1 ≠ r2 ∧
       identityWithRequest c r1 ≠ identityWithRequest c r2 := by
-  refine ⟨⟨[]⟩, ["ato.replay@1"], ["ato.replay@2"], by decide, by decide⟩
+  refine ⟨⟨[]⟩, ["ckd.replay@1"], ["ckd.replay@2"], by decide, by decide⟩
 
 /-- 実測した 3 例（[encap] materializers だけが違う同じ capsule.toml）は
     3 つの異なる ComputationRef になった。モデル上の同型。 -/
 theorem three_requests_three_identities :
-    (identityWithRequest ⟨["true"]⟩ ["ato.replay@1"]) ≠
-      (identityWithRequest ⟨["true"]⟩ ["ato.replay@2"]) ∧
-    (identityWithRequest ⟨["true"]⟩ ["ato.replay@2"]) ≠
+    (identityWithRequest ⟨["true"]⟩ ["ckd.replay@1"]) ≠
+      (identityWithRequest ⟨["true"]⟩ ["ckd.replay@2"]) ∧
+    (identityWithRequest ⟨["true"]⟩ ["ckd.replay@2"]) ≠
       (identityWithRequest ⟨["true"]⟩ []) := by
   refine ⟨by decide, by decide⟩
 
@@ -1319,7 +1319,7 @@ theorem encap_keeps_root (t : Nat) (r : MaterializationRequest) :
     動作（encap --materialize）は動かさない。 -/
 theorem declared_request_is_the_only_identity_effect :
     ∃ c r, encapRoot 7 r = 7 ∧ identityWithRequest c r ≠ identityWithRequest c [] := by
-  refine ⟨⟨[]⟩, ["ato.snapshot@1"], rfl, by decide⟩
+  refine ⟨⟨[]⟩, ["ckd.snapshot@1"], rfl, by decide⟩
 
 end MaterializerIdentity
 
@@ -1506,7 +1506,7 @@ theorem only_token_escapes :
   refine ⟨⟨{ store := { active := (none : Option Lease) }, stopPending := false }, by decide⟩,
     by decide⟩
 
-/-- 利用者向けの唯一の停止経路 ato app stop の前提。status が Active で
+/-- 利用者向けの唯一の停止経路 ckd app stop の前提。status が Active で
     ない Run は「still preparing and cannot be stopped」で拒否される。 -/
 def userStopAllowed (w : World) : Bool :=
   match w.store.active with
@@ -2475,8 +2475,8 @@ end HostedFailureCode
 /-! ## 34. lib/objects/src/portable_bundle.rs :: version/profile dispatch -/
 namespace BundleDispatch
 
-def profileV3 : String := "ato.portable-application/1"
-def profileV4 : String := "ato.portable-application/2"
+def profileV3 : String := "ckd.portable-application/1"
+def profileV4 : String := "ckd.portable-application/2"
 
 /-- bundle.rs::validate_shape sees only index.version. -/
 def acceptsV2 (version : Nat) : Bool := version == 2

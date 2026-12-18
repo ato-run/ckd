@@ -16,7 +16,7 @@ wave = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wave)
 
 def batch(plan):
-    return {'schema':'ato.formation-proposal/1','proposals':[{'kind':'propose_derivation',
+    return {'schema':'ckd.formation-proposal/1','proposals':[{'kind':'propose_derivation',
             'operations':[{'operation':'execution_plan@1','plan':plan}]}]}
 
 def fixed(w, name, schedule, routes=(), rounds=3):
@@ -66,7 +66,7 @@ def main(a):
                 wave.require(p.wait(timeout=220)==0,'original provider-capped search did not settle')
                 result=wave.read(cell/'result.resume.json')['result']
                 wave.require(result['rounds_consumed']==4 and result['stop']['reason']=='budget_exhausted','original frozen provider cap changed')
-            unsupported={'schema':'ato.formation-proposal/1','proposals':[{'kind':'unsupported'}]}
+            unsupported={'schema':'ckd.formation-proposal/1','proposals':[{'kind':'unsupported'}]}
             raw=fixed(w,'rounds_5_valid',[unsupported]*5,rounds=5)
             wave.require(raw['result']['rounds_consumed']==5 and raw['result']['stop']['reason']=='rounds_exhausted','configured five rounds failed')
             valid=wave.read(w.plan['fixture_valid_plan'])
@@ -90,7 +90,7 @@ def main(a):
         wave.require(r['attempts'][1]['status']=='pass' and r['attempts'][2]['status']=='pass','fresh reduction receipts missing')
         wave.require(r['submission']['derivation_ref']==r['attempts'][2]['derivation_ref'],'unverified final D')
         removed_bind=copy.deepcopy(valid);removed_bind['requirements']['authority']=[]
-        unsupported={'schema':'ato.formation-proposal/1','proposals':[{'kind':'unsupported'}]}
+        unsupported={'schema':'ckd.formation-proposal/1','proposals':[{'kind':'unsupported'}]}
         raw=fixed(w,'failed_reduction',[batch(removed_bind),unsupported,unsupported],
                   [w.plan['fixture_valid_route']])
         r=raw['result']
@@ -98,7 +98,7 @@ def main(a):
         wave.require(r['attempts'][1]['failure_code']=='authority_denied','reduction failure not observed')
         wave.require(r['submission']['derivation_ref']==r['attempts'][0]['derivation_ref'],'failed reduction replaced best')
         exceeded=copy.deepcopy(valid)
-        exceeded['requirements']['authority'].append({'phase':'runtime','protocol':'ato.http@1','resource':'production.http','operation':'bind'})
+        exceeded['requirements']['authority'].append({'phase':'runtime','protocol':'ckd.http@1','resource':'production.http','operation':'bind'})
         raw=fixed(w,'ceiling_exceeded',[batch(exceeded)])
         wave.require(not raw['result']['attempts'] and raw['result']['stop']['reason']=='exploration_authority_exceeded','out-of-ceiling execution')
         for count in (3,1,5):

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-reconciliation-relay-ci/1",
+  "schema": "ckd.formation-reconciliation-relay-ci/1",
   "runs": [
     {
       "run_id": 37289335413,

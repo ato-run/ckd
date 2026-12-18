@@ -143,7 +143,7 @@ class Analysis(unittest.TestCase):
 
     def test_wrong_prompt_blocks(self):
         rows = self.winning_rows()
-        rows[2]['prompt_versions'] = ['ato.formation-generation-prompt/2']
+        rows[2]['prompt_versions'] = ['ckd.formation-generation-prompt/2']
         self.assertFalse(summarize(rows)['efficacy_gate_passed'])
 
     def test_missing_context_blocks(self):

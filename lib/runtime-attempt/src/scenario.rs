@@ -1088,7 +1088,7 @@ mod tests {
         assert_eq!(raw["schema"], SCENARIO_TRANSCRIPT_RAW_SCHEMA);
         assert_eq!(
             raw["canonical_transcript"]["schema"],
-            "ato.scenario-transcript/1"
+            "ckd.scenario-transcript/1"
         );
         assert_eq!(raw["transcript_digest"], first[0].transcript_digest);
         assert_eq!(raw["result"], "satisfied");

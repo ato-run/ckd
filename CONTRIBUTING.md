@@ -32,7 +32,7 @@ is `cargo check --workspace`, `cargo test --workspace --no-fail-fast`,
 have separate build boundaries. Use fresh isolated environment roots for
 runtime tests; see [test isolation](docs/internal/testing-isolation.md).
 
-General user documentation is owned by [ato.run](https://ato.run/docs/);
+General user documentation is owned by [ato.run](https://openexplore.app/docs/);
 `docs/` here is technical documentation for the runtime, CLI, specifications,
 operations and archive. Ownership and Current/Draft/Archived status rules are in
 [docs/README.md](docs/README.md).

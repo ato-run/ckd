@@ -28,8 +28,8 @@ use ato_portable_application::{
 };
 use serde::Serialize;
 
-/// The schema of "ato run --list-derivations".
-pub const LIST_SCHEMA: &str = "ato.derivation-candidates/1";
+/// The schema of "ckd run --list-derivations".
+pub const LIST_SCHEMA: &str = "ckd.derivation-candidates/1";
 
 /// Stable refusal code: the bundle declares several routes and none was named.
 pub const ERR_SELECTION_REQUIRED: &str = "derivation-selection-required";
@@ -42,7 +42,7 @@ pub const ERR_CAPABILITY_UNAVAILABLE: &str = "derivation-capability-unavailable"
 const EXIT_NEEDS_EXPLICIT_DECISION: i32 = 2;
 
 /// Every declared Derivation of one bundle: one selection screen, or one
-/// "ato run --list-derivations" document.
+/// "ckd run --list-derivations" document.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DerivationCandidates {
     /// Always [LIST_SCHEMA].
@@ -283,7 +283,7 @@ fn project(
         .iter()
         .map(|set| set.manifest.total_bytes())
         .sum::<u64>();
-    if let Some(declared) = derivation.runtimes.get("ato.native.remote_bytes")
+    if let Some(declared) = derivation.runtimes.get("ckd.native.remote_bytes")
         && let Ok(bytes) = declared.parse::<u64>()
     {
         download_bytes = download_bytes.saturating_add(bytes);
@@ -366,7 +366,7 @@ pub fn realization_token(route: &ValidatedPortableApplication) -> &'static str {
 
 /// How this host reaches the route's logical Ports.
 ///
-/// The same projection ato pack and a Hub Run preflight print, so a route is
+/// The same projection ckd pack and a Hub Run preflight print, so a route is
 /// described with one answer everywhere.
 pub fn connector_for(route: &ValidatedPortableApplication, host: &HostFacts) -> &'static str {
     match route.realization {
@@ -379,7 +379,7 @@ pub fn connector_for(route: &ValidatedPortableApplication, host: &HostFacts) -> 
     }
 }
 
-/// The lines ato pack prints for one Derivation.
+/// The lines ckd pack prints for one Derivation.
 ///
 /// Kept as a pure function so the wording is snapshot-tested rather than
 /// assembled in three places.
@@ -516,10 +516,10 @@ fn permissions(
     }
     // A pinned remote artifact is a declared download, so it is a declared
     // network permission as well: a remote URL is never fetched silently.
-    if let Some(url) = derivation.runtimes.get("ato.native.remote_url") {
+    if let Some(url) = derivation.runtimes.get("ckd.native.remote_url") {
         let bytes = derivation
             .runtimes
-            .get("ato.native.remote_bytes")
+            .get("ckd.native.remote_bytes")
             .map(|declared| format!(" ({declared} bytes)"))
             .unwrap_or_default();
         permissions.push(CandidatePermission {
@@ -829,7 +829,7 @@ pub fn selection_required(candidates: &DerivationCandidates) -> anyhow::Error {
         code: ERR_SELECTION_REQUIRED,
         exit_code: EXIT_NEEDS_EXPLICIT_DECISION,
         message: format!(
-            "this portable Capsule declares {} derivations; select one with --derivation <sha256:...>; ato run never selects one implicitly:\n{}\nUse `ato run <CAPSULE> --list-derivations` to review the same candidates or add `--json` for machine-readable output",
+            "this portable Capsule declares {} derivations; select one with --derivation <sha256:...>; ckd run never selects one implicitly:\n{}\nUse `ckd run <CAPSULE> --list-derivations` to review the same candidates or add `--json` for machine-readable output",
             candidates.derivations.len(),
             listed.join("\n")
         ),
@@ -1012,7 +1012,7 @@ mod tests {
         assert!(screen.contains("derivation: sha256:"), "{screen}");
     }
 
-    /// A refused route reuses the exact lines ato pack and a Hub Run preflight
+    /// A refused route reuses the exact lines ckd pack and a Hub Run preflight
     /// print, so the reason is named with one vocabulary everywhere.
     #[test]
     fn a_refused_route_uses_the_pack_capability_vocabulary() {

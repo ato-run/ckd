@@ -653,7 +653,7 @@ pub struct PortableRouteReport {
     pub host: Option<ato_formation::requirements::HostRequirement>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<ato_formation::requirements::StartupRequirement>,
-    /// The route's `ato.model-set@1` inputs, projected from the verified
+    /// The route's `ckd.model-set@1` inputs, projected from the verified
     /// manifests. The Coordinator reads what a Run must be granted from here.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub model_sets: Vec<PortableModelSetReport>,
@@ -1338,8 +1338,8 @@ impl HttpValidatorApi {
 
     fn claimed(&self, request: RequestBuilder, claim_id: &str) -> RequestBuilder {
         self.authenticated(request)
-            .header("x-ato-validator-agent-id", self.agent_id.clone())
-            .header("x-ato-validation-claim-id", claim_id)
+            .header("x-ckd-validator-agent-id", self.agent_id.clone())
+            .header("x-ckd-validation-claim-id", claim_id)
     }
 
     fn claim(&self) -> Result<Option<ValidationJob>> {
@@ -1574,7 +1574,7 @@ impl HttpValidatorApi {
                 self.client
                     .put(self.url(&path))
                     .header("content-type", "application/octet-stream")
-                    .header("x-ato-workspace-digest", digest)
+                    .header("x-ckd-workspace-digest", digest)
                     .body(bytes.to_vec()),
                 &job.claim_id,
             )
@@ -2255,7 +2255,7 @@ mod tests {
         assert_eq!(report.state.as_ref().unwrap().state_key, "data");
         assert_eq!(report.state.as_ref().unwrap().mount_target, "/data");
         assert_eq!(report.state.as_ref().unwrap().access, "read_write");
-        assert!(!serde_json::to_string(&report).unwrap().contains("/.ato/"));
+        assert!(!serde_json::to_string(&report).unwrap().contains("/.ckd/"));
         assert!(serde_json::to_value(&report).unwrap().get("host").is_none());
     }
 
@@ -2332,7 +2332,7 @@ mod tests {
         };
         let report = report(&job, &bundle, &validated, bytes.len() as u64).unwrap();
         assert_eq!(report.format_version, 3);
-        assert_eq!(report.profile, "ato.portable-application/1");
+        assert_eq!(report.profile, "ckd.portable-application/1");
         assert_eq!(report.root_contract_ref, bundle.index.root_contract_ref);
         assert_eq!(report.derivation_refs, bundle.index.derivations);
         assert_eq!(report.artifact.as_ref().unwrap().files.len(), 2);
@@ -2398,7 +2398,7 @@ mod tests {
         assert!(inline_wire["report"]["workspace"]["artifact_base64"].is_string());
 
         // Separate path: artifact_base64 is omitted and artifact_digest is exactly
-        // the digest the upload lane presents as x-ato-workspace-digest.
+        // the digest the upload lane presents as x-ckd-workspace-digest.
         let (separate, workspace_bytes) =
             report_with_workspace_bytes(&job, &bundle, &validated, bytes.len() as u64).unwrap();
         let workspace_bytes = workspace_bytes.unwrap();
@@ -2538,7 +2538,7 @@ mod tests {
         };
         let report = report(&job, &bundle, &validated, bytes.len() as u64).unwrap();
         assert_eq!(report.format_version, 4);
-        assert_eq!(report.profile, "ato.portable-application/2");
+        assert_eq!(report.profile, "ckd.portable-application/2");
         assert_eq!(report.root_contract_ref, original.index.root_contract_ref);
         assert_eq!(report.derivation_refs, original.index.derivations);
         assert!(report.instance_snapshot.is_none());

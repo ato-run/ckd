@@ -18,10 +18,10 @@
           "path": "/",
           "port": "app.http",
           "status": 200,
-          "verifier": "ato.contract.http@1"
+          "verifier": "ckd.contract.http@1"
         }
       ],
-      "schema": "ato.contract/1"
+      "schema": "ckd.contract/1"
     },
     "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
     "browser_contract": {
@@ -35,7 +35,7 @@
       ],
       "normalization": "v0.identity",
       "original_prompt": "Create a note and see it after a reload.",
-      "schema": "ato.browser-contract/0"
+      "schema": "ckd.browser-contract/0"
     },
     "effective_contract_ref": "sha256:fdf1a7e7724023f12546d2e97312a04e1c810644eefb71bdf81869978b323e2f"
   },
@@ -71,7 +71,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }

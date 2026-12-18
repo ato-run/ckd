@@ -3,7 +3,7 @@
 Status: draft implementation contract, 2026-10-08. TODO #140 under #136.
 
 The CLI and Connected Worker reuse `ato-runtime-attempt::data_plane::ModelCache`.
-`ato model-set import` accepts the existing canonical `ato.model-set/1` manifest,
+`ckd model-set import` accepts the existing canonical `ckd.model-set/1` manifest,
 its declared digest, an existing source directory and a logical cache ceiling.
 It checks the manifest and unique required bytes before creating a cache, then
 resumes object copies, verifies full SHA-256 and seals them read-only. It never
@@ -26,7 +26,7 @@ rejected before constructing delivery trees.
 
 Read-only hard links are materialized outside writable process scratch. Linux
 stateful routes additionally use read-only bubblewrap mounts. The process sees
-the protocol's `ATO_INPUT_PATH_*` environment variables, never the private cache
+the protocol's `CKD_INPUT_PATH_*` environment variables, never the private cache
 or marker root. Confirmed stop removes runtime input links, preserving cache
 objects. Cache and runtime tree must share a filesystem for hard links.
 

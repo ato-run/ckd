@@ -17,7 +17,7 @@ browser request cannot select helper controls. Server SendCutText stays zero,
 RFB stays Unix-only, and TCP X11 is disabled. The app shares only its own X11
 socket and Xauthority; it never receives the private RFB mount or host display.
 
-A trusted helper image declares `org.ato.native-display.controls-abi=1` in its
+A trusted helper image declares `org.ckd.native-display.controls-abi=1` in its
 image config. The existing OCI archive validator must verify digest, graph,
 closure and exact image before the Runner performs a bounded read of that exact
 config blob. The label does not authenticate an unverified image. Missing or

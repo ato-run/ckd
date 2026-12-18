@@ -783,7 +783,7 @@ pub struct FirecrackerSurfaceRelayConfig {
 
 impl Default for FirecrackerBackendConfig {
     fn default() -> Self {
-        let work_root = std::env::var_os("ATO_FC_WORK")
+        let work_root = std::env::var_os("CKD_FC_WORK")
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 std::env::current_dir()
@@ -792,7 +792,7 @@ impl Default for FirecrackerBackendConfig {
                     .join("vm-backend")
             });
         Self {
-            binary: std::env::var_os("ATO_FC_BIN")
+            binary: std::env::var_os("CKD_FC_BIN")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| PathBuf::from("firecracker")),
             ip_binary: PathBuf::from("ip"),

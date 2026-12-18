@@ -1,14 +1,14 @@
 {
-  "protocol": "ato.runtime-network/0",
+  "protocol": "ckd.runtime-network/0",
   "search_id": "search_123",
   "contract_ref": "sha256:4616a05545d066eb6d91bff8978ab742d720a2b61817afce8e8d46e87a2dd0b0",
   "base_contract_ref": "sha256:4616a05545d066eb6d91bff8978ab742d720a2b61817afce8e8d46e87a2dd0b0",
   "base_contract": {
-    "schema": "ato.contract/1",
+    "schema": "ckd.contract/1",
     "requirements": [
       {
         "id": "root",
-        "verifier": "ato.contract.http@1",
+        "verifier": "ckd.contract.http@1",
         "port": "app.http",
         "method": "GET",
         "path": "/health",

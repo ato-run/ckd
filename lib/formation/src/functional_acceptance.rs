@@ -22,7 +22,7 @@ impl FunctionalAcceptanceV1 {
         d: &BoundDerivation,
         ceiling: &ExecutionRequirements,
     ) -> Result<Vec<VariableRequirement>, &'static str> {
-        if self.schema != "ato.functional-http-acceptance/1"
+        if self.schema != "ckd.functional-http-acceptance/1"
             || self.variables.len() > 16
             || self.operations.len() > 4
         {
@@ -61,7 +61,7 @@ impl FunctionalAcceptanceV1 {
         use crate::port_operations::{
             Method, Observation, PortOperationObservation, RequestTemplate,
         };
-        if self.schema != "ato.functional-http-acceptance/1"
+        if self.schema != "ckd.functional-http-acceptance/1"
             || self.operations.len() > 4
             || observations.len() > 48
         {

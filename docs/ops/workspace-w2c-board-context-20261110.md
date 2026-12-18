@@ -5,7 +5,7 @@ Status: the Personal / Ato Team switch works on a real Coordinator. The combined
 
 ## What was built (ato-samples #14, stacked on the Task Board views branch)
 
-- `ato.data.toml` is `ato.data-ports/2` with `tasks` (user scope) and
+- `ckd.data.toml` is `ckd.data-ports/2` with `tasks` (user scope) and
   `team_tasks` (instance scope, optional).
 - The UI drives one Port at a time; the Board selector switches between
   **Personal** and **Ato Team** and remembers the choice locally.

@@ -373,7 +373,7 @@ class Store:
         return None if row is None else OutboxState(row["state"])
 
     def reconcile_sent_message(self, message: MailMessage) -> bool:
-        outbox_id = message.headers.get("X-Ato-Outbox-ID")
+        outbox_id = message.headers.get("X-Ckd-Outbox-ID")
         if not outbox_id or not message.rfc_message_id:
             return False
         result = self._connection.execute(

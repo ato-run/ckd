@@ -699,7 +699,7 @@ fn verify_network_authorization(
                 && grant.grant_id.len() <= 200
                 && !grant.binding_id.is_empty()
                 && grant.binding_id.len() <= 128
-                && grant.environment.starts_with("ATO_BINDING_")
+                && grant.environment.starts_with("CKD_BINDING_")
                 && grant.environment.len() <= 128
                 && grant
                     .environment
@@ -1678,7 +1678,7 @@ mod tests {
                 .to_string()
                 .contains("omitted session")
         );
-        let descriptor = serde_json::json!({"kind":"terminal","profile":"ato.terminal-surface.v1",
+        let descriptor = serde_json::json!({"kind":"terminal","profile":"ckd.terminal-surface.v1",
             "surface_id":"surface_native","transport":"terminal_websocket","capabilities":{"cols":80,"rows":24}});
         command.session_surface = Some(serde_json::from_value(descriptor.clone()).unwrap());
         assert!(
@@ -1696,7 +1696,7 @@ mod tests {
         );
         command.portable_derivation_ref = Some(format!("sha256:{}", "ab".repeat(32)));
         for value in [
-            serde_json::json!({"kind":"web","profile":"ato.web-surface.v1","surface_id":"surface_native","embed_policy":"sandboxed"}),
+            serde_json::json!({"kind":"web","profile":"ckd.web-surface.v1","surface_id":"surface_native","embed_policy":"sandboxed"}),
             {
                 let mut v = descriptor.clone();
                 v["capabilities"]["rows"] = serde_json::json!(25);
@@ -2017,7 +2017,7 @@ mod tests {
     fn a_group_lease_must_reserve_exactly_the_summed_cpu() {
         let request = |min: u64, max: u64| {
             Some(serde_json::json!({
-                "schema": "ato.runtime-cpu-request/v1",
+                "schema": "ckd.runtime-cpu-request/v1",
                 "class": "standard",
                 "min_millis": min,
                 "max_millis": max,
@@ -2033,7 +2033,7 @@ mod tests {
     #[test]
     fn an_unknown_spec_protocol_is_refused_before_anything_runs() {
         let mut command = group_command(None);
-        command.launch_spec["protocol"] = "ato.runtime-launch-spec.v999".into();
+        command.launch_spec["protocol"] = "ckd.runtime-launch-spec.v999".into();
         let error = verified_spec(&command).unwrap_err();
         assert!(error.to_string().contains("UNSUPPORTED_VERSION"), "{error}");
     }

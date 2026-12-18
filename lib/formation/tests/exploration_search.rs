@@ -398,7 +398,7 @@ fn state_cannot_mask_shim_system_or_policy_and_env_cannot_inject_into_owner() {
     for path in [
         "/",
         "/app",
-        "/.ato/ingress",
+        "/.ckd/ingress",
         "/etc",
         "/opt/ato/toolchains",
         "/data/../etc",
@@ -413,7 +413,7 @@ fn state_cannot_mask_shim_system_or_policy_and_env_cannot_inject_into_owner() {
     for key in [
         "LD_PRELOAD",
         "DYLD_INSERT_LIBRARIES",
-        "ATO_RUN_TOKEN",
+        "CKD_RUN_TOKEN",
         "HTTP_PROXY",
         "API_SECRET",
         "NODE_OPTIONS",
@@ -512,7 +512,7 @@ fn source_oci_proposal_is_canonical_source_bound_and_not_a_shell_plan() {
         .unwrap();
     auth.files.get_mut("server").unwrap().path = "Dockerfile".into();
     auth.toolchains.insert("oci".into(), "1.0.0".into());
-    auth.source_oci=Some(serde_json::from_value(json!({"schema":"ato.source-oci-recipe/1","dockerfile":"Dockerfile","platform":"linux/arm64","base_images":[],
+    auth.source_oci=Some(serde_json::from_value(json!({"schema":"ckd.source-oci-recipe/1","dockerfile":"Dockerfile","platform":"linux/arm64","base_images":[],
         "build":{"memory_bytes":536870912,"cpu_limit_millis":1000,"pids_limit":128},"build_disk_bytes":536870912,
         "runtime":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128},"build_timeout_seconds":60,"max_archive_bytes":1048576})).unwrap());
     let mut p = plan();
@@ -672,7 +672,7 @@ fn generated_static_build_lowers_to_existing_browser_adapter_with_same_k() {
         s.frozen.contract_ref
     );
     let d = &candidate.compiled().derivation;
-    assert_eq!(d.steps.last().unwrap().protocol, "ato.browser@1");
+    assert_eq!(d.steps.last().unwrap().protocol, "ckd.browser@1");
     assert_eq!(d.steps.last().unwrap().root.as_deref(), Some("build"));
     assert!(d.steps.last().unwrap().argv.is_empty());
     assert_eq!(d.ports[0].guest_port, None);
@@ -1409,7 +1409,7 @@ fn bindings_change_d_without_changing_k_and_never_carry_values() {
         }])
         .is_err()
     );
-    let source=ato_formation::capsule_toml::parse_capsule_toml("schema='ato.capsule/1'\n[[input]]\nid='workspace'\nuse='ato.workspace@1'\npath='.'\n[[derive.step]]\nid='app'\nuse='ato.process@1'\nop='serve'\nargv=['python','app.py']\n[[port]]\nid='app.http'\nuse='ato.http@1'\nfrom='app'\nguest_port=8080\n[[contract.require]]\nid='health'\nuse='ato.contract.http@1'\nport='app.http'\nmethod='GET'\npath='/'\n[contract.require.expect]\nstatus=200").unwrap();
+    let source=ato_formation::capsule_toml::parse_capsule_toml("schema='ckd.capsule/1'\n[[input]]\nid='workspace'\nuse='ckd.workspace@1'\npath='.'\n[[derive.step]]\nid='app'\nuse='ckd.process@1'\nop='serve'\nargv=['python','app.py']\n[[port]]\nid='app.http'\nuse='ckd.http@1'\nfrom='app'\nguest_port=8080\n[[contract.require]]\nid='health'\nuse='ckd.contract.http@1'\nport='app.http'\nmethod='GET'\npath='/'\n[contract.require.expect]\nstatus=200").unwrap();
     let context = ato_formation::authoring::BindingContext {
         source_closure_ref: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     };
@@ -1607,8 +1607,8 @@ fn runtime_port_proposal_requires_bound_catalog_source_grants_and_adds_only_d() 
         "resource":"app.http","operation":"execute","phase":"runtime","secret":false,"artifact_embedding":false}]);
     p["runtime_port_operations"] = json!([{"operation":{"port":"app.http","request":{"method":"POST","path":"/source/owner","json_bindings":{"password":"OWNER_INPUT"}},
         "accepted_statuses":[201],"when":{"path":"/","statuses":[302]}},"basis":reference}]);
-    p["requirements"] = json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"app.http","operation":"bind"},
-        {"phase":"runtime","protocol":"ato.http@1","resource":"app.http","operation":"execute"}]});
+    p["requirements"] = json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"bind"},
+        {"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"execute"}]});
     p["basis"] = json!([{"source":p["entrypoint"],"reason":"source-declared local interaction"}]);
     s.frozen.policy.exploration.as_mut().unwrap().ceiling =
         serde_json::from_value(p["requirements"].clone()).unwrap();

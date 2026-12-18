@@ -437,7 +437,7 @@ mod tests {
     }
     fn response() -> Vec<u8> {
         serde_json::to_vec(&json!({"model":"claude-sonnet-4-6","stop_reason":"end_turn",
-        "content":[{"type":"text","text":"{\"schema\":\"ato.formation-proposal/1\",\"proposals\":[]}"}],
+        "content":[{"type":"text","text":"{\"schema\":\"ckd.formation-proposal/1\",\"proposals\":[]}"}],
         "usage":{"input_tokens":20,"output_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}})).unwrap()
     }
     #[test]

@@ -8,7 +8,7 @@
 //!
 //! Needs bwrap and a toolchain root. Provisioning a toolchain that is not
 //! already on the host downloads it, so these run only when the toolchain is
-//! present or `ATO_TEST_NETWORK=1` says the network may be used; otherwise
+//! present or `CKD_TEST_NETWORK=1` says the network may be used; otherwise
 //! each test says why it skipped. One realization per test, and the tests of
 //! this binary run one at a time, so no two candidates race for a port.
 
@@ -51,8 +51,8 @@ fn runnable(toolchains: &[&str]) -> bool {
             .join("bin")
             .is_dir()
     });
-    if !present && std::env::var("ATO_TEST_NETWORK").as_deref() != Ok("1") {
-        eprintln!("skipping: {toolchains:?} not provisioned and ATO_TEST_NETWORK is not 1");
+    if !present && std::env::var("CKD_TEST_NETWORK").as_deref() != Ok("1") {
+        eprintln!("skipping: {toolchains:?} not provisioned and CKD_TEST_NETWORK is not 1");
         return false;
     }
     true
@@ -92,11 +92,11 @@ fn form(dir: &Path, scratch: &Path) -> FormationResult {
 fn route(steps: &str, serve_argv: &str, extra_runtime: &str) -> String {
     format!(
         r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -106,19 +106,19 @@ version = "{NODE}"
 {steps}
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = {serve_argv}
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 3000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -128,7 +128,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -167,7 +167,7 @@ http.createServer((req, res) => {
     res.writeHead(ok ? 200 : 500);
     res.end(JSON.stringify({ version: process.version, execPath: process.execPath }));
   } else { res.writeHead(404); res.end(); }
-}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT), "127.0.0.1");
+}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT), "127.0.0.1");
 "#;
 
 fn artifact_file(scratch: &Path, result: &FormationResult, name: &str) -> String {
@@ -218,7 +218,7 @@ fn assert_built_on_declared_node(build: &str) {
         .iter()
         .map(|v| v.as_str().unwrap())
         .collect();
-    assert!(!env.contains(&"ATO_TEST_WORKER_SECRET"), "{env:?}");
+    assert!(!env.contains(&"CKD_TEST_WORKER_SECRET"), "{env:?}");
     // Nor is the worker's home: the sandbox shows an empty tmpfs or nothing.
     assert_ne!(build["hostHome"], serde_json::json!(null));
     if let Some(entries) = build["hostHome"].as_u64() {
@@ -238,7 +238,7 @@ fn set_worker_secret() {
     // A variable the worker has and a build must never see.
     // SAFETY: tests of this binary hold SERIAL; nothing reads the env
     // concurrently.
-    unsafe { std::env::set_var("ATO_TEST_WORKER_SECRET", "canary") };
+    unsafe { std::env::set_var("CKD_TEST_WORKER_SECRET", "canary") };
 }
 
 fn home() -> String {
@@ -257,7 +257,7 @@ fn a_node_process_is_built_and_served_by_the_declared_node() {
             "capsule.toml",
             route(
                 &format!(
-                    "\n[[derive.step]]\nid = \"build\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"node\", \"build.js\", {:?}]\n",
+                    "\n[[derive.step]]\nid = \"build\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"node\", \"build.js\", {:?}]\n",
                     home()
                 ),
                 r#"["node", "server.js"]
@@ -288,7 +288,7 @@ fn npm_builds_and_starts_on_the_declared_node() {
         (
             "capsule.toml",
             route(
-                "\n[[derive.step]]\nid = \"build\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"sh\", \"-c\", \"npm run build\"]\n",
+                "\n[[derive.step]]\nid = \"build\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"sh\", \"-c\", \"npm run build\"]\n",
                 r#"["npm", "start"]
 
 [derive.step.env]
@@ -330,7 +330,7 @@ fn package_manager_route(manager: &str, version: &str) {
             "capsule.toml",
             route(
                 &format!(
-                    "\n[[derive.step]]\nid = \"build\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"{manager}\", \"run\", \"build\"]\n"
+                    "\n[[derive.step]]\nid = \"build\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"{manager}\", \"run\", \"build\"]\n"
                 ),
                 &format!(
                     r#"["{manager}", "run", "start"]

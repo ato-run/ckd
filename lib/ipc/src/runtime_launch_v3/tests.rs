@@ -114,7 +114,7 @@ fn only_a_strict_volume_ref_is_accepted() {
         let error = refused(|spec| backing(spec).volume_ref = bad.to_owned());
         assert_eq!(
             error.code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
         );
     }
     assert!(is_volume_ref("svol_01M2SVCGR0VP000000000000V1"));
@@ -125,19 +125,19 @@ fn volume_invariants_are_refused() {
     let code = |error: RuntimeLaunchSpecError| error.code();
     assert_eq!(
         code(refused(|spec| backing(spec).capacity_bytes = 0)),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     assert_eq!(
         code(refused(|spec| {
             backing(spec).initialize_from_revision_ref = Some("../seed".to_owned())
         })),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     assert_eq!(
         code(refused(
             |spec| spec.state_attachments[0].access = StateAccessV1::ReadOnly
         )),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     // A v3 spec without a volume would be a v2 spec under another name.
     let error = refused(|spec| {
@@ -149,7 +149,7 @@ fn volume_invariants_are_refused() {
     });
     assert_eq!(
         code(error),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     // Group rules still apply through the view.
     let error = refused(|spec| {
@@ -158,7 +158,7 @@ fn volume_invariants_are_refused() {
     });
     assert_eq!(
         code(error),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
     );
 }
 

@@ -67,11 +67,11 @@ Tests that are SKIP because dependent infrastructure isn't live yet.
 
 | Suite | Count | Blocked by |
 |---|---|---|
-| §6 Share URL | 8 | `ato login` / `ato publish` cascade — publish skipped, downstream tests skip |
-| §8 Trust UX | 1 | `~/.ato/trust/` not created until first trust event (lazy init) |
+| §6 Share URL | 8 | `ckd login` / `ckd publish` cascade — publish skipped, downstream tests skip |
+| §8 Trust UX | 1 | `~/.ckd/trust/` not created until first trust event (lazy init) |
 
-**Action**: §6 cascade will resolve once `ato publish` auth is testable.
-§8 trust dir skip is benign — the dir gets created on first `ato run` with a signed capsule.
+**Action**: §6 cascade will resolve once `ckd publish` auth is testable.
+§8 trust dir skip is benign — the dir gets created on first `ckd run` with a signed capsule.
 
 ---
 
@@ -83,17 +83,17 @@ Tests that skip because the feature or command doesn't exist yet.
 | Suite | Count | Missing feature |
 |---|---|---|
 | §4 Sandbox Boundary | 3 | `--sandbox` flag for source/python not yet supported (E301) |
-| §6 Share URL | 1 | `ato login` / authenticated publish not implemented |
+| §6 Share URL | 1 | `ckd login` / authenticated publish not implemented |
 | §9 Network Isolation | 4 | Network enforcement for source/python (linked to D1 decision) |
 | §10 Error Messages | 1 | Network enforcement advisory skip (linked to D1 decision) |
-| §11 ato-api | 1 | `ato login` for publish auth |
-| §14 Doc Alignment | 3 | `ato open`, `ato trust`, `ato version` subcommands not yet present |
+| §11 ato-api | 1 | `ckd login` for publish auth |
+| §14 Doc Alignment | 3 | `ckd open`, `ckd trust`, `ckd version` subcommands not yet present |
 
 **Action per item**:
 - `--sandbox` for source/python (§4): linked to D1 decision in `decisions-needed.md`
-- `ato login` / publish auth (§6, §11): needs scoping — is this in v0.5?
+- `ckd login` / publish auth (§6, §11): needs scoping — is this in v0.5?
 - Network enforcement (§9, §10): linked to D1 decision
-- `ato open`, `ato trust`, `ato version` (§14): need to check if these are v0.5 features;
+- `ckd open`, `ckd trust`, `ckd version` (§14): need to check if these are v0.5 features;
   if not, tests should be moved to Category E or the `--help` docs updated
 
 ---
@@ -109,6 +109,6 @@ No tests have been deliberately scoped out. All current SKIPs are environmental 
 | Priority | Item | Owner | Deadline |
 |---|---|---|---|
 | P1 | Assign Category A tests to beta testers with correct hardware | ??? | T-28d |
-| P1 | Decide on Category D (D1: sandbox enforcement, `ato login` scope) | ??? | T-21d |
+| P1 | Decide on Category D (D1: sandbox enforcement, `ckd login` scope) | ??? | T-21d |
 | P2 | Run beta program for Category B (65 tests) | ??? | T-7d |
-| P3 | §6 cascade unblocks when `ato publish` auth is implemented | dev | T-21d |
+| P3 | §6 cascade unblocks when `ckd publish` auth is implemented | dev | T-21d |

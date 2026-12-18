@@ -6,7 +6,7 @@ repository companion has now been checked against the complete downloaded
 `docs/rfcs/draft/continuation-model/Formation.md` (workspace
 path; 330 lines, SHA-256
 `7d8a4187db2910eeeb3e34cc8d0325dd19f8588442d34e00a5e5ef8aa12af043`).
-The original [hosted note](https://cinst-tfgnfdkubznb7xh2.stg-app.ato.run/#root/iuv9VgcYHeL3/FIVzrv4ni7q2/WwsYaQA5nRAT?ntxId=CVDlt5)
+The original [hosted note](https://cinst-tfgnfdkubznb7xh2.stg.openexplore.app/#root/iuv9VgcYHeL3/FIVzrv4ni7q2/WwsYaQA5nRAT?ntxId=CVDlt5)
 is not edited or replaced. The downloaded Continuation Model was also read
 (SHA-256 `ce0f0e3c91cefaf0fafe2ce4a48cbcca801739a96cd906b30d13ea4c136d15fb`).
 The earlier sign-in/full-text-unverified limitation is resolved by these files.
@@ -74,7 +74,7 @@ ProposalRequest {
   failure_evidence, inspection_evidence, operation_catalog,
   remaining_budget
 }
-ProposalBatch { schema: "ato.formation-proposal/1", proposals: Proposal[] }
+ProposalBatch { schema: "ckd.formation-proposal/1", proposals: Proposal[] }
 Proposal {
   kind: propose_derivation | modify_derivation | unsupported,
   base_derivation_ref?, operations: OperationInvocation[]

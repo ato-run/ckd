@@ -20,7 +20,7 @@ const ADMIN_TOKEN: &str = "cli-admin-token";
 
 fn envelope(request_id: &str, epoch: i64, authorization: Option<&str>) -> String {
     let mut value = serde_json::json!({
-        "schema": "ato.relay-envelope/1",
+        "schema": "ckd.relay-envelope/1",
         "request_id": request_id,
         "origin_epoch": epoch,
         "method": "POST",
@@ -155,7 +155,7 @@ fn run_relay_once(database: &Path, port: u16, data_token: &str) -> std::process:
             data_token,
             "--once",
         ])
-        .env_remove("ATO_RELAY_DATA_TOKEN")
+        .env_remove("CKD_RELAY_DATA_TOKEN")
         .output()
         .unwrap()
 }
@@ -394,7 +394,7 @@ fn a_relay_without_a_data_capability_refuses_to_start() {
         .arg("--db")
         .arg(&database)
         .args(base)
-        .env_remove("ATO_RELAY_DATA_TOKEN")
+        .env_remove("CKD_RELAY_DATA_TOKEN")
         .output()
         .unwrap();
     assert!(
@@ -409,7 +409,7 @@ fn a_relay_without_a_data_capability_refuses_to_start() {
         .arg("--db")
         .arg(&database)
         .args(empty_args)
-        .env_remove("ATO_RELAY_DATA_TOKEN")
+        .env_remove("CKD_RELAY_DATA_TOKEN")
         .output()
         .unwrap();
     assert!(!empty.status.success());

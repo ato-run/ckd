@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-session-hardening-evidence/1",
+  "schema": "ckd.formation-session-hardening-evidence/1",
   "session_head": "d7c926f5d5e22fbb4dec30316c918729cf923cae",
   "skill_head": "45926a272d0cd5686afd28fe900f8253fe749d9b",
   "model_tools": [
@@ -10,9 +10,9 @@
   "model_cancel_authority": false,
   "owner_CLI_cancel": true,
   "public_descriptors": {
-    "Session": "ato.formation-session-connection/2",
-    "TCP_relay": "ato.formation-session-relay/2",
-    "Unix_relay": "ato.formation-session-unix-relay/2",
+    "Session": "ckd.formation-session-connection/2",
+    "TCP_relay": "ckd.formation-session-relay/2",
+    "Unix_relay": "ckd.formation-session-unix-relay/2",
     "raw_token_or_private_path_serialized": false
   },
   "private_capability_storage": "bounded scope-bound owner file; trusted MCP transport client can read; model tool/OS profile cannot",

@@ -280,7 +280,7 @@ fn m0_through_m12_exact_raw_transport_and_validator_authority() {
                 reply.as_object_mut().unwrap().remove("usage");
             }
             11 => {
-                content=r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"shell","argv":["FORBIDDEN"]}]}]}"#.into();
+                content=r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"shell","argv":["FORBIDDEN"]}]}]}"#.into();
                 reply = envelope(&content);
             }
             12 => {
@@ -948,7 +948,7 @@ fn shared_api_uses_exact_input_and_distinct_inspection_call_keys() {
     };
     let mock = Mock::new(|_, _| {
         Reply::json(envelope(
-            r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"insufficient_source"}]}"#,
+            r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"insufficient_source"}]}"#,
         ))
     });
     let mut c = config(&mock.endpoint);

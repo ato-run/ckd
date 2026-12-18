@@ -1,7 +1,7 @@
 {
   "secret": "fixture-only-native-interaction-assertion-key",
   "claims": {
-    "aud": "ato.runner.surface-gateway",
+    "aud": "ckd.runner.surface-gateway",
     "session_id": "session",
     "surface_id": "surface",
     "principal": {

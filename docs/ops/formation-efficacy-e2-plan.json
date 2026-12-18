@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-efficacy-preregistration/1",
+  "schema": "ckd.formation-efficacy-preregistration/1",
   "experiment": "E2",
   "registered_date": "2026-09-28",
   "ato_main": "34c2ef2a8882f6fc53438c1e0f1722b240ed3d6e",
@@ -7,14 +7,14 @@
   "evaluation_base_merge": "34c2ef2a8882f6fc53438c1e0f1722b240ed3d6e",
   "harness_commit": "4a531fa7abd3f24d329d041b2a036b39f5e92f02",
   "model": "jev-1.13.0",
-  "model_pin": "ATO_GENERATION_JEV_MODEL is set to this exact value for both B and C; a model change requires a new preregistration",
+  "model_pin": "CKD_GENERATION_JEV_MODEL is set to this exact value for both B and C; a model change requires a new preregistration",
   "prompts": {
-    "ato.formation-generation-prompt/2": {
+    "ckd.formation-generation-prompt/2": {
       "sha256": "0c2e571364a0c2d5ca85203cfc832eb22decd92aa63fdbc18d6d639eb2028979",
       "bytes": 893,
       "arm": "B"
     },
-    "ato.formation-generation-prompt/3": {
+    "ckd.formation-generation-prompt/3": {
       "sha256": "55dc35c0c1a870477f1bfbc50bb6a7ce88ec8fa6c434f14980d278ef2518ffc0",
       "bytes": 867,
       "arm": "C"
@@ -41,8 +41,8 @@
   "arm_definitions": {
     "A": {
       "provider": "deterministic_v2",
-      "point": "ato.formation-generation-point/3",
-      "context": "ato.formation-generation-context/2",
+      "point": "ckd.formation-generation-point/3",
+      "context": "ckd.formation-generation-context/2",
       "prompt": null,
       "model_calls": 0,
       "selector": {
@@ -58,16 +58,16 @@
     },
     "B": {
       "provider": "jev_v2",
-      "point": "ato.formation-generation-point/2",
-      "context": "ato.formation-generation-context/1",
-      "prompt": "ato.formation-generation-prompt/2",
+      "point": "ckd.formation-generation-point/2",
+      "context": "ckd.formation-generation-context/1",
+      "prompt": "ckd.formation-generation-prompt/2",
       "model": "jev-1.13.0"
     },
     "C": {
       "provider": "jev_v3",
-      "point": "ato.formation-generation-point/3",
-      "context": "ato.formation-generation-context/2",
-      "prompt": "ato.formation-generation-prompt/3",
+      "point": "ckd.formation-generation-point/3",
+      "context": "ckd.formation-generation-context/2",
+      "prompt": "ckd.formation-generation-prompt/3",
       "model": "jev-1.13.0"
     }
   },
@@ -419,8 +419,8 @@
     "procedure": "permutation0 mapping, fixed:k4/fixed:v9, same frozen source/K/budget and pinned artifacts; compare the actual generated attempt evidence class exactly with expected_result. Receipt-based outcomes require fresh same-K/D receipts; terminal_not_observable requires a finished, safely cleaned up candidate_not_observable failure without a receipt.",
     "negative_expectations": "Negative labels remain unchanged: verified_k_fail proves fresh receipt fully_satisfied=false; terminal_not_observable proves the registered receipt-free terminal failure. Neither is primary success.",
     "harness": "scripts/acceptance/efficacy/e2_oracle.py",
-    "context": "ato.formation-generation-context/1 (fixed provider supported path; same source/K/budget)",
-    "output": "efficacy-e2-oracle/oracle-result.json schema ato.formation-efficacy-e2-oracle/2: plan_sha256, environment pins, exact 24 rows (expected_result, observed_result, expectation_matches, persisted evidence), model_calls=0, complete=true, all_expectations_match=true",
+    "context": "ckd.formation-generation-context/1 (fixed provider supported path; same source/K/budget)",
+    "output": "efficacy-e2-oracle/oracle-result.json schema ckd.formation-efficacy-e2-oracle/2: plan_sha256, environment pins, exact 24 rows (expected_result, observed_result, expectation_matches, persisted evidence), model_calls=0, complete=true, all_expectations_match=true",
     "reservation": "Exclusive experiment directory; fsync exclusive per-cell reservation before setup/Runtime/requester start; preserve on all failures; no retry/resume.",
     "expected_result_enum": [
       "verified_pass",
@@ -779,7 +779,7 @@
         "prompt_versions": [
           "efficacy-selector/2"
         ],
-        "context": "ato.formation-generation-context/2"
+        "context": "ckd.formation-generation-context/2"
       },
       "B": {
         "provider_calls": 1,
@@ -788,9 +788,9 @@
           "jev-1.13.0"
         ],
         "prompt_versions": [
-          "ato.formation-generation-prompt/2"
+          "ckd.formation-generation-prompt/2"
         ],
-        "context": "ato.formation-generation-context/1"
+        "context": "ckd.formation-generation-context/1"
       },
       "C": {
         "provider_calls": 1,
@@ -799,9 +799,9 @@
           "jev-1.13.0"
         ],
         "prompt_versions": [
-          "ato.formation-generation-prompt/3"
+          "ckd.formation-generation-prompt/3"
         ],
-        "context": "ato.formation-generation-context/2"
+        "context": "ckd.formation-generation-context/2"
       }
     },
     "mandatory_telemetry": "Missing lists/context/usage/latency/elapsed, malformed evidence or telemetry read errors are protocol deviations. Unknown usage/cost is never zero-filled. Invalid choices with valid model/prompt/usage metadata, declines and admitted K failures remain normal efficacy outcomes.",

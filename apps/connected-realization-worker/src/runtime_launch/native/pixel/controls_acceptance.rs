@@ -60,7 +60,7 @@ fn signed_until(
         },
         exp,
         jti: jti.into(),
-        kid: "ato.runner-surface@1".into(),
+        kid: "ckd.runner-surface@1".into(),
     };
     let encoded = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&claims).unwrap());
     let mut mac = Hmac::<Sha256>::new_from_slice(key.as_bytes()).unwrap();
@@ -86,12 +86,12 @@ fn connect(addr: SocketAddr, origin: &str, token: &str) -> (Ws, (u16, u16)) {
     stream
         .set_write_timeout(Some(Duration::from_secs(3)))
         .unwrap();
-    let mut req = format!("ws://{addr}/__ato/surface")
+    let mut req = format!("ws://{addr}/__ckd/surface")
         .into_client_request()
         .unwrap();
     req.headers_mut().insert("origin", origin.parse().unwrap());
     req.headers_mut()
-        .insert("x-ato-surface-assertion", token.parse().unwrap());
+        .insert("x-ckd-surface-assertion", token.parse().unwrap());
     let (mut ws, _) = tungstenite::client(req, stream).unwrap();
     let mut pending = VecDeque::new();
     assert_eq!(exact(&mut ws, &mut pending, 12), b"RFB 003.008\n");
@@ -196,7 +196,7 @@ impl SelectionClient {
         assert_eq!(req.len(), 32);
         stream.write_all(&req).await.unwrap();
         let selection = atom(&mut stream, b"CLIPBOARD").await;
-        let property = atom(&mut stream, b"ATO_TEST_PASTE").await;
+        let property = atom(&mut stream, b"CKD_TEST_PASTE").await;
         Self {
             stream,
             window,
@@ -407,7 +407,7 @@ pub(crate) async fn browser_full_frame(
     );
     netd::rfb_probe::wait_for_authenticated_gateway_frame(
         netd::rfb_probe::PixelGatewayProbeRequest::new(
-            &format!("http://{surface}/__ato/surface"),
+            &format!("http://{surface}/__ckd/surface"),
             origin,
             &token,
         ),

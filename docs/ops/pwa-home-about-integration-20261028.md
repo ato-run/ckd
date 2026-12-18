@@ -8,7 +8,7 @@
 
 > 本文中の `.tmp/...` は作業記録のローカルパス（リポジトリ外）であり、恒久的な参照先ではない。恒久記録はこの文書と各 PR/commit である。
 
-- 統合候補ピン（観測時点、2026-10-28T08:14Z 前後）: PWA staging Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`）、API staging `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`）、ato stg `da9afc4f8`、runner `9fbfe8f7`（6 slot）。
+- 統合候補ピン（観測時点、2026-10-28T08:14Z 前後）: PWA staging Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`）、API staging `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`）、ckd stg `da9afc4f8`、runner `9fbfe8f7`（6 slot）。
 - 変更 PR: ato-pwa #561（merge `27ed1a0c`、base `stg`）、#563（`f188d861`）、#565（`fb475bba`）。stg の現 tip は `fb475bba`。
 - 観測証跡: `.tmp/portable-v1-stabilize/integration/home.html` / `home.headers` / `about.html` / `about.headers` / `index-CGL6ctxK.js` / `pwa-integration-evidence.json`。配備読み戻しは `.tmp/shenzhen-public-evidence/staging-verify-about-review.log`、`.tmp/shenzhen-public-evidence/staging-deploy-about-review.log`。
 - 本節は PWA の表示・配信のみを扱う。Portable Capsule の K/D、validator、receipt の権威は従来どおり Rust 側にあり、本変更はそれらを変更しない。
@@ -90,7 +90,7 @@ PWA home/About の 3 変更（#561 / #563 / #565）は stg `fb475bba` に含ま�
 1. **Production deploy**: PWA の production deploy は未実施（main からの別デプロイが必要）。API も production へは未変更。本節の観測は staging のみ。
 2. **pinned-manifest E2E**: 上記の組み合わせを Release Manifest に固定し、その pin の下で Portable Capsule の代表 E2E（同一 build の M3、app-only / with-data、negative）を実行する必要がある。現状は pin が無い。§4 の同一 build M3 は PASS 済みだが、pin 固定下での再実行は未実施。
 3. **production contract diff**:
-   - **read 経路 = PASS**（read-only probe）: production API は query fence を実装済みで、`/v1/client-compatibility` は `{api_contract:1,min_pwa_contract:1}`、`__ato_client_*` query 付き `/v1/discover/apps(/page)` は 200（routing 前に params を strip）、`__ato_client_contract=0` で 426 `pwa_update_required`、`/api/auth/get-session` も同様。payload shape は prod/stg で一致（staging のみ `ai_rating`、PWA 型で optional）。
+   - **read 経路 = PASS**（read-only probe）: production API は query fence を実装済みで、`/v1/client-compatibility` は `{api_contract:1,min_pwa_contract:1}`、`__ckd_client_*` query 付き `/v1/discover/apps(/page)` は 200（routing 前に params を strip）、`__ckd_client_contract=0` で 426 `pwa_update_required`、`/api/auth/get-session` も同様。payload shape は prod/stg で一致（staging のみ `ai_rating`、PWA 型で optional）。
    - **portable import payload = 既知 mismatch / UNVERIFIED**: production API 実 version `80ac799c-5de0-4cbd-a305-a3c4902bca93`（commit `532032accd33`、hotfix branch）の strict portable import schema は `accepted_session_surfaces` / `compute_account` を受理せず、staged API（`90b277ae` 以降）は受理する（PR #561 body）。コード確認では `origin/main` は `accepted_session_surfaces` を持つが `compute_account` は持たず、stg のみが持つ。したがって production 昇格には **API release（main 由来）→ PWA deploy の順序**、`compute_account` の main 取込または互換確認が必要。
    - production API の実 build は hotfix branch 由来で main の祖先ではないため、manifest pin で扱う（祖先推定をしない）。
 4. **preview runner 未使用**: #561 の preview（`dev-561-eeb82c7`）は isolated D1/R2/KV と API health、PWA HTML/JS の確認までで、isolated Runner を provisioning しない。runtime 実行は未検証で、self-hosted CI VM は nested KVM を提供できず Runner の代用にならない（PR #561 body）。
@@ -119,15 +119,15 @@ PWA home/About の 3 変更（#561 / #563 / #565）は stg `fb475bba` に含ま�
 cd /Users/egamikohsuke/Ekoh/projects/ato-run
 I=.tmp/portable-v1-stabilize/integration
 # home（title/meta/前置き/data-nosnippet 213 箇所/asset 名）
-curl -sS -L --max-time 30 -4 -D $I/home.headers -o $I/home.html https://stg-app.ato.run/
+curl -sS -L --max-time 30 -4 -D $I/home.headers -o $I/home.html https://stg.openexplore.app/
 grep -o "data-nosnippet" $I/home.html | wc -l            # 213
 grep -o "<title>[^<]*</title>" $I/home.html | head -1
 grep -o "assets/index-[A-Za-z0-9_-]*\.js" $I/home.html | sort -u
 # about（307 -> /about/ 200）
-curl -sS -o /dev/null --max-time 25 -4 -D $I/about.headers https://stg-app.ato.run/about   # HTTP/2 307, location: /about/
-curl -sS -L --max-time 25 -4 -o $I/about.html https://stg-app.ato.run/about
+curl -sS -o /dev/null --max-time 25 -4 -D $I/about.headers https://stg.openexplore.app/about   # HTTP/2 307, location: /about/
+curl -sS -L --max-time 25 -4 -o $I/about.html https://stg.openexplore.app/about
 # 配信 JS の build 文字列
-curl -sS --max-time 60 -4 -o $I/index-CGL6ctxK.js https://stg-app.ato.run/assets/index-CGL6ctxK.js
+curl -sS --max-time 60 -4 -o $I/index-CGL6ctxK.js https://stg.openexplore.app/assets/index-CGL6ctxK.js
 grep -c fb475bb $I/index-CGL6ctxK.js
 # 配備・version の読み戻し（並行タスクの証跡）
 grep -n "version_id\|Current Version ID\|LOCK_" .tmp/shenzhen-public-evidence/staging-verify-about-review.log .tmp/shenzhen-public-evidence/staging-deploy-about-review.log | head

@@ -48,8 +48,8 @@ fn inspect_request_is_strict() {
 
 #[test]
 fn surface_kind_discriminates_web_from_terminal() {
-    let web = r#"{"kind":"web","url":"http://127.0.0.1:1","profile":"ato.web-surface.v1"}"#;
-    let terminal = r#"{"kind":"terminal","profile":"ato.terminal-surface.v1"}"#;
+    let web = r#"{"kind":"web","url":"http://127.0.0.1:1","profile":"ckd.web-surface.v1"}"#;
+    let terminal = r#"{"kind":"terminal","profile":"ckd.terminal-surface.v1"}"#;
     let web: DesktopSurfaceView = serde_json::from_str(web).unwrap();
     let terminal: DesktopSurfaceView = serde_json::from_str(terminal).unwrap();
     assert!(matches!(web, DesktopSurfaceView::Web { .. }));

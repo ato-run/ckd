@@ -13,7 +13,7 @@ use clap::{Parser, Subcommand};
 #[command(about = "Nacelle engine CLI (internal plumbing only)")]
 #[command(
     long_about = "nacelle is the low-level execution engine for capsule bundles. It is intended to be invoked by ato-cli or as a self-extracting bundle, not directly by users.",
-    after_help = "See `ato --help` for development and packaging commands."
+    after_help = "See `ckd --help` for development and packaging commands."
 )]
 struct Cli {
     /// Enable verbose output
@@ -53,7 +53,7 @@ enum Commands {
         argv: Vec<String>,
     },
 
-    /// (Hidden: legacy command, use ato dev instead)
+    /// (Hidden: legacy command, use ckd dev instead)
     #[command(hide = true)]
     Dev,
 }
@@ -93,7 +93,7 @@ pub async fn execute() -> anyhow::Result<()> {
         #[cfg(target_os = "linux")]
         Commands::SandboxExec { policy, argv } => commands::sandbox_exec::run(policy, argv),
         Commands::Dev => {
-            anyhow::bail!("`nacelle dev` is deprecated. Use `ato dev` instead.");
+            anyhow::bail!("`nacelle dev` is deprecated. Use `ckd dev` instead.");
         }
     }
 }

@@ -92,7 +92,7 @@ impl PortableBundleExecutor<'_> {
                 environment.insert(endpoint_port_env_name(port), address.port().to_string());
                 peers.insert(address.port(), socket);
             }
-            for name in ["ATO_RUNTIME_DIR", "HOME", "TMPDIR", "TMP", "TEMP"] {
+            for name in ["CKD_RUNTIME_DIR", "HOME", "TMPDIR", "TMP", "TEMP"] {
                 environment.insert(name.into(), "/tmp".into());
             }
             environment.insert("XDG_CACHE_HOME".into(), "/tmp/.cache".into());
@@ -183,14 +183,14 @@ fn scoped_service_command(
     let environment_path = service_root.join("environment.json");
     fs::write(&environment_path, serde_json::to_vec(environment)?)?;
     let mut command = process_bwrap_base(workspace, interpreter_root, false)?;
-    command.extend(["--dir", "/.ato", "--dir", PEER_ROOT].map(str::to_owned));
+    command.extend(["--dir", "/.ckd", "--dir", PEER_ROOT].map(str::to_owned));
     for (flag, path, guest) in [
-        ("--ro-bind", shim, "/.ato/ato"),
-        ("--ro-bind", policy_path.as_path(), "/.ato/policy.json"),
+        ("--ro-bind", shim, "/.ckd/ato"),
+        ("--ro-bind", policy_path.as_path(), "/.ckd/policy.json"),
         (
             "--ro-bind",
             environment_path.as_path(),
-            "/.ato/environment.json",
+            "/.ckd/environment.json",
         ),
         (
             "--bind",
@@ -214,19 +214,19 @@ fn scoped_service_command(
     command.extend([
         "--chdir".into(),
         format!("/app/{}", step.cwd),
-        "/.ato/ato".into(),
+        "/.ckd/ato".into(),
     ]);
     command.extend(
         [
             "sandbox-exec",
             "--policy",
-            "/.ato/policy.json",
+            "/.ckd/policy.json",
             "--workload-env-file",
-            "/.ato/environment.json",
+            "/.ckd/environment.json",
             "--require-landlock",
             "--scoped-ingress",
             "--relay-shim",
-            "/.ato/ato",
+            "/.ckd/ato",
         ]
         .map(str::to_owned),
     );

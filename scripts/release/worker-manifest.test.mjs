@@ -105,7 +105,7 @@ test("generate writes a sorted, valid, pinned manifest", (t) => {
 
   const manifest = readManifest(dist);
   assert.deepEqual(Object.keys(manifest), ["schema", "ato_version", "git_commit", "generated_at", "targets"]);
-  assert.equal(manifest.schema, "ato.worker-binary-manifest/1");
+  assert.equal(manifest.schema, "ckd.worker-binary-manifest/1");
   assert.equal(manifest.ato_version, VERSION);
   assert.equal(manifest.git_commit, COMMIT);
   assert.equal(manifest.generated_at, GENERATED_AT);

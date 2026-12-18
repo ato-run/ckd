@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-diagnostics/1",
+  "schema": "ckd.formation-exploration-diagnostics/1",
   "original_ledger_sha256": "aa9e6a255937b2c183ad7bf4fd5a03d8545afb56024b37012193632c61ef8aad",
   "runtime_pin": "10473525efa26416ef63025dbb5003c910a43c70",
   "api_pin": "b20bba7ab9daf282f8d5b1e22affe549ad3492a3",
@@ -341,25 +341,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -515,25 +515,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -570,7 +570,7 @@
                 }
               ],
               "unknowns": [
-                "actual HTTP listen port not evidenced from verified text; ATO_ENDPOINT_APP_HTTP_PORT usage unknown",
+                "actual HTTP listen port not evidenced from verified text; CKD_ENDPOINT_APP_HTTP_PORT usage unknown",
                 "persistent storage directory path used at runtime not evidenced"
               ]
             }
@@ -1150,19 +1150,19 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "create"
                   }
@@ -1207,7 +1207,7 @@
               "failure": {
                 "code": "authority_denied",
                 "stage": "admission",
-                "message": "runtime Bind requirement missing for ato.http@1 app.http"
+                "message": "runtime Bind requirement missing for ckd.http@1 app.http"
               },
               "status": "inconclusive",
               "execution_started": false,
@@ -1218,7 +1218,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ]
@@ -1309,7 +1309,7 @@
           "failure": {
             "code": "authority_denied",
             "stage": "admission",
-            "message": "runtime Bind requirement missing for ato.http@1 app.http"
+            "message": "runtime Bind requirement missing for ckd.http@1 app.http"
           },
           "status": "inconclusive",
           "execution_started": false,
@@ -1320,7 +1320,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ]
@@ -1377,25 +1377,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -1532,25 +1532,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -1656,25 +1656,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -2064,7 +2064,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -2311,25 +2311,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -2701,25 +2701,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -3711,25 +3711,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -3747,7 +3747,7 @@
               "unknowns": [
                 "python entrypoint file (manage.py, wsgi/asgi, or __main__.py) not present in verified source context",
                 "no verified python_requirements file with exact pins and hashes",
-                "no verified source showing port usage or ATO_ENDPOINT_APP_HTTP_PORT",
+                "no verified source showing port usage or CKD_ENDPOINT_APP_HTTP_PORT",
                 "no verified source demonstrating how the root GET / 200 route is served"
               ]
             }
@@ -4368,61 +4368,61 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "create"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "create"
                   }
@@ -4493,7 +4493,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -4643,7 +4643,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -4768,7 +4768,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -5260,25 +5260,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -5479,25 +5479,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -5509,7 +5509,7 @@
                     "file_id": "f_8cf1ffe3788af12776874870",
                     "digest": "sha256:7f6566c435b5f82df074c49dbb103e00811547ddcd0c7cbd3674749dab75b55e"
                   },
-                  "reason": "Entrypoint server.js listens on env.PORT and binds HTTP; requires ato.http@1 bind on app.http."
+                  "reason": "Entrypoint server.js listens on env.PORT and binds HTTP; requires ckd.http@1 bind on app.http."
                 },
                 {
                   "source": {
@@ -5687,25 +5687,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -6496,25 +6496,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -7527,7 +7527,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -7643,7 +7643,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -8547,61 +8547,61 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.state",
                     "operation": "create"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.cache",
                     "operation": "create"
                   }
@@ -9577,7 +9577,7 @@
               "failure": {
                 "code": "authority_denied",
                 "stage": "admission",
-                "message": "runtime Bind requirement missing for ato.http@1 app.http"
+                "message": "runtime Bind requirement missing for ckd.http@1 app.http"
               },
               "status": "inconclusive",
               "execution_started": false,
@@ -9588,7 +9588,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ]
@@ -9655,7 +9655,7 @@
           "failure": {
             "code": "authority_denied",
             "stage": "admission",
-            "message": "runtime Bind requirement missing for ato.http@1 app.http"
+            "message": "runtime Bind requirement missing for ckd.http@1 app.http"
           },
           "status": "inconclusive",
           "execution_started": false,
@@ -9666,7 +9666,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ]
@@ -9873,7 +9873,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -9964,7 +9964,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -10534,7 +10534,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -10688,7 +10688,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -10850,7 +10850,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -11370,7 +11370,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -11477,7 +11477,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -11586,7 +11586,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -12385,25 +12385,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -12588,25 +12588,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -12971,7 +12971,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -13158,7 +13158,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -13900,7 +13900,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -14024,7 +14024,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -14365,25 +14365,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -15119,25 +15119,25 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "read"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "write"
                   },
                   {
                     "phase": "runtime",
-                    "protocol": "ato.state.filesystem@1",
+                    "protocol": "ckd.state.filesystem@1",
                     "resource": "app.data",
                     "operation": "create"
                   }
@@ -15156,7 +15156,7 @@
                     "file_id": "f_4dbf6ef68499f08024343bd9",
                     "digest": "sha256:e259efa4da3ae80ceccd07e9e89cdf0fa77781c0e23574b7e253a6af637e0abd"
                   },
-                  "reason": "ENTRYPOINT and image-default launch provide the runtime command; the container serves HTTP on 5230, requiring ato.http@1 bind on app.http."
+                  "reason": "ENTRYPOINT and image-default launch provide the runtime command; the container serves HTTP on 5230, requiring ckd.http@1 bind on app.http."
                 }
               ],
               "unknowns": []
@@ -15413,7 +15413,7 @@
               ],
               "unknowns": [
                 "The dev-mode server port is not asserted in verified source; if the served HTTP route on / does not bind the expected guest port, a fresh inspection of vue.config.js (if present) may be required.",
-                "HTTP authority ato.http@1 on app.http is not requested because verified source does not establish the listening port binding; adding it without evidence would be unsupported."
+                "HTTP authority ckd.http@1 on app.http is not requested because verified source does not establish the listening port binding; adding it without evidence would be unsupported."
               ]
             }
           ],
@@ -15701,7 +15701,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -16134,7 +16134,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -16339,7 +16339,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -19249,7 +19249,7 @@
               ],
               "unknowns": [
                 "A verified package-lock.json file_id and digest are required for npm_ci; the catalog does not expose one, so dependency installation cannot be represented faithfully.",
-                "No verified source evidence establishes an HTTP route bound to app.http, so no ato.http@1 bind authority is requested.",
+                "No verified source evidence establishes an HTTP route bound to app.http, so no ckd.http@1 bind authority is requested.",
                 "No verified source evidence establishes filesystem state slots, so none are declared."
               ]
             }

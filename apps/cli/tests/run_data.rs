@@ -9,8 +9,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 fn ato(home: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_ato"));
-    command.env("ATO_HOME", home);
+    let mut command = Command::new(env!("CARGO_BIN_EXE_ckd"));
+    command.env("CKD_HOME", home);
     command.stdin(Stdio::null());
     command
 }
@@ -303,7 +303,7 @@ fn a_browser_snapshot_can_be_updated_and_reopened_through_run() {
 
     let browser = Session::launch(home.path(), &capsule, &["--on-exit", "save"]);
     let html = browser.request(None);
-    let (_, token) = html.split_once("'x-ato-state-token':'").unwrap();
+    let (_, token) = html.split_once("'x-ckd-state-token':'").unwrap();
     let token = token.split_once('\'').unwrap().0;
     let client = reqwest::blocking::Client::builder()
         .no_proxy()
@@ -312,10 +312,10 @@ fn a_browser_snapshot_can_be_updated_and_reopened_through_run() {
         .unwrap();
     client
         .post(format!(
-            "{}/__ato/instance-state/local-storage",
+            "{}/__ckd/instance-state/local-storage",
             browser.url
         ))
-        .header("x-ato-state-token", token)
+        .header("x-ckd-state-token", token)
         .json(&serde_json::json!({"local_storage":{"note": "updated"}}))
         .send()
         .unwrap()

@@ -7,7 +7,7 @@
 //! materialization.
 //!
 //! On a host without Docker it prints why it cannot run. With
-//! `ATO_REQUIRE_DOCKER_E2E=1` (the Linux CI job) a missing daemon is a
+//! `CKD_REQUIRE_DOCKER_E2E=1` (the Linux CI job) a missing daemon is a
 //! failure: a skipped acceptance is not a passing one.
 
 use std::collections::BTreeSet;
@@ -37,7 +37,7 @@ fn docker_available() -> bool {
 }
 
 fn require_docker() -> bool {
-    std::env::var("ATO_REQUIRE_DOCKER_E2E").as_deref() == Ok("1")
+    std::env::var("CKD_REQUIRE_DOCKER_E2E").as_deref() == Ok("1")
 }
 
 /// `docker <arguments>` output, one trimmed non-empty line per entry.
@@ -107,9 +107,9 @@ fn run_without_docker_explains_how_to_retry() {
     let empty_path = root.path().join("empty-path");
     fs::create_dir(&empty_path).unwrap();
 
-    let output = AtoCommand::cargo_bin("ato")
+    let output = AtoCommand::cargo_bin("ckd")
         .unwrap()
-        .env("ATO_HOME", root.path().join("home"))
+        .env("CKD_HOME", root.path().join("home"))
         .env("PATH", empty_path)
         .env_remove("DOCKER_HOST")
         .env_remove("DOCKER_CONTEXT")
@@ -125,7 +125,7 @@ fn run_without_docker_explains_how_to_retry() {
         "{message}"
     );
     assert!(
-        message.contains("retry the original command") && !message.contains("ato pack"),
+        message.contains("retry the original command") && !message.contains("ckd pack"),
         "{message}"
     );
 }
@@ -141,10 +141,10 @@ fn the_sample_runs_directly_on_a_linux_docker_host() {
     }
     if !docker_available() {
         if require_docker() {
-            panic!("ATO_REQUIRE_DOCKER_E2E=1 but no Docker daemon is reachable on this runner");
+            panic!("CKD_REQUIRE_DOCKER_E2E=1 but no Docker daemon is reachable on this runner");
         }
         println!(
-            "skipped: no Docker daemon is reachable; set ATO_REQUIRE_DOCKER_E2E=1 to make that a \
+            "skipped: no Docker daemon is reachable; set CKD_REQUIRE_DOCKER_E2E=1 to make that a \
              failure"
         );
         return;
@@ -152,15 +152,15 @@ fn the_sample_runs_directly_on_a_linux_docker_host() {
 
     let root = tempfile::tempdir().expect("temporary root");
     let home = root.path().join("home");
-    fs::create_dir_all(&home).expect("ato home");
+    fs::create_dir_all(&home).expect("ckd home");
     let capsule = root.path().join("oci.capsule");
     let receipt_path = root.path().join("receipt.json");
     let sample =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/oci-service-group-proof");
     let ato = || {
-        let mut command = AtoCommand::cargo_bin("ato").expect("the ato binary");
+        let mut command = AtoCommand::cargo_bin("ckd").expect("the ckd binary");
         command.timeout(Duration::from_secs(600));
-        command.env("ATO_HOME", &home);
+        command.env("CKD_HOME", &home);
         command
     };
 
@@ -196,8 +196,8 @@ fn the_sample_runs_directly_on_a_linux_docker_host() {
     let owned_prefix = format!("ato-sha256{}", &derivation_hex[..20]);
     let containers_before = docker_pairs(&["ps", "-a", "--format", "{{.ID}} {{.Names}}"]);
 
-    let mut child = Command::new(assert_cmd::cargo::cargo_bin("ato"))
-        .env("ATO_HOME", &home)
+    let mut child = Command::new(assert_cmd::cargo::cargo_bin("ckd"))
+        .env("CKD_HOME", &home)
         .arg("run")
         .arg(&capsule)
         .args(["--no-open", "--verification-receipt"])
@@ -284,7 +284,7 @@ fn the_sample_runs_directly_on_a_linux_docker_host() {
         "a direct Run must not record a connector: {}",
         receipt["execution"]
     );
-    assert_ne!(receipt["schema"], "ato.contract-verification-receipt/4");
+    assert_ne!(receipt["schema"], "ckd.contract-verification-receipt/4");
 
     // The same acceptance authority the hosted validator uses.
     let bytes = fs::read(&capsule).expect("capsule");

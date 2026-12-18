@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-independent-api-readiness/1",
+  "schema": "ckd.formation-independent-api-readiness/1",
   "checked_at_UTC": "2026-10-03 20:13:44 UTC",
   "readonly_check": true,
   "new_paid_provider_calls": 0,

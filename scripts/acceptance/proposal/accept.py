@@ -11,7 +11,7 @@ SRC=ROOT/'source'; RECEIVER=ROOT/'receiver'; BIN=pathlib.Path(os.environ['C2_BIN
 API='http://127.0.0.1:19544'; RUN=str(time.time_ns()); OUT=ROOT/'runs'/RUN;OUT.mkdir(parents=True)
 ENV=dict(os.environ,TMPDIR=str(ROOT/'scratch'),PATH='/opt/ato/toolchains/node/22.14.0/bin:'+os.environ['PATH'])
 FIX=SRC/'apps/formation-worker/fixtures/proposal-http'
-K={'schema':'ato.contract/1','requirements':[{'id':'health','verifier':'ato.contract.http@1','port':'app.http','method':'GET','path':'/health','status':200,'body_digest':'sha256:'+hashlib.sha256((FIX/'health').read_bytes()).hexdigest()}]}
+K={'schema':'ckd.contract/1','requirements':[{'id':'health','verifier':'ckd.contract.http@1','port':'app.http','method':'GET','path':'/health','status':200,'body_digest':'sha256:'+hashlib.sha256((FIX/'health').read_bytes()).hexdigest()}]}
 coordinator=None; PROCESSES=[]; SUMMARY={}; LEDGER=OUT/'ledger.jsonl'
 def note(case,**v):
     item=dict(case=case,at=time.time(),**v)
@@ -53,28 +53,28 @@ def count(c):return len(c['calls'].read_text().splitlines()) if c['calls'].exist
 def member(entry):return {'kind':'propose_derivation','operations':[{'operation':'python_http_process@1','entrypoint_id':entry}]}
 def route(entry):
     digest=K['requirements'][0]['body_digest']
-    return f'''schema = "ato.capsule/1"
+    return f'''schema = "ckd.capsule/1"
 [[input]]
 id="workspace"
-use="ato.workspace@1"
+use="ckd.workspace@1"
 path="."
 [[runtime]]
 name="python"
 version="3.12.7"
 [[derive.step]]
 id="app"
-use="ato.process@1"
+use="ckd.process@1"
 op="serve"
 cwd="."
 argv=["/opt/ato/toolchains/python/3.12.7/bin/python3","-B","/app/{entry}"]
 [[port]]
 id="app.http"
-use="ato.http@1"
+use="ckd.http@1"
 from="app"
 guest_port=8000
 [[contract.require]]
 id="health"
-use="ato.contract.http@1"
+use="ckd.contract.http@1"
 port="app.http"
 method="GET"
 path="/health"
@@ -98,7 +98,7 @@ def setup(case,known=False,enabled=True,mode='success',proposals=None,prefer=1,d
             'python_http_process':{'python_version':'3.12.7','http_port':'app.http','guest_port':8000},
             'policy':{'max_proposal_rounds':1,'max_proposals':4,'timeout_ms':10000,'allow_source_text':False,'max_source_bytes':0}} if enabled else None,
         'policy':policy,'budget':{'max_attempts':4,'mode':'first_pass','deadline_seconds':180,'max_transfer_bytes':536870912,'max_expanded_bytes':1073741824,'max_stored_bytes':1073741824},
-        'batch_json':json.dumps({'schema':'ato.formation-proposal/1','proposals':proposals if proposals is not None else [member('bad'),member('good')]}),
+        'batch_json':json.dumps({'schema':'ckd.formation-proposal/1','proposals':proposals if proposals is not None else [member('bad'),member('good')]}),
         'producer_mode':mode,'calls':str(root/'calls.jsonl'),'created':str(root/'created.json'),'result':str(root/'result.json'),'prefer_member':prefer,'settle_seconds':150}
     if known:
         f=root/'known.toml';f.write_text(route('known_bad.py'));config['routes']=[str(f)]

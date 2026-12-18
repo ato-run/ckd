@@ -26,7 +26,7 @@ authorized and no production switch is approved.
 | Component | Pin | License boundary |
 | --- | --- | --- |
 | Chatwoot CE | `v4.18.0`, upstream amd64 manifest `sha256:03a03a85a00f1d119367deb0d090a56e553468d0aa5e9194a57eba7c61deb7de` | MIT; `/app/enterprise` is removed from the derived image |
-| Support image | `ato.local/gmail-support:0.1.0@sha256:f270669fe83479ceebbdea567b08d9b8c4821d41ea2447742933558bf68860dd` | locally built fixture; not yet published to a registry |
+| Support image | `ckd.local/gmail-support:0.1.0@sha256:f270669fe83479ceebbdea567b08d9b8c4821d41ea2447742933558bf68860dd` | locally built fixture; not yet published to a registry |
 | Redis | `8.2.1-alpine@sha256:f887e6dacdcfa8e14af2f625fdf4474ff8c37dc36ce13b9e89e6e9a901f155ad` | BSD-3-Clause |
 | PostgreSQL | Alpine `17.11-r0` in the Support image | PostgreSQL |
 | pgvector | Alpine `0.6.2-r1` in the Support image | PostgreSQL |
@@ -59,12 +59,12 @@ Chatwoot bootstrap password, or Ato update capability.
 
 | Binding | Protocol | Required | Purpose |
 | --- | --- | --- | --- |
-| `chatwoot_secret_key` | `ato.secret@1` | yes | Chatwoot Rails secret key base |
-| `chatwoot_runtime` | `ato.secret@1` | yes | bootstrap/admin and OAuth state configuration |
-| `app_origin` | `ato.config@1` | yes | stable external Instance origin |
-| `gmail_oauth` | `ato.secret-refresh@1` | no | encrypted refresh credential plus exact-Run update capability |
-| `google_oauth_client` | `ato.secret@1` | yes | dedicated Google OAuth client configuration |
-| `google_https_egress` | `ato.tcp-egress@1` | no | Ato SOCKS route to one operator-approved HTTPS proxy |
+| `chatwoot_secret_key` | `ckd.secret@1` | yes | Chatwoot Rails secret key base |
+| `chatwoot_runtime` | `ckd.secret@1` | yes | bootstrap/admin and OAuth state configuration |
+| `app_origin` | `ckd.config@1` | yes | stable external Instance origin |
+| `gmail_oauth` | `ckd.secret-refresh@1` | no | encrypted refresh credential plus exact-Run update capability |
+| `google_oauth_client` | `ckd.secret@1` | yes | dedicated Google OAuth client configuration |
+| `google_https_egress` | `ckd.tcp-egress@1` | no | Ato SOCKS route to one operator-approved HTTPS proxy |
 
 `chatwoot_runtime` is a secret JSON object with these keys:
 
@@ -85,7 +85,7 @@ Chatwoot bootstrap password, or Ato update capability.
 
 `google_oauth_client` is a Google Web application client object. Its
 `redirect_uri` must be exactly
-`https://<instance-host>/__ato/gmail/oauth/callback`; an optional `login_hint`
+`https://<instance-host>/__ckd/gmail/oauth/callback`; an optional `login_hint`
 may name the expected Workspace user.
 
 The Bridge accepts HTTPS `CONNECT` only for `oauth2.googleapis.com`,
@@ -107,7 +107,7 @@ egress, `0.0.0.0/0`, and disabled TLS verification are not supported.
    `https://www.googleapis.com/auth/gmail.send`.
 4. Supply the exact redirect URI and bind the client JSON as
    `google_oauth_client`.
-5. An authenticated operator calls `POST /__ato/gmail/oauth/start` with the
+5. An authenticated operator calls `POST /__ckd/gmail/oauth/start` with the
    Bridge admin bearer token and opens the returned authorization URL. The
    one-time state is bound to the operation user, Ato account, Instance,
    Binding and expected mailbox, and the PKCE verifier is encrypted at rest.
@@ -115,8 +115,8 @@ egress, `0.0.0.0/0`, and disabled TLS verification are not supported.
    `users.settings.sendAs.list`. `support@ato.run` must be the primary address
    or an accepted send-as alias before the encrypted refresh Binding is
    updated. A forwarding address alone never authorizes a forged From header.
-7. Call `GET /__ato/gmail/preview`, review the bounded result, then commit the
-   exact returned history revision with `POST /__ato/gmail/preview/commit`.
+7. Call `GET /__ckd/gmail/preview`, review the bounded result, then commit the
+   exact returned history revision with `POST /__ckd/gmail/preview/commit`.
 
 The admin token is for an operator-side command, not browser storage. The
 OAuth callback itself is authorized by the random, one-use, ten-minute state.
@@ -175,7 +175,7 @@ the operator must compare unknown outbox rows with Gmail Sent mail before any
 manual retry. Restoring local state cannot retract mail already sent outside
 Ato.
 
-The current `ato.state.filesystem@1` artifact is an uncompressed canonical tar
+The current `ckd.state.filesystem@1` artifact is an uncompressed canonical tar
 with a 64 MiB limit. The stopped acceptance state was 52,787,200 bytes as an
 ordinary tar; this is below the limit but leaves only about 11 MiB for mail and
 attachments.
@@ -198,7 +198,7 @@ checkpoint, stop the Instance and verify the reported artifact size is below
 
 ## MCP status
 
-The existing `ato.operations/v1` executor only performs isolated synchronous
+The existing `ckd.operations/v1` executor only performs isolated synchronous
 JavaScript state transforms with `effects.external = none`; it cannot call a
 running Chatwoot API or authorize an email send. Adding fake local ticket state
 would violate the shared-business-service boundary. The intended catalog names
@@ -220,7 +220,7 @@ ruby -c support/bootstrap_chatwoot.rb
 ruby -c support/ato_loopback_webhook.rb
 sh -n support/supervise.sh
 docker build --platform linux/amd64 -f Dockerfile.support \
-  -t ato.local/gmail-support:0.1.0 .
+  -t ckd.local/gmail-support:0.1.0 .
 ```
 
 From the repository root, pack with the workspace CLI:

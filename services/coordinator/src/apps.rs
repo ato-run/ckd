@@ -9,13 +9,13 @@ use std::path::{Component, Path, PathBuf};
 
 // The hosted runtime injects a context script before the app's scripts;
 // selfhost must do the same or the app's client has nothing to call.
-pub const DATA_PORTS_BRIDGE_PATH: &str = "/__ato/data-ports/bridge-v1.js";
+pub const DATA_PORTS_BRIDGE_PATH: &str = "/__ckd/data-ports/bridge-v1.js";
 pub const DATA_PORTS_BRIDGE_JS: &str = r#"(function(){
   if (window.atoDataPorts) return;
   var base = (function () {
-    var src = (document.currentScript && document.currentScript.src) || '/__ato/data-ports/bridge-v1.js';
+    var src = (document.currentScript && document.currentScript.src) || '/__ckd/data-ports/bridge-v1.js';
     try { src = new URL(src, location.href).pathname; } catch (_) {}
-    return src.replace(/\/bridge-v1\.js$/, '') || '/__ato/data-ports';
+    return src.replace(/\/bridge-v1\.js$/, '') || '/__ckd/data-ports';
   })();
   function failure(code, status) {
     var error = new Error(code);
@@ -55,7 +55,7 @@ pub const DATA_PORTS_BRIDGE_JS: &str = r#"(function(){
   });
 })();"#;
 
-pub const RUNTIME_CONTEXT_PATH: &str = "/__ato/runtime-context.js";
+pub const RUNTIME_CONTEXT_PATH: &str = "/__ckd/runtime-context.js";
 
 /// The runtime context the hosted proxy injects into a served app: the
 /// operation handle the app's client uses and the state-change subscription the
@@ -84,7 +84,7 @@ pub fn runtime_context_js(port: &str) -> String {
     invoke: invoke
   }});
   var subscribers = [];
-  window.__atoInstanceState = Object.freeze({{
+  window.__ckdInstanceState = Object.freeze({{
     subscribe: function(callback) {{ subscribers.push(callback); return function() {{}}; }},
     notify: function() {{
       subscribers.forEach(function(callback) {{ try {{ callback(); }} catch (_) {{}} }});
@@ -93,7 +93,7 @@ pub fn runtime_context_js(port: &str) -> String {
   var bridgeInvoke = window.atoDataPorts.invoke;
   window.atoDataPorts.invoke = function(target, operation, args, key) {{
     return bridgeInvoke(target, operation, args, key).then(function(result) {{
-      try {{ window.__atoInstanceState.notify(); }} catch (_) {{}}
+      try {{ window.__ckdInstanceState.notify(); }} catch (_) {{}}
       return result;
     }});
   }};

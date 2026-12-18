@@ -1,7 +1,7 @@
 ---
 title: Ato PTY Connector Protocol v1
 status: draft
-protocol_id: ato.io.pty@1
+protocol_id: ckd.io.pty@1
 ---
 
 # Ato PTY Connector Protocol v1
@@ -12,7 +12,7 @@ add a Capsule Semantic Core primitive.
 
 ## Boundary ownership
 
-One active `ato.io.pty@1` Connector owns the byte flow between one terminal
+One active `ckd.io.pty@1` Connector owns the byte flow between one terminal
 computation and its external terminal clients. The shell process and process
 group are owned by the computation runtime, not by the Connector Driver.
 Attach, detach, writer leases, authentication, and local escape processing are
@@ -49,7 +49,7 @@ verified against actual output and MUST NOT be journaled again as new Isolated
 history. Any byte difference is `Diverged`; verified history may enter
 Isolated continuation only after the recorded frontier is fully verified.
 
-The current `workspace-posix-host + ato.io.pty@1` Branch profile is
+The current `workspace-posix-host + ckd.io.pty@1` Branch profile is
 experimental. Verification covers only the PTY boundary. Host effects outside
 an active Connector can be re-executed while historical terminal input is
 injected, so this profile MUST NOT be described as isolated external-effect

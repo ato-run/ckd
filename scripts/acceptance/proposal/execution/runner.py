@@ -107,7 +107,7 @@ class LocalRun:
         transport=approved_plan(self.args.plan)['transport']
         config['live_llm']={'config':{'provider':transport['provider'],'model':transport['model'],
                           'endpoint':transport['endpoint'].removesuffix('/chat/completions'),
-                          'prompt_version':'ato.formation-candidate-producer-prompt/1','max_output_tokens':transport['max_tokens'],
+                          'prompt_version':'ckd.formation-candidate-producer-prompt/1','max_output_tokens':transport['max_tokens'],
                           'timeout_ms':transport['timeout_ms'],'thinking':transport['thinking']},
                           'budget':approved_plan(self.args.plan)['budget'],'journal':str(self.args.journal)}
         config['expected_preregistration']=cell['projection']

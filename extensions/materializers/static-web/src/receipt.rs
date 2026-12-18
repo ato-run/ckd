@@ -1,4 +1,4 @@
-//! Immutable receipt contract for `ato.static-web-bundle-receipt/v1`.
+//! Immutable receipt contract for `ckd.static-web-bundle-receipt/v1`.
 
 use std::collections::BTreeMap;
 
@@ -8,8 +8,8 @@ use thiserror::Error;
 
 use super::manifest::{StaticWebManifestV1, canonical_jcs_bytes, validate_relative_path};
 
-pub const STATIC_WEB_BUNDLE_RECEIPT_V1_SCHEMA: &str = "ato.static-web-bundle-receipt/v1";
-pub const STATIC_WEB_BLOB_V1_SCHEMA: &str = "ato.static-blob/v1";
+pub const STATIC_WEB_BUNDLE_RECEIPT_V1_SCHEMA: &str = "ckd.static-web-bundle-receipt/v1";
+pub const STATIC_WEB_BLOB_V1_SCHEMA: &str = "ckd.static-blob/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum StaticWebReceiptError {

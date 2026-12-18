@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-OSS100-final-comparison/1",
+  "schema": "ckd.formation-OSS100-final-comparison/1",
   "measurement_id": "formation-v0-OSS100-native-20261006-01",
   "plan_sha256": "826c7138d3e9ac05b183ce5d0848fd7db46660f36b076eb1ab25a9e75f7b697f",
   "complete": true,

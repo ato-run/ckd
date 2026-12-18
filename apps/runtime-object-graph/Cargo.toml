@@ -13,8 +13,8 @@ dist = false
 layer = "app"
 
 [[bin]]
-name = "ato-runtime-validator"
-path = "src/bin/ato-runtime-validator.rs"
+name = "ckd-runtime-validator"
+path = "src/bin/ckd-runtime-validator.rs"
 
 [dependencies]
 anyhow = "1"

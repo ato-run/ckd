@@ -11,9 +11,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "type")]
 pub enum Event {
-    #[serde(rename = "ato.local-runtime.ready")]
+    #[serde(rename = "ckd.local-runtime.ready")]
     Ready { port: u16 },
-    #[serde(rename = "ato.local-runtime.failed")]
+    #[serde(rename = "ckd.local-runtime.failed")]
     Failed { reason: String },
 }
 
@@ -67,7 +67,7 @@ mod tests {
     #[test]
     fn ready_is_one_machine_readable_line() {
         let line = serde_json::to_string(&Event::Ready { port: 43128 }).unwrap();
-        assert_eq!(line, r#"{"type":"ato.local-runtime.ready","port":43128}"#);
+        assert_eq!(line, r#"{"type":"ckd.local-runtime.ready","port":43128}"#);
         assert!(!line.contains('\n'));
     }
 
@@ -77,7 +77,7 @@ mod tests {
             reason: "work root is not writable".into(),
         })
         .unwrap();
-        assert!(line.contains(r#""type":"ato.local-runtime.failed""#));
+        assert!(line.contains(r#""type":"ckd.local-runtime.failed""#));
     }
 
     #[test]

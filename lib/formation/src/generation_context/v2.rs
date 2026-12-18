@@ -1,7 +1,7 @@
 //! Offline information recovery. Not a provider prompt or execution authority.
 use super::*;
 
-pub const CONTEXT_SCHEMA: &str = "ato.formation-generation-context/2";
+pub const CONTEXT_SCHEMA: &str = "ckd.formation-generation-context/2";
 vocabulary!(SourceScan {
     Complete,
     BoundedPrefix,

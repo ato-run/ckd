@@ -83,7 +83,7 @@ impl<'a> Player<'a> {
 
     /// Applies Records in writer order. Route resolution is repeated at the
     /// point of each apply, so Core does not infer effects from earlier
-    /// `ato.adapter@1` or domain-specific operations.
+    /// `ckd.adapter@1` or domain-specific operations.
     pub fn play(&self, records: &[RecordEnvelopeV2]) -> Result<(), PlayerError> {
         self.preflight(records)?;
         let mut actuators: BTreeMap<RouteKey, Box<dyn Actuator>> = BTreeMap::new();
@@ -323,7 +323,7 @@ mod tests {
         providers
             .register(Arc::new(FakeProvider {
                 id: "browser.chrome@1".to_owned(),
-                operations: vec![supported("ato.browser@1", "click")],
+                operations: vec![supported("ckd.browser@1", "click")],
                 applied: Arc::clone(&chrome_applied),
                 apply_error: None,
             }))
@@ -331,7 +331,7 @@ mod tests {
         providers
             .register(Arc::new(FakeProvider {
                 id: "browser.firefox@1".to_owned(),
-                operations: vec![supported("ato.browser@1", "click")],
+                operations: vec![supported("ckd.browser@1", "click")],
                 applied: Arc::clone(&firefox_applied),
                 apply_error: None,
             }))
@@ -343,7 +343,7 @@ mod tests {
         }];
         let record = record(
             &payload,
-            "ato.browser@1",
+            "ckd.browser@1",
             "click",
             "ui.main",
             1,
@@ -375,13 +375,13 @@ mod tests {
             providers
                 .register(Arc::new(FakeProvider {
                     id: id.to_owned(),
-                    operations: vec![supported("ato.browser@1", "click")],
+                    operations: vec![supported("ckd.browser@1", "click")],
                     applied: Arc::new(Mutex::new(Vec::new())),
                     apply_error: None,
                 }))
                 .unwrap();
         }
-        let record = record(&payload, "ato.browser@1", "click", "ui.main", 1, None);
+        let record = record(&payload, "ckd.browser@1", "click", "ui.main", 1, None);
         let player = Player::new(
             &providers,
             &[],
@@ -406,8 +406,8 @@ mod tests {
             .register(Arc::new(FakeProvider {
                 id: "adapter.control@1".to_owned(),
                 operations: vec![
-                    supported("ato.adapter@1", "add"),
-                    supported("ato.adapter@1", "remove"),
+                    supported("ckd.adapter@1", "add"),
+                    supported("ckd.adapter@1", "remove"),
                 ],
                 applied: Arc::new(Mutex::new(Vec::new())),
                 apply_error: None,
@@ -417,15 +417,15 @@ mod tests {
         providers
             .register(Arc::new(FakeProvider {
                 id: "browser.runtime@1".to_owned(),
-                operations: vec![supported("ato.browser@1", "click")],
+                operations: vec![supported("ckd.browser@1", "click")],
                 applied: Arc::clone(&browser_applied),
                 apply_error: Some("browser actuator is not active".to_owned()),
             }))
             .unwrap();
         let records = vec![
-            record(&payload, "ato.adapter@1", "add", "control.main", 1, None),
-            record(&payload, "ato.adapter@1", "remove", "control.main", 2, None),
-            record(&payload, "ato.browser@1", "click", "ui.main", 3, None),
+            record(&payload, "ckd.adapter@1", "add", "control.main", 1, None),
+            record(&payload, "ckd.adapter@1", "remove", "control.main", 2, None),
+            record(&payload, "ckd.browser@1", "click", "ui.main", 3, None),
         ];
         let player = Player::new(
             &providers,

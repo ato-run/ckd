@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 PLAN_SHA = 'a3af8f45f7641f7c367ff8d118b2d4e72abcf05711382ea2a7d3864548bd2249'
-ATO_SHA = 'd1dde994c2d310a725b546921f9b3455777e28da'
+CKD_SHA = 'd1dde994c2d310a725b546921f9b3455777e28da'
 API_SHA = '38668a97e7632256b33074b0d223670c16b76bfd'
 WASM_SHA = 'd4732b46f1ce5ab3d1193d957d7bcb2d24f0469ffaa80e267c6cfda5bccb8a46'
 PRICE_URL = 'https://api-docs.deepseek.com/quick_start/pricing/'
@@ -110,7 +110,7 @@ def evidence_contract(plan, ato):
 
 
 def verify_binaries(manifest):
-    require(manifest['execution_sha'] == ATO_SHA and manifest['api_sha'] == API_SHA, 'binary provenance pins')
+    require(manifest['execution_sha'] == CKD_SHA and manifest['api_sha'] == API_SHA, 'binary provenance pins')
     require(set(manifest['binaries']) == {'requester','runtime','worker','budget','project'}, 'binary inventory')
     for item in [*manifest['binaries'].values(),manifest['credential_wrapper']]:
         path = pathlib.Path(item['path'])
@@ -122,7 +122,7 @@ def check(args, fetch=fetch_pricing):
     """The ordered trace is recorded for review. No journal/credential side effects."""
     trace = []
     plan = approved_plan(args.plan); trace.append('A')
-    pin(args.ato, ATO_SHA); evidence_contract(plan, args.ato); trace.append('B')
+    pin(args.ato, CKD_SHA); evidence_contract(plan, args.ato); trace.append('B')
     pin(args.api, API_SHA); trace.append('C')
     wasm = args.api / 'src/services/runtime_network/wasm/receipt_authority.wasm'
     require(not wasm.is_symlink() and digest(wasm.read_bytes()) == WASM_SHA, 'wrong WASM'); trace.append('D')
@@ -167,7 +167,7 @@ def check(args, fetch=fetch_pricing):
     require(not args.journal.exists() and not args.journal.is_symlink(), 'existing/corrupt journal: GET-only recovery required')
     trace.append('L')
     verify_binaries(manifest); trace.append('M')
-    evidence = dict(trace=trace, plan_sha256=PLAN_SHA, execution_sha=ATO_SHA, api_sha=API_SHA,
+    evidence = dict(trace=trace, plan_sha256=PLAN_SHA, execution_sha=CKD_SHA, api_sha=API_SHA,
                     wasm_sha256=WASM_SHA, pricing={**fetched, **price}, reservation=reservation,
                     binaries=manifest, live_calls=0, controller_key_read=False, execution_ready=True,
                     request_evidence_contract=plan['request_evidence'])

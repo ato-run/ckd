@@ -12,7 +12,7 @@ const CASES: &str = include_str!("../conformance/cases.json");
 
 fn cases() -> Vec<Value> {
     let document: Value = serde_json::from_str(CASES).expect("conformance cases parse");
-    assert_eq!(document["schema"], "ato.data-resource-conformance/1");
+    assert_eq!(document["schema"], "ckd.data-resource-conformance/1");
     document["cases"].as_array().expect("cases array").clone()
 }
 

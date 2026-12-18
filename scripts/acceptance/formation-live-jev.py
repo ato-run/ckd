@@ -2,7 +2,7 @@
 """One paired live acceptance on the existing isolated Stage 4 Coordinator.
 
 Install beside stage4_acceptance.py and formation-5a-decision.py on the
-acceptance host. Requires ATO_DECISION_JEV_API_KEY in the process environment.
+acceptance host. Requires CKD_DECISION_JEV_API_KEY in the process environment.
 No retries: one Jev decision, max_decisions=1, two attempts per search.
 Both arms use the same decision policy; baseline selects the core's default
 locally (zero external provider calls). Separate owners prevent retained-route
@@ -25,15 +25,15 @@ d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 
 # Keep credentials out of Coordinator/Runtime subprocess environments and disk.
-KEY = os.environ.pop("ATO_DECISION_JEV_API_KEY")
-h.ENV.pop("ATO_DECISION_JEV_API_KEY", None)
+KEY = os.environ.pop("CKD_DECISION_JEV_API_KEY")
+h.ENV.pop("CKD_DECISION_JEV_API_KEY", None)
 RUN_ID = str(time.time_ns())
 OUT = h.S4 / "live-jev" / RUN_ID
 OUT.mkdir(parents=True)
 h.OUT = OUT
 h.LEDGER.close()
 h.LEDGER = (OUT / "ledger.jsonl").open("a")
-MODEL = os.environ.get("ATO_DECISION_JEV_MODEL", "jev-1.13.0")
+MODEL = os.environ.get("CKD_DECISION_JEV_MODEL", "jev-1.13.0")
 # Published price checked 2026-09-26, https://docs.typesafe.ai/models.
 # An estimate, not a billing receipt. Output tokens are free for this model.
 INPUT_USD_PER_MILLION = 0.042 if MODEL == "jev-1.13.0" else None
@@ -58,12 +58,12 @@ def run_arm(name, mode, source):
         rid = h.sql("SELECT id FROM runner_devices WHERE user_id=?", d.OWNER)[0]["id"]
         h.wait_for(lambda: h.sql("SELECT environment_id FROM runtime_environments WHERE runtime_id=?", rid),
                    "Runtime advertisement", timeout=120)
-        env = dict(h.ENV, ATO_ACCEPTANCE_DECISION_POLICY="1,30000",
-                   ATO_ACCEPTANCE_DECISION_PROVIDER=mode,
-                   ATO_ACCEPTANCE_DECISION_LOG=str(root / "provider-calls.jsonl"),
-                   ATO_ACCEPTANCE_SETTLE_SECS="900")
+        env = dict(h.ENV, CKD_ACCEPTANCE_DECISION_POLICY="1,30000",
+                   CKD_ACCEPTANCE_DECISION_PROVIDER=mode,
+                   CKD_ACCEPTANCE_DECISION_LOG=str(root / "provider-calls.jsonl"),
+                   CKD_ACCEPTANCE_SETTLE_SECS="900")
         if mode == "jev":
-            env.update(ATO_DECISION_JEV_API_KEY=KEY, ATO_DECISION_JEV_MODEL=MODEL)
+            env.update(CKD_DECISION_JEV_API_KEY=KEY, CKD_DECISION_JEV_MODEL=MODEL)
         sid = f"live{name}{RUN_ID}"
         start = time.monotonic()
         with (root / "status.json").open("w") as stdout, (root / "request.log").open("w") as stderr:

@@ -1,7 +1,7 @@
 # Portable GPU chat
 
 Implementation sample for TODO #141, not a published or real-GPU accepted app.
-It uses current `ato.capsule/2` authoring and the portable application v3 bundle,
+It uses current `ckd.capsule/2` authoring and the portable application v3 bundle,
 existing process Adapter, Model Sets and Data Grants. No team/workspace service,
 provider key, account-management operation or upstream network permission is
 part of the workload. RunPod uses the existing managed Worker and paid-compute
@@ -34,7 +34,7 @@ curl --fail --location --continue-at - \
   --output .tmp/llm-inputs/software/cuda-runtime.tar.gz
 ```
 
-The shared `ato model-set import` command verifies each manifest/object and
+The shared `ckd model-set import` command verifies each manifest/object and
 enforces an explicit cache ceiling; see
 [local import](../../docs/guides/connected-runner-self-host.md#import-an-existing-model-set-offline).
 Hosted Runs require the same manifests/objects registered through the existing
@@ -60,7 +60,7 @@ existing result; a changed prompt conflicts. Cancellation shuts down the
 inference connection and preserves partial text. It cancels the generation;
 the loaded model remains until the common Run is stopped.
 
-`ATO_OUTPUT_DIR/chat-history.json` is an atomic, bounded checkpoint containing
+`CKD_OUTPUT_DIR/chat-history.json` is an atomic, bounded checkpoint containing
 prompts, responses and completion/cancellation state, never weights. The common
 output-save path persists it as an Instance Asset after confirmed stop. Export
 history downloads the same schema while the Run is live. A subsequent Run can

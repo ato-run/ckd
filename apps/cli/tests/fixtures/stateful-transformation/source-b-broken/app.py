@@ -178,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

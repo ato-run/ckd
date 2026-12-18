@@ -54,12 +54,12 @@ Implemented in ato#1477: `os` (`linux`), `arch` (`x86_64` | `aarch64`),
 (`deny_unknown_fields`) and canonicalized. **`runtime_features` is deferred:**
 nothing would enforce it yet, so it is not accepted.
 
-`ato.capsule/2` authors it per route:
+`ckd.capsule/2` authors it per route:
 
 ```toml
 [[derivation]]
 id = "gpu"
-use = "ato.process@1"
+use = "ckd.process@1"
 # ...
 
 [derivation.host]
@@ -148,7 +148,7 @@ Admission is evaluated for the selected D only, against the Runner's
 
 Formation does not provision. Every attempt-path entry that cannot be admitted
 against a measured host — Formation candidate verification, a local
-`ato run`, an exploration grant — refuses a host-constrained D with
+`ckd run`, an exploration grant — refuses a host-constrained D with
 `compatible_runtime_unavailable` before authority is considered. The D stays
 **not verified** there; it is not a failure of the D, and Formation never
 acquires a machine to verify it. Provisioning for Formation verification is a
@@ -223,7 +223,7 @@ in every configuration; no container engine. Landlock (ABI 4),
 `no_new_privs`, seccomp and uid changes work. GPU devices and driver libraries
 are present in the container.
 
-So neither the bwrap `process` launcher nor the `ato.oci@1` evaluator can run
+So neither the bwrap `process` launcher nor the `ckd.oci@1` evaluator can run
 there. The machine itself is the only strong boundary available.
 
 ### 3.2 Contract
@@ -293,7 +293,7 @@ unchanged: the same authority compares the Run's real observations with K.
 ## 4. Enrollment start
 
 `ato-connected-realization-worker` accepts `--enrollment-token` /
-`ATO_RUNNER_ENROLLMENT_TOKEN`. When set and no credentials file exists, the
+`CKD_RUNNER_ENROLLMENT_TOKEN`. When set and no credentials file exists, the
 worker calls `POST /v1/runners/enroll`, writes the returned runner id and token
 to the credentials file with mode 0600 owned by the Runner uid, and proceeds as
 today. The enrollment token is not written to disk and is removed from the
@@ -335,7 +335,7 @@ RFC §4.6; provider TTL and orphan billing protection remain a separate task.
 - Additive fields with `#[serde(default)]`; older Runners that refuse unknown
   fields are protected by capability gating in the control plane.
 - No change to the bwrap or OCI paths.
-- No change to wire v2 or to `ato.portable-application/1` identity rules.
+- No change to wire v2 or to `ckd.portable-application/1` identity rules.
 
 ## 8. Acceptance
 
@@ -384,7 +384,7 @@ output I/O, save-only failure/recovery, and ordinary idle machine deletion.
 Wan Animation also passed actual owner Chrome preparation, input Asset
 upload, explicit launch, cold and warm generation/save/playback, and saved
 history playback with no GPU. Model and pinned software sets were delivered
-as two `ato.model-set@1` inputs; warm delivery transferred zero bytes.
+as two `ckd.model-set@1` inputs; warm delivery transferred zero bytes.
 
 Acceptance evidence is in ato-api `docs/ops/wan-data-plane-resume-2026-10-04.md`
 and `docs/ops/wan-gui-staging-2026-10-05.md`. The bundle, K, D, workflow, software

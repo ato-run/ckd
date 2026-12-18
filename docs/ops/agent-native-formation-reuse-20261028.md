@@ -10,10 +10,10 @@
 
 1. **D の列挙が未公開**: formation は選択済み `derivation_ref` のみ返し、export job の `derivation_refs` 以外に D 集合を読む API が無い。
 2. **seal 前の K 候補読み取りが無い**: `get_formation_job.result` は job ready 後のみ。形成中の候補 K と observation を bounded に読む tool が無い。
-3. **frozen-K reform の user API が無い**: CLI `ato reform` と admin reformation のみ。
-4. **Runtime-Network 探索が CLI 専用**: `ato form --runtime-network` 相当が MCP に無い。
+3. **frozen-K reform の user API が無い**: CLI `ckd reform` と admin reformation のみ。
+4. **Runtime-Network 探索が CLI 専用**: `ckd form --runtime-network` 相当が MCP に無い。
 5. **receipt 確認が間接的**: `wait_formation_job` は compact summary。full receipt は `get_formation_job` / `get_import`。formation receipt に `bundle_sha256` が無いのは仕様。
-6. **object-graph の private 登録が MCP に無い**: `/v1/capsule-object-graphs` + CLI `ato upload` のみ。
+6. **object-graph の private 登録が MCP に無い**: `/v1/capsule-object-graphs` + CLI `ckd upload` のみ。
 7. **認証境界**: MCP は management OAuth（apps:read/write）。user-owned Runtime token は別設計で、新しい auth system は作らない。
 
 最小の次ステップ（新 engine なし）: (a) formation job result の bounded read tool、(b) 宣言済み D の列挙 read、(c) receipt 確認手順の明文化（`wait_*` 依存をやめる）、(d) frozen-K reform / runtime-network は要件判断後に既存 SatisfyRequest / binding を包む tool として追加。
@@ -34,8 +34,8 @@ Top gaps (detail in sections 4-5):
 
 1. **D enumeration is not exposed anywhere user-facing/MCP.** Formation returns one selected `derivation_ref`; export returns a bundle-level `derivation_refs` list; `get_app_schema` returns no K/D at all. A remote agent cannot list the D set of a formed app and choose explicitly.
 2. **K candidate read before seal is missing.** `get_formation_job` exposes `result.contract_ref`/`derivation_ref`/`verification_receipt` (after the job is ready), but there is no tool that returns the candidate BoundContract K (or a bounded summary of its observations) before/while Formation runs.
-3. **Frozen-K D candidate (reform) has no user API.** `ato reform` is CLI-only (`apps/cli/src/lib.rs:2659-2663`); the API has only an admin re-formation endpoint (`api/src/routes/admin.ts:959`).
-4. **Runtime-Network search/exploration is CLI-only.** `ato form --runtime-network` (budgets, decision provider, route selection) has no MCP tool; hosted `create_app_schema` runs a different, implicit formation path.
+3. **Frozen-K D candidate (reform) has no user API.** `ckd reform` is CLI-only (`apps/cli/src/lib.rs:2659-2663`); the API has only an admin re-formation endpoint (`api/src/routes/admin.ts:959`).
+4. **Runtime-Network search/exploration is CLI-only.** `ckd form --runtime-network` (budgets, decision provider, route selection) has no MCP tool; hosted `create_app_schema` runs a different, implicit formation path.
 5. **Receipt confirmation is reachable but indirect.** The full receipt is exposed via `get_formation_job.result` and `get_import`; `wait_formation_job` returns only a compact terminal summary, so any MCP loop must call `get_formation_job` afterwards.
 6. **No MCP tool for capsule-object-graph upload / private registration** (`/v1/capsule-object-graphs`), so today that path stays CLI/PWA-only.
 7. **MCP auth scope is OAuth access-token based (`apps:read`/`apps:write`)**, which is sufficient for existing hosted formation/export/import routes but is not the Runtime/worker token path; remote exploration on a user-owned Runtime would need an explicit design, not a new auth system.
@@ -67,7 +67,7 @@ Top gaps (detail in sections 4-5):
 
 ### 1.3 Receipt shape (single Rust-owned schema)
 
-- Schema ids: `ato.contract-verification-receipt/1` and `/2` (`lib/formation/src/verify.rs:49-50`).
+- Schema ids: `ckd.contract-verification-receipt/1` and `/2` (`lib/formation/src/verify.rs:49-50`).
 - `ContractVerificationReceipt` (`verify.rs:305-319`): `schema`, optional `bundle_sha256`, `contract_ref`, `derivation_ref`, `target.kind`, optional `execution`, `observations[]`, `fully_satisfied`.
 - `VerificationExecutionEvidence` (`verify.rs:249-291`): `realization`, `runtime_executable`, `runtime_version`, `pid`, `container_id`, `image`, `platform`, `endpoint`, `run_id`, `lease_id`, `attempt_id`, `request_id`, dependency/portability fields, `services[]`.
 - A Formation candidate has **no bundle digest**: `bundle_sha256` is absent and must not be invented (`verify.rs:307-311`, `:438-457`). Receipt confirmation of a K candidate therefore keys on `contract_ref` + `derivation_ref` + `attempt_id`, not on `bundle_sha256`.
@@ -113,7 +113,7 @@ Conclusion: there is no implicit planner/fallback for *selection*. Formation exp
 
 - `ato-capsule-validator.service` (active) - independent portable Capsule graph validator.
 - `ato-portable-validator.service` (active) - portable application capsule validator.
-- `ato-runtime-validator --api-url https://staging.api.ato.run` process (active).
+- `ato-runtime-validator --api-url https://stg-api.openexplore.app` process (active).
 - Hosted runner slots 1-6 active (`ato-hosted-runner-slot*.service`), plus staging-specific runners. This is the evidence that receipts come from real validators/runtimes, not from TS.
 
 ## 4. Remote MCP surface that exists today
@@ -140,12 +140,12 @@ Gap-relevant facts: `get_export` already reports `bundle_sha256`, `contract_ref`
 | 2 | Form a K candidate (build + observe) | formation job flow (`internal_formation.ts:242/357/1051/1108`), worker `job.rs:579-604`, verification `verification.rs:114-147` | EXISTS | none (hosted formation already used by MCP) |
 | 3 | Read the candidate K (contract_ref + observations) before/while forming | job `result` after ready (`job_outcome.ts:32-95`) | PARTIAL | add a read tool returning `contract_ref` + observation ids/outcomes from the job (bounded); no new storage |
 | 4 | Enumerate declared D of a formed app | `derivation_refs` exists only on export job (`portable_application_exports.ts:235-260`); `get_app_schema` returns no K/D (`api/src/services/compute_sources/service.ts:945-966`) | MISSING | expose declared D list (from bundle/formation result) on schema read or a new read-only MCP tool; reuse stored derivation refs, no new table |
-| 5 | Run D exploration on a user-owned Runtime | `ato form --runtime-network` (CLI) + `apps/formation-worker/src/runtime_network.rs:1-20`; coordinator routes `internal_formation.ts` | MISSING (MCP) | decide whether remote exploration is in scope; if yes, add a bounded submit+poll MCP tool over the existing SatisfyRequest endpoints, not a new engine |
-| 6 | Derive a new D against a frozen K (reform) | `bind_derivation_against_contract` (`authoring.rs:683`), CLI `ato reform` (`apps/cli/src/lib.rs:2659-2663`), admin reformation (`api/src/routes/admin.ts:959`) | PARTIAL (CLI/admin only) | add a user-scoped hosted endpoint/tool only if frozen-K reform is required for remote agents; reuse binding + attempt machinery |
+| 5 | Run D exploration on a user-owned Runtime | `ckd form --runtime-network` (CLI) + `apps/formation-worker/src/runtime_network.rs:1-20`; coordinator routes `internal_formation.ts` | MISSING (MCP) | decide whether remote exploration is in scope; if yes, add a bounded submit+poll MCP tool over the existing SatisfyRequest endpoints, not a new engine |
+| 6 | Derive a new D against a frozen K (reform) | `bind_derivation_against_contract` (`authoring.rs:683`), CLI `ckd reform` (`apps/cli/src/lib.rs:2659-2663`), admin reformation (`api/src/routes/admin.ts:959`) | PARTIAL (CLI/admin only) | add a user-scoped hosted endpoint/tool only if frozen-K reform is required for remote agents; reuse binding + attempt machinery |
 | 7 | Confirm receipt (fully_satisfied, attempt linkage) | `verify.rs:305-319`, `verification.rs:114-147`, `job_outcome.ts:83-95`, `get_import` receipt (`management_mcp.ts:985`) | EXISTS | document that agents must call `get_formation_job`/`get_import` after `wait_*`; no new receipt |
 | 8 | Export bundle (cross-account artifact) | export jobs `api/src/routes/portable_application_exports.ts:277+`, MCP `export_app`/`get_export` (`:870`/`:893`) | EXISTS | none |
 | 9 | Import bundle + get verification | `capsule_bundles.ts:2105-2110`, MCP `import_app`/`get_import` (`:933`/`:968`) | EXISTS | none |
-| 10 | Private registration via object graph | `POST /v1/capsule-object-graphs/*` (`api/src/routes/capsule_object_graphs.ts`) + CLI `ato upload` (`apps/cli/src/lib.rs:1399`) | MISSING (MCP) | out of scope for K->D->receipt loop; add only if private registration is required without PWA |
+| 10 | Private registration via object graph | `POST /v1/capsule-object-graphs/*` (`api/src/routes/capsule_object_graphs.ts`) + CLI `ckd upload` (`apps/cli/src/lib.rs:1399`) | MISSING (MCP) | out of scope for K->D->receipt loop; add only if private registration is required without PWA |
 | 11 | Auth for remote MCP client | management OAuth access token + scopes (`management_mcp.ts:1038-1050`, tool scopes) | EXISTS (hosted) | no new auth; user-owned Runtime tokens stay a separate design |
 
 ## 6. Not building (deliberate)
@@ -174,7 +174,7 @@ These are the minimal checks that would turn the EXISTS rows into verified facts
 
 ```sh
 # 1) MCP handshake and tool list (read-only)
-curl -s https://staging.api.ato.run/v1/mcp -H "Authorization: Bearer $ATO_MCP_ACCESS_TOKEN" \
+curl -s https://stg-api.openexplore.app/v1/mcp -H "Authorization: Bearer $CKD_MCP_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
 

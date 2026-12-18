@@ -90,7 +90,7 @@ APPLY_MIGRATIONS=auto \
 cd /Users/egamikohsuke/Ekoh/projects/ato/capsuled-dev/apps/ato-store-web
 WEB_BASE_URL="https://staging.store.ato.run" \
 API_BASE_URL="https://staging.api.ato.run" \
-ATO_RELEASE_BASE_URL="${STAGING_RELEASE_BASE_URL}" \
+CKD_RELEASE_BASE_URL="${STAGING_RELEASE_BASE_URL}" \
 PLAY_BASE_URL="https://staging.play.ato.run" \
 PLAY_SANDBOX_BASE_DOMAIN="staging.atousercontent.com" \
 ./scripts/verify_install_and_web.sh
@@ -123,7 +123,7 @@ APPLY_MIGRATIONS=auto \
 cd /Users/egamikohsuke/Ekoh/projects/ato/capsuled-dev/apps/ato-store-web
 WEB_BASE_URL="https://ato.run" \
 API_BASE_URL="https://api.ato.run" \
-ATO_RELEASE_BASE_URL="${PROD_RELEASE_BASE_URL}" \
+CKD_RELEASE_BASE_URL="${PROD_RELEASE_BASE_URL}" \
 PLAY_BASE_URL="https://play.ato.run" \
 PLAY_SANDBOX_BASE_DOMAIN="atousercontent.com" \
 ./scripts/verify_install_and_web.sh
@@ -141,18 +141,18 @@ PLAY_SANDBOX_BASE_DOMAIN="atousercontent.com" \
 1. Every `ato-<target>.tar.gz` has only root `ato`.
 2. `SHA256SUMS` matches generated archives.
 3. `/install.sh` is reachable with `Content-Type: text/plain`.
-4. staging install flow succeeds with `ATO_RELEASE_BASE_URL=https://stg-dl.ato.run`.
+4. staging install flow succeeds with `CKD_RELEASE_BASE_URL=https://stg-dl.ato.run`.
 5. production install flow succeeds with default `https://dl.ato.run`.
 6. API `/health` returns `200` on both staging and production.
 7. Web smoke E2E passes on both staging and production.
 
 ## 13. Core Reliability Gates (Release N)
 
-1. `ato build` (`runtime=source`, `.capsule` output) executes smoke test by default.
+1. `ckd build` (`runtime=source`, `.capsule` output) executes smoke test by default.
 2. Smoke failure blocks build and removes artifact by default.
 3. `--keep-failed-artifacts` keeps failed outputs for debug.
 4. `--standalone` is temporarily outside mandatory smoke scope (warning only).
-5. `ato run` default enforcement is `strict`.
+5. `ckd run` default enforcement is `strict`.
 6. Non-strict run requires explicit `--unsafe-bypass-sandbox`.
-7. `ato install --skip-verify` is rejected; signature/hash verification is always enforced.
-8. Legacy commands `ato open` / `ato pack` print deprecation warnings and delegate to `run` / `build`.
+7. `ckd install --skip-verify` is rejected; signature/hash verification is always enforced.
+8. Legacy commands `ckd open` / `ckd pack` print deprecation warnings and delegate to `run` / `build`.

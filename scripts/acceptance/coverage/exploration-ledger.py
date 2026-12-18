@@ -252,7 +252,7 @@ def main():
     totals['rounds_consumed']=sum(r['rounds_consumed'] for r in rows)
     totals['known_attempts']=sum(r['known_attempts'] for r in rows)
     totals['generated_attempts']=sum(r['generated_attempts'] for r in rows)
-    ledger={'schema':'ato.formation-exploration-100-ledger/1','plan_sha256':sha(a.plan),
+    ledger={'schema':'ckd.formation-exploration-100-ledger/1','plan_sha256':sha(a.plan),
         'ato_pin':plan['ato_pin'],'ato_api_pin':plan['ato_api_pin'],'totals':totals,'funnel':funnel,
         'baseline':plan['baseline'],
         'primary_distribution':dict(Counter(r['primary'] for r in rows)),
@@ -265,7 +265,7 @@ def main():
         'functional_evidence':'previous 2048/reveal append separate; none newly measured',
         'conditions_changed_from_baseline':plan['entry_conditions'],'merged':False,'deployed':False}
     put(out/'formation-exploration-100.json',ledger)
-    put(out/'formation-known-vs-exploration-100.json',{'schema':'ato.formation-known-vs-exploration/1',
+    put(out/'formation-known-vs-exploration-100.json',{'schema':'ckd.formation-known-vs-exploration/1',
         'totals':totals,'applications':[{'index':r['index'],'name':r['name'],
         'baseline_terminal':r['baseline_terminal'],'baseline_PASS':r['baseline_typed_K_pass'],
         'baseline_K_refs':r['baseline_K_refs'],'baseline_D_refs':r['baseline_D_refs'],

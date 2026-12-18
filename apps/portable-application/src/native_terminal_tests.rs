@@ -1,7 +1,7 @@
 //! A v2 native Terminal route end to end at the Adapter boundary.
 //!
 //! The authored surface compiles into a bundle whose Application Port is the
-//! host-owned PTY and whose K is one `ato.contract.terminal@1` observation per
+//! host-owned PTY and whose K is one `ckd.contract.terminal@1` observation per
 //! declared operation. The exchange framing, its bounds and its digest are
 //! decided by tests over a scripted terminal, and two tests drive the same
 //! code against a real PTY where the host permits one.
@@ -66,19 +66,19 @@ fn manifest(ready: &[u8], delimiter: &[u8], digest: Option<&str>) -> String {
         .unwrap_or_default();
     format!(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "terminal"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derivation]]
 id = "native-terminal"
-use = "ato.native@1"
+use = "ckd.native@1"
 runtimes = {{}}
 os = "macos"
 arch = "aarch64"
@@ -102,7 +102,7 @@ ready_output = {ready}
 
 [[contract.observation]]
 id = "exchange"
-use = "ato.contract.terminal@1"
+use = "ckd.contract.terminal@1"
 port = "app.terminal"
 path = "/result"
 {digest}

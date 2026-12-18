@@ -72,7 +72,7 @@ still requires formal adoption.
 
 ## M6 — Retired commands and unverified release instructions
 
-Five former host runbooks invoke `ato runner` commands absent from the current
+Five former host runbooks invoke `ckd runner` commands absent from the current
 public CLI. They were archived with their historical text. The root
 `AGENTS.md` already marks its release instructions unverified, including absent
 workflow and old crate paths; it also retains old Desktop/branch descriptions.

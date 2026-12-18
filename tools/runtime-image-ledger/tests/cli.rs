@@ -253,7 +253,7 @@ fn report_json_is_machine_readable() {
     assert_eq!(exit_code(&output), 0, "stderr: {}", stderr(&output));
     let value: serde_json::Value =
         serde_json::from_str(&stdout(&output)).expect("report --json is JSON");
-    assert_eq!(value["schema"], "ato.runtime-image-inventory/1");
+    assert_eq!(value["schema"], "ckd.runtime-image-inventory/1");
     assert_eq!(value["valid"], true);
     assert_eq!(value["images"].as_array().expect("images").len(), 2);
     assert_eq!(

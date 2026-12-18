@@ -117,14 +117,14 @@ fn spawn_smtp_server(certificate: &str, key: &str, offer_starttls: bool) -> Sock
             return;
         };
         let _ = tcp.set_read_timeout(Some(TIMEOUT));
-        let _ = tcp.write_all(b"220 mail.ato.test ESMTP\r\n");
+        let _ = tcp.write_all(b"220 mail.ckd.test ESMTP\r\n");
         let _ = read_smtp_line(&mut tcp);
         if !offer_starttls {
-            let _ = tcp.write_all(b"250-mail.ato.test\r\n250 HELP\r\n");
+            let _ = tcp.write_all(b"250-mail.ckd.test\r\n250 HELP\r\n");
             let _ = read_smtp_line(&mut tcp);
             return;
         }
-        let _ = tcp.write_all(b"250-mail.ato.test\r\n250 STARTTLS\r\n");
+        let _ = tcp.write_all(b"250-mail.ckd.test\r\n250 STARTTLS\r\n");
         let _ = read_smtp_line(&mut tcp);
         let _ = tcp.write_all(b"220 2.0.0 Ready to start TLS\r\n");
         let connection = rustls::ServerConnection::new(config).expect("server connection");
@@ -156,7 +156,7 @@ fn implicit_tls_reports_the_presented_certificate() {
     let address = spawn_tls_server("valid/cert.pem", "valid/key.pem");
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         TIMEOUT,
         test_anchors("valid/cert.pem"),
@@ -167,13 +167,13 @@ fn implicit_tls_reports_the_presented_certificate() {
     assert!(facts.server_name_matches);
     assert!(facts.within_validity);
     assert_eq!(facts.presented_serial, "1234abcd");
-    assert_eq!(facts.san, vec!["mail.ato.test", "mail.example"]);
+    assert_eq!(facts.san, vec!["mail.ckd.test", "mail.example"]);
     assert_eq!(facts.not_before, "2026-01-01T00:00:00Z");
     assert_eq!(facts.not_after, "2046-01-01T00:00:00Z");
     assert!(facts.days_remaining > 0);
     assert!(facts.chain_length >= 1);
     assert_eq!(facts.trust_anchor, "test-only");
-    assert_eq!(facts.server_name, "mail.ato.test");
+    assert_eq!(facts.server_name, "mail.ckd.test");
     assert_eq!(facts.start, TlsStart::Implicit);
     assert!(facts.handshake_completed);
     assert!(facts.handshake_error.is_none());
@@ -184,7 +184,7 @@ fn public_roots_report_an_untrusted_self_signed_chain() {
     let address = spawn_tls_server("valid/cert.pem", "valid/key.pem");
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         TIMEOUT,
         TrustAnchors::PublicRoots,
@@ -215,7 +215,7 @@ fn a_name_mismatch_is_reported_with_the_facts() {
     assert!(!facts.trusted);
     assert!(!facts.server_name_matches);
     assert!(facts.within_validity);
-    assert_eq!(facts.san, vec!["mail.ato.test", "mail.example"]);
+    assert_eq!(facts.san, vec!["mail.ckd.test", "mail.example"]);
     assert!(!facts.handshake_completed);
     assert!(facts.handshake_error.is_some());
 }
@@ -225,7 +225,7 @@ fn an_expired_certificate_is_reported_outside_its_validity() {
     let address = spawn_tls_server("expired/cert.pem", "expired/key.pem");
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         TIMEOUT,
         test_anchors("expired/cert.pem"),
@@ -244,7 +244,7 @@ fn smtp_starttls_observes_the_same_certificate() {
     let address = spawn_smtp_server("valid/cert.pem", "valid/key.pem", true);
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::SmtpStarttls,
         TIMEOUT,
         test_anchors("valid/cert.pem"),
@@ -264,7 +264,7 @@ fn smtp_without_starttls_is_an_error() {
     let address = spawn_smtp_server("valid/cert.pem", "valid/key.pem", false);
     let result = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::SmtpStarttls,
         TIMEOUT,
         test_anchors("valid/cert.pem"),
@@ -281,7 +281,7 @@ fn connection_refused_is_an_error() {
 
     let result = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         Duration::from_secs(2),
         test_anchors("valid/cert.pem"),
@@ -295,7 +295,7 @@ fn an_unrelated_anchor_does_not_trust_the_presented_chain() {
     let address = spawn_tls_server("valid/cert.pem", "valid/key.pem");
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         TIMEOUT,
         test_anchors("wrong-name/cert.pem"),
@@ -378,7 +378,7 @@ fn spawn_trickling_smtp_server() -> SocketAddr {
             return;
         };
         let script =
-            b"220 mail.ato.test ESMTP\r\n250-mail.ato.test\r\n250 STARTTLS\r\n220 2.0.0 Ready to start TLS\r\n";
+            b"220 mail.ckd.test ESMTP\r\n250-mail.ckd.test\r\n250 STARTTLS\r\n220 2.0.0 Ready to start TLS\r\n";
         for byte in script {
             if tcp.write_all(&[*byte]).is_err() {
                 return;
@@ -395,7 +395,7 @@ fn a_valid_certificate_is_not_a_completed_observation_when_the_session_dies() {
     let address = spawn_tls12_server_that_dies_after_its_flight("valid/cert.pem", "valid/key.pem");
     let facts = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         TIMEOUT,
         test_anchors("valid/cert.pem"),
@@ -416,7 +416,7 @@ fn a_silent_peer_exhausts_the_observation_budget() {
     let started = Instant::now();
     let result = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::Implicit,
         Duration::from_millis(250),
         test_anchors("valid/cert.pem"),
@@ -432,7 +432,7 @@ fn the_whole_observation_budget_bounds_a_trickling_peer() {
     let started = Instant::now();
     let error = observe_tls(
         address,
-        "mail.ato.test",
+        "mail.ckd.test",
         TlsStart::SmtpStarttls,
         Duration::from_millis(250),
         test_anchors("valid/cert.pem"),

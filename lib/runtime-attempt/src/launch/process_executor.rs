@@ -39,7 +39,7 @@ use super::resolved::ResolvedRuntimeLaunchContext;
 /// guest — it shares the Runner's filesystem with every other slot. Honouring
 /// `/data` literally would mean writing to an arbitrary host directory, which
 /// is exactly the thing a multi-tenant Runner must never do.
-pub const STATE_WORKING_ROOT: &str = ".ato/state";
+pub const STATE_WORKING_ROOT: &str = ".ckd/state";
 
 /// A convenience variable naming a state attachment's GUEST path.
 ///
@@ -51,7 +51,7 @@ pub const STATE_WORKING_ROOT: &str = ".ato/state";
 /// told, but nothing has to read it and nothing should depend on it.
 pub fn state_path_env_name(state_key: &str) -> String {
     format!(
-        "ATO_STATE_PATH_{}",
+        "CKD_STATE_PATH_{}",
         state_key
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {
@@ -315,7 +315,7 @@ pub fn launch_process(
     // The libtest executable has no sandbox-exec command. Linux integration
     // tests point at the built worker; production always uses its own binary.
     #[cfg(test)]
-    let shim = std::env::var_os("ATO_TEST_WORKER_BIN")
+    let shim = std::env::var_os("CKD_TEST_WORKER_BIN")
         .map(std::path::PathBuf::from)
         .unwrap_or(shim);
     launch_process_with(
@@ -559,7 +559,7 @@ fn launch_process_inner(
         let shim = sandboxed
             .argv
             .windows(2)
-            .position(|v| v == ["/.ato/runner", "sandbox-exec"])
+            .position(|v| v == ["/.ckd/runner", "sandbox-exec"])
             .context("owner shim boundary missing")?;
         let boundary = sandboxed
             .argv
@@ -636,7 +636,7 @@ fn launch_host_boundary(
     .context("failed to write the sandbox policy")?;
 
     // `process_spec.environment` is the host-path form: there is no guest
-    // namespace here, so `ATO_STATE_PATH_<KEY>` names a real directory. It
+    // namespace here, so `CKD_STATE_PATH_<KEY>` names a real directory. It
     // holds only what the spec declared; nothing of the Runner's own
     // environment — its credential, an enrollment token — is passed on.
     let mut environment = process_spec.environment.clone();
@@ -648,7 +648,7 @@ fn launch_host_boundary(
     environment.insert("HOME".into(), scratch_text);
     if let Some(dir) = context.output_dir() {
         environment.insert(
-            "ATO_OUTPUT_DIR".into(),
+            "CKD_OUTPUT_DIR".into(),
             dir.to_str()
                 .context("output path is not valid UTF-8")?
                 .to_owned(),
@@ -1202,8 +1202,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 s = socket.socket(); s.settimeout(0.2)
 assert s.connect_ex(('127.0.0.1', {host_port})) != 0, 'host network reachable'
 s.close()
-assert 'ATO_RUNNER_TOKEN' not in os.environ
-assert os.environ['ATO_ENDPOINT_WEB_PORT'] == '8000'
+assert 'CKD_RUNNER_TOKEN' not in os.environ
+assert os.environ['CKD_ENDPOINT_WEB_PORT'] == '8000'
 assert not os.path.exists('/root/.ssh/authorized_keys')
 db = sqlite3.connect('/data/test.sqlite')
 db.execute('CREATE TABLE IF NOT EXISTS proof(value TEXT)')
@@ -1236,7 +1236,7 @@ HTTPServer(('127.0.0.1', 8000), H).serve_forever()
             .tempdir()
             .unwrap();
         let host = ProcessLaunchHost {
-            shim: std::env::var_os("ATO_TEST_WORKER_BIN")
+            shim: std::env::var_os("CKD_TEST_WORKER_BIN")
                 .expect("built worker path")
                 .into(),
             runtime_root: runtime.path().join("runtime"),
@@ -1273,13 +1273,13 @@ HTTPServer(('127.0.0.1', 8000), H).serve_forever()
         let process = process_spec_for(&spec(PROCESS_FIXTURE), &fixture.context).expect("spec");
         let declared = process
             .environment
-            .get("ATO_STATE_PATH_APP_DATA")
+            .get("CKD_STATE_PATH_APP_DATA")
             .expect("state path is exported");
         // `/data` is a path inside a GUEST. A process realization has no
         // guest, so honouring it literally would write to an arbitrary host
         // directory.
         assert_ne!(declared, "/data");
-        assert!(declared.ends_with("/.ato/state/app_data"));
+        assert!(declared.ends_with("/.ckd/state/app_data"));
     }
 
     #[test]

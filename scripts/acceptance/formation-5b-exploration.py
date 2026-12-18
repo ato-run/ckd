@@ -66,12 +66,12 @@ def submit(case, routes, provider=None, policy=None, sid=None):
     root.mkdir(parents=True, exist_ok=True)
     for stale in ("created.json", "status.json", "provider-calls.jsonl"):
         (root / stale).unlink(missing_ok=True)
-    env = dict(h.ENV, ATO_ACCEPTANCE_SETTLE_SECS="900")
+    env = dict(h.ENV, CKD_ACCEPTANCE_SETTLE_SECS="900")
     if policy:
-        env["ATO_ACCEPTANCE_DECISION_POLICY"] = policy
+        env["CKD_ACCEPTANCE_DECISION_POLICY"] = policy
     if provider:
-        env["ATO_ACCEPTANCE_DECISION_PROVIDER"] = provider
-        env["ATO_ACCEPTANCE_DECISION_LOG"] = str(root / "provider-calls.jsonl")
+        env["CKD_ACCEPTANCE_DECISION_PROVIDER"] = provider
+        env["CKD_ACCEPTANCE_DECISION_LOG"] = str(root / "provider-calls.jsonl")
     process = subprocess.Popen(
         [str(h.REQ), h.API, str(TOKEN), str(source(case)), str(root / "work"), sid, "5",
          str(root / "created.json"), *map(str, routes)],

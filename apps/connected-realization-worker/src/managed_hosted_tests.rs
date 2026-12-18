@@ -86,7 +86,7 @@ fn read_request(stream: &mut TcpStream) -> (String, Value) {
 #[test]
 #[ignore = "requires CPU Linux Docker, pinned Python image and production Broker TLS fixture"]
 fn actual_managed_embedding_lease_materializes_redeems_verifies_and_stops() {
-    let fixture_root = PathBuf::from(std::env::var("ATO_MANAGED_SDK_FIXTURE_DIR").unwrap());
+    let fixture_root = PathBuf::from(std::env::var("CKD_MANAGED_SDK_FIXTURE_DIR").unwrap());
     let fixture: Value =
         serde_json::from_slice(&fs::read(fixture_root.join("fixture.json")).unwrap()).unwrap();
     let origin = url::Url::parse(fixture["OPENAI_BASE_URL"].as_str().unwrap())
@@ -104,10 +104,10 @@ fn actual_managed_embedding_lease_materializes_redeems_verifies_and_stops() {
         .timeout(Duration::from_secs(2))
         .build()
         .unwrap();
-    let image = std::env::var("ATO_MANAGED_HOSTED_TEST_IMAGE").unwrap();
+    let image = std::env::var("CKD_MANAGED_HOSTED_TEST_IMAGE").unwrap();
     let image_digest = image.rsplit_once('@').unwrap().1;
-    let bad = std::env::var("ATO_MANAGED_HOSTED_BAD_COMPONENT").as_deref() == Ok("1");
-    let parent = PathBuf::from(std::env::var("ATO_MANAGED_HOSTED_TEST_ROOT").unwrap());
+    let bad = std::env::var("CKD_MANAGED_HOSTED_BAD_COMPONENT").as_deref() == Ok("1");
+    let parent = PathBuf::from(std::env::var("CKD_MANAGED_HOSTED_TEST_ROOT").unwrap());
     let root = tempfile::Builder::new()
         .prefix("mh")
         .tempdir_in(&parent)
@@ -129,7 +129,7 @@ fn actual_managed_embedding_lease_materializes_redeems_verifies_and_stops() {
         "readiness":if name=="backend" {json!({"kind":"tcp","endpoint_name":"backend.http","timeout_ms":10000})} else {json!({"kind":"http","endpoint_name":"app.http","path":"/health","timeout_ms":10000})},
         "resource_limits":{"cpu_limit_millis":500,"memory_bytes":134217728,"pids_limit":32},
     })).collect();
-    let raw = json!({"protocol":"ato.runtime-launch-spec.v2","context":{"compute_id":"sdk-compute","compute_schema_id":"sdk-schema","compute_instance_id":"sdk-instance","run_id":RUN},
+    let raw = json!({"protocol":"ckd.runtime-launch-spec.v2","context":{"compute_id":"sdk-compute","compute_schema_id":"sdk-schema","compute_instance_id":"sdk-instance","run_id":RUN},
         "workspace":{"materialization_ref":artifact.digest(),"cwd_relative":""},"state_attachments":[],
         "lifecycle":{"graceful_shutdown_ms":1000,"force_kill_after_ms":2000},
         "realization":{"kind":"oci_service_group","platform":"linux/amd64","services":services,"total_limits":{"cpu_limit_millis":1000,"memory_bytes":268435456,"pids_limit":64}}});
@@ -139,9 +139,9 @@ fn actual_managed_embedding_lease_materializes_redeems_verifies_and_stops() {
     let digest = spec.canonical_digest().unwrap();
     let command=serde_json::from_value(json!({"run_id":RUN,"compute_instance_id":"sdk-instance","launch_spec_digest":digest,"launch_spec":raw,
         "max_duration_secs":30,"network_authorization":{"egress":[],"fixed_tcp":[],"managed_embeddings":[{"service_id":"backend","api_key_binding_id":"key","base_url_binding_id":"url","broker_origin":origin}]}})).unwrap();
-    let d:BoundDerivation=serde_json::from_value(json!({"schema":"ato.derivation/1","inputs":[],"runtimes":{"oci.image":image,"oci.platform":"linux/amd64"},
-        "steps":[{"id":"backend","protocol":"ato.oci@1","op":"serve","argv":["/app/app.py"],"env":{"MODE":"backend","REPORTED_DIMENSIONS":if bad {"1"} else {"1536"}}},{"id":"web","protocol":"ato.oci@1","op":"serve","argv":["/app/app.py"],"env":{"MODE":"web"}}],
-        "ports":[{"id":"backend.http","from":"backend","protocol":"ato.http@1","guest_port":8080},{"id":"app.http","from":"web","protocol":"ato.http@1","guest_port":8080}],"state":[],"effects":"pure"})).unwrap();
+    let d:BoundDerivation=serde_json::from_value(json!({"schema":"ckd.derivation/1","inputs":[],"runtimes":{"oci.image":image,"oci.platform":"linux/amd64"},
+        "steps":[{"id":"backend","protocol":"ckd.oci@1","op":"serve","argv":["/app/app.py"],"env":{"MODE":"backend","REPORTED_DIMENSIONS":if bad {"1"} else {"1536"}}},{"id":"web","protocol":"ckd.oci@1","op":"serve","argv":["/app/app.py"],"env":{"MODE":"web"}}],
+        "ports":[{"id":"backend.http","from":"backend","protocol":"ckd.http@1","guest_port":8080},{"id":"app.http","from":"web","protocol":"ckd.http@1","guest_port":8080}],"state":[],"effects":"pure"})).unwrap();
     let expected = [
         (
             "backend-health",
@@ -156,7 +156,7 @@ fn actual_managed_embedding_lease_materializes_redeems_verifies_and_stops() {
             b"application ready\n".as_slice(),
         ),
     ];
-    let contract:BoundContract=serde_json::from_value(json!({"schema":"ato.contract/1","requirements":expected.iter().map(|(id,port,path,body)|json!({"id":id,"verifier":"ato.contract.http@1","port":port,"method":"GET","path":path,"status":200,"body_digest":RuntimeHttpObservation::from_response("","","",0,body).body_digest})).collect::<Vec<_>>()})).unwrap();
+    let contract:BoundContract=serde_json::from_value(json!({"schema":"ckd.contract/1","requirements":expected.iter().map(|(id,port,path,body)|json!({"id":id,"verifier":"ckd.contract.http@1","port":port,"method":"GET","path":path,"status":200,"body_digest":RuntimeHttpObservation::from_response("","","",0,body).body_digest})).collect::<Vec<_>>()})).unwrap();
     let contract_ref = contract.contract_ref().unwrap();
     let d_ref = d.derivation_ref().unwrap();
     let api = TcpListener::bind("127.0.0.1:0").unwrap();

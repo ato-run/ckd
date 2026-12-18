@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn codes_are_parsed_from_the_first_three_digits() {
-        assert_eq!(reply_code("220 mail.ato.test ESMTP"), Some(220));
+        assert_eq!(reply_code("220 mail.ckd.test ESMTP"), Some(220));
         assert_eq!(reply_code("250-STARTTLS"), Some(250));
         assert_eq!(reply_code("2"), None);
         assert_eq!(reply_code("22x OK"), None);
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn only_a_hyphen_marks_a_continuation() {
-        assert!(is_continuation("250-mail.ato.test"));
+        assert!(is_continuation("250-mail.ckd.test"));
         assert!(!is_continuation("250 OK"));
         assert!(!is_continuation("250"));
     }

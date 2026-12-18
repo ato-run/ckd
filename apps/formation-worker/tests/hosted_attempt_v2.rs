@@ -172,24 +172,24 @@ fn hosted_with_fault(
         std::fs::write(
             source.path().join("capsule.toml"),
             r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[derive.step]]
 id = "web"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
 [[port]]
 id = "web.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "web"
 [[contract.require]]
 id = "page"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "web.http"
 path = "/"
 method = "GET"
@@ -205,7 +205,7 @@ status = 201
                 "22.23.4",
                 "node",
                 "server.js",
-                r#"require('http').createServer((req,res)=>{res.writeHead(process.version === 'v22.23.4' ? 200 : 500); res.end('node hosted');}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT),'127.0.0.1');"#,
+                r#"require('http').createServer((req,res)=>{res.writeHead(process.version === 'v22.23.4' ? 200 : 500); res.end('node hosted');}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT),'127.0.0.1');"#,
             )
         } else {
             (
@@ -219,33 +219,33 @@ class H(BaseHTTPRequestHandler):
   self.send_response(200 if sys.version_info[:3] == (3,12,7) else 500)
   self.end_headers()
   self.wfile.write(b'python hosted')
-HTTPServer(('127.0.0.1',int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])),H).serve_forever()
+HTTPServer(('127.0.0.1',int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])),H).serve_forever()
 "#,
             )
         };
         let manifest = format!(
             r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "{runtime}"
 version = "{version}"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/{runtime}/{version}/bin/{binary}", "/app/{filename}"]
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 [[contract.require]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -440,7 +440,7 @@ status = 200
         );
         assert_ne!(
             result["source_evidence"]["resolver_contract_version"],
-            "ato.capsule-program-source-projection/v1"
+            "ckd.capsule-program-source-projection/v1"
         );
         assert_eq!(
             result["source_closure_ref"],
@@ -467,7 +467,7 @@ status = 200
                         .len()
             );
         }
-        assert_eq!(result["protocol"], "ato.formation-result.v2");
+        assert_eq!(result["protocol"], "ckd.formation-result.v2");
         assert!(result.get("program_intent_ref").is_none());
         assert!(result.get("effective_build_plan_ref").is_none());
         assert!(

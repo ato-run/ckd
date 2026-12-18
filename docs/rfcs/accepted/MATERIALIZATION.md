@@ -32,7 +32,7 @@ finishes when the derived head equals the descriptor target. Generic Replay
 has no Protocol switch. Encoding or restoration fails when a required Adapter
 lacks `apply`.
 
-The current `ato.snapshot@1` is specifically a workspace/filesystem snapshot,
+The current `ckd.snapshot@1` is specifically a workspace/filesystem snapshot,
 not a process or VM checkpoint. It encodes at least one physical artifact,
 registers and verifies its refs plus an exact host compatibility contract, and
 is verify-only until a physical restore exists. A metadata-only descriptor is

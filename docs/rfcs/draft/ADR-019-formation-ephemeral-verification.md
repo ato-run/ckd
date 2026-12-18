@@ -1,7 +1,7 @@
 # ADR-019 — Formation verifies by running the candidate, briefly
 
 **Status**: proposed
-**Context**: Phase 1 of local Formation (`ato form <dir> --runtime local`)
+**Context**: Phase 1 of local Formation (`ckd form <dir> --runtime local`)
 
 ## The question
 
@@ -65,7 +65,7 @@ environment values for port numbers, and never rewrites them.
 
 A process realization has no NAT, so the port a workload binds is a host port.
 The Runtime's endpoint ABI tells the workload which one:
-`ATO_ENDPOINT_<NAME>_PORT` (`app.http` → `ATO_ENDPOINT_APP_HTTP_PORT`), and
+`CKD_ENDPOINT_<NAME>_PORT` (`app.http` → `CKD_ENDPOINT_APP_HTTP_PORT`), and
 Landlock admits a TCP bind on that port only. The guest port is used as the
 host port when it is free; otherwise the Runtime allocates one.
 

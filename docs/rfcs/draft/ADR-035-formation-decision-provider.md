@@ -71,8 +71,8 @@ decide_next(state, placements, now)
 `JevDecisionProvider` (ato `apps/formation-worker/src/decision_provider.rs`)
 asks Jev (`POST https://api.typesafe.ai/v1/systemone`) one native Choice over
 exactly the offered labels. Following ADR-026 it is separate from the Browser
-judge: its key is `ATO_DECISION_JEV_API_KEY` (never `JEV_API_KEY`), its model
-pin `ATO_DECISION_JEV_MODEL` (default `jev-1.13.0`). The instructions and each
+judge: its key is `CKD_DECISION_JEV_API_KEY` (never `JEV_API_KEY`), its model
+pin `CKD_DECISION_JEV_MODEL` (default `jev-1.13.0`). The instructions and each
 criterion are fixed text naming only labels; offered derivation summaries,
 runtime facts and prior typed failure codes are `state` data. Runtime facts are
 scoped to the facts the choice's own D requires — by the Coordinator's view

@@ -18,7 +18,7 @@ pub(super) struct VerifyArgs {
     #[arg(long)]
     source_search_id: String,
     /// Coordinator URL used for that Search.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_API")]
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_API")]
     api: String,
     /// Owning account's session token. Runtime/Bridge capabilities cannot grant permission.
     #[arg(long)]
@@ -84,7 +84,7 @@ impl Plan {
             "functional permission required"
         );
         ensure!(
-            source.schema == "ato.formation-source-result-view/1"
+            source.schema == "ckd.formation-source-result-view/1"
                 && source.permission == "functional_verification_required"
                 && source.search_id == origin,
             "Source Result scope mismatch"
@@ -190,7 +190,7 @@ fn prepare(client: &Client, origin: &str, mut plan: Plan) -> Result<Value> {
         metadata.insert(name.to_owned(), value.clone());
     }
     Ok(
-        json!({"schema":"ato.formation-functional-preparation/1", "source":source,
+        json!({"schema":"ckd.formation-functional-preparation/1", "source":source,
         "functional":metadata, "permission":"functional_verification"}),
     )
 }
@@ -220,7 +220,7 @@ mod tests {
     use super::*;
     use clap::Parser;
     fn source() -> SourceResultView {
-        serde_json::from_value(json!({"schema":"ato.formation-source-result-view/1",
+        serde_json::from_value(json!({"schema":"ckd.formation-source-result-view/1",
           "source_result_ref":format!("sha256:{}", "a".repeat(64)),"search_id":"source-search","attempt_id":"attempt",
           "source_closure_ref":format!("sha256:{}", "b".repeat(64)),"contract_ref":format!("sha256:{}", "c".repeat(64)),
           "derivation_ref":format!("sha256:{}", "d".repeat(64)),"retained_ref":format!("sha256:{}", "e".repeat(64)),
@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn cli_requires_owner_approval_and_a_saved_plan() {
         let args = [
-            "ato",
+            "ckd",
             "form-verify",
             "--source-search-id",
             "origin",

@@ -16,8 +16,8 @@ use ato_materializer_api::{
 use ato_objects::verify_content;
 use serde::Deserialize;
 
-pub const HTTP_ENDPOINT_VERIFIER_ID: &str = "ato.contract.http@1";
-pub const WORKSPACE_CONTENT_VERIFIER_ID: &str = "ato.contract.workspace@1";
+pub const HTTP_ENDPOINT_VERIFIER_ID: &str = "ckd.contract.http@1";
+pub const WORKSPACE_CONTENT_VERIFIER_ID: &str = "ckd.contract.workspace@1";
 const MAX_HTTP_BODY_BYTES: usize = 8 * 1024 * 1024;
 const MAX_WORKSPACE_FILE_BYTES: usize = 64 * 1024 * 1024;
 

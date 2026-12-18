@@ -3,8 +3,8 @@
 
   // This script deliberately runs in the page's main world before producer
   // scripts. It contains no Ato credential. Everything it reads is untrusted.
-  const requestEvent = "__ato_webmcp_request_v1";
-  const responseEvent = "__ato_webmcp_response_v1";
+  const requestEvent = "__ckd_webmcp_request_v1";
+  const responseEvent = "__ckd_webmcp_response_v1";
   const registry = new Map();
   const installed = new WeakSet();
   const inFlight = new Map();

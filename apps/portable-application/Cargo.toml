@@ -13,8 +13,8 @@ dist = false
 layer = "app"
 
 [[bin]]
-name = "ato-portable-validator"
-path = "src/bin/ato-portable-validator.rs"
+name = "ckd-portable-validator"
+path = "src/bin/ckd-portable-validator.rs"
 
 [dependencies]
 ato-adapter-oci = { path = "../../extensions/adapters/oci", version = "0.1.0" }

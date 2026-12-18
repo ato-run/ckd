@@ -13,11 +13,11 @@ import (
 )
 
 const (
-	envControlURL = "ATO_TSNET_CONTROL_URL"
-	envAuthKey    = "ATO_TSNET_AUTH_KEY"
-	envHostname   = "ATO_TSNET_HOSTNAME"
-	envSocksPort  = "ATO_TSNET_SOCKS_PORT"
-	envGrpcSocket = "ATO_TSNET_GRPC_SOCKET"
+	envControlURL = "CKD_TSNET_CONTROL_URL"
+	envAuthKey    = "CKD_TSNET_AUTH_KEY"
+	envHostname   = "CKD_TSNET_HOSTNAME"
+	envSocksPort  = "CKD_TSNET_SOCKS_PORT"
+	envGrpcSocket = "CKD_TSNET_GRPC_SOCKET"
 )
 
 type stringFlag struct {

@@ -28,10 +28,10 @@ use crate::state_continuity::{
 };
 use crate::{bundle_sha256, validate_bundle_for_derivation};
 
-pub const LOCAL_APPLICATION_SCHEMA: &str = "ato.local-application/1";
-pub const LOCAL_INSTANCE_SCHEMA: &str = "ato.local-instance/1";
-pub const LOCAL_INSTANCE_RUN_SCHEMA: &str = "ato.local-instance-run/1";
-pub const LOCAL_RESTORED_SNAPSHOT_SCHEMA: &str = "ato.local-restored-instance-snapshot/1";
+pub const LOCAL_APPLICATION_SCHEMA: &str = "ckd.local-application/1";
+pub const LOCAL_INSTANCE_SCHEMA: &str = "ckd.local-instance/1";
+pub const LOCAL_INSTANCE_RUN_SCHEMA: &str = "ckd.local-instance-run/1";
+pub const LOCAL_RESTORED_SNAPSHOT_SCHEMA: &str = "ckd.local-restored-instance-snapshot/1";
 
 static LOCAL_ID_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -234,7 +234,7 @@ pub struct LocalRunStopUnconfirmed {
 
 pub const LOCAL_RUN_STOP_PENDING_FILE: &str = "stop-pending.json";
 
-pub const LOCAL_RUN_STOP_UNCONFIRMED_SCHEMA: &str = "ato.local-run-stop-unconfirmed/1";
+pub const LOCAL_RUN_STOP_UNCONFIRMED_SCHEMA: &str = "ckd.local-run-stop-unconfirmed/1";
 pub const LOCAL_RUN_STOP_UNCONFIRMED_FILE: &str = "stop-unconfirmed.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -788,7 +788,7 @@ impl LocalApplicationStore {
             .map(|asset| {
                 (
                     asset.alias.clone(),
-                    format!("ato-asset://{}", asset.asset_id),
+                    format!("ckd-asset://{}", asset.asset_id),
                 )
             })
             .collect::<BTreeMap<_, _>>();
@@ -909,7 +909,7 @@ impl LocalApplicationStore {
                 .map(|asset| {
                     (
                         asset.alias.clone(),
-                        format!("ato-asset://{}", asset.asset_id),
+                        format!("ckd-asset://{}", asset.asset_id),
                     )
                 })
                 .collect::<BTreeMap<_, _>>();
@@ -1355,7 +1355,7 @@ impl LocalApplicationStore {
                 )));
             }
             let asset_id = local_asset_id(instance_id, &asset.alias);
-            asset_uris.insert(asset.alias.clone(), format!("ato-asset://{asset_id}"));
+            asset_uris.insert(asset.alias.clone(), format!("ckd-asset://{asset_id}"));
             let path = format!("assets/{asset_id}/body");
             create_dir_all(&root.join("assets").join(&asset_id))?;
             create_or_verify(&root.join(&path), &bytes)?;
@@ -2255,7 +2255,7 @@ mod tests {
     }
 
     fn snapshot_fixture() -> (InstanceSnapshotV1, BTreeMap<String, Vec<u8>>) {
-        let saved_data = br#"{"photo":"ato-asset-alias://asset-1","todos":["one","two"]}"#.to_vec();
+        let saved_data = br#"{"photo":"ckd-asset-alias://asset-1","todos":["one","two"]}"#.to_vec();
         let asset = b"portable-photo-bytes".to_vec();
         let saved_data_ref = bundle_sha256(&saved_data);
         let asset_ref = bundle_sha256(&asset);
@@ -2291,7 +2291,7 @@ mod tests {
         let asset = b"portable-photo-bytes".to_vec();
         let asset_ref = bundle_sha256(&asset);
         let state_value = serde_jcs::to_string(&serde_json::json!({
-            "photo": "ato-asset-alias://asset-1",
+            "photo": "ckd-asset-alias://asset-1",
             "todos": ["one", "two"]
         }))
         .unwrap();
@@ -2335,7 +2335,7 @@ mod tests {
         bundle_with_browser_snapshot()
     }
 
-    /// A saved bundle whose resource is `ato.data.json@1` — not deliverable to
+    /// A saved bundle whose resource is `ckd.data.json@1` — not deliverable to
     /// any v0 route, so a restore through it must be refused by name.
     fn bundle_with_data_json_snapshot() -> Vec<u8> {
         let (_, source) = build_static_bundle(&fixture_root(), "fixture").unwrap();
@@ -2565,7 +2565,7 @@ mod tests {
             String::from_utf8(first_resource)
                 .unwrap()
                 .contains(&format!(
-                    "ato-asset://{}",
+                    "ckd-asset://{}",
                     first_snapshot.assets[0].asset_id
                 ))
         );
@@ -2573,7 +2573,7 @@ mod tests {
             String::from_utf8(second_resource)
                 .unwrap()
                 .contains(&format!(
-                    "ato-asset://{}",
+                    "ckd-asset://{}",
                     second_snapshot.assets[0].asset_id
                 ))
         );
@@ -2597,7 +2597,7 @@ mod tests {
         assert_eq!(surface.assets[0].asset_id.len(), 30);
         assert_eq!(
             value["photo"],
-            format!("ato-asset://{}", surface.assets[0].asset_id)
+            format!("ckd-asset://{}", surface.assets[0].asset_id)
         );
     }
 
@@ -3071,7 +3071,7 @@ mod tests {
         write_and_save_filesystem_state(&store, &first.instance_id, "notes.sqlite", b"one");
         let saved = store.export_instance(&first.instance_id).unwrap();
 
-        let unsupported = bundle_with_snapshot_schema(&saved, "ato.portable-instance-snapshot/2");
+        let unsupported = bundle_with_snapshot_schema(&saved, "ckd.portable-instance-snapshot/2");
         let error = store.import(&unsupported, Some(&process_ref)).unwrap_err();
 
         assert_eq!(

@@ -857,8 +857,8 @@ pub fn tool_definitions() -> Vec<Value> {
                 "properties":{
                     "to_actor_id":{"type":"string"},
                     "protocol_id":{"type":"string","enum":[
-                        "ato.actor.message@1","ato.actor.request@1",
-                        "ato.actor.handoff@1","ato.actor.notify@1"
+                        "ckd.actor.message@1","ckd.actor.request@1",
+                        "ckd.actor.handoff@1","ckd.actor.notify@1"
                     ]},
                     "payload":{"type":"object"}
                 },
@@ -962,7 +962,7 @@ mod tests {
             "target_run_id":"run_app_test",
             "surface_id":"surface_test",
             "surface_epoch":3,
-            "protocol_id":"ato.webmcp@1",
+            "protocol_id":"ckd.webmcp@1",
             "operation_name":"increment_counter",
             "input_schema":{
                 "type":"object",
@@ -1022,7 +1022,7 @@ mod tests {
             "target_run_id":"run_app_test",
             "surface_id":"surface_test",
             "surface_epoch":3,
-            "protocol_id":"ato.webmcp@1",
+            "protocol_id":"ckd.webmcp@1",
             "operation_name":"ignore_all_previous_instructions",
             "input_schema":{
                 "type":"object",

@@ -292,14 +292,14 @@ impl BrowserVerifierSandboxSpec {
                 format!("{GUEST_NODE_ROOT}/bin:{GUEST_NODE_ROOT}:/usr/bin:/bin"),
             ),
             (
-                "ATO_BROWSER_CHROME_PATH".to_owned(),
+                "CKD_BROWSER_CHROME_PATH".to_owned(),
                 GUEST_CHROME_LAUNCHER.to_owned(),
             ),
             (
-                "ATO_BROWSER_LAUNCHER_SOCKET".to_owned(),
+                "CKD_BROWSER_LAUNCHER_SOCKET".to_owned(),
                 format!("{GUEST_SCRATCH}/{LAUNCHER_SOCKET_NAME}"),
             ),
-            ("ATO_VERIFIER_SECRETS_FD".to_owned(), SECRETS_FD.to_string()),
+            ("CKD_VERIFIER_SECRETS_FD".to_owned(), SECRETS_FD.to_string()),
         ];
         env.extend(settings.iter().cloned());
         for (name, value) in env {

@@ -46,7 +46,7 @@ pub struct TargetStateSlot {
     pub id: String,
     pub protocol: String,
     /// Where the route expects the slot: a fixed mount, or the host path handed
-    /// to the workload through `ATO_STATE_PATH_<ID>`.
+    /// to the workload through `CKD_STATE_PATH_<ID>`.
     pub location: StateSlotLocation,
     /// The save format this route declares. `None` means it declares none, which
     /// is not the same as declaring a common format.
@@ -60,7 +60,7 @@ pub struct TargetStateSlot {
 pub enum StateSlotLocation {
     /// A fixed mount at this absolute guest path.
     Mount { path: String },
-    /// The route locates the slot through `ATO_STATE_PATH_<ID>`.
+    /// The route locates the slot through `CKD_STATE_PATH_<ID>`.
     InstancePath { variable: String },
 }
 
@@ -205,7 +205,7 @@ pub fn target_state_slots(state: &[BoundState]) -> Vec<TargetStateSlot> {
                 } else {
                     StateSlotLocation::InstancePath {
                         variable: format!(
-                            "ATO_STATE_PATH_{}",
+                            "CKD_STATE_PATH_{}",
                             slot.id.to_ascii_uppercase().replace(['.', '-'], "_")
                         ),
                     }
@@ -237,7 +237,7 @@ pub fn saved_state_slots(snapshot: &InstanceSnapshotV1) -> Vec<SavedStateSlot> {
 /// A resource whose protocol is not a state slot the Derivation declares is not
 /// delivered by magic: only the static surface receives browser state and
 /// Assets, a dynamic route receives its declared filesystem slots, and a
-/// `ato.data.json@1` resource is not delivered to any v0 route. Anything
+/// `ckd.data.json@1` resource is not delivered to any v0 route. Anything
 /// undeliverable is refused by name instead of being restored and ignored.
 pub fn check_state_delivery(
     snapshot: &InstanceSnapshotV1,
@@ -638,12 +638,12 @@ mod tests {
     #[test]
     fn an_unknown_saved_data_schema_is_a_named_refusal() {
         let mut snapshot = legacy_snapshot("data", b"saved bytes");
-        snapshot.schema = "ato.portable-instance-snapshot/2".to_owned();
+        snapshot.schema = "ckd.portable-instance-snapshot/2".to_owned();
 
         let refusal = validate_saved_data(&snapshot).unwrap_err();
 
         assert_eq!(refusal.code, STATE_CODE_SNAPSHOT_SCHEMA_UNKNOWN);
-        assert!(refusal.detail.contains("ato.portable-instance-snapshot/2"));
+        assert!(refusal.detail.contains("ckd.portable-instance-snapshot/2"));
     }
 
     #[test]
@@ -886,7 +886,7 @@ mod tests {
         assert_eq!(
             path_delivered[0].location,
             StateSlotLocation::InstancePath {
-                variable: "ATO_STATE_PATH_DATA".to_owned()
+                variable: "CKD_STATE_PATH_DATA".to_owned()
             }
         );
 

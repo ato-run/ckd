@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-integration-windows-fix-local/1",
+  "schema": "ckd.formation-integration-windows-fix-local/1",
   "measurement_id": "formation-agent-integration-local-20261003-02",
   "execution_source_revision": "b0408d46c9a4574139fd7ab1a7672f7e4c989c94",
   "prior_measurement_source": "8bb3a2b1dd1a3ab3b8e10da270ed9a627d53c0ec",

@@ -75,11 +75,11 @@ fn filtered_here(result: &FormationResult) -> bool {
 }
 
 const PROCESS_ROUTE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -88,13 +88,13 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "configure"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "tools/configure.py"]
 
 [[derive.step]]
 id = "render"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "/app/tools/render.py", "rendered by exec.txt"]
 cwd = "generated"
@@ -104,19 +104,19 @@ EXPECTED = "greeting=hello"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "/app/server.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -126,7 +126,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -180,7 +180,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-HTTPServer(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
+HTTPServer(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
 "#;
 
 fn tar_entries(path: &Path) -> Vec<String> {
@@ -248,22 +248,22 @@ fn a_process_route_with_exec_steps_reaches_a_verified_route() {
 }
 
 const STATIC_ROUTE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "build"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", "mkdir -p dist && cp page.html dist/index.html"]
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 root = "dist"
@@ -271,12 +271,12 @@ entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"

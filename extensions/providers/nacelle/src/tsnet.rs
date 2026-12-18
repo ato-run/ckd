@@ -3,14 +3,14 @@ use std::process::{Child, Command, Stdio};
 
 use serde::{Deserialize, Serialize};
 
-const ENV_SIDECAR_PATH: &str = "ATO_TSNETD_PATH";
-const ENV_CONTROL_URL: &str = "ATO_TSNET_CONTROL_URL";
-const ENV_AUTH_KEY: &str = "ATO_TSNET_AUTH_KEY";
-const ENV_HOSTNAME: &str = "ATO_TSNET_HOSTNAME";
-const ENV_SOCKS_PORT: &str = "ATO_TSNET_SOCKS_PORT";
+const ENV_SIDECAR_PATH: &str = "CKD_TSNETD_PATH";
+const ENV_CONTROL_URL: &str = "CKD_TSNET_CONTROL_URL";
+const ENV_AUTH_KEY: &str = "CKD_TSNET_AUTH_KEY";
+const ENV_HOSTNAME: &str = "CKD_TSNET_HOSTNAME";
+const ENV_SOCKS_PORT: &str = "CKD_TSNET_SOCKS_PORT";
 
 #[cfg(unix)]
-const ENV_GRPC_SOCKET: &str = "ATO_TSNET_GRPC_SOCKET";
+const ENV_GRPC_SOCKET: &str = "CKD_TSNET_GRPC_SOCKET";
 
 #[cfg(not(windows))]
 const DEFAULT_SIDECAR_BINARY: &str = "ato-tsnetd";
@@ -90,7 +90,7 @@ pub fn discover_sidecar(req: SidecarRequest) -> Result<PathBuf, SidecarError> {
     }
 
     Err(SidecarError::NotFound(
-        "ato-tsnetd not found. Set ATO_TSNETD_PATH or place the binary next to the capsule binary"
+        "ato-tsnetd not found. Set CKD_TSNETD_PATH or place the binary next to the capsule binary"
             .to_string(),
     ))
 }

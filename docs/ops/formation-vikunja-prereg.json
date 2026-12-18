@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-source-oci-prereg/1",
+  "schema": "ckd.formation-source-oci-prereg/1",
   "app": "Vikunja",
   "fixed_before_execution": true,
   "recorded": "2026-09-30",
@@ -59,7 +59,7 @@
       "GET /api/v1/tasks/{task id} -> title == ato-probe-task-1"
     ],
     "E_restart_state": [
-      "ato app stop, then ato app start of the same Instance",
+      "ckd app stop, then ckd app start of the same Instance",
       "POST /api/v1/login -> token",
       "GET /api/v1/tasks/{task id} -> title == ato-probe-task-1"
     ],

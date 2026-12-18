@@ -5,7 +5,7 @@
 # lo, socket); this script only prepares inputs, runs one case and records
 # what remains afterwards. The host daemon is never given to the builder.
 #
-# usage: sudo offline.sh ATO_BIN WORK_ROOT BASE_ARCHIVE RUN_USER CASE
+# usage: sudo offline.sh CKD_BIN WORK_ROOT BASE_ARCHIVE RUN_USER CASE
 #   CASE = build (fixture), or a negative case name.
 set -euo pipefail
 ATO="$1"; W="$2"; BASE="$3"; RUN_USER="$4"; CASE="$5"
@@ -100,7 +100,7 @@ BASE_SHA="${FROZEN_SHA:-sha256:$(sha256sum "$BASE_ARCHIVE" | cut -d' ' -f1)}"
 ( cd "$W/src" && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$W/source.tar.gz" app )
 SRC_SHA="sha256:$(sha256sum "$W/source.tar.gz" | cut -d' ' -f1)"
 cat > "$W/request.json" <<JSON
-{"schema":"ato.source-oci-request/1","title":"source-to-OCI fixture","source_archive":"$W/source.tar.gz",
+{"schema":"ckd.source-oci-request/1","title":"source-to-OCI fixture","source_archive":"$W/source.tar.gz",
  "source_archive_sha256":"$SRC_SHA","dockerfile":"Dockerfile","platform":"linux/amd64",
  "base_images":[{"reference":"$REF","pinned_digest":"$ROOT","archive":"$BASE_ARCHIVE","archive_sha256":"$BASE_SHA"}],
  "declared_transport_port":8080,

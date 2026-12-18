@@ -168,7 +168,7 @@ def requester(case, search_id, max_attempts, routes, extra_env=None, settle=600)
     root = OUT / case
     root.mkdir(parents=True, exist_ok=True)
     source = source_for(case)
-    env = dict(ENV, ATO_ACCEPTANCE_SETTLE_SECS=str(settle), **(extra_env or {}))
+    env = dict(ENV, CKD_ACCEPTANCE_SETTLE_SECS=str(settle), **(extra_env or {}))
     process = subprocess.Popen(
         [str(REQ), API, str(TOKEN), str(source), str(root / "request-work"), search_id,
          str(max_attempts), str(root / "created.json"), *map(str, routes)],
@@ -424,7 +424,7 @@ def case6():
     sid = search_id(c)
     rt = runtime(c, "runtime", 2)
     req, satisfy = requester(c, sid, 5, [ROUTES / "d-nonrep.toml", ROUTES / "d-good.toml"],
-                             extra_env={"ATO_ACCEPTANCE_DECLARED_EFFECTS": "pure"})
+                             extra_env={"CKD_ACCEPTANCE_DECLARED_EFFECTS": "pure"})
     rc, result = settled(c, req)
     stop(rt)
     s = state(c, satisfy, sid)

@@ -1,9 +1,9 @@
 {
-  "url": "https://cinst-5xiptbfrwsswoict.stg-app.ato.run",
-  "loginUrl": "https://cinst-5xiptbfrwsswoict.stg-app.ato.run/login",
+  "url": "https://cinst-5xiptbfrwsswoict.stg.openexplore.app",
+  "loginUrl": "https://cinst-5xiptbfrwsswoict.stg.openexplore.app/login",
   "loginTitle": "ato-mail browser slice: Missive over Stalwart JMAP",
   "signedIn": true,
-  "inboxUrl": "https://cinst-5xiptbfrwsswoict.stg-app.ato.run/inbox",
+  "inboxUrl": "https://cinst-5xiptbfrwsswoict.stg.openexplore.app/inbox",
   "inboxTitle": "ato-mail browser slice: Missive over Stalwart JMAP",
   "expectedText": null,
   "expectedTextFound": null,

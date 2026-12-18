@@ -890,7 +890,7 @@ mod generation_tests {
         json!({
             "operation": "compile_generation",
             "policy": {
-                "schema": "ato.formation-generation-policy/1",
+                "schema": "ckd.formation-generation-policy/1",
                 "base_derivation_ref": d.derivation_ref().unwrap(),
                 "entrypoints": { "entry_a": "alternate.py" },
                 "max_generations": 1, "timeout_ms": 5000
@@ -899,7 +899,7 @@ mod generation_tests {
             "closure_ref": closure,
             "base_contract_ref": k.contract_ref().unwrap(),
             "draft": {
-                "schema": "ato.formation-derivation-draft/1",
+                "schema": "ckd.formation-derivation-draft/1",
                 "operation": "python_script", "entrypoint_id": "entry_a"
             }
         })
@@ -1039,7 +1039,7 @@ mod proposal_tests {
             "policy":{"max_proposal_rounds":1,"max_proposals":4,"timeout_ms":5000,"allow_source_text":false,"max_source_bytes":0}
         })).unwrap());
         serde_json::json!({"operation":"compile_proposals","frozen":state.frozen,"base_recipes":{(d.derivation_ref().unwrap()):BASE},
-            "batch_json":serde_json::json!({"schema":"ato.formation-proposal/1","proposals":[
+            "batch_json":serde_json::json!({"schema":"ckd.formation-proposal/1","proposals":[
                 {"kind":"modify_derivation","base_derivation_ref":d.derivation_ref().unwrap(),"operations":[{"operation":"python_script@1","entrypoint_id":"e"}]},
                 {"kind":"modify_derivation","base_derivation_ref":d.derivation_ref().unwrap(),"operations":[{"operation":"python_module@1","module_id":"m"}]},
                 {"kind":"modify_derivation","base_derivation_ref":d.derivation_ref().unwrap(),"operations":[{"operation":"python_script@1","entrypoint_id":"e"}]},
@@ -1089,7 +1089,7 @@ mod proposal_tests {
         request["frozen"]["policy"]["proposal"]["python_http_process"] =
             serde_json::json!({"python_version":"3.12.7","http_port":"app.http","guest_port":8000});
         request["base_recipes"] = serde_json::json!({});
-        request["batch_json"] = serde_json::json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"e"}]}]}).to_string().into();
+        request["batch_json"] = serde_json::json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"e"}]}]}).to_string().into();
         let result = evaluate_search(&serde_json::to_vec(&request).unwrap());
         assert_eq!(result["outcomes"][0]["status"], "admitted", "{result}");
         let compiled = &result["outcomes"][0];
@@ -1266,7 +1266,7 @@ mod exploration_submission_tests {
     fn retained_registration_keeps_source_k_d_and_logical_http_path() {
         use ato_formation::retained::*;
         let base = format!(
-            "{BASE}\n[[state]]\nid = \"app_data\"\nuse = \"ato.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n"
+            "{BASE}\n[[state]]\nid = \"app_data\"\nuse = \"ckd.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n"
         );
         let r = request_with_capsule(&base);
         let submitted = evaluate_search(&serde_json::to_vec(&r).unwrap());
@@ -1299,7 +1299,7 @@ mod exploration_submission_tests {
             base_contract: submission.contract.clone(),
             browser_contract: None,
             creation_attempt_id: submission.attempt_id.clone(),
-            validation_profile: "ato.retained-process-workspace/1".into(),
+            validation_profile: "ckd.retained-process-workspace/1".into(),
         };
         let mut state = r["state"].clone();
         state["attempts"][0]["route_accepted"] = json!(true);

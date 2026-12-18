@@ -29,14 +29,14 @@ can fail:
 ```console
 $ sudo journalctl -u ato-formation-worker.service -o cat | head -2
 [formation] ato-formation-worker 0.1.0 commit=264d5c46… clean build_id=ci-run-12345 rustc 1.96.0 (…)
-[formation] serving api=https://staging.api.ato.run worker_id=formation-sugamo
+[formation] serving api=https://stg-api.openexplore.app worker_id=formation-sugamo
 ```
 
 | Field | Meaning |
 |---|---|
 | `commit` | `git rev-parse HEAD` at build time, or `unknown` |
 | dirty flag | `clean`, `dirty`, or `unknown`. Three values, not a bool: "not dirty" and "could not tell" are different claims |
-| `build_id` | Whatever the build system calls this build, via `ATO_BUILD_ID`. `unknown` for a developer build |
+| `build_id` | Whatever the build system calls this build, via `CKD_BUILD_ID`. `unknown` for a developer build |
 | `rustc` | The compiler that produced it |
 
 A `dirty` or `unknown` build is fine on a developer machine and is a **release

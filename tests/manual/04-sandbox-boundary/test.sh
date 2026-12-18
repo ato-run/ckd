@@ -27,11 +27,11 @@ test_sandbox_fixture() {
     fi
 
     provision_python_capsule "$FIXTURE_DIR"
-    local out="$ATO_TEST_TMP/sandbox_fixture.txt"
+    local out="$CKD_TEST_TMP/sandbox_fixture.txt"
     # Run with --sandbox to actually test isolation enforcement.
     # If sandbox is not yet supported for source/python (E301), SKIP — this is
     # a known limitation (L1/D1: network enforcement is advisory on macOS/source runtimes).
-    run_cmd 60 "$out" ato run --sandbox "$FIXTURE_DIR" || true
+    run_cmd 60 "$out" ckd run --sandbox "$FIXTURE_DIR" || true
     if grep -qi "E301\|not yet supported\|sandbox.*not.*support\|unsupported.*sandbox" "$out"; then
         skip "test-sandbox fixture — sandbox not yet enforced for source/python on this platform (L1 known limitation; D1 advisory)"
         return
@@ -54,7 +54,7 @@ test_sandbox_fixture() {
 # Automated: filesystem.workspace write outside boundary is blocked
 # ---------------------------------------------------------------------------
 test_fs_write_outside_workspace() {
-    local tmp_dir="$ATO_TEST_TMP/fs-boundary-capsule"
+    local tmp_dir="$CKD_TEST_TMP/fs-boundary-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -85,10 +85,10 @@ except (PermissionError, OSError) as e:
 EOF
 
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/fs_outside.txt"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    local out="$CKD_TEST_TMP/fs_outside.txt"
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
-        info "§4 sandbox enforcement skipped — E301: ato run --sandbox requires entrypoint (not yet supported for source/python)"
+        info "§4 sandbox enforcement skipped — E301: ckd run --sandbox requires entrypoint (not yet supported for source/python)"
         rm -rf "$tmp_dir"; skip "Filesystem write outside workspace (E301: --sandbox not yet supported for source/python)"; return
     fi
 
@@ -108,7 +108,7 @@ EOF
 # Automated: network.allow off → DNS/HTTP blocked
 # ---------------------------------------------------------------------------
 test_network_denied_by_default() {
-    local tmp_dir="$ATO_TEST_TMP/net-deny-capsule"
+    local tmp_dir="$CKD_TEST_TMP/net-deny-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -137,8 +137,8 @@ except (OSError, socket.gaierror) as e:
 EOF
 
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/net_deny.txt"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    local out="$CKD_TEST_TMP/net_deny.txt"
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "Network deny-by-default (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -158,7 +158,7 @@ EOF
 # Automated: process.spawn blocked
 # ---------------------------------------------------------------------------
 test_process_spawn_blocked() {
-    local tmp_dir="$ATO_TEST_TMP/spawn-block-capsule"
+    local tmp_dir="$CKD_TEST_TMP/spawn-block-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -191,8 +191,8 @@ except subprocess.TimeoutExpired:
 EOF
 
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/spawn_block.txt"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    local out="$CKD_TEST_TMP/spawn_block.txt"
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "Process spawn blocked (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -212,7 +212,7 @@ EOF
 # Automated: kill -9 cleanup — no orphan processes
 # ---------------------------------------------------------------------------
 test_sigkill_cleanup() {
-    local tmp_dir="$ATO_TEST_TMP/sigkill-capsule"
+    local tmp_dir="$CKD_TEST_TMP/sigkill-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -224,9 +224,9 @@ runtime = "source/python"
 EOF
 
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/sigkill.txt"
+    local out="$CKD_TEST_TMP/sigkill.txt"
     # Launch in background, grab PID, kill -9, check for orphan python process
-    CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 &
+    CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 &
     local ato_pid=$!
     sleep 2
     # Kill with SIGKILL
@@ -254,10 +254,10 @@ test_bubblewrap_no_unpriv_ns() {
     ns_val=$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo "unknown")
     if [ "$ns_val" = "0" ]; then
         checklist "Bubblewrap on system with unprivileged user namespaces DISABLED" \
-            "Run: ato run <any-source-capsule>" \
-            "Confirm ato detects the missing capability and prints a clear error" \
+            "Run: ckd run <any-source-capsule>" \
+            "Confirm ckd detects the missing capability and prints a clear error" \
             "Error message explains that unprivileged user namespaces must be enabled or root is required" \
-            "ato exits non-zero and does NOT silently run without sandbox"
+            "ckd exits non-zero and does NOT silently run without sandbox"
     else
         info "Unprivileged user namespaces are enabled (value=$ns_val) — skipping disabled-ns check"
         skip "bubblewrap unprivileged-ns disabled check (namespaces are enabled on this machine)"

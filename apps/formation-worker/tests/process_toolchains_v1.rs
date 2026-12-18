@@ -67,11 +67,11 @@ fn names(planned: &PlannedCandidate) -> Vec<String> {
 }
 
 const HEAD: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 "#;
 
@@ -81,7 +81,7 @@ fn runtime(name: &str, version: &str) -> String {
 
 fn exec(id: &str, argv: &[&str], network: bool) -> String {
     format!(
-        "\n[[derive.step]]\nid = {id:?}\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = {argv:?}\n{}",
+        "\n[[derive.step]]\nid = {id:?}\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = {argv:?}\n{}",
         if network {
             "network = \"dependency-resolution\"\n"
         } else {
@@ -95,19 +95,19 @@ fn serve(argv: &[&str]) -> String {
         r#"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = {argv:?}
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 3000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -424,19 +424,19 @@ fn a_static_route_builds_on_the_node_it_declares() {
         r#"{HEAD}{}{}
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 root = "dist"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"

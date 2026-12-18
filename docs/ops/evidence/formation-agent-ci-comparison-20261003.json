@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-agent-ci-comparison/1",
+  "schema": "ckd.formation-agent-ci-comparison/1",
   "measurement_id": "formation-agent-ci-20261003-01",
   "date": "2026-10-03",
   "scope": "new CI implementation and comparison; no reassignment of previous Formation execution evidence",

@@ -1,7 +1,7 @@
 //! Runtime identity for this `ato-netd` installation.
 //!
 //! The identity is persisted to
-//! `${ATO_HOME}/state/netd/runtime_identity.json` and loaded on every
+//! `${CKD_HOME}/state/netd/runtime_identity.json` and loaded on every
 //! daemon start. If no file exists it is generated and written on first
 //! start. The file is never rotated automatically; operators can delete
 //! it to force a new identity (e.g., after a re-provision).

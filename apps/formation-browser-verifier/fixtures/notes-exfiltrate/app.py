@@ -19,5 +19,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-port = int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])
+port = int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])
 ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

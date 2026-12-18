@@ -20,7 +20,7 @@ def main():
     a = p.parse_args()
     plan_path = a.checkout / "docs/ops/formation-coverage-50-plan.json"
     plan = json.loads(plan_path.read_text())
-    assert plan["schema"] == "ato.formation-coverage-50-plan/1" and not plan["selection_outcomes_observed"]
+    assert plan["schema"] == "ckd.formation-coverage-50-plan/1" and not plan["selection_outcomes_observed"]
     policy = plan["measurement_policy"]
     assert policy["network"] == "denied" and policy["model_calls"] == 0
     assert policy["candidate_producer"] == policy["decision_provider"] == "off"
@@ -66,7 +66,7 @@ def main():
         subprocess.run(["rm", "-rf", str(scratch / n)])
         print(json.dumps({"app": app["name"], "process": status,
                           "status": observation and observation["result"].get("status")}), flush=True)
-    result = {"schema": "ato.formation-coverage-50-results/1", "checkout": head, "measurement_pin": pin,
+    result = {"schema": "ckd.formation-coverage-50-results/1", "checkout": head, "measurement_pin": pin,
               "plan_sha256": digest(plan_path), "binary_hashes": {"coverage_baseline": digest(helper),
               "ato-formation-worker": digest(worker)}, "applications": records, "model_calls": 0,
               "network": "denied"}

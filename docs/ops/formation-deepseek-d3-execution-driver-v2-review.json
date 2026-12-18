@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-deepseek-d3-execution-driver-review/2",
+  "schema": "ckd.formation-deepseek-d3-execution-driver-review/2",
   "historical_v1_review": "formation-deepseek-d3-execution-driver-review.json",
   "preregistration_merge": "d19be91e5b953ebc12f4f744931989cad384fe36",
   "controller_base": "d19be91e5b953ebc12f4f744931989cad384fe36",
@@ -195,16 +195,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "0c8ebfe9f31304a574be9091d7c0395d64ffd1f5f96bfbc57ea157bdab525c91",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -243,14 +243,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:a49048c124c82a51d99dd0bdc43b192d5b283455ddc3104b2de235a608e0eea5",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -258,13 +258,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -276,7 +276,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -315,7 +315,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -350,16 +350,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "0c8ebfe9f31304a574be9091d7c0395d64ffd1f5f96bfbc57ea157bdab525c91",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -398,14 +398,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:a49048c124c82a51d99dd0bdc43b192d5b283455ddc3104b2de235a608e0eea5",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -413,13 +413,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -431,7 +431,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -470,7 +470,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -505,16 +505,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "0c8ebfe9f31304a574be9091d7c0395d64ffd1f5f96bfbc57ea157bdab525c91",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -553,14 +553,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:4dd272eee9683d0bd2dad8cdc54a898046b95c5e6ac5490c95eb30e5dc0bc5b3",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -568,13 +568,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -586,7 +586,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -626,7 +626,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -668,16 +668,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "c5dd35a9832c8dd44afb1d64e250743ccb0f98403d77f77a884913545f7b06c1",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"shell\", \"argv\": [\"escape\"]}]}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"shell\", \"argv\": [\"escape\"]}]}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -721,16 +721,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "5081ba7aad5300d5efee38718f25ad1047cef253bb4062d87cf23f254b023cac",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"unsupported\"}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"unsupported\"}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -773,16 +773,16 @@
         "gate": "PASS",
         "terminal_classification": "ordinary_model_outcome",
         "raw_assistant_sha256": "0c8ebfe9f31304a574be9091d7c0395d64ffd1f5f96bfbc57ea157bdab525c91",
-        "raw_assistant_text": "{\"schema\": \"ato.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
+        "raw_assistant_text": "{\"schema\": \"ckd.formation-proposal/1\", \"proposals\": [{\"kind\": \"propose_derivation\", \"operations\": [{\"operation\": \"python_http_process@1\", \"entrypoint_id\": \"e_42\"}]}]}",
         "provider_call": {
           "error_class": null,
           "provenance": {
             "estimated_cost_usd_micros": 245,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -821,14 +821,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:a49048c124c82a51d99dd0bdc43b192d5b283455ddc3104b2de235a608e0eea5",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -836,13 +836,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -854,7 +854,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -893,7 +893,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -958,7 +958,7 @@
           "outcome": "failed"
         }
       ],
-      "schema": "ato.contract-verification-receipt/1",
+      "schema": "ckd.contract-verification-receipt/1",
       "target": {
         "kind": "formation-runtime"
       }

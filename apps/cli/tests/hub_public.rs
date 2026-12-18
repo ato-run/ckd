@@ -1,12 +1,12 @@
-//! `ato run capsules/<owner>/<name>` and `ato hub publish` integration tests.
+//! `ckd run capsules/<owner>/<name>` and `ckd hub publish` integration tests.
 //!
-//! Each test runs the real `ato` binary against an in-process stub API on a
+//! Each test runs the real `ckd` binary against an in-process stub API on a
 //! loopback port, so the CLI wiring (the reserved `capsules/` prefix, the
 //! local-path precedence, digest verification before execution, run accounting
 //! and publishing) is exercised end to end without touching the network.
 //!
 //! The fixture is the committed `samples/interop-static.capsule`: a wire v3
-//! portable application the existing `ato run` path verifies and executes.
+//! portable application the existing `ckd run` path verifies and executes.
 
 use std::fs;
 use std::io::{Read, Write};
@@ -290,17 +290,17 @@ fn sample_bytes() -> Vec<u8> {
 
 fn ato() -> AssertCommand {
     let mut command =
-        AssertCommand::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        AssertCommand::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(120));
     // Neither the API origin nor a bearer token may come from the environment.
-    command.env_remove("ATO_API_URL");
-    command.env_remove("ATO_API_TOKEN");
+    command.env_remove("CKD_API_URL");
+    command.env_remove("CKD_API_TOKEN");
     command
 }
 
 fn ato_with_home(home: &Path) -> AssertCommand {
     let mut command = ato();
-    command.env("ATO_HOME", home);
+    command.env("CKD_HOME", home);
     command
 }
 
@@ -513,9 +513,9 @@ fn body_of(request: &str) -> Value {
     serde_json::from_str(body).expect("the request body is JSON")
 }
 
-/// The DerivationRef of the route whose `ato.native@1` step declares `os`.
+/// The DerivationRef of the route whose `ckd.native@1` step declares `os`.
 ///
-/// The bundle is the encoded JSON document `ato pack` writes; its payloads are
+/// The bundle is the encoded JSON document `ckd pack` writes; its payloads are
 /// the canonical objects, so the declared platform is readable without running
 /// the route.
 fn derivation_with_native_os(bytes: &[u8], os: &str) -> String {
@@ -536,7 +536,7 @@ fn derivation_with_native_os(bytes: &[u8], os: &str) -> String {
         let matches = object["steps"].as_array().is_some_and(|steps| {
             steps
                 .iter()
-                .any(|step| step["runtimes"]["ato.native.os"] == os)
+                .any(|step| step["runtimes"]["ckd.native.os"] == os)
         });
         if matches {
             return payload["reference"]
@@ -545,10 +545,10 @@ fn derivation_with_native_os(bytes: &[u8], os: &str) -> String {
                 .to_owned();
         }
     }
-    panic!("no Derivation declares ato.native.os = {os}");
+    panic!("no Derivation declares ckd.native.os = {os}");
 }
 
-/// The `capability ...` lines `ato pack` printed for one Derivation.
+/// The `capability ...` lines `ckd pack` printed for one Derivation.
 fn pack_capability_lines(printed: &str, derivation: &str) -> Vec<String> {
     let mut lines = Vec::new();
     let mut capturing = false;
@@ -571,7 +571,7 @@ fn pack_capability_lines(printed: &str, derivation: &str) -> Vec<String> {
     }
     lines
 }
-// ---- ato hub publish ------------------------------------------------------
+// ---- ckd hub publish ------------------------------------------------------
 
 #[test]
 fn publishing_a_valid_capsule_reports_the_reference_and_web_url() {
@@ -583,7 +583,7 @@ fn publishing_a_valid_capsule_reports_the_reference_and_web_url() {
             "tag": "latest",
             "digest": SAMPLE_DIGEST,
             "size_bytes": bytes.len(),
-            "url": "https://stg-app.ato.run/capsules/koh0920/interop-static",
+            "url": "https://stg.openexplore.app/capsules/koh0920/interop-static",
             "created": true,
         }),
     )]);
@@ -616,7 +616,7 @@ fn publishing_a_valid_capsule_reports_the_reference_and_web_url() {
         "{printed}"
     );
     assert!(
-        printed.contains("https://stg-app.ato.run/capsules/koh0920/interop-static"),
+        printed.contains("https://stg.openexplore.app/capsules/koh0920/interop-static"),
         "{printed}"
     );
     assert!(!printed.contains("ato_dev_test_token"), "{printed}");
@@ -689,13 +689,13 @@ fn publishing_without_a_credential_points_at_ato_login() {
         .arg("publish")
         .arg(repo_sample())
         .args(["--name", "koh0920/interop-static"])
-        .args(["--api-url", "https://staging.api.ato.run"])
+        .args(["--api-url", "https://stg-api.openexplore.app"])
         .output()
         .unwrap();
     assert!(!output.status.success());
     let message = stderr(&output);
     assert!(
-        message.contains("ato login --api-url https://staging.api.ato.run"),
+        message.contains("ckd login --api-url https://stg-api.openexplore.app"),
         "{message}"
     );
 }
@@ -730,7 +730,7 @@ fn publishing_rejects_a_bundle_the_run_path_would_not_accept() {
     );
 }
 
-// ---- ato run capsules/<owner>/<name> --------------------------------------
+// ---- ckd run capsules/<owner>/<name> --------------------------------------
 
 #[test]
 fn running_a_hub_reference_resolves_verifies_executes_and_reports_the_run() {
@@ -983,7 +983,7 @@ fn a_run_refused_by_the_api_names_the_login_step() {
     assert!(!output.status.success());
     let message = stderr(&output);
     assert!(message.contains("hub-unauthorized"), "{message}");
-    assert!(message.contains("ato login"), "{message}");
+    assert!(message.contains("ckd login"), "{message}");
 }
 
 #[test]
@@ -1188,7 +1188,7 @@ fn large_publish_body() -> Value {
         "tag": "latest",
         "digest": fixture.digest,
         "size_bytes": fixture.bytes.len(),
-        "url": "https://stg-app.ato.run/capsules/koh0920/large",
+        "url": "https://stg.openexplore.app/capsules/koh0920/large",
         "created": true,
     })
 }

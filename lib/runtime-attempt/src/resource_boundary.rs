@@ -167,7 +167,7 @@ mod tests {
     #[test]
     #[ignore = "requires an explicitly bounded common cgroup v2 parent"]
     fn current_worker_shares_bounded_parent_with_container_placement() {
-        let parent = std::env::var_os("ATO_PRIVATE_COMMON_CGROUP").expect("common parent path");
+        let parent = std::env::var_os("CKD_PRIVATE_COMMON_CGROUP").expect("common parent path");
         verify_common_parent(std::path::Path::new(&parent)).expect("bounded common cgroup");
         assert!(verify_common_parent(std::path::Path::new("/sys/fs/cgroup")).is_err());
         assert!(verify_common_parent(std::path::Path::new("/sys/fs/cgroup/system.slice")).is_err());

@@ -1,9 +1,9 @@
 {
-  "url": "https://01m6dgf04cn7vtcybf350vxq0a.stg-app.ato.run",
-  "loginUrl": "https://01m6dgf04cn7vtcybf350vxq0a.stg-app.ato.run/login",
+  "url": "https://01m6dgf04cn7vtcybf350vxq0a.stg.openexplore.app",
+  "loginUrl": "https://01m6dgf04cn7vtcybf350vxq0a.stg.openexplore.app/login",
   "loginTitle": "Login - Missive",
   "signedIn": true,
-  "inboxUrl": "https://01m6dgf04cn7vtcybf350vxq0a.stg-app.ato.run/inbox",
+  "inboxUrl": "https://01m6dgf04cn7vtcybf350vxq0a.stg.openexplore.app/inbox",
   "inboxTitle": "Inbox - Missive",
   "expectedText": "Welcome to test@atousercontent.com",
   "expectedTextFound": true,

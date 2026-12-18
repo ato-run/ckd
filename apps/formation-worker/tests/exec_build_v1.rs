@@ -126,7 +126,7 @@ fn contained() -> bool {
 #[cfg(target_os = "linux")]
 #[test]
 fn controller_credentials_are_absent_from_every_sandbox_process_environment() {
-    const CHILD: &str = "ATO_ENV_BOUNDARY_TEST_CHILD";
+    const CHILD: &str = "CKD_ENV_BOUNDARY_TEST_CHILD";
     const CANARY: &str = "public-formation-environment-test-canary";
     if std::env::var_os(CHILD).is_none() {
         if !contained() {
@@ -134,7 +134,7 @@ fn controller_credentials_are_absent_from_every_sandbox_process_environment() {
         }
         let at = scratch();
         let home = at._dir.path().join("controller-home");
-        let credentials = home.join(".ato-staging/runner/credentials.json");
+        let credentials = home.join(".ckd-staging/runner/credentials.json");
         std::fs::create_dir_all(credentials.parent().unwrap()).unwrap();
         std::fs::write(&credentials, CANARY).unwrap();
         // Isolate the canaries in a separate test process: no process-global
@@ -150,8 +150,8 @@ fn controller_credentials_are_absent_from_every_sandbox_process_environment() {
             .env("HOME", &home)
             .env("TMPDIR", at._dir.path())
             .env(CHILD, "1")
-            .env("ATO_FORMATION_TOKEN", CANARY)
-            .env("ATO_RUNNER_TOKEN", CANARY)
+            .env("CKD_FORMATION_TOKEN", CANARY)
+            .env("CKD_RUNNER_TOKEN", CANARY)
             .output()
             .unwrap();
         assert!(
@@ -162,10 +162,10 @@ fn controller_credentials_are_absent_from_every_sandbox_process_environment() {
         );
         return;
     }
-    assert_eq!(std::env::var("ATO_FORMATION_TOKEN").unwrap(), CANARY);
+    assert_eq!(std::env::var("CKD_FORMATION_TOKEN").unwrap(), CANARY);
     let at = scratch();
     let credentials = PathBuf::from(std::env::var_os("HOME").unwrap())
-        .join(".ato-staging/runner/credentials.json");
+        .join(".ckd-staging/runner/credentials.json");
     assert!(credentials.is_file());
     // Model the documented namespace-only fallback on kernels without
     // Landlock. On a Landlock host, ptrace-domain checks additionally protect
@@ -181,8 +181,8 @@ fn controller_credentials_are_absent_from_every_sandbox_process_environment() {
     let script = format!(
         r#"/usr/bin/python3 - <<'PY'
 import glob, os
-names = (b'ATO_FORMATION_TOKEN=', b'ATO_RUNNER_TOKEN=')
-assert not any(k in os.environ for k in ('ATO_FORMATION_TOKEN', 'ATO_RUNNER_TOKEN'))
+names = (b'CKD_FORMATION_TOKEN=', b'CKD_RUNNER_TOKEN=')
+assert not any(k in os.environ for k in ('CKD_FORMATION_TOKEN', 'CKD_RUNNER_TOKEN'))
 for path in glob.glob('/proc/[0-9]*/environ'):
     try:
         entries = open(path, 'rb').read().split(b'\0')
@@ -365,39 +365,39 @@ fn planned_dial(network: Option<&str>, script: &str) -> EffectiveBuildPlanV1 {
         .unwrap_or_default();
     let route = format!(
         r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "marker"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", "echo ran > marker.txt"]
 
 [[derive.step]]
 id = "dial"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", {script:?}]
 {network}
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -514,7 +514,7 @@ fn a_link_planted_by_one_step_does_not_redirect_the_hosts_next_write() {
         step(
             "plant",
             &format!(
-                "ln -s {} /app/.ato-build-policy.json; ln -s {} /app/build-policy.json",
+                "ln -s {} /app/.ckd-build-policy.json; ln -s {} /app/build-policy.json",
                 canary.display(),
                 canary.display()
             ),
@@ -542,7 +542,7 @@ fn a_policy_inside_the_workspace_is_refused_before_any_step_runs() {
             workspace_root: &at.workspace,
             cache_root: None,
             shim: Path::new(env!("CARGO_BIN_EXE_ato-formation-worker")),
-            policy_host_path: &at.workspace.join(".ato-build-policy.json"),
+            policy_host_path: &at.workspace.join(".ckd-build-policy.json"),
             network: NetworkPolicy::Denied,
             broker_socket: None,
             limits: BuildLimits::default(),
@@ -568,7 +568,7 @@ fn an_authored_step_cannot_write_the_shared_toolchain_root() {
     }
     let at = scratch();
     let probe = format!(
-        "{TOOLCHAIN_ROOT}/.ato-authored-write-{}",
+        "{TOOLCHAIN_ROOT}/.ckd-authored-write-{}",
         std::process::id()
     );
     let plan = plan_of(vec![step("write", &format!("touch {probe}"))]);

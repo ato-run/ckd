@@ -57,7 +57,7 @@ and replace the success only with a fresh same-K PASS. No approval, normal Run
 grant, publication or deployment follows. App-specific presets, source rewrites,
 hidden setup and out-of-ceiling authority are prohibited in this prototype.
 
-Prototype configuration uses `ato.formation-exploration-config/2` and optional
+Prototype configuration uses `ckd.formation-exploration-config/2` and optional
 `exploration.reasoning` with frozen `round_timeout_ms`, `inspection_timeout_ms`
 and `inspection_source_bytes`. Legacy config/1 cannot extend its timeout.
 An inspection exchange counts toward the owner-local call and inspection budgets,
@@ -107,8 +107,8 @@ changed on reconnect. No automatic agent switch or direct LLM API fallback is
 provided. The independent API adapter remains available under its own explicit
 configuration and existing authority.
 
-The Owner uses the existing approved plan and `ato form --session-bridge PATH`.
-The Producer uses `ato form-session` or the same four Session MCP tools:
+The Owner uses the existing approved plan and `ckd form --session-bridge PATH`.
+The Producer uses `ckd form-session` or the same four Session MCP tools:
 `status`, `next`, `submit`, and `cancel`. Starting, resuming, granting execution,
 claiming attempts, and issuing receipts remain Owner/Coordinator/Rust concerns.
 The external broker and Producer-only descriptor are specified in
@@ -134,9 +134,9 @@ cleanup are independently observed; a terminal status alone is not completion.
 
 ### Public input projection and digest
 
-The owner-saved `ato.formation-reasoning-input/1` bytes remain immutable.
+The owner-saved `ckd.formation-reasoning-input/1` bytes remain immutable.
 The Session view labels its separate model-visible projection as
-`ato.formation-session-public-input/1` and declares
+`ckd.formation-session-public-input/1` and declares
 `input_sha256_scope = owner_saved_input`. The Producer must echo the provided
 digest and exchange identifier; hashing the projection is not a replacement
 for the saved-input digest.

@@ -19,7 +19,7 @@ use super::lease::NetworkAuthorization;
 use super::network_broker::{ConnectionGroup, ConnectionPermit, EGRESS_BROKER_PORT};
 use super::resolved::ResolvedRuntimeLaunchContext;
 
-pub const RUNTIME_FEATURE: &str = "network=ato.managed-embedding@1";
+pub const RUNTIME_FEATURE: &str = "network=ckd.managed-embedding@1";
 const MAX_GRANTS: usize = 8;
 const MAX_HEADERS: usize = 8 * 1024;
 const MAX_BODY: usize = 32 * 1024;
@@ -456,7 +456,7 @@ mod tests {
         auth.egress.push(super::super::lease::TcpEgressGrant {
             grant_id: "egr_test".into(),
             binding_id: "network".into(),
-            environment: "ATO_BINDING_NETWORK".into(),
+            environment: "CKD_BINDING_NETWORK".into(),
             service_id: "backend".into(),
             destination_cidr: "1.1.1.1/32".into(),
             ports: vec![443],
@@ -558,7 +558,7 @@ mod docker_acceptance {
     #[test]
     #[ignore = "requires own CPU Docker fixture and local production Broker TLS stub"]
     fn official_sdk_container_uses_only_owned_relay_and_releases_resources() {
-        let root = std::path::PathBuf::from(std::env::var("ATO_MANAGED_SDK_FIXTURE_DIR").unwrap());
+        let root = std::path::PathBuf::from(std::env::var("CKD_MANAGED_SDK_FIXTURE_DIR").unwrap());
         let fixture: serde_json::Value =
             serde_json::from_slice(&std::fs::read(root.join("fixture.json")).unwrap()).unwrap();
         let base = fixture["OPENAI_BASE_URL"].as_str().unwrap();

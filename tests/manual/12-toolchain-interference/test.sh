@@ -32,22 +32,22 @@ test_detect_version_managers() {
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ato binary is first in PATH (not shadowed by version managers)
+# Automated: ckd binary is first in PATH (not shadowed by version managers)
 # ---------------------------------------------------------------------------
 test_ato_not_shadowed() {
-    local ato_path
-    ato_path=$(command -v ato 2>/dev/null)
-    if [ -z "$ato_path" ]; then
-        fail "ato not shadowed" "ato not found in PATH at all"
+    local ckd_path
+    ckd_path=$(command -v ato 2>/dev/null)
+    if [ -z "$ckd_path" ]; then
+        fail "ckd not shadowed" "ckd not found in PATH at all"
         return
     fi
-    # Check that ato is actually ato (not a pyenv shim etc.)
+    # Check that ckd is actually ato (not a pyenv shim etc.)
     local output
-    output=$(ato --version 2>&1 | head -1)
+    output=$(ckd --version 2>&1 | head -1)
     if echo "$output" | grep -qiE "ato|capsuled|[0-9]+\.[0-9]+"; then
-        pass "ato binary not shadowed: $ato_path ($output)"
+        pass "ckd binary not shadowed: $ckd_path ($output)"
     else
-        fail "ato not shadowed" "ato --version returned unexpected: $output"
+        fail "ckd not shadowed" "ckd --version returned unexpected: $output"
     fi
 }
 
@@ -63,7 +63,7 @@ test_pyenv_isolation() {
     pyenv_version=$(pyenv version-name 2>/dev/null || echo "system")
     info "Current pyenv version: $pyenv_version"
 
-    local dir="$ATO_TEST_TMP/pyenv-capsule"
+    local dir="$CKD_TEST_TMP/pyenv-capsule"
     mkdir -p "$dir"
     cat > "$dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -76,9 +76,9 @@ runtime = "source/python"
 [language.python]
 version = "3.11"
 EOF
-    local out="$ATO_TEST_TMP/pyenv_isolation.txt"
+    local out="$CKD_TEST_TMP/pyenv_isolation.txt"
     provision_python_capsule "$dir"
-    if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$dir"; then
+    if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$dir"; then
         local reported_version
         reported_version=$(grep -oiE "Python [0-9]+\.[0-9]+\.[0-9]+" "$out" | head -1)
         pass "pyenv active — capsule runs with declared Python version (reported: $reported_version)"
@@ -103,7 +103,7 @@ test_conda_isolation() {
     local conda_env="${CONDA_DEFAULT_ENV:-none}"
     info "Active conda env: $conda_env"
 
-    local dir="$ATO_TEST_TMP/conda-capsule"
+    local dir="$CKD_TEST_TMP/conda-capsule"
     mkdir -p "$dir"
     cat > "$dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -113,9 +113,9 @@ type = "app"
 run = "python3 -c 'import sys; print(sys.executable)'"
 runtime = "source/python"
 EOF
-    local out="$ATO_TEST_TMP/conda_isolation.txt"
+    local out="$CKD_TEST_TMP/conda_isolation.txt"
     provision_python_capsule "$dir"
-    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$dir" || true
+    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$dir" || true
     # If it runs, check the Python path is NOT the conda env Python
     if grep -qi "/opt/conda\|/anaconda\|/miniconda\|conda/envs" "$out"; then
         fail "conda isolation" "Capsule is using conda environment Python: $(cat "$out" | head -3)"
@@ -136,7 +136,7 @@ test_container_environment() {
 
     if $in_container; then
         info "Running inside a container — testing nested sandbox behavior"
-        local dir="$ATO_TEST_TMP/container-capsule"
+        local dir="$CKD_TEST_TMP/container-capsule"
         mkdir -p "$dir"
         cat > "$dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -146,9 +146,9 @@ type = "app"
 run = "python3 -c 'print(\"ok from container\")'"
 runtime = "source/python"
 EOF
-        local out="$ATO_TEST_TMP/container_nested.txt"
+        local out="$CKD_TEST_TMP/container_nested.txt"
         provision_python_capsule "$dir"
-        if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$dir"; then
+        if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$dir"; then
             pass "Nested sandbox in container — capsule runs"
         else
             if grep -qi "namespace\|permission\|not supported\|fallback" "$out"; then
@@ -168,7 +168,7 @@ EOF
 # Automated: no PATH collision with common tool names
 # ---------------------------------------------------------------------------
 test_no_path_collision() {
-    # ato should not shadow standard tools
+    # ckd should not shadow standard tools
     local collisions=()
     for tool in python python3 node npm pip pip3 git curl; do
         local tool_path
@@ -178,9 +178,9 @@ test_no_path_collision() {
         fi
     done
     if [ "${#collisions[@]}" -eq 0 ]; then
-        pass "No PATH collisions — ato does not shadow standard tools"
+        pass "No PATH collisions — ckd does not shadow standard tools"
     else
-        fail "No PATH collisions" "ato is shadowing: ${collisions[*]}"
+        fail "No PATH collisions" "ckd is shadowing: ${collisions[*]}"
     fi
 }
 
@@ -196,14 +196,14 @@ test_nvm_fnm_node() {
 }
 
 # ---------------------------------------------------------------------------
-# Human: antivirus scanning ~/.ato/
+# Human: antivirus scanning ~/.ckd/
 # ---------------------------------------------------------------------------
 test_antivirus_interference() {
-    checklist "Antivirus scanning ~/.ato/ — performance and false positives" \
-        "On Windows with Defender active, run: ato run <capsule>" \
-        "Confirm Defender does not quarantine ato binary or capsule artifacts" \
+    checklist "Antivirus scanning ~/.ckd/ — performance and false positives" \
+        "On Windows with Defender active, run: ckd run <capsule>" \
+        "Confirm Defender does not quarantine ckd binary or capsule artifacts" \
         "Confirm disk I/O during capsule install is not unacceptably slow due to real-time scanning" \
-        "Add ~/.ato/ to Defender exclusions if performance is impacted — document the requirement" \
+        "Add ~/.ckd/ to Defender exclusions if performance is impacted — document the requirement" \
         "Test with a 3rd-party AV (Avast / Norton / Kaspersky) — no false positive alerts"
 }
 
@@ -214,8 +214,8 @@ test_bandwidth_shaping() {
     checklist "Bandwidth-shaped corporate firewall — gradual timeout + resume" \
         "On a network that shapes/throttles downloads after N MB" \
         "Start downloading a large capsule" \
-        "After throttling kicks in (speed drops to <100KB/s), confirm ato continues (does not timeout)" \
-        "If timeout occurs, confirm ato retries with exponential backoff" \
+        "After throttling kicks in (speed drops to <100KB/s), confirm ckd continues (does not timeout)" \
+        "If timeout occurs, confirm ckd retries with exponential backoff" \
         "Download eventually completes or gives a clear 'timed out' error with retry guidance"
 }
 
@@ -227,7 +227,7 @@ test_wsl2_host_access() {
         "Run a capsule in WSL2 that writes a file to ~/output/" \
         "Access that file from Windows via \\\\wsl$\\Ubuntu\\home\\<user>\\output\\" \
         "File is readable from the Windows side with correct content" \
-        "Confirm ato in WSL2 doesn't try to access Windows paths (C:\\) unintentionally" \
+        "Confirm ckd in WSL2 doesn't try to access Windows paths (C:\\) unintentionally" \
         "GPU passthrough works: capsule in WSL2 can use NVIDIA GPU via nvidia-smi"
 }
 

@@ -15,32 +15,32 @@ use ato_formation::{
 
 /// The pre-existing authored grammar, unchanged.
 const AUTHORED: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "python"
 version = "3.12.7"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["python3", "-B", "/app/app.py"]
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -52,12 +52,12 @@ status = 200
 const OLD_DERIVATION_JSON: &str = concat!(
     r#"{"effects":"pure","inputs":[{"content_ref":"sha256:"#,
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    r#"","id":"workspace","protocol":"ato.workspace@1"}],"ports":[{"from":"app","guest_port":8000,"id":"app.http","protocol":"ato.http@1"}],"runtimes":{"python":"3.12.7"},"schema":"ato.derivation/1","state":[{"access":"read-write","id":"data","mount":"/data","protocol":"ato.state.filesystem@1"}],"steps":[{"argv":["python3","-B","/app/app.py"],"id":"app","op":"serve","protocol":"ato.process@1"}]}"#,
+    r#"","id":"workspace","protocol":"ckd.workspace@1"}],"ports":[{"from":"app","guest_port":8000,"id":"app.http","protocol":"ckd.http@1"}],"runtimes":{"python":"3.12.7"},"schema":"ckd.derivation/1","state":[{"access":"read-write","id":"data","mount":"/data","protocol":"ckd.state.filesystem@1"}],"steps":[{"argv":["python3","-B","/app/app.py"],"id":"app","op":"serve","protocol":"ckd.process@1"}]}"#,
 );
 const OLD_DERIVATION_REF: &str =
     "sha256:c1c2d2a7e103dfcb759ac4aae28aabc6cf714d87d488b593bfb697978f4d8e04";
 const OLD_STATE_JSON: &str =
-    r#"{"access":"read-write","id":"data","mount":"/data","protocol":"ato.state.filesystem@1"}"#;
+    r#"{"access":"read-write","id":"data","mount":"/data","protocol":"ckd.state.filesystem@1"}"#;
 
 fn bound_derivation() -> BoundDerivation {
     let draft = parse_capsule_toml(AUTHORED).expect("the authored grammar still parses");
@@ -108,7 +108,7 @@ fn a_path_delivered_slot_is_a_different_d_and_writes_the_declaration() {
     );
     assert_eq!(
         serde_jcs::to_string(&path_delivered.state[0]).expect("canonical state bytes"),
-        r#"{"access":"read-write","id":"data","mount":"/data","mount_required":false,"protocol":"ato.state.filesystem@1"}"#
+        r#"{"access":"read-write","id":"data","mount":"/data","mount_required":false,"protocol":"ckd.state.filesystem@1"}"#
     );
     let path_ref = path_delivered.derivation_ref().expect("derivation ref");
     assert_ne!(

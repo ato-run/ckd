@@ -48,7 +48,7 @@ fn allowed_mount_host_path(mount: &crate::launcher::InjectedMount) -> PathBuf {
 /// synthesizes for the sandbox contract (the writable session data dir), never
 /// general user/host env. `env_clear` deliberately drops everything else.
 /// Mirrors `SANDBOX_RUNTIME_ENV_ALLOWLIST` in `linux.rs`; keep the two in sync.
-const SANDBOX_RUNTIME_ENV_ALLOWLIST: &[&str] = &["ATO_DATA_DIR", "DATABASE_PATH"];
+const SANDBOX_RUNTIME_ENV_ALLOWLIST: &[&str] = &["CKD_DATA_DIR", "DATABASE_PATH"];
 
 /// Select the entries of the workload env that the runtime is allowed to
 /// re-inject past `env_clear`. Order is preserved; `Command::env` applies
@@ -402,7 +402,7 @@ async fn launch_with_sandbox_exec(
     cmd.env("LANG", "C.UTF-8");
 
     // Re-apply runtime-owned env that must survive env_clear. Strict
-    // allowlist (SANDBOX_RUNTIME_ENV_ALLOWLIST) — e.g. ATO_DATA_DIR /
+    // allowlist (SANDBOX_RUNTIME_ENV_ALLOWLIST) — e.g. CKD_DATA_DIR /
     // DATABASE_PATH for the writable session data dir. General user/host env
     // stays dropped.
     for (key, value) in sandbox_runtime_setenv_pairs(request.env.as_deref()) {
@@ -920,7 +920,7 @@ mod tests {
         let toolchain = PathBuf::from("/usr/bin/python3");
         let visibility = vec![
             PathBuf::from("/Users/test/.cache/uv/cpython-3.11"),
-            PathBuf::from("/Users/test/.ato/toolchains/python-3.11/python"),
+            PathBuf::from("/Users/test/.ckd/toolchains/python-3.11/python"),
         ];
 
         let profile = generate_seatbelt_profile(&target, &toolchain, &visibility);
@@ -931,7 +931,7 @@ mod tests {
         );
         assert!(
             profile.contains(
-                "(allow file-read* (subpath \"/Users/test/.ato/toolchains/python-3.11/python\"))"
+                "(allow file-read* (subpath \"/Users/test/.ckd/toolchains/python-3.11/python\"))"
             ),
             "profile must allow reading the toolchain install root: {profile}"
         );
@@ -975,7 +975,7 @@ mod tests {
         assert!(profile.contains("(allow default)"));
         // When network_enabled = true, there's no deny network* line
         assert!(!profile.contains("(deny network*)"));
-        // Check ato source dir
+        // Check ckd source dir
         assert!(profile.contains("/Users/test/app"));
         // Check sensitive paths are denied
         assert!(profile.contains("/.ssh"));
@@ -1064,7 +1064,7 @@ mod tests {
         // dropped (no FOO/secret leak into the sandbox). Parity with the
         // Linux --clearenv regression test in linux.rs.
         let env = vec![
-            ("ATO_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
+            ("CKD_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
             (
                 "DATABASE_PATH".to_string(),
                 "/runs/ato/session/app.db".to_string(),
@@ -1074,7 +1074,7 @@ mod tests {
         ];
         let pairs = sandbox_runtime_setenv_pairs(Some(&env));
         let keys: Vec<&str> = pairs.iter().map(|(k, _)| k.as_str()).collect();
-        assert_eq!(keys, vec!["ATO_DATA_DIR", "DATABASE_PATH"]);
+        assert_eq!(keys, vec!["CKD_DATA_DIR", "DATABASE_PATH"]);
         assert!(
             !keys.contains(&"FOO") && !keys.contains(&"SECRET_TOKEN"),
             "general user/host env must not survive env_clear"
@@ -1174,7 +1174,7 @@ mod tests {
     /// from a cleared environment. Host env (e.g. cargo's CARGO_MANIFEST_DIR
     /// in this test process) and non-allowlisted request env (a fake AWS
     /// secret) must not be visible inside the capsule; allowlisted
-    /// runtime-owned env (ATO_DATA_DIR) must survive.
+    /// runtime-owned env (CKD_DATA_DIR) must survive.
     #[cfg(target_os = "macos")]
     #[tokio::test]
     async fn test_sandbox_exec_clears_host_env() {
@@ -1195,7 +1195,7 @@ mod tests {
             format!(
                 r#"import os
 from pathlib import Path
-keys = ["AWS_SECRET_ACCESS_KEY", "CARGO_MANIFEST_DIR", "ATO_DATA_DIR", "HOME"]
+keys = ["AWS_SECRET_ACCESS_KEY", "CARGO_MANIFEST_DIR", "CKD_DATA_DIR", "HOME"]
 lines = ["{{}}={{}}".format(k, os.environ.get(k, "<unset>")) for k in keys]
 Path({output_path:?}).write_text("\n".join(lines), encoding="utf-8")
 "#
@@ -1241,7 +1241,7 @@ Path({output_path:?}).write_text("\n".join(lines), encoding="utf-8")
                 // must NOT survive the allowlist.
                 ("AWS_SECRET_ACCESS_KEY".to_string(), "leaked".to_string()),
                 // Runtime-owned contract key — must survive.
-                ("ATO_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
+                ("CKD_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
             ]),
             args: None,
             source_target: Some(target.clone()),
@@ -1267,7 +1267,7 @@ Path({output_path:?}).write_text("\n".join(lines), encoding="utf-8")
             "host env inherited into the sandbox (env_clear missing): {dump}"
         );
         assert!(
-            dump.contains("ATO_DATA_DIR=/runs/ato/session"),
+            dump.contains("CKD_DATA_DIR=/runs/ato/session"),
             "allowlisted runtime env must survive env_clear: {dump}"
         );
         assert!(

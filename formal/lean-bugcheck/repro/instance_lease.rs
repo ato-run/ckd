@@ -29,7 +29,7 @@ fn canonical_instance_json() -> String {
             "\"created_at\":\"0\",",
             "\"data_snapshot_ref\":null,",
             "\"instance_id\":\"{inst}\",",
-            "\"schema\":\"ato.local-instance/1\",",
+            "\"schema\":\"ckd.local-instance/1\",",
             "\"selected_derivation_ref\":\"{d}\"}}"
         ),
         app = "sha256:".to_owned() + &"aa".repeat(32),
@@ -100,6 +100,6 @@ fn main() {
     println!("  release with bad token  : {release_err}");
     println!("  quarantine with bad tok : {quarantine_err}");
     println!("  token present on disk   : {token_is_recorded}");
-    println!("  user commands on a starting lease: ato app start -> claim_run refused;");
-    println!("  ato app stop -> \"still preparing and cannot be stopped\" (apps/cli/src/lib.rs:2135)");
+    println!("  user commands on a starting lease: ckd app start -> claim_run refused;");
+    println!("  ckd app stop -> \"still preparing and cannot be stopped\" (apps/cli/src/lib.rs:2135)");
 }

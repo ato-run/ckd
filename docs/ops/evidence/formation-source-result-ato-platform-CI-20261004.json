@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-source-result-platform-CI-evidence/1",
+  "schema": "ckd.formation-source-result-platform-CI-evidence/1",
   "execution_pin": "3f85adf058ddd3417f0b6f31de6f89d2fd9088d9",
   "run_id": 37179614270,
   "url": "https://github.com/ato-run/ato/actions/runs/37179614270",

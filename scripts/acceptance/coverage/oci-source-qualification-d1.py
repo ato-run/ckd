@@ -123,7 +123,7 @@ def main():
     eligible = [r for r in rows if r["primary_bucket"] == "dockerfile_oci_possible_if_build_added"]
     structural = [r for r in rows if r["structural_candidate"]]
     ledger = {
-        "schema": "ato.formation-oci-source-qualification-d1/1", "wave": "6b-D1",
+        "schema": "ckd.formation-oci-source-qualification-d1/1", "wave": "6b-D1",
         "base": "233bda52e7e1f3c9acd4a67d41974f2152f87f9d",
         "d0_merge": "2ce9a0eb2537c15b9a2ad1d40ecd2a2bcdf77478",
         "inputs": {"d0": "docs/ops/formation-service-qualification-d0.json (#1444 head 2b8e3fcf, merged 2ce9a0eb)",

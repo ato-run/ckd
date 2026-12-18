@@ -50,7 +50,7 @@ class EngineStartup:
         self.log_errors = []
         self.offload = OffloadEvidence()
         self.started = time.monotonic()
-        self.diagnostic = {'schema': 'ato.gpu-engine-startup/1', 'stage': 'created', 'error': None,
+        self.diagnostic = {'schema': 'ckd.gpu-engine-startup/1', 'stage': 'created', 'error': None,
                            'cuda_recognized': None, 'cuda_probe': None, 'abi': None,
                            'engine_exit_code': None, 'engine_started': False,
                            'engine_http_status': None, 'offload_layers': None, 'offload_evidence': self.offload.snapshot(),

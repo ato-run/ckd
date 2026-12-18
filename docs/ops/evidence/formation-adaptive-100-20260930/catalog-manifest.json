@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-adaptive-100-preflight-manifest/1",
+  "schema": "ckd.formation-adaptive-100-preflight-manifest/1",
   "archive_sha256": "669ce9e926ebad461945d178f0ca838bfa763fb790fd4efc3458fcaac3133330",
   "files": [
     {

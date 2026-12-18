@@ -6,4 +6,4 @@ import {parse} from 'cookie';
 http.createServer((request, response) => {
   response.writeHead(200, {'Content-Type': 'text/plain'});
   response.end(parse('probe=hello').probe + '\n');
-}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT || 8080), '127.0.0.1');
+}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT || 8080), '127.0.0.1');

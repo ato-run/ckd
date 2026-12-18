@@ -52,10 +52,10 @@ pnpm run build
 
 ```bash
 # Using the ato CLI
-ato pack --bundle --manifest ./capsule.toml
+ckd pack --bundle --manifest ./capsule.toml
 
 # Or build a signed package
-ato pack --bundle --manifest ./capsule.toml --key ./keys/signing.key
+ckd pack --bundle --manifest ./capsule.toml --key ./keys/signing.key
 ```
 
 ## Running the Capsule
@@ -74,7 +74,7 @@ python3 app.py
 
 ```bash
 # Deploy to a capsule runtime
-ato open simple-todo-v0.1.0.capsule
+ckd open simple-todo-v0.1.0.capsule
 
 # Verify deployment
 curl http://localhost:8000/api/health
@@ -117,12 +117,12 @@ Response (201):
 
 1. **Package the capsule**:
    ```bash
-   ato pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
+   ckd pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
    ```
 
 2. **Sign the package**:
    ```bash
-   ato pack --bundle --manifest ./capsule.toml --key ./my-signing-key
+   ckd pack --bundle --manifest ./capsule.toml --key ./my-signing-key
    ```
 
 3. **Deploy to coordinator**:

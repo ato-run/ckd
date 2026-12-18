@@ -48,13 +48,13 @@ Computation identity.
 
 The CLI's `RepositoryObservationSink` currently owns a direct evolution path:
 `live_head` / `ActiveRun.head` are advanced by `evolve_observation()`. For
-`ato.authoring@1`, that implementation updates the authoring semantic frontier
+`ckd.authoring@1`, that implementation updates the authoring semantic frontier
 from canonical semantic fields (adapter, protocol, port, direction, and payload
 reference) and intentionally excludes Record sequence/timestamp provenance.
 It also recurses through composition. The Supervisor disables this observation
-path when `ato.replay@2` records operations.
+path when `ckd.replay@2` records operations.
 
-Kernel does not currently register an `ato.authoring@1` `Semantics`
+Kernel does not currently register an `ckd.authoring@1` `Semantics`
 implementation. Copying `evolve_observation()` into Connected Worker would
 therefore introduce a second identity rule and risks changing existing Capsule
 references. This RFC makes no such change. Hosted authority is initialized at

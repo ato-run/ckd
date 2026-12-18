@@ -3,12 +3,12 @@
 Status: draft. Implemented portable validation/projection only, not deployed.
 
 Existing `ApplicationBindingV1.protocol` explicitly opts into two projections:
-`ato.openai.embeddings.api-key@1` → `OPENAI_API_KEY`, and
-`ato.openai.embeddings.base-url@1` → `OPENAI_BASE_URL`. The api-key scalar is a
+`ckd.openai.embeddings.api-key@1` → `OPENAI_API_KEY`, and
+`ckd.openai.embeddings.base-url@1` → `OPENAI_BASE_URL`. The api-key scalar is a
 short-lived per-Run fixed-operation capability, never a provider credential.
 An application declares each Binding; selected Process/OCI services explicitly
 consume it through existing Derivation bindings. Other protocols, including
-unknown versions, retain their existing `ATO_BINDING_*` environment names.
+unknown versions, retain their existing `CKD_BINDING_*` environment names.
 
 Validation refuses duplicate projected environment targets and collisions with
 declared Process or service environment variables. The validator's required

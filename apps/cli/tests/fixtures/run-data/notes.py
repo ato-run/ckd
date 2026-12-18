@@ -5,7 +5,7 @@ import os
 import sys
 from urllib.parse import parse_qs
 
-notes = Path(os.environ["ATO_STATE_PATH_NOTES"])
+notes = Path(os.environ["CKD_STATE_PATH_NOTES"])
 note = notes / "note.txt"
 
 
@@ -19,7 +19,7 @@ class Notes(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/healthz":
-            key = os.environ.get("ATO_BINDING_ACCESS_KEY")
+            key = os.environ.get("CKD_BINDING_ACCESS_KEY")
             self.reply(200 if key else 503)
         elif self.path == "/":
             content = note.read_bytes() if note.exists() else b""

@@ -21,7 +21,7 @@ beside this file and the process dies on startup.
 
 ## The port
 
-    ATO_ENDPOINT_HTTP_PORT=<port the Runner actually allocated>
+    CKD_ENDPOINT_HTTP_PORT=<port the Runner actually allocated>
 
 NOT a fixed 8000. The process realization shares the host network namespace, so
 there is no guest->host NAT to translate a fixed guest port; the port the
@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    port = int(os.environ["ATO_ENDPOINT_HTTP_PORT"])
+    port = int(os.environ["CKD_ENDPOINT_HTTP_PORT"])
     # Bind LAST. Everything a request needs is ready by the time the socket
     # accepts, so a successful connection is a real readiness signal rather
     # than a race the Runner has to tolerate.

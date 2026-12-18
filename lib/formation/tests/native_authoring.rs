@@ -1,4 +1,4 @@
-//! `ato.capsule/1` authoring of a Terminal `native_surface`, and the promise
+//! `ckd.capsule/1` authoring of a Terminal `native_surface`, and the promise
 //! that adding it did not move any Capsule that already existed.
 //!
 //! The wire type and its catalog already existed (`native_surface.rs`); what
@@ -18,11 +18,11 @@ const SOURCE_CLOSURE: &str =
 /// A route that existed before `native_surface` did. Its `DerivationRef` is
 /// pinned below at the exact value the pre-feature build produced.
 const LEGACY_MANIFEST: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -31,20 +31,20 @@ version = "3.12"
 
 [[derive.step]]
 id = "serve"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["python3", "server.py"]
 cwd = "."
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "serve"
 guest_port = 8000
 
 [[contract.require]]
 id = "index"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 expect = { status = 200 }
@@ -59,11 +59,11 @@ const LEGACY_CONTRACT_REF: &str =
     "sha256:446a8af31617f4c02b3866395750dcf30c3555117f45a4befda91eb4bbedb6af";
 
 const NATIVE_MANIFEST: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -87,14 +87,14 @@ version = "1000:1000"
 
 [[derive.step]]
 id = "serve"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 op = "serve"
 argv = ["python3", "pty_app.py"]
 cwd = "."
 
 [derive.native_surface]
 kind = "terminal"
-profile = "ato.terminal-surface.v1"
+profile = "ckd.terminal-surface.v1"
 cols = 120
 rows = 40
 port = "app.native"
@@ -107,17 +107,17 @@ probe_timeout_ms = 5000
 
 [[port]]
 id = "app.native"
-use = "ato.pty@1"
+use = "ckd.pty@1"
 from = "serve"
 
 [[port]]
 id = "app.probe"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "serve"
 
 [[contract.require]]
 id = "result"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.probe"
 path = "/result"
 expect = { status = 200, body_digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
@@ -142,9 +142,9 @@ fn native_with(from: &str, to: &str) -> String {
 
 fn pixel_manifest() -> String {
     NATIVE_MANIFEST
-        .replace("kind = \"terminal\"\nprofile = \"ato.terminal-surface.v1\"\ncols = 120\nrows = 40", "kind = \"pixel_stream\"\nprofile = \"ato.pixel-stream.v1\"\nwidth = 640\nheight = 480")
+        .replace("kind = \"terminal\"\nprofile = \"ckd.terminal-surface.v1\"\ncols = 120\nrows = 40", "kind = \"pixel_stream\"\nprofile = \"ckd.pixel-stream.v1\"\nwidth = 640\nheight = 480")
         .replace("probe_input = \"go\\n\"\nprobe_output_delimiter = \"END\"\nprobe_max_output_bytes = 4096", "probe_keysyms = [103, 65293]\nprobe_max_frame_bytes = 1228800\nprobe_settle_ms = 250")
-        .replace("use = \"ato.pty@1\"", "use = \"ato.tcp@1\"")
+        .replace("use = \"ckd.pty@1\"", "use = \"ckd.tcp@1\"")
 }
 
 #[test]
@@ -188,8 +188,8 @@ fn pixel_surface_rejects_invalid_and_inconsistent_declarations() {
         ("probe_keysyms = [103, 65293]", "probe_keysyms = []"),
         ("probe_settle_ms = 250", "probe_settle_ms = 1001"),
         (
-            "profile = \"ato.pixel-stream.v1\"",
-            "profile = \"ato.terminal-surface.v1\"",
+            "profile = \"ckd.pixel-stream.v1\"",
+            "profile = \"ckd.terminal-surface.v1\"",
         ),
         (
             "probe_timeout_ms = 5000",
@@ -201,7 +201,7 @@ fn pixel_surface_rejects_invalid_and_inconsistent_declarations() {
             "{to}"
         );
     }
-    let wrong_port = text.replace("use = \"ato.tcp@1\"", "use = \"ato.pty@1\"");
+    let wrong_port = text.replace("use = \"ckd.tcp@1\"", "use = \"ckd.pty@1\"");
     let draft = parse_capsule_toml(&wrong_port).unwrap();
     assert!(
         bind(
@@ -213,7 +213,7 @@ fn pixel_surface_rejects_invalid_and_inconsistent_declarations() {
         .is_err()
     );
     let extra_tcp =
-        format!("{text}\n[[port]]\nid = \"extra\"\nuse = \"ato.tcp@1\"\nfrom = \"serve\"\n");
+        format!("{text}\n[[port]]\nid = \"extra\"\nuse = \"ckd.tcp@1\"\nfrom = \"serve\"\n");
     assert!(parse_capsule_toml(&extra_tcp).is_err());
 }
 
@@ -280,7 +280,7 @@ fn the_grammar_authors_one_bounded_terminal_native_surface() {
     let (_, derivation) = bound(NATIVE_MANIFEST);
     assert_eq!(derivation.native_surface.as_ref(), Some(native));
     assert_eq!(derivation.steps.len(), 1);
-    assert_eq!(derivation.steps[0].protocol, "ato.oci@1");
+    assert_eq!(derivation.steps[0].protocol, "ckd.oci@1");
     assert!(
         derivation
             .ports
@@ -307,8 +307,8 @@ fn a_kind_or_profile_outside_the_terminal_catalog_is_refused() {
     for text in [
         native_with(r#"kind = "terminal""#, r#"kind = "pixel_stream""#),
         native_with(
-            r#"profile = "ato.terminal-surface.v1""#,
-            r#"profile = "ato.pixel-stream.v1""#,
+            r#"profile = "ckd.terminal-surface.v1""#,
+            r#"profile = "ckd.pixel-stream.v1""#,
         ),
     ] {
         assert!(
@@ -338,7 +338,7 @@ fn terminal_geometry_outside_the_wire_bounds_is_refused() {
 fn a_native_surface_on_a_non_runtime_launch_route_is_refused_at_binding() {
     // A process route: the adapter exists, but no Runner realizes a Terminal
     // through a process launch, so the draft must not bind.
-    let process_step = native_with(r#"use = "ato.oci@1""#, r#"use = "ato.process@1""#);
+    let process_step = native_with(r#"use = "ckd.oci@1""#, r#"use = "ckd.process@1""#);
     let draft = parse_capsule_toml(&process_step).expect("grammar alone stays valid");
     let error = bind(
         &draft,
@@ -351,11 +351,11 @@ fn a_native_surface_on_a_non_runtime_launch_route_is_refused_at_binding() {
 
     // A static-web route has no native realization at all.
     let browser_step = native_with(
-        r#"use = "ato.oci@1"
+        r#"use = "ckd.oci@1"
 op = "serve"
 argv = ["python3", "pty_app.py"]
 cwd = ".""#,
-        r#"use = "ato.browser@1"
+        r#"use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html""#,
@@ -374,7 +374,7 @@ entry = "index.html""#,
 
 #[test]
 fn a_terminal_port_without_a_native_surface_is_refused() {
-    // Drop the declaration but keep the `ato.pty@1` Port it named.
+    // Drop the declaration but keep the `ckd.pty@1` Port it named.
     let start = NATIVE_MANIFEST
         .find("[derive.native_surface]")
         .expect("fixture table");

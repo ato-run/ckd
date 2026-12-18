@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-static-browser-observation/1",
+  "schema": "ckd.formation-static-browser-observation/1",
   "source_modified_for_test": false,
   "browser_judgement_in_typed_K": false,
   "external_network": "requests denied before send; service workers and WebSockets blocked",
@@ -42,7 +42,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -298,12 +298,12 @@
         },
         {
           "method": "GET",
-          "path": "/__ato/instance-state-bridge-v1.js",
+          "path": "/__ckd/instance-state-bridge-v1.js",
           "status": 200
         },
         {
           "method": "GET",
-          "path": "/__ato/browser-runner-bridge-v0.1.2.js",
+          "path": "/__ckd/browser-runner-bridge-v0.1.2.js",
           "status": 200
         },
         {
@@ -414,7 +414,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -485,7 +485,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ato/instance-state-bridge-v1.js",
+          "path": "/__ckd/instance-state-bridge-v1.js",
           "status": 200
         },
         {
@@ -495,7 +495,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ato/browser-runner-bridge-v0.1.2.js",
+          "path": "/__ckd/browser-runner-bridge-v0.1.2.js",
           "status": 200
         },
         {

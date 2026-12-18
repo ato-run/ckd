@@ -36,7 +36,7 @@ Desktop GUI experience is not yet end-to-end complete.
 | `secret.*=grant` inject into OCI containers | done | #553 |
 | Manifest-free `state_binding_targets` value store | done | #552 |
 | `state.*=prompt` real creation (target→ref→`binding:<id>`) | done | #555 (closes #547) |
-| **`state.*=binding:<id>` runtime materialization (mount / `ATO_STATE_<KEY>`)** | done | **#559** |
+| **`state.*=binding:<id>` runtime materialization (mount / `CKD_STATE_<KEY>`)** | done | **#559** |
 | **`capsule://?port=` / `port.main=` → launch-time PortClaim** | done | **#556** (#548) |
 | **`env.K=grant:<id>` inject via receipt-excluded `secret_env`** | done | **#558** (#549) |
 | **Desktop backend seam**: `resolve_state_binding_from_path` + preflight `state_binding_required` | done | **#560** (#404 backend) |
@@ -52,15 +52,15 @@ Desktop GUI experience is not yet end-to-end complete.
   an install-profile ownership check and attaches a **receipt-excluded
   `state_mounts`** channel (distinct from `injected_mounts`, which the receipt
   observes); executors apply it only at the spawn boundary (source/web via
-  `ATO_STATE_<KEY>`, OCI via a bind mount). The raw host path never leaves the
+  `CKD_STATE_<KEY>`, OCI via a bind mount). The raw host path never leaves the
   local-private target store.
 - **Port**: `port`/`port.main` query inputs become the preferred port for the
   installed web-service launch; `auto` makes no concrete claim; conflicts use the
-  existing remap policy; `ato run` is unaffected (#556).
+  existing remap policy; `ckd run` is unaffected (#556).
 - **Env**: `env.K=grant:<id>` reuses the SecretStore-backed, receipt-excluded
   `secret_env` channel and the install-profile ownership/value-present checks
   (#558).
-- **Desktop**: `ato internal preflight --json` now emits a typed
+- **Desktop**: `ckd internal preflight --json` now emits a typed
   `state_binding_required { state_key, label }` (never a path) for unresolved
   `state.*`, and `resolve_state_binding_from_path` (capsule, callable from
   ato-desktop which doesn't link ato-cli) records target→ref and returns the
@@ -80,7 +80,7 @@ Per-PR: each unit's `cargo test -p <crate> --lib <filter>` suites pass and
 `cargo check --workspace --all-targets` is green on its branch (see each PR).
 
 Integration + hermetic CLI smoke (the four PRs assembled onto `dev` in merge
-order #559 → #556 → #558 → #560, isolated `ATO_HOME`):
+order #559 → #556 → #558 → #560, isolated `CKD_HOME`):
 
 **Integration: PASS.** The four PRs merge cleanly — only #556 conflicted, exactly
 as predicted and purely additive (`launch_context.rs`: `state_mounts` vs
@@ -106,7 +106,7 @@ excluded; not introduced here.)
 | `port.main=3001` (#556) | blocked | same |
 | `env.K=grant:<id>` (#558) | blocked | same |
 
-Root cause (single, honest gap): `ato install` has no local-path mode, so the only
+Root cause (single, honest gap): `ckd install` has no local-path mode, so the only
 hermetic install is the mock-GitHub integration test, whose fixture declares none
 of these conditions. There is no CLI-drivable hermetic install for a
 launch-condition-declaring capsule. The four behaviors are therefore verified at

@@ -68,7 +68,7 @@ def native_tools(selections):
 
 
 def execute(mode, plan):
-    if plan['schema'] != 'ato.python-build-plan/1':
+    if plan['schema'] != 'ckd.python-build-plan/1':
         raise ValueError('python_build_plan_invalid')
     if sys.version.split()[0] != plan['python_version']:
         raise ValueError('native_toolchain_version_mismatch')
@@ -125,7 +125,7 @@ def execute(mode, plan):
         run([sys.executable, '-I', '-c', plan['lock_operation'], str(wheels)])
         # Set-level lineage includes all resolution inputs, build dependencies
         # and toolchain bytes; output wheels additionally name version + hash.
-        provenance = dict(schema='ato.python-wheel-build/1', requirements_sha256=plan['requirements_sha256'],
+        provenance = dict(schema='ckd.python-wheel-build/1', requirements_sha256=plan['requirements_sha256'],
                           acquired=json.loads((root / 'acquired.json').read_text()),
                           build_dependencies=json.loads((build_deps / 'artifacts.json').read_text()),
                           toolchains=json.loads((root / 'toolchains.json').read_text()),
@@ -179,5 +179,5 @@ except Exception as error:
     # Runtime log redaction owns any underlying subprocess output. This marker
     # contains no exception text or secret-bearing URLs/environment.
     code = str(error) if isinstance(error, ValueError) else 'python_native_operation_failed'
-    print('ATO_FORMATION_FAILURE ' + json.dumps(dict(code=code, message='Python dependency operation failed; inspect bounded build evidence')), file=sys.stderr)
+    print('CKD_FORMATION_FAILURE ' + json.dumps(dict(code=code, message='Python dependency operation failed; inspect bounded build evidence')), file=sys.stderr)
     raise SystemExit(1)

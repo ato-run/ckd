@@ -3,8 +3,8 @@
 //!
 //! The session-scoped types by which a restored Ready-State microVM receives its
 //! runtime bindings **after** restore and **before** user traffic — shared by the host
-//! (`ato run`) and, in a later PR, the guest-agent over vsock. This module is **types
-//! only**: no `ato run` behavior change, no guest-agent, no delivery.
+//! (`ckd run`) and, in a later PR, the guest-agent over vsock. This module is **types
+//! only**: no `ckd run` behavior change, no guest-agent, no delivery.
 //!
 //! ## No secret in a log or a snapshot (hard invariants)
 //! - The lease value is a [`SecretValue`]: its `Debug`/`Display` are **redacted**, so a
@@ -134,7 +134,7 @@ pub enum BindingLeaseStatus {
     Active,
     /// TTL elapsed with no renew.
     Expired,
-    /// Explicitly revoked (host revoke or `ato stop`).
+    /// Explicitly revoked (host revoke or `ckd stop`).
     Revoked,
 }
 

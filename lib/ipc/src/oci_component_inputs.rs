@@ -59,10 +59,10 @@ pub fn parse_input_ids(value: &str) -> Result<Vec<String>, &'static str> {
 /// Existing data-plane environment projection, shared without reverse inference.
 pub fn input_env_name(id: &str) -> String {
     if id == ASSETS_INPUT_ID {
-        return "ATO_INPUT_ASSETS_DIR".into();
+        return "CKD_INPUT_ASSETS_DIR".into();
     }
     format!(
-        "ATO_INPUT_PATH_{}",
+        "CKD_INPUT_PATH_{}",
         id.chars()
             .map(|c| if c.is_ascii_alphanumeric() {
                 c.to_ascii_uppercase()

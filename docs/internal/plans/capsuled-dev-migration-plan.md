@@ -1,10 +1,10 @@
-# capsuled-dev → ato monorepo migration plan
+# capsuled-dev → ckd monorepo migration plan
 
 **Status (2026-04-26):** round 1 (P1–P6a) landed. P6b + P7 deferred to round 2 (after v0.5.0 release verification).
 
-This document is the companion to [`monorepo-consolidation-plan.md`](monorepo-consolidation-plan.md). The N1–N4 work in that plan extracted `ato-protocol` from `capsule` *inside* the `ato` repo; this plan covers the **outer** migration of sibling apps from the `capsuled-dev/` parent superproject into the same monorepo.
+This document is the companion to [`monorepo-consolidation-plan.md`](monorepo-consolidation-plan.md). The N1–N4 work in that plan extracted `ato-protocol` from `capsule` *inside* the `ckd` repo; this plan covers the **outer** migration of sibling apps from the `capsuled-dev/` parent superproject into the same monorepo.
 
-`capsuled-dev/` itself is **not a git repository** — each app under `apps/*` has its own `.git` and release cycle (see `capsuled-dev/AGENTS.md`). So "migration" here means **subtree-merging selected apps into the `ato` monorepo, preserving history**, then archiving the source repos.
+`capsuled-dev/` itself is **not a git repository** — each app under `apps/*` has its own `.git` and release cycle (see `capsuled-dev/AGENTS.md`). So "migration" here means **subtree-merging selected apps into the `ckd` monorepo, preserving history**, then archiving the source repos.
 
 ## 1. Scope policy (sealed)
 
@@ -24,9 +24,9 @@ Each row is permanent unless an explicit user reversal is recorded against this 
 | App | Why it stays out |
 |---|---|
 | `ato-api`, `ato-web`, `ato-docs`, `ato-play-edge`, `ato-play-web`, `ato-proxy-edge` | User directive: web/api stays in separate repos. These are Cloudflare Workers / Astro / React surfaces with their own deploy cadence (`wrangler deploy`, Pages). Lifting them would mix Cargo-workspace and pnpm-workspace lifecycles for no benefit. |
-| `sync-rs` | Self-contained 4-crate Rust workspace (`sync-format`, `sync-runtime`, `sync-fs`, `sync-wasm-engine`) with **zero current callers** in `ato/crates/`. The `repository = "https://github.com/anomalyco/sync-rs"` field in its workspace `Cargo.toml` also means migrating implies an org-level move that's its own decision. **Permanently out of scope** for the ato monorepo (user-confirmed 2026-04-26). |
+| `sync-rs` | Self-contained 4-crate Rust workspace (`sync-format`, `sync-runtime`, `sync-fs`, `sync-wasm-engine`) with **zero current callers** in `ato/crates/`. The `repository = "https://github.com/anomalyco/sync-rs"` field in its workspace `Cargo.toml` also means migrating implies an org-level move that's its own decision. **Permanently out of scope** for the ckd monorepo (user-confirmed 2026-04-26). |
 | `ato-tsnetd` | Go (`go.mod`, gRPC, tsnet). Cargo workspace cannot host it; absorbing would require a polyglot top-level layout (`services/`, `go/`) that's a separate architectural decision. |
-| `desky` | Electron + React + Tauri-variant. **A consumer** of the ato runtime, not part of it. Belongs on the user-app side of the boundary. |
+| `desky` | Electron + React + Tauri-variant. **A consumer** of the ckd runtime, not part of it. Belongs on the user-app side of the boundary. |
 | `ato-search-skill` | Pure docs + JSONL examples (no compiled code). Independently published as a "skill". Folding it into `docs/` would conflate library docs with a published artifact. |
 
 ## 3. Round 1 phases (landed 2026-04-26)

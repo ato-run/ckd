@@ -19,8 +19,8 @@ components: the mail server, the browser mail client, and the transport Adapter
 | Stalwart v0.16.22 | Dedicated Runner | the Capsule's execution component | `stalwart` service |
 | SMTP relay transport | Service group, same Runner | Adapter consuming the egress Binding | `relay` service |
 | Caddy (certificate source) | Existing host | secret Bindings (`mail_cert_pem` / `mail_key_pem`) | bindings only |
-| SMTP relay service | Independent host service | `ato.tcp-egress@1` Binding (Stage 1) | `smtp_egress` binding |
-| Persistent data | Runner Volume | `ato.state.filesystem@1` slot | `mail_data` → `/var/lib/stalwart` |
+| SMTP relay service | Independent host service | `ckd.tcp-egress@1` Binding (Stage 1) | `smtp_egress` binding |
+| Persistent data | Runner Volume | `ckd.state.filesystem@1` slot | `mail_data` → `/var/lib/stalwart` |
 | DNS / PTR | Cloudflare / Hetzner | environment-dependent, outside this bundle | not represented |
 
 D1 is deliberately **not self-contained**. It is reproducible only where the
@@ -30,7 +30,7 @@ same Bindings and DNS exist; that is the intended "rebind external state".
 
 | Item | Value |
 |---|---|
-| Schema | `ato.capsule/2`, one Derivation `oci-service-group` (linux/amd64) |
+| Schema | `ckd.capsule/2`, one Derivation `oci-service-group` (linux/amd64) |
 | Surface | `app.http` at `/healthz/live` (D1 has no HTML UI) |
 | Stalwart image | `ghcr.io/koh0920/stalwart-staging@sha256:25723c49…629b` (Stalwart v0.16.22, commit `474dd02`) |
 | Adapter image | `ghcr.io/koh0920/ato-fixed-socks5-tls-adapter@sha256:c7142ba9…b557` |
@@ -41,7 +41,7 @@ same Bindings and DNS exist; that is the intended "rebind external state".
 | State | `mail_data` → `/var/lib/stalwart`, read-write, Stalwart only |
 | Bindings | `relay_auth`, `mail_cert_pem`, `mail_key_pem` (Stalwart); `smtp_egress` (Adapter) |
 | Image build | `images/` — the Dockerfiles, Missive patches and digests that produced the two pins |
-| Effects | `requires-confirmation` (implied by `ato.tcp-egress@1`) |
+| Effects | `requires-confirmation` (implied by `ckd.tcp-egress@1`) |
 
 Ports are **logical**. The Runner allocates the public fixed-TCP addresses
 (operator-managed, per Instance); K never names one. On staging those public
@@ -56,7 +56,7 @@ ports above stay standard, so K does not change between staging and cutover.
 | K2 | Authenticated submission 465 and mailbox access 993 over TLS | Certificate and TLS only. No observation authenticates or reads a mailbox | **NO** |
 | K3 | The HTTPS admin / JMAP endpoint answers | Three unauthenticated HTTP observations on `app.http` (below). 443 is ADR-043 and is absent | partly: HTTP yes when run; 443 **NO** |
 | K4 | Mailboxes and the outbound queue survive a Run restart | **nothing** (a restart creates a new Run; see the design below) | **NO** |
-| K5 | Every public port presents a valid certificate for the declared host name | Four `ato.contract.tls@1` observations, one per mail Port, each with its own start mode | yes (when run) |
+| K5 | Every public port presents a valid certificate for the declared host name | Four `ckd.contract.tls@1` observations, one per mail Port, each with its own start mode | yes (when run) |
 | K6 | Outbound delivery succeeds through the granted relay | **nothing** (the Adapter consumes the grant, but no observation checks delivery) | **NO** |
 
 **A TLS handshake is not a functional mail check.** K5 is the only condition
@@ -145,7 +145,7 @@ Consequences, recorded so nobody has to rediscover them:
 
 The `relay` service is the existing generic transport Adapter: one compiled
 destination, TLS verified against an explicit CA and server name, consumed
-through `ato.tcp-egress@1`. It has no SMTP parser, no DNS, no MX lookup and no
+through `ckd.tcp-egress@1`. It has no SMTP parser, no DNS, no MX lookup and no
 dynamic destination, and it never bypasses certificate verification.
 
 The sink is **S4's** independent relay service, not the rollback container. Its
@@ -165,8 +165,8 @@ reserved target, so the placeholder cannot silently point somewhere local.
 
 1. **Bindings.** Deliver `relay_auth` (relay SMTP AUTH secret),
    `mail_cert_pem` / `mail_key_pem` (the certificate pair exported from the
-   host Caddy, plan G2) as `ato.secret@1` values, and an
-   `ato.tcp-egress@1` grant for exactly `SMTP_RELAY_TARGET`. No secret is
+   host Caddy, plan G2) as `ckd.secret@1` values, and an
+   `ckd.tcp-egress@1` grant for exactly `SMTP_RELAY_TARGET`. No secret is
    committed here.
 2. **Images.** Preload both digest-pinned images on the dedicated Runner. The
    Stalwart image is the thin uid-1000 build that keeps the pinned upstream
@@ -191,11 +191,11 @@ python3 configure_stalwart.py --dry-run   # prints the plan, calls nothing
 
    It ensures: the staging domain, one staging-only test account, a
    `Certificate` whose `certificate` / `privateKey` are **EnvironmentVariable
-   references** to `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`
+   references** to `CKD_BINDING_MAIL_CERT_PEM` / `CKD_BINDING_MAIL_KEY_PEM`
    (resolved by Stalwart when it loads TLS, plan G2), the five listeners with
    their TLS start modes, per-listener `overrideProxyTrustedNetworks` for the
    Runner hop (G4), and the relay `MtaRoute` (AUTH username from env, secret as
-   an EnvironmentVariable reference to `ATO_BINDING_RELAY_AUTH`) plus the
+   an EnvironmentVariable reference to `CKD_BINDING_RELAY_AUTH`) plus the
    outbound strategy that keeps local domains local. Listener matching is **by
    port**: the pinned build's bootstrap already binds some of these ports, and a
    second listener cannot bind the same socket.
@@ -215,12 +215,12 @@ worse than an admitted gap.
 
 ### Why the existing verifiers cannot decide them
 
-- `ato.contract.tls@1` stops after the handshake (implicit) or after the
+- `ckd.contract.tls@1` stops after the handshake (implicit) or after the
   STARTTLS exchange. It never sends a message, authenticates, or reads a
   mailbox. For SMTP it does read the `220` greeting and the `EHLO` reply on the
   way to `STARTTLS`, but that is protocol *presence*, not acceptance: a server
   that answers `250` to everything still passes.
-- `ato.contract.http@1` and `ato.contract.scenario@1` are HTTP-only and
+- `ckd.contract.http@1` and `ckd.contract.scenario@1` are HTTP-only and
   target `app.http`. Scenarios additionally refuse `authorization` and
   `cookie` headers, and their steps are pinned in K by digest, so a credential
   could only enter K itself, which the product rule forbids. They also require
@@ -237,10 +237,10 @@ One new verifier, one closed probe registry, no new Kernel noun:
 ```toml
 [[contract.observation]]
 id = "smtp-accept"
-use = "ato.contract.probe@1"      # opaque to the Kernel, like every verifier
+use = "ckd.contract.probe@1"      # opaque to the Kernel, like every verifier
 port = "stalwart.smtp"            # a logical Port the Derivation declares
 probe = "smtp-accept"             # id from a closed, protocol-neutral registry
-parameters = "mail_probe"         # ato.secret@1 Binding id; value opaque to K
+parameters = "mail_probe"         # ckd.secret@1 Binding id; value opaque to K
 ```
 
 - K names a **Port**, a **probe id** and a **Binding id**. It names no address,
@@ -291,7 +291,7 @@ it**", which is the condition K1 and K2 actually state.
 - **K6.** `jmap-queue-drain@1` proves the app handed the message to the relay;
   it does not prove the relay delivered it. Proving delivery needs evidence
   *from the sink*: an authorized external endpoint (ADR-043's
-  `ato.endpoint.tcp@1` pattern, extended to an authenticated HTTP receipt) or an
+  `ckd.endpoint.tcp@1` pattern, extended to an authenticated HTTP receipt) or an
   S5 operator check recorded as ops evidence and **not** as a Receipt. This
   sample claims neither.
 
@@ -318,7 +318,7 @@ it**", which is the condition K1 and K2 actually state.
 ### Smallest possible first increment (if one is wanted)
 
 If a single slice should land before the probe registry: teach
-`ato.contract.scenario@1` to take its `Authorization` from a named Binding
+`ckd.contract.scenario@1` to take its `Authorization` from a named Binding
 instead of refusing it, and to allow `fresh_instance = false` when the
 Application declares a state slot. That yields an authenticated JMAP admin check
 (K3's admin half, mailbox listing) with no credentials in K — but it still

@@ -1514,13 +1514,13 @@ instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6997400Z node:internal/modu
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6998202Z     triggerUncaughtException(
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6998710Z     ^
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6999018Z 
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7002557Z AssertionError [ERR_ASSERTION]: WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004037Z WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7002557Z AssertionError [ERR_ASSERTION]: WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004037Z WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004769Z + actual - expected
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005023Z 
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005177Z + [
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005993Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.",
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007319Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake."
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005993Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.",
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007319Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake."
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007877Z + ]
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7008102Z - []
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7008282Z 
@@ -1531,8 +1531,8 @@ instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010259Z     at process.cal
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010632Z   generatedMessage: false,
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010980Z   code: 'ERR_ASSERTION',
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7011248Z   actual: [
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7032692Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.",
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7033950Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake."
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7032692Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.",
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7033950Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake."
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7034688Z   ],
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7035076Z   expected: [],
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7035443Z   operator: 'deepStrictEqual',
@@ -1852,11 +1852,11 @@ activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6085156Z [31m   [31m×
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6144228Z [31m     → Route(s) read custom request header(s) covered by NEITHER list:
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6223651Z   - "x-request-id" (src/index.ts:1163)
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6283781Z   - "x-request-id" (src/routes/runners.ts:1276)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6386233Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:193)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6444007Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:195)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6493763Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:653)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6535630Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:678)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6583814Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:719)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6386233Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:193)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6444007Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:195)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6493763Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:653)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6535630Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:678)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6583814Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:719)
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6626802Z If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in src/cors_headers.ts — otherwise real-browser requests are rejected at preflight while every server-side test stays green (the #245 incident). If ONLY non-browser clients (CLI, runner RPC, curl, edge infra) send it, add it to NON_BROWSER_HEADERS in src/tests/node/cors-headers-audit.test.ts with a justification comment.: expected [ …(7) ] to deeply equal [][39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6694610Z    [32m✓[39m CORS allowHeaders audit (#246)[2m > [22mno header sits in both lists (a stale NON_BROWSER_HEADERS entry hides drift)[32m 6[2mms[22m[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:18:37.6714580Z    [32m✓[39m CORS allowHeaders audit (#246)[2m > [22mthe #245 regression header stays preflight-allowed[32m 0[2mms[22m[39m
@@ -1965,11 +1965,11 @@ activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7920699Z [41m[1m FAIL 
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7935508Z [31m[1mAssertionError[22m: Route(s) read custom request header(s) covered by NEITHER list:
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7936420Z   - "x-request-id" (src/index.ts:1163)
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7937210Z   - "x-request-id" (src/routes/runners.ts:1276)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7937964Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:193)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7938774Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:195)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7939573Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:653)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7940343Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:678)
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7941125Z   - "x-ato-attempt-fence" (src/routes/runtime_network.ts:719)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7937964Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:193)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7938774Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:195)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7939573Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:653)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7940343Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:678)
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7941125Z   - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:719)
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7944880Z If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in src/cors_headers.ts — otherwise real-browser requests are rejected at preflight while every server-side test stays green (the #245 incident). If ONLY non-browser clients (CLI, runner RPC, curl, edge infra) send it, add it to NON_BROWSER_HEADERS in src/tests/node/cors-headers-audit.test.ts with a justification comment.: expected [ …(7) ] to deeply equal [][39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7947235Z 
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7947607Z [32m- Expected[39m
@@ -1989,27 +1989,27 @@ activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7955766Z [31m+     "lin
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7956496Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7957054Z [31m+   {[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7957866Z [31m+     "file": "src/routes/runtime_network.ts",[39m
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7958898Z [31m+     "header": "x-ato-attempt-fence",[39m
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7958898Z [31m+     "header": "x-ckd-attempt-fence",[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7959713Z [31m+     "line": 193,[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7960346Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7960866Z [31m+   {[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7961651Z [31m+     "file": "src/routes/runtime_network.ts",[39m
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7962606Z [31m+     "header": "x-ato-attempt-fence",[39m
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7962606Z [31m+     "header": "x-ckd-attempt-fence",[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7963954Z [31m+     "line": 195,[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7964650Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7965241Z [31m+   {[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7966096Z [31m+     "file": "src/routes/runtime_network.ts",[39m
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7967081Z [31m+     "header": "x-ato-attempt-fence",[39m
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7967081Z [31m+     "header": "x-ckd-attempt-fence",[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7967923Z [31m+     "line": 653,[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7968572Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7969156Z [31m+   {[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7970105Z [31m+     "file": "src/routes/runtime_network.ts",[39m
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7971051Z [31m+     "header": "x-ato-attempt-fence",[39m
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7971051Z [31m+     "header": "x-ckd-attempt-fence",[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7971810Z [31m+     "line": 678,[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7972454Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7973231Z [31m+   {[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7974077Z [31m+     "file": "src/routes/runtime_network.ts",[39m
-activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7975015Z [31m+     "header": "x-ato-attempt-fence",[39m
+activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7975015Z [31m+     "header": "x-ckd-attempt-fence",[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7975785Z [31m+     "line": 719,[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7976430Z [31m+   },[39m
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.7977047Z [31m+ ][39m
@@ -2273,11 +2273,11 @@ activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.8356447Z
 activity-control-plane	UNKNOWN STEP	2026-10-01T07:19:25.8409705Z ##[error]AssertionError: Route(s) read custom request header(s) covered by NEITHER list:
 activity-control-plane	UNKNOWN STEP	  - "x-request-id" (src/index.ts:1163)
 activity-control-plane	UNKNOWN STEP	  - "x-request-id" (src/routes/runners.ts:1276)
-activity-control-plane	UNKNOWN STEP	  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:193)
-activity-control-plane	UNKNOWN STEP	  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:195)
-activity-control-plane	UNKNOWN STEP	  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:653)
-activity-control-plane	UNKNOWN STEP	  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:678)
-activity-control-plane	UNKNOWN STEP	  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:719)
+activity-control-plane	UNKNOWN STEP	  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:193)
+activity-control-plane	UNKNOWN STEP	  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:195)
+activity-control-plane	UNKNOWN STEP	  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:653)
+activity-control-plane	UNKNOWN STEP	  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:678)
+activity-control-plane	UNKNOWN STEP	  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:719)
 activity-control-plane	UNKNOWN STEP	If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in src/cors_headers.ts — otherwise real-browser requests are rejected at preflight while every server-side test stays green (the #245 incident). If ONLY non-browser clients (CLI, runner RPC, curl, edge infra) send it, add it to NON_BROWSER_HEADERS in src/tests/node/cors-headers-audit.test.ts with a justification comment.: expected [ …(7) ] to deeply equal []
 activity-control-plane	UNKNOWN STEP	
 activity-control-plane	UNKNOWN STEP	- Expected
@@ -2297,27 +2297,27 @@ activity-control-plane	UNKNOWN STEP	+     "line": 1276,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+   {
 activity-control-plane	UNKNOWN STEP	+     "file": "src/routes/runtime_network.ts",
-activity-control-plane	UNKNOWN STEP	+     "header": "x-ato-attempt-fence",
+activity-control-plane	UNKNOWN STEP	+     "header": "x-ckd-attempt-fence",
 activity-control-plane	UNKNOWN STEP	+     "line": 193,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+   {
 activity-control-plane	UNKNOWN STEP	+     "file": "src/routes/runtime_network.ts",
-activity-control-plane	UNKNOWN STEP	+     "header": "x-ato-attempt-fence",
+activity-control-plane	UNKNOWN STEP	+     "header": "x-ckd-attempt-fence",
 activity-control-plane	UNKNOWN STEP	+     "line": 195,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+   {
 activity-control-plane	UNKNOWN STEP	+     "file": "src/routes/runtime_network.ts",
-activity-control-plane	UNKNOWN STEP	+     "header": "x-ato-attempt-fence",
+activity-control-plane	UNKNOWN STEP	+     "header": "x-ckd-attempt-fence",
 activity-control-plane	UNKNOWN STEP	+     "line": 653,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+   {
 activity-control-plane	UNKNOWN STEP	+     "file": "src/routes/runtime_network.ts",
-activity-control-plane	UNKNOWN STEP	+     "header": "x-ato-attempt-fence",
+activity-control-plane	UNKNOWN STEP	+     "header": "x-ckd-attempt-fence",
 activity-control-plane	UNKNOWN STEP	+     "line": 678,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+   {
 activity-control-plane	UNKNOWN STEP	+     "file": "src/routes/runtime_network.ts",
-activity-control-plane	UNKNOWN STEP	+     "header": "x-ato-attempt-fence",
+activity-control-plane	UNKNOWN STEP	+     "header": "x-ckd-attempt-fence",
 activity-control-plane	UNKNOWN STEP	+     "line": 719,
 activity-control-plane	UNKNOWN STEP	+   },
 activity-control-plane	UNKNOWN STEP	+ ]

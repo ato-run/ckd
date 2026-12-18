@@ -53,7 +53,7 @@ pub enum ToolchainFailure {
 pub struct RustToolchain {
     pub version: String,
     pub target: String,
-    /// `@@ATO_HOME/toolchains/rust/<version>-<target>`.
+    /// `@@CKD_HOME/toolchains/rust/<version>-<target>`.
     pub root: PathBuf,
     /// `root/cargo/bin/cargo` — always invoked by absolute path.
     pub cargo: PathBuf,
@@ -404,10 +404,10 @@ mod tests {
 
     #[test]
     fn the_toolchain_installs_under_the_ato_home_only() {
-        let root = toolchain_root(Path::new("/home/u/.ato"), &spec(), "aarch64-apple-darwin");
+        let root = toolchain_root(Path::new("/home/u/.ckd"), &spec(), "aarch64-apple-darwin");
         assert_eq!(
             root,
-            PathBuf::from("/home/u/.ato/toolchains/rust/1.83.0-aarch64-apple-darwin")
+            PathBuf::from("/home/u/.ckd/toolchains/rust/1.83.0-aarch64-apple-darwin")
         );
     }
 
@@ -524,7 +524,7 @@ mod tests {
 
     #[test]
     fn the_installer_plan_is_fixed_and_never_touches_the_user_environment() {
-        let root = Path::new("/home/u/.ato/toolchains/rust/1.83.0-aarch64-apple-darwin");
+        let root = Path::new("/home/u/.ckd/toolchains/rust/1.83.0-aarch64-apple-darwin");
         let (args, environment) = install_plan(root, &spec(), "aarch64-apple-darwin");
         assert_eq!(
             args,
@@ -541,11 +541,11 @@ mod tests {
         );
         assert_eq!(
             environment.get("CARGO_HOME").map(String::as_str),
-            Some("/home/u/.ato/toolchains/rust/1.83.0-aarch64-apple-darwin/cargo")
+            Some("/home/u/.ckd/toolchains/rust/1.83.0-aarch64-apple-darwin/cargo")
         );
         assert_eq!(
             environment.get("RUSTUP_HOME").map(String::as_str),
-            Some("/home/u/.ato/toolchains/rust/1.83.0-aarch64-apple-darwin/rustup")
+            Some("/home/u/.ckd/toolchains/rust/1.83.0-aarch64-apple-darwin/rustup")
         );
         // The managed bin directory leads the child PATH; there is no HOME or
         // shell-profile entry, because the installer is told not to write one.
@@ -553,7 +553,7 @@ mod tests {
             environment
                 .get("PATH")
                 .unwrap()
-                .starts_with("/home/u/.ato/toolchains/rust/1.83.0-aarch64-apple-darwin/cargo/bin:")
+                .starts_with("/home/u/.ckd/toolchains/rust/1.83.0-aarch64-apple-darwin/cargo/bin:")
         );
         assert!(!environment.contains_key("HOME"));
         assert!(!environment.contains_key("SHELL"));

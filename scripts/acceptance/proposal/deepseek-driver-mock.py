@@ -33,7 +33,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             proposals = [{'kind':'propose_derivation','operations':[{'operation':'python_http_process@1','entrypoint_id':'e_42'}]}]
         if cell['id'] == 'G2':
             assert request['failure_evidence'], 'G2 must come from an actual failed attempt'
-        content = json.dumps({'schema':'ato.formation-proposal/1','proposals':proposals})
+        content = json.dumps({'schema':'ckd.formation-proposal/1','proposals':proposals})
         data = json.dumps({'model':'deepseek-flash','choices':[{'finish_reason':'stop','index':0,
             'message':{'role':'assistant','content':content}}],
             'usage':{'prompt_tokens':321,'completion_tokens':123}}).encode()

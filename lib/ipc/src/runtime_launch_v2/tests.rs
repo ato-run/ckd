@@ -55,11 +55,11 @@ fn the_versioned_parser_dispatches_on_protocol_and_refuses_the_unknown() {
     );
     let unknown = GROUP_FIXTURE.replace(
         RUNTIME_LAUNCH_SPEC_V2_PROTOCOL,
-        "ato.runtime-launch-spec.v999",
+        "ckd.runtime-launch-spec.v999",
     );
     assert_eq!(
         RuntimeLaunchSpec::parse(&unknown).unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
     );
 }
 
@@ -70,13 +70,13 @@ fn a_v1_parser_fails_closed_on_a_group() {
         RuntimeLaunchSpecV1::parse(GROUP_FIXTURE)
             .unwrap_err()
             .code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
     );
     let mut spec = group();
     spec.protocol = RUNTIME_LAUNCH_SPEC_V1_PROTOCOL.to_owned();
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
     );
 }
 
@@ -197,7 +197,7 @@ fn every_group_invariant_is_enforced() {
             "ENV_CONFLICT",
             Box::new(|s| {
                 services(s)[0].public_env.push(PublicEnvV1 {
-                    name: "ATO_BINDING_ADMIN_SECRET".to_owned(),
+                    name: "CKD_BINDING_ADMIN_SECRET".to_owned(),
                     value: "shadow".to_owned(),
                 });
             }),
@@ -207,7 +207,7 @@ fn every_group_invariant_is_enforced() {
             "ENV_CONFLICT",
             Box::new(|s| {
                 services(s)[1].secret_grants.push(SecretGrantV1 {
-                    name: "ATO_BINDING_ADMIN_SECRET".to_owned(),
+                    name: "CKD_BINDING_ADMIN_SECRET".to_owned(),
                     grant_ref: "grant_other".to_owned(),
                 });
             }),
@@ -254,7 +254,7 @@ fn every_group_invariant_is_enforced() {
         let error = refused(mutate);
         assert_eq!(
             error.code(),
-            format!("ATO_ERR_RUNTIME_LAUNCH_SPEC_{code}"),
+            format!("CKD_ERR_RUNTIME_LAUNCH_SPEC_{code}"),
             "{name}"
         );
     }
@@ -270,7 +270,7 @@ fn a_group_payload_never_carries_a_secret_value() {
     );
     assert_eq!(
         RuntimeLaunchSpecV2::parse(&tampered).unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
     );
 }
 
@@ -349,7 +349,7 @@ fn component_assignment_preserves_legacy_bytes_and_distinguishes_explicit_empty(
     }
     services(&mut assigned)[0].input_ids = Some(vec!["models".into()]);
     services(&mut assigned)[0].public_env.push(PublicEnvV1 {
-        name: "ATO_INPUT_PATH_MODELS".into(),
+        name: "CKD_INPUT_PATH_MODELS".into(),
         value: "shadow".into(),
     });
     assert!(assigned.validate().is_err());

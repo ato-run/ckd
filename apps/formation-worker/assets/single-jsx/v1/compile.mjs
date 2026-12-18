@@ -23,7 +23,7 @@
  *
  * ## Failures
  *
- * Every refusal prints one `ATO_FORMATION_FAILURE <json>` line to stderr and
+ * Every refusal prints one `CKD_FORMATION_FAILURE <json>` line to stderr and
  * exits 65. The worker reads that line and reports the code and the sentence;
  * nothing else from this process reaches whoever uploaded the source.
  */
@@ -40,7 +40,7 @@ const LINKABLE = new Set(["react", "react-dom", "react-dom/client"]);
 
 function refuse(code, message) {
   process.stderr.write(
-    `ATO_FORMATION_FAILURE ${JSON.stringify({ code, stage: "build", message })}\n`,
+    `CKD_FORMATION_FAILURE ${JSON.stringify({ code, stage: "build", message })}\n`,
   );
   process.exit(EXIT_REFUSED);
 }
@@ -195,11 +195,11 @@ offline; use an \`import\` from "react", or nothing.`,
         path.replaceWith(declaration);
         return;
       }
-      defaultExportName = "__ato_app_default";
+      defaultExportName = "__ckd_app_default";
       path.replaceWith(
         t.variableDeclaration("var", [
           t.variableDeclarator(
-            t.identifier("__ato_app_default"),
+            t.identifier("__ckd_app_default"),
             t.toExpression(declaration),
           ),
         ]),
@@ -261,8 +261,8 @@ const outDir = resolve(out);
 mkdirSync(join(outDir, "vendor"), { recursive: true });
 
 const epilogue = `
-var __ato_root = document.getElementById("root");
-globalThis.ReactDOM.createRoot(__ato_root).render(
+var __ckd_root = document.getElementById("root");
+globalThis.ReactDOM.createRoot(__ckd_root).render(
   globalThis.React.createElement(${defaultExportName}),
 );
 `;
@@ -310,7 +310,7 @@ const appPath = emit(
  * that names it. Escaped rather than trusted: this is authored text going into
  * markup.
  */
-const title = defaultExportName === "__ato_app_default" ? "App" : defaultExportName;
+const title = defaultExportName === "__ckd_app_default" ? "App" : defaultExportName;
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],

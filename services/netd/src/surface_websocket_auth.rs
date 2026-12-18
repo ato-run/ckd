@@ -17,7 +17,7 @@ use crate::surface_authorization::{
     AuthorizedSurfaceAccess, SurfaceAccessAuthorizer, SurfaceGatewayScope,
 };
 
-pub const SURFACE_ASSERTION_HEADER: &str = "x-ato-surface-assertion";
+pub const SURFACE_ASSERTION_HEADER: &str = "x-ckd-surface-assertion";
 const MAX_CONSUMED_GRANTS: usize = 4096;
 
 #[derive(Default)]
@@ -272,7 +272,7 @@ mod tests {
     }
 
     fn request(origin: Option<&str>, assertion: Option<&str>) -> Request {
-        let mut builder = Request::builder().uri("/__ato/surface");
+        let mut builder = Request::builder().uri("/__ckd/surface");
         if let Some(origin) = origin {
             builder = builder.header(ORIGIN, origin);
         }

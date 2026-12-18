@@ -2,7 +2,7 @@
 //! Callers supply only owner-authorized bytes from the verified frozen archive.
 use super::*;
 
-pub const PROPOSAL_REQUEST_V2_SCHEMA: &str = "ato.formation-proposal-request/2";
+pub const PROPOSAL_REQUEST_V2_SCHEMA: &str = "ckd.formation-proposal-request/2";
 pub const MAX_SOURCE_BYTES: usize = 64 * 1024;
 pub const MAX_SOURCE_ENTRY_BYTES: usize = 8 * 1024;
 
@@ -39,7 +39,7 @@ pub struct AuthorizedSourceText<'a> {
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ProposalRequestV2Schema {
-    #[serde(rename = "ato.formation-proposal-request/2")]
+    #[serde(rename = "ckd.formation-proposal-request/2")]
     V2,
 }
 /// Deliberately distinct from request/1: strict deserialization cannot reinterpret

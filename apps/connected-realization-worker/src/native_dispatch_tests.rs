@@ -37,7 +37,7 @@ fn native_advertisement_requires_opt_in_linux_oci_and_never_claims_pixel() {
                 if native {
                     assert_eq!(
                         surfaces[1],
-                        json!({"kind":"terminal","profiles":["ato.terminal-surface.v1"],"transports":["terminal_websocket"]})
+                        json!({"kind":"terminal","profiles":["ckd.terminal-surface.v1"],"transports":["terminal_websocket"]})
                     );
                 }
             }
@@ -50,8 +50,8 @@ fn pixel_typed_profile_is_separate_from_terminal_and_uses_existing_probe_feature
     assert_eq!(
         surfaces,
         json!([
-            {"kind":"web","profiles":["ato.web-surface.v1"],"transports":["https"]},
-            {"kind":"pixel_stream","profiles":["ato.pixel-stream.v1"],"transports":["rfb_websocket"]}
+            {"kind":"web","profiles":["ckd.web-surface.v1"],"transports":["https"]},
+            {"kind":"pixel_stream","profiles":["ckd.pixel-stream.v1"],"transports":["rfb_websocket"]}
         ])
     );
     assert!(
@@ -297,7 +297,7 @@ fn run_actual_native_dispatch_with_browser(
 ) {
     let controls = pixel
         && (browser.is_some()
-            || std::env::var("ATO_NATIVE_PIXEL_TEST_CONTROLS").as_deref() == Ok("1"));
+            || std::env::var("CKD_NATIVE_PIXEL_TEST_CONTROLS").as_deref() == Ok("1"));
     use ato_formation::verify::{
         RuntimeHttpObservation, VerificationExecutionEvidence, VerificationTargetKind,
     };
@@ -330,17 +330,17 @@ fn run_actual_native_dispatch_with_browser(
         );
         runtime_launch::host_boundary::HostBoundary {
             uid: std::env::var(if terminal_browser.is_some() {
-                "ATO_NATIVE_TERMINAL_WORKLOAD_UID"
+                "CKD_NATIVE_TERMINAL_WORKLOAD_UID"
             } else {
-                "ATO_NATIVE_PIXEL_WORKLOAD_UID"
+                "CKD_NATIVE_PIXEL_WORKLOAD_UID"
             })
             .unwrap()
             .parse()
             .unwrap(),
             gid: std::env::var(if terminal_browser.is_some() {
-                "ATO_NATIVE_TERMINAL_WORKLOAD_GID"
+                "CKD_NATIVE_TERMINAL_WORKLOAD_GID"
             } else {
-                "ATO_NATIVE_PIXEL_WORKLOAD_GID"
+                "CKD_NATIVE_PIXEL_WORKLOAD_GID"
             })
             .unwrap()
             .parse()
@@ -352,7 +352,7 @@ fn run_actual_native_dispatch_with_browser(
         "ubuntu:24.04@sha256:52df9b1ee71626e0088f7d400d5c6b5f7bb916f8f0c82b474289a4ece6cf3faf"
             .to_owned()
     } else {
-        std::env::var("ATO_NATIVE_TERMINAL_TEST_IMAGE").unwrap()
+        std::env::var("CKD_NATIVE_TERMINAL_TEST_IMAGE").unwrap()
     };
     let (mut spec, descriptor, mut contract, mut d) = if pixel {
         runtime_launch::native::pixel::tests::fixture(&image)
@@ -430,7 +430,7 @@ fn run_actual_native_dispatch_with_browser(
     fs::create_dir(&source).unwrap();
     if pixel {
         fs::copy(
-            std::env::var_os("ATO_NATIVE_PIXEL_STATIC_APP").unwrap(),
+            std::env::var_os("CKD_NATIVE_PIXEL_STATIC_APP").unwrap(),
             source.join("native-app"),
         )
         .unwrap();
@@ -530,7 +530,7 @@ fn run_actual_native_dispatch_with_browser(
                     (404, b"{}".to_vec())
                 }
             } else if files && path.ends_with("/data/assets/ast_native") {
-                write!(stream,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nx-ato-asset-sha256: {}\r\nx-ato-asset-filename: seed.json\r\nConnection: close\r\n\r\n",INPUT.len(),input_digest).unwrap();
+                write!(stream,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nx-ckd-asset-sha256: {}\r\nx-ckd-asset-filename: seed.json\r\nConnection: close\r\n\r\n",INPUT.len(),input_digest).unwrap();
                 stream.write_all(INPUT).unwrap();
                 continue;
             } else if files && path.ends_with("/data/delivery-report") {
@@ -636,12 +636,12 @@ fn run_actual_native_dispatch_with_browser(
                     assert!(
                         mounts
                             .iter()
-                            .any(|m| m["Destination"] == "/.ato-data/inputs/0" && m["RW"] == false)
+                            .any(|m| m["Destination"] == "/.ckd-data/inputs/0" && m["RW"] == false)
                     );
                     assert!(
                         mounts
                             .iter()
-                            .any(|m| m["Destination"] == "/.ato-data/outputs" && m["RW"] == true)
+                            .any(|m| m["Destination"] == "/.ckd-data/outputs" && m["RW"] == true)
                     );
                     if pixel {
                         let helper = inspect(
@@ -650,7 +650,7 @@ fn run_actual_native_dispatch_with_browser(
                                 .unwrap(),
                         );
                         assert!(helper["Mounts"].as_array().unwrap().iter().all(|m| {
-                            !m["Destination"].as_str().unwrap().starts_with("/.ato-data")
+                            !m["Destination"].as_str().unwrap().starts_with("/.ckd-data")
                         }));
                         assert_eq!(
                             helper["Config"]["User"],
@@ -741,7 +741,7 @@ fn run_actual_native_dispatch_with_browser(
                     // receipt gate before issuing a browser credential.
                     let keys =
                         netd::pixel_authorization::SurfaceAssertionKeyring::new(BTreeMap::from([
-                            ("ato.runner-surface@1".into(), key.into()),
+                            ("ckd.runner-surface@1".into(), key.into()),
                         ]))
                         .unwrap();
                     let scope = ato_ipc::session_surface::SurfaceExecutionScope {
@@ -760,7 +760,7 @@ fn run_actual_native_dispatch_with_browser(
                             .unwrap()
                             .block_on(netd::rfb_probe::wait_for_authenticated_gateway_frame(
                                 netd::rfb_probe::PixelGatewayProbeRequest::new(
-                                    &format!("http://{public}/__ato/surface"),
+                                    &format!("http://{public}/__ckd/surface"),
                                     &origin,
                                     assertion.as_str(),
                                 ),
@@ -984,12 +984,12 @@ fn run_actual_native_dispatch_with_browser(
         config.native_pixel.text_paste = controls;
         config.native_pixel.framebuffer_resize = controls;
         config.native_pixel.helper_archive = Some(
-            std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE")
+            std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE")
                 .unwrap()
                 .into(),
         );
         config.native_pixel.helper_image =
-            Some(std::env::var("ATO_NATIVE_PIXEL_HELPER_IMAGE").unwrap());
+            Some(std::env::var("CKD_NATIVE_PIXEL_HELPER_IMAGE").unwrap());
         config.native_pixel.cgroup_parent = Some("system.slice".into());
         if !files {
             config.native_pixel.prepare(&work_root, 1).unwrap();
@@ -1130,7 +1130,7 @@ fn run_actual_native_dispatch_with_browser(
 #[test]
 #[ignore = "requires real Linux Docker and explicit already-present pinned CPU Python image"]
 fn real_native_startup_control_cancels_owned_workload_before_ready() {
-    let image = std::env::var("ATO_NATIVE_TERMINAL_TEST_IMAGE").unwrap();
+    let image = std::env::var("CKD_NATIVE_TERMINAL_TEST_IMAGE").unwrap();
     let (spec, descriptor, _, d) = runtime_launch::native::tests::fixture(&image);
     let root = runtime_launch::native::tests::scratch();
     let context = runtime_launch::native::tests::context(

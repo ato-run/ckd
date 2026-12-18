@@ -53,7 +53,7 @@ fn credentials_are_excluded_before_either_archive_is_measured_or_uploaded() {
         ".env",
         "nested/.env.local",
         "nested/credentials.json",
-        ".ato-staging/runner/credentials.json",
+        ".ckd-staging/runner/credentials.json",
         ".ssh/id_ed25519",
         ".aws/config",
         ".gnupg/private-keys-v1.d/private",
@@ -104,7 +104,7 @@ fn credentials_are_excluded_before_either_archive_is_measured_or_uploaded() {
         assert!(!materialized.join(".env").exists());
         assert!(
             !materialized
-                .join(".ato-staging/runner/credentials.json")
+                .join(".ckd-staging/runner/credentials.json")
                 .exists()
         );
         let artifact = ato_formation_worker::pack::pack_tree(&materialized).unwrap();

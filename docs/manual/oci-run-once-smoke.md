@@ -33,7 +33,7 @@ The init container runs `sh -c "echo run_once-smoke: init step completed
 | Podman ≥ 4.x installed | `podman --version` |
 | macOS: Podman machine running | `podman machine start` |
 | Linux: rootless Podman configured | `podman info --format '{{.Host.Security.Rootless}}'` → `true` |
-| `ato` CLI built from source | `cargo build -p ato-cli` |
+| `ckd` CLI built from source | `cargo build -p ato-cli` |
 
 ---
 
@@ -69,8 +69,8 @@ cargo run -p ato-cli --bin ato -- run samples/recipes/oci-run-once-smoke
 - [ ] `init` runs to completion and is removed before `app` is created
       (verify by `podman ps -a` showing no init container after the run).
 - [ ] `app` becomes ready and `GET http://127.0.0.1:<port>/` returns 200.
-- [ ] `ato ps` lists only `db` and `app` (never `init`).
-- [ ] `ato stop --all` shuts the session down cleanly with no errors
+- [ ] `ckd ps` lists only `db` and `app` (never `init`).
+- [ ] `ckd stop --all` shuts the session down cleanly with no errors
       about a missing init container.
 
 ---
@@ -104,7 +104,7 @@ cmd = ["sh", "-c", "sleep 600"]
 Then run with a short timeout:
 
 ```sh
-ATO_OCI_RUN_ONCE_TIMEOUT_SECS=3 \
+CKD_OCI_RUN_ONCE_TIMEOUT_SECS=3 \
   cargo run -p ato-cli --bin ato -- run samples/recipes/oci-run-once-smoke
 ```
 

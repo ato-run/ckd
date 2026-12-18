@@ -2,11 +2,11 @@
 set -eu
 
 for name in \
-  ATO_BINDING_CHATWOOT_SECRET_KEY \
-  ATO_BINDING_CHATWOOT_RUNTIME \
-  ATO_BINDING_GOOGLE_OAUTH_CLIENT \
-  ATO_BINDING_GMAIL_OAUTH \
-  ATO_BINDING_APP_ORIGIN; do
+  CKD_BINDING_CHATWOOT_SECRET_KEY \
+  CKD_BINDING_CHATWOOT_RUNTIME \
+  CKD_BINDING_GOOGLE_OAUTH_CLIENT \
+  CKD_BINDING_GMAIL_OAUTH \
+  CKD_BINDING_APP_ORIGIN; do
   eval "value=\${$name:-}"
   if [ -z "$value" ]; then
     echo "required Support Desk Binding is absent: $name" >&2
@@ -35,7 +35,7 @@ su-exec ato /usr/bin/pg_ctl -D "$PGDATA" \
   -o "-c listen_addresses=127.0.0.1 -c min_wal_size=5MB -c max_wal_size=16MB" \
   -w start
 
-export SECRET_KEY_BASE="$ATO_BINDING_CHATWOOT_SECRET_KEY"
+export SECRET_KEY_BASE="$CKD_BINDING_CHATWOOT_SECRET_KEY"
 export RAILS_ENV=production
 export NODE_ENV=production
 export INSTALLATION_ENV=docker
@@ -48,7 +48,7 @@ export ACTIVE_STORAGE_SERVICE=local
 export ENABLE_ACCOUNT_SIGNUP=false
 export DISABLE_TELEMETRY=true
 export FORCE_SSL=false
-export FRONTEND_URL="$ATO_BINDING_APP_ORIGIN"
+export FRONTEND_URL="$CKD_BINDING_APP_ORIGIN"
 export RAILS_LOG_TO_STDOUT=true
 export RAILS_SERVE_STATIC_FILES=true
 
@@ -64,7 +64,7 @@ done
 
 cd /app
 attempt=0
-until su-exec ato bundle exec rails db:chatwoot_prepare; do
+until su-exec ckd bundle exec rails db:chatwoot_prepare; do
   attempt=$((attempt + 1))
   if [ "$attempt" -ge 30 ]; then
     echo "Chatwoot database preparation did not become ready" >&2
@@ -76,21 +76,21 @@ done
 # `initdb` creates a maintenance database in addition to template0/template1.
 # Chatwoot uses its own database after preparation, so retaining that extra
 # clone needlessly consumes several MiB of the bounded filesystem state.
-su-exec ato dropdb \
+su-exec ckd dropdb \
   --host=127.0.0.1 \
   --username=postgres \
   --maintenance-db=template1 \
   --if-exists postgres
 
-su-exec ato bundle exec rails runner /opt/gmail-support/bootstrap_chatwoot.rb
-ATO_BINDING_CHATWOOT_RUNTIME=$(cat /run/ato-support/chatwoot-runtime.json)
-export ATO_BINDING_CHATWOOT_RUNTIME
+su-exec ckd bundle exec rails runner /opt/gmail-support/bootstrap_chatwoot.rb
+CKD_BINDING_CHATWOOT_RUNTIME=$(cat /run/ato-support/chatwoot-runtime.json)
+export CKD_BINDING_CHATWOOT_RUNTIME
 export BRIDGE_DATABASE="$state_root/bridge/bridge.sqlite3"
 export CHATWOOT_URL=http://127.0.0.1:3000
 
-su-exec ato bundle exec rails server -p 3000 -b 127.0.0.1 &
+su-exec ckd bundle exec rails server -p 3000 -b 127.0.0.1 &
 web_pid=$!
-su-exec ato bundle exec sidekiq -C config/sidekiq.yml &
+su-exec ckd bundle exec sidekiq -C config/sidekiq.yml &
 worker_pid=$!
 su-exec ato /opt/gmail-support/venv/bin/python -m gmail_support.app &
 bridge_pid=$!

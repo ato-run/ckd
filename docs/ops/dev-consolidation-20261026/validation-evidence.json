@@ -597,7 +597,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -704,7 +704,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -770,7 +770,7 @@
         "compute_schema_id": "csch_01M5V53V48DY4NQGP64GB5XPFS",
         "operation_catalog": {
           "catalog_ref": "sha256:490080a3936fb093c3faf171f3c94332163bbebe4ae6380534ea1f0e23bccd1a",
-          "protocol": "ato.operation-catalog@1",
+          "protocol": "ckd.operation-catalog@1",
           "operations": [],
           "diagnostics": []
         },
@@ -779,7 +779,7 @@
         "created_at": "2026-10-26 03:47:22",
         "capsule_revision_id": "",
         "static_materialization_id": "sha256:62eb650f3cb7b5c52b1a50c7e4a81a725c326f56a893c3c0e07a8237ba20ce89",
-        "state_protocol": "ato.materialize.browser@1"
+        "state_protocol": "ckd.materialize.browser@1"
       },
       "finished_at": "2026-10-26T03:47:36.471Z",
       "pass": true
@@ -894,7 +894,7 @@
         "origin_key": null,
         "discover_app_id": null,
         "host_slug": "cinst-xbfn3oly2siq3snz",
-        "app_url": "https://cinst-xbfn3oly2siq3snz.stg-app.ato.run/",
+        "app_url": "https://cinst-xbfn3oly2siq3snz.stg.openexplore.app/",
         "status": "active",
         "created_at": "2026-10-26T04:07:06.133Z",
         "updated_at": "2026-10-26T04:07:06.133Z"
@@ -949,7 +949,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -1207,7 +1207,7 @@
           "contract_ref": "sha256:884ed35a6c7abe1a9daa4078d8371309ed3332a321fa75061cb43987264c3667",
           "derivation_ref": "sha256:508def413d8266f10d24d3bc813e5e57e3a7e203a2175e82321b8bf67b681541",
           "formation_kind": "portable_v2",
-          "schema_profile": "ato.portable-application/1",
+          "schema_profile": "ckd.portable-application/1",
           "portable_bundle_sha256": "sha256:e5ec8d779824c2d0da204f8e1da6221224ad9790ffe432a13f4c9d3545be803b",
           "portable_bundle_artifact_ref": "bnd_01M5V89JDD9XC9ZF80G9QG7KRF",
           "fully_satisfied": true,
@@ -1237,7 +1237,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -1262,7 +1262,7 @@
         "contract_ref": "sha256:884ed35a6c7abe1a9daa4078d8371309ed3332a321fa75061cb43987264c3667",
         "derivation_ref": "sha256:508def413d8266f10d24d3bc813e5e57e3a7e203a2175e82321b8bf67b681541",
         "formation_kind": "portable_v2",
-        "schema_profile": "ato.portable-application/1",
+        "schema_profile": "ckd.portable-application/1",
         "portable_bundle_sha256": "sha256:e5ec8d779824c2d0da204f8e1da6221224ad9790ffe432a13f4c9d3545be803b",
         "portable_bundle_artifact_ref": "bnd_01M5V89JDD9XC9ZF80G9QG7KRF",
         "fully_satisfied": true,
@@ -1292,7 +1292,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1355,7 +1355,7 @@
           "icon_glyph": null,
           "icon_image_path": null,
           "role": "owner",
-          "app_url": "https://cinst-4ntky4bxlzvjogxx.stg-app.ato.run/"
+          "app_url": "https://cinst-4ntky4bxlzvjogxx.stg.openexplore.app/"
         }
       },
       "run_id": "run_01M5V89PCKAVRJESNTQ77P6KPR",
@@ -1375,13 +1375,13 @@
           },
           {
             "kind": "app",
-            "url": "https://01m5v89s0j7352aercb87w6r2q.stg-app.ato.run/"
+            "url": "https://01m5v89s0j7352aercb87w6r2q.stg.openexplore.app/"
           }
         ],
         "launch_url": null,
         "user_visible_url": "https://s1-rstg002.ato.run",
         "ready_url": "https://s1-rstg002.ato.run",
-        "app_url": "https://01m5v89s0j7352aercb87w6r2q.stg-app.ato.run/",
+        "app_url": "https://01m5v89s0j7352aercb87w6r2q.stg.openexplore.app/",
         "error": null,
         "error_code": null,
         "pending_consent": null,
@@ -1454,7 +1454,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "ato-run-hosted"
           }
@@ -1489,7 +1489,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "ato-run-hosted"
           }
@@ -1518,7 +1518,7 @@
           "icon_glyph": null,
           "icon_image_path": null,
           "role": "owner",
-          "app_url": "https://cinst-4ntky4bxlzvjogxx.stg-app.ato.run/"
+          "app_url": "https://cinst-4ntky4bxlzvjogxx.stg.openexplore.app/"
         }
       },
       "cleanup": {
@@ -1671,7 +1671,7 @@
           "contract_ref": "sha256:884ed35a6c7abe1a9daa4078d8371309ed3332a321fa75061cb43987264c3667",
           "derivation_ref": "sha256:9b7afaaadcfceac2988ce00a0a9260834e2c47add4fed32267c77f559e98680f",
           "formation_kind": "portable_v2",
-          "schema_profile": "ato.portable-application/1",
+          "schema_profile": "ckd.portable-application/1",
           "portable_bundle_sha256": "sha256:9c78fbf40b32535d5ed9404ffd4b2a9b3c4cd798c84357d6ac1024b32e1ae52d",
           "portable_bundle_artifact_ref": "bnd_01M5V8BQFT9ATMK8FEN824F9MH",
           "fully_satisfied": true,
@@ -1701,7 +1701,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -1726,7 +1726,7 @@
         "contract_ref": "sha256:884ed35a6c7abe1a9daa4078d8371309ed3332a321fa75061cb43987264c3667",
         "derivation_ref": "sha256:9b7afaaadcfceac2988ce00a0a9260834e2c47add4fed32267c77f559e98680f",
         "formation_kind": "portable_v2",
-        "schema_profile": "ato.portable-application/1",
+        "schema_profile": "ckd.portable-application/1",
         "portable_bundle_sha256": "sha256:9c78fbf40b32535d5ed9404ffd4b2a9b3c4cd798c84357d6ac1024b32e1ae52d",
         "portable_bundle_artifact_ref": "bnd_01M5V8BQFT9ATMK8FEN824F9MH",
         "fully_satisfied": true,
@@ -1756,7 +1756,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1819,7 +1819,7 @@
           "icon_glyph": null,
           "icon_image_path": null,
           "role": "owner",
-          "app_url": "https://cinst-ih3vvsyarkgopxkk.stg-app.ato.run/"
+          "app_url": "https://cinst-ih3vvsyarkgopxkk.stg.openexplore.app/"
         }
       },
       "run_id": "run_01M5V8BV1PR5N3T52CCZ154PKB",
@@ -1839,13 +1839,13 @@
           },
           {
             "kind": "app",
-            "url": "https://01m5v8bxap4jtpahvhyrahf57n.stg-app.ato.run/"
+            "url": "https://01m5v8bxap4jtpahvhyrahf57n.stg.openexplore.app/"
           }
         ],
         "launch_url": null,
         "user_visible_url": "https://s1-rstg002.ato.run:8443",
         "ready_url": "https://s1-rstg002.ato.run:8443",
-        "app_url": "https://01m5v8bxap4jtpahvhyrahf57n.stg-app.ato.run/",
+        "app_url": "https://01m5v8bxap4jtpahvhyrahf57n.stg.openexplore.app/",
         "error": null,
         "error_code": null,
         "pending_consent": null,
@@ -1918,7 +1918,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "ato-run-hosted"
           }
@@ -1953,7 +1953,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "ato-run-hosted"
           }
@@ -1982,7 +1982,7 @@
           "icon_glyph": null,
           "icon_image_path": null,
           "role": "owner",
-          "app_url": "https://cinst-ih3vvsyarkgopxkk.stg-app.ato.run/"
+          "app_url": "https://cinst-ih3vvsyarkgopxkk.stg.openexplore.app/"
         }
       },
       "cleanup": {
@@ -2253,13 +2253,13 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "ato-run-hosted"
         }
       }
     },
-    "surface_host": "01m5vattgw7az659s6105t642d.stg-app.ato.run",
+    "surface_host": "01m5vattgw7az659s6105t642d.stg.openexplore.app",
     "terminal": {
       "initial": "status\r\nstatus:1,120,40,1,985862605\r\nEND",
       "go1": "go\r\n2\r\nEND",
@@ -2608,7 +2608,7 @@
       "other": "9NnR9p6cCtrnT2WnKprMjbWO975qJVOY",
       "run_id": "run_01M5V1FV8QHZ4Q2XYYS1SX38EM",
       "lease_id": "01M5V1FV8Q8NWBWHCYBWN69C1E",
-      "surface_host": "01m5v1fywnx1q6e21mgpnybjpm.stg-app.ato.run",
+      "surface_host": "01m5v1fywnx1q6e21mgpnybjpm.stg.openexplore.app",
       "terminal": {
         "initial": "status\r\nstatus:0,120,40,1,984883322\r\nEND",
         "go1": "go\r\n1\r\nEND",
@@ -2836,13 +2836,13 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "ato-run-hosted"
           }
         }
       },
-      "surface_host": "01m5v1qa43njejysq71fdq5nwk.stg-app.ato.run",
+      "surface_host": "01m5v1qa43njejysq71fdq5nwk.stg.openexplore.app",
       "terminal": {
         "initial": "status\r\nstatus:3,120,40,1,984907415\r\nEND",
         "go1": "go\r\n4\r\nEND",
@@ -3028,7 +3028,7 @@
     }
   },
   "pwa_served": {
-    "url": "https://stg-app.ato.run",
+    "url": "https://stg.openexplore.app",
     "asset": "/assets/index-2mT3TY-t.js",
     "http": 200,
     "sha256": "289dbf01edf0968c3af4ba7f60461fdd7fafcc1f2b3c34f76a275103b45b307f",

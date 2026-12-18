@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-autonomous-acceptance/1",
+  "schema": "ckd.formation-autonomous-acceptance/1",
   "date": "2026-10-01",
   "acceptance_complete": false,
   "merged": false,
@@ -238,7 +238,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -462,7 +462,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -540,7 +540,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -618,7 +618,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -781,7 +781,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -866,7 +866,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -951,7 +951,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -1036,7 +1036,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -1121,7 +1121,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -1206,7 +1206,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -2273,7 +2273,7 @@
     }
   ],
   "provider_initial_input_equivalence": {
-    "schema": "ato.formation-provider-initial-input-equivalence/1",
+    "schema": "ckd.formation-provider-initial-input-equivalence/1",
     "checks": {
       "goal": true,
       "frozen_contract_ref": true,
@@ -2341,7 +2341,7 @@
     "accepted_step_hashes_verified": 66
   },
   "binding_acceptance": {
-    "schema": "ato.formation-variable-acceptance/1",
+    "schema": "ckd.formation-variable-acceptance/1",
     "temporary_values_deleted": true,
     "reusable_registration_count": 1,
     "same_registration_two_independent_searches": true,
@@ -2354,7 +2354,7 @@
     "values_or_credential_ids_disclosed": false
   },
   "response_loss_acceptance": {
-    "schema": "ato.formation-response-loss-acceptance/1",
+    "schema": "ckd.formation-response-loss-acceptance/1",
     "search_id": "search_d89522bc8b626f6ada9ad62e7d8909cd",
     "successful_backend_responses_dropped": 5,
     "distinct_drop_rules": [
@@ -2380,7 +2380,7 @@
     "same_frozen_config_after_restart": true
   },
   "restart_acceptance": {
-    "schema": "ato.formation-restart-acceptance/1",
+    "schema": "ckd.formation-restart-acceptance/1",
     "search_id": "search_d89522bc8b626f6ada9ad62e7d8909cd",
     "same_satisfy": true,
     "same_frozen_input_sha256": "e0e6ccd02bb99fd923a65e8388908a415df360b63f3f6589309e7c39a9646db7",

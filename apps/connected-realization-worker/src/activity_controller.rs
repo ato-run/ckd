@@ -1,7 +1,7 @@
 //! Activity product-runtime controller for the connected worker.
 //!
 //! This module owns Room/WebRTC/media orchestration only. Browser interaction
-//! still crosses the generic `ato.browser@1` ingress and its Evolution/Record
+//! still crosses the generic `ckd.browser@1` ingress and its Evolution/Record
 //! ordering before an Activity receipt is emitted.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -39,8 +39,8 @@ const MAX_RECEIPTS: usize = 1024;
 const MAX_ABORT_REQUESTS: usize = 1024;
 const MAX_CONCURRENT_CONTROLLER_REQUESTS: usize = 32;
 const OPERATION_JOURNAL_VERSION: u8 = 1;
-const BROWSER_PROTOCOL: &str = "ato.browser@1";
-const WEBMCP_PROTOCOL: &str = "ato.webmcp@1";
+const BROWSER_PROTOCOL: &str = "ckd.browser@1";
+const WEBMCP_PROTOCOL: &str = "ckd.webmcp@1";
 const CONTROLLER_HTML: &str = include_str!("activity_controller.html");
 
 #[derive(Debug)]
@@ -1120,7 +1120,7 @@ fn authorize_host_request(
     ensure!(
         request
             .headers
-            .get("x-ato-activity-host")
+            .get("x-ckd-activity-host")
             .map(String::as_str)
             == Some(context.secret.as_str()),
         "Activity controller authorization failed"

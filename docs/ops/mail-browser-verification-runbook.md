@@ -92,7 +92,7 @@ captured. See
 
 ## Why this cannot be done fully locally on macOS
 
-`ato run` refuses OCI routes on a non-Linux Docker host ("OCI Container routes
+`ckd run` refuses OCI routes on a non-Linux Docker host ("OCI Container routes
 require a native Linux Docker host"), so the mail services (OCI images) cannot be
 realized by the local runtime on this workstation. The first Ato Run browser
 check therefore needs the Linux dedicated Runner (staging, Phase 5). This

@@ -22,7 +22,7 @@ Web/APIの機能追加とUI修正はstagingのみ。本番Web/API配備・migrat
 
 共有lease下で検証し、前後のAPI/PWA active version一致とlease解放を確認した。
 stgの公開installerを配備buildと比較し、既定版0.9.4を確認。GitHub installer・archiveはGitHubのSHA-256を照合し、両経路のインストール済みCLIとarchive内binaryの一致、version/commit/clean/releaseを確認。
-HOME/ATO_HOME/XDG/CARGO_HOME/RUSTUP_HOME/TMPDIRを新規作成し、PATHは新規binとOS標準のみ。OSとApple Command Line Toolsは既存hostを使った。
+HOME/CKD_HOME/XDG/CARGO_HOME/RUSTUP_HOME/TMPDIRを新規作成し、PATHは新規binとOS標準のみ。OSとApple Command Line Toolsは既存hostを使った。
 
 ## 実測
 
@@ -44,7 +44,7 @@ cache keyは `sha256:b728ed78e125495d60c85b56e938cf9933a506bf5b2e02ae52002dcc3cc
 ## Hubの入力と表示
 
 各Derivationに名前、初回/キャッシュ利用時の見積秒数、前提環境、依存関係（名前・版・取得方法・用途）、補足を保存できる。
-CLI `ato hub describe`、API、所有者向けHub編集画面を同じversion/Derivation単位の情報へ接続した。
+CLI `ckd hub describe`、API、所有者向けHub編集画面を同じversion/Derivation単位の情報へ接続した。
 これは公開者の案内であり、immutable bundle/Contract/Derivation、実行時admissionやverificationを変更しない。
 所有権、8KiB制限、未知field/重複/不正値、CAS revision競合をAPIで検証。
 CLI/APIの実owner書込・読取、stale revision409、anonymous401、immutable情報不変をstagingで確認した。

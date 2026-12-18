@@ -34,7 +34,7 @@ This is bounded parameter synthesis, not open-ended program generation.
 
 ```json
 {
-  "schema": "ato.formation-derivation-draft/1",
+  "schema": "ckd.formation-derivation-draft/1",
   "operation": "python_script",
   "entrypoint_id": "entry_app"
 }

@@ -5,11 +5,11 @@ Status: Draft
 The SolidCraft sample currently verifies a headless CLI exchange. That is not a
 GUI installation or evidence of CAD usability. This change gives both native
 Derivations a local desktop window and uses the existing local Instance
-import/start/stop lifecycle, exposed together by `ato app install <file|HubRef>` for durable installation. `ato run` stays ephemeral.
+import/start/stop lifecycle, exposed together by `ckd app install <file|HubRef>` for durable installation. `ckd run` stays ephemeral.
 
 ## Adapter declaration and evidence
 
-`ato.native.presentation = local-window` selects a macOS realization adapter.
+`ckd.native.presentation = local-window` selects a macOS realization adapter.
 Its one logical HTTP Port is a private adapter observation endpoint, not an
 application web UI. No guest port is declared: the Adapter binds a fresh
 loopback ephemeral port for each Run. GET `/ready` returns the frozen measurement

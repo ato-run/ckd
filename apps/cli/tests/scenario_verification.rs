@@ -1,10 +1,10 @@
 //! Scenario verifier v1 — end-to-end proof on a Linux Runtime.
 //!
-//! A `.capsule` whose Contract pins an `ato.scenario/1` object is packed, run,
+//! A `.capsule` whose Contract pins an `ckd.scenario/1` object is packed, run,
 //! and verified through the real CLI:
 //!
 //! ```text
-//! source ──ato pack──▶ bundle (K: root HTTP + scenario ref) ──ato run──▶ receipt
+//! source ──ckd pack──▶ bundle (K: root HTTP + scenario ref) ──ckd run──▶ receipt
 //!                                                             │
 //!                                  scenario executes stateful steps against
 //!                                  the candidate (login/cookie/create/update/
@@ -18,7 +18,7 @@
 //! - a candidate restored from a state slot is refused before the scenario runs
 //!   (`scenario_isolation_unavailable`);
 //! - a candidate D from a different source under the frozen K is accepted by
-//!   `ato reform`, the same K is preserved, and the scenario executes.
+//!   `ckd reform`, the same K is preserved, and the scenario executes.
 //!
 //! Everything needs a Linux Runtime (bubblewrap + the provisioned Python
 //! 3.12), so the crate is Linux-only and compiles to an empty test binary
@@ -34,8 +34,8 @@ use assert_cmd::Command;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const EVIDENCE_SCHEMA: &str = "ato.scenario-verifier-evidence/1";
-const SCENARIO_CONTRACT_VERIFIER: &str = "ato.contract.scenario@1";
+const EVIDENCE_SCHEMA: &str = "ckd.scenario-verifier-evidence/1";
+const SCENARIO_CONTRACT_VERIFIER: &str = "ckd.contract.scenario@1";
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/scenario-v1")
@@ -65,9 +65,9 @@ fn evidence_root() -> PathBuf {
 
 fn ato(home: &Path) -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command
-        .env("ATO_HOME", home)
+        .env("CKD_HOME", home)
         .timeout(Duration::from_secs(240));
     command
 }
@@ -127,8 +127,8 @@ fn pack(home: &Path, source: &Path, output: &Path) {
         .arg("-o")
         .arg(output)
         .output()
-        .expect("run ato pack");
-    assert_success(&packed, "ato pack");
+        .expect("run ckd pack");
+    assert_success(&packed, "ckd pack");
 }
 
 fn run(home: &Path, bundle: &Path, receipt: &Path) -> std::process::Output {
@@ -139,7 +139,7 @@ fn run(home: &Path, bundle: &Path, receipt: &Path) -> std::process::Output {
         .arg("--verification-receipt")
         .arg(receipt)
         .output()
-        .expect("run ato run")
+        .expect("run ckd run")
 }
 
 fn scenario_observation(receipt: &Value) -> &Value {
@@ -157,7 +157,7 @@ fn failure_of(observation: &Value) -> &str {
         .unwrap_or_else(|| panic!("expected a failure, got {observation}"))
 }
 
-/// The runtime scratch survives a failed Run (kept under `ATO_HOME/cache`);
+/// The runtime scratch survives a failed Run (kept under `CKD_HOME/cache`);
 /// its receipt is the attempt's own evidence, never a published receipt.
 fn latest_runtime_receipt_for_derivation(home: &Path, derivation_ref: &str) -> (Value, PathBuf) {
     let cache = home.join("cache");
@@ -261,7 +261,7 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
     // ── Run: the scenario executes against the fresh candidate ──────────────
     let receipt_path = work.join("good-receipt.json");
     let run_output = run(&home, &good_bundle_path, &receipt_path);
-    assert_success(&run_output, "ato run scenario bundle");
+    assert_success(&run_output, "ckd run scenario bundle");
     let receipt = read_json(&receipt_path);
     assert_eq!(receipt["fully_satisfied"], true, "receipt: {receipt}");
     assert_eq!(receipt["contract_ref"], validated.contract_ref.as_str());
@@ -288,7 +288,7 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
     let sidecar = work.join("good-receipt.json.scenarios/crud.json");
     assert!(sidecar.is_file(), "missing scenario sidecar {sidecar:?}");
     let raw = read_json(&sidecar);
-    assert_eq!(raw["schema"], "ato.scenario-transcript-raw/1");
+    assert_eq!(raw["schema"], "ckd.scenario-transcript-raw/1");
     assert_eq!(raw["scenario_ref"], scenario_ref.as_str());
     assert_eq!(raw["transcript_digest"], transcript_digest);
     assert_eq!(raw["result"], "satisfied");
@@ -340,7 +340,7 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
     // scratch are its evidence.
     assert!(
         !bad_receipt_path.exists(),
-        "a failed ato run must not publish a verification receipt"
+        "a failed ckd run must not publish a verification receipt"
     );
     let bad_derivation = derivation_of(&decode_portable(
         &fs::read(&bad_bundle_path).expect("bad bundle"),
@@ -385,7 +385,7 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
     );
     assert!(
         !isolation_receipt_path.exists(),
-        "a failed ato run must not publish a verification receipt"
+        "a failed ckd run must not publish a verification receipt"
     );
     let isolation_derivation = derivation_of(&decode_portable(
         &fs::read(&isolation_bundle_path).expect("isolation bundle"),
@@ -420,8 +420,8 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
         .arg("--out")
         .arg(&out)
         .output()
-        .expect("run ato reform");
-    assert_success(&reformed, "ato reform under the frozen scenario K");
+        .expect("run ckd reform");
+    assert_success(&reformed, "ckd reform under the frozen scenario K");
     let report = read_json(&out.join("report.json"));
     assert_eq!(report["status"], "accepted", "report: {report}");
     assert_eq!(report["k_preserved"], true);
@@ -448,7 +448,7 @@ fn a_scenario_contract_is_executed_verified_and_reformable() {
     let reform_sidecar = out.join("scenario-transcripts/crud.json");
     assert!(
         reform_sidecar.is_file(),
-        "ato reform must keep the scenario transcript: {reform_sidecar:?}"
+        "ckd reform must keep the scenario transcript: {reform_sidecar:?}"
     );
     evidence["reform"] = json!({
         "accepted": true,

@@ -53,17 +53,17 @@ pub(crate) fn fixture(
     payload["adapter"]["operations"][0]["input"] = json!(b"go\r".to_vec());
     payload["adapter"]["operations"][0]["timeout_ms"] = json!(2000);
     let derivation: BoundDerivation = serde_json::from_value(json!({
-        "schema":"ato.derivation/1","inputs":[],"runtimes":{"oci.image":image,"oci.platform":"linux/amd64","oci.user":"65532:65532","oci.memory_bytes":"134217728","oci.cpu_limit_millis":"500","oci.pids_limit":"32","oci.entrypoint":"/usr/local/bin/python3","oci.working_dir":"/app"},"state":[],"effects":"pure",
-        "steps":[{"id":"main","protocol":"ato.oci@1","op":"serve","argv":["-u","/app/main.py"],"cwd":"."}],
-        "ports":[{"id":"app.native","protocol":"ato.pty@1","from":"main"},{"id":"app.probe","protocol":"ato.http@1","from":"main"}],
+        "schema":"ckd.derivation/1","inputs":[],"runtimes":{"oci.image":image,"oci.platform":"linux/amd64","oci.user":"65532:65532","oci.memory_bytes":"134217728","oci.cpu_limit_millis":"500","oci.pids_limit":"32","oci.entrypoint":"/usr/local/bin/python3","oci.working_dir":"/app"},"state":[],"effects":"pure",
+        "steps":[{"id":"main","protocol":"ckd.oci@1","op":"serve","argv":["-u","/app/main.py"],"cwd":"."}],
+        "ports":[{"id":"app.native","protocol":"ckd.pty@1","from":"main"},{"id":"app.probe","protocol":"ckd.http@1","from":"main"}],
         "native_surface":payload["adapter"]
     })).unwrap();
     payload["derivation_ref"] = json!(derivation.derivation_ref().unwrap());
     payload["ports"] = serde_json::to_value(&derivation.ports).unwrap();
     oci.native_surface = Some(payload);
-    let descriptor = serde_json::from_value(json!({"kind":"terminal","profile":"ato.terminal-surface.v1",
+    let descriptor = serde_json::from_value(json!({"kind":"terminal","profile":"ckd.terminal-surface.v1",
         "surface_id":"native-terminal","transport":"terminal_websocket","capabilities":{"cols":80,"rows":24}})).unwrap();
-    let contract = serde_json::from_value(json!({"schema":"ato.contract/1","requirements":[{
+    let contract = serde_json::from_value(json!({"schema":"ckd.contract/1","requirements":[{
         "id":"actual-result","verifier":ato_formation::authoring::HTTP_CONTRACT_VERIFIER,"port":"app.probe","method":"GET","path":"/result","status":200,
         "body_digest":RuntimeHttpObservation::from_response("","","",0,EXPECTED).body_digest
     }]})).unwrap();
@@ -123,11 +123,11 @@ async fn get(addr: SocketAddr) -> Vec<u8> {
     body.to_vec()
 }
 fn image() -> String {
-    std::env::var("ATO_NATIVE_TERMINAL_TEST_IMAGE")
+    std::env::var("CKD_NATIVE_TERMINAL_TEST_IMAGE")
         .expect("explicit already-present digest-pinned CPU test image")
 }
 pub(crate) fn scratch() -> tempfile::TempDir {
-    let root = std::env::var_os("ATO_NATIVE_TEST_ROOT")
+    let root = std::env::var_os("CKD_NATIVE_TEST_ROOT")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".tmp"));
     std::fs::create_dir_all(&root).unwrap();
@@ -149,7 +149,7 @@ async fn closed(addr: SocketAddr) {
 
 fn assertion(owner: &OciOwner, scope: &SurfaceGatewayScope) -> String {
     let keys = SurfaceAssertionKeyring::new(BTreeMap::from([(
-        "ato.runner-surface@1".into(),
+        "ckd.runner-surface@1".into(),
         "native-test-key-native-test-key-native-test-key".into(),
     )]))
     .unwrap();
@@ -175,10 +175,10 @@ pub(crate) fn viewer(
         client::IntoClientRequest,
         http::{HeaderName, HeaderValue},
     };
-    let mut request = format!("ws://{addr}/__ato/surface").into_client_request()?;
+    let mut request = format!("ws://{addr}/__ckd/surface").into_client_request()?;
     for (name, value) in [
         ("origin", origin),
-        ("sec-websocket-protocol", "ato.terminal.v1"),
+        ("sec-websocket-protocol", "ckd.terminal.v1"),
         (
             netd::pixel_gateway::SURFACE_ASSERTION_HEADER,
             assertion.as_str(),
@@ -463,7 +463,7 @@ async fn owner_eof_during_a_stalled_native_action_cleans_workload_and_socket() {
     let mut d = serde_json::to_value(&derivation).unwrap();
     d["native_surface"]["operations"][0]["timeout_ms"] = json!(30_000);
     d["runtimes"]["oci.user"] = json!(format!("{uid}:{gid}"));
-    d["state"] = json!([{"id":"accepted","protocol":"ato.state.filesystem@1","mount":"/data","access":"read-write"}]);
+    d["state"] = json!([{"id":"accepted","protocol":"ckd.state.filesystem@1","mount":"/data","access":"read-write"}]);
     derivation = serde_json::from_value(d).unwrap();
     if let LaunchRealizationV1::Oci(oci) = &mut spec.realization {
         oci.user = Some(ato_ipc::runtime_launch::OciUserV1 { uid, gid });

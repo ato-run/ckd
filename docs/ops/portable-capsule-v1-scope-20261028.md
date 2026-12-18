@@ -9,7 +9,7 @@
 > 本文中の `.tmp/...` は作業記録のローカルパス（リポジトリ外）であり、恒久的な参照先ではない。恒久記録はこの文書と各 PR/commit である。
 
 - コード根拠: ato `3d338309`（origin/stg。#1609 の fixture 2 行 + #1610 docs-only。意味論は #1609 の 2 行のみ）、ato-api `d95fab7f`（origin/stg。#941 SSRF fail-closed、#942 MCP export scope、#945 direct-upload envelope をマージ）、ato-pwa `d57e67d2`（origin/stg）。
-- 統合候補（2026-10-28T08:14Z 時点）: API `ato-store-staging` `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`、health 200）、PWA `ato-pwa-staging` Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`。PWA #561 `27ed1a0c` / #563 `f188d861` / #565 `fb475bba` を含む。§5.4）、ato stg `da9afc4f8`、runner `9fbfe8f7`（sha256 `e8816a3c…ef775`）。**注: 本文書の検証窓口の後、staging PWA は別タスクの配備で `ccef10f1-e8eb-4b52-8830-612dd65cfc75` / `assets/index-B4uiRi0X.js`（stg `f188d861`）に更新された（API は不変）。以下の PWA を含む証跡は当時の build（`index-DO1Hh8Ko.js`）で取得したもので、現行 build での再実行は §9 の通り**、PWA version `e2672da9-f729-4720-a367-dc4eb209d638` / asset `assets/index-DO1Hh8Ko.js`（stg `d57e67d2`）、hosted runner binary `ato-connected-realization-worker-9fbfe8f7`（sha256 `e8816a3c…ef775`、6 slot active）。
+- 統合候補（2026-10-28T08:14Z 時点）: API `ato-store-staging` `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`、health 200）、PWA `ato-pwa-staging` Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`。PWA #561 `27ed1a0c` / #563 `f188d861` / #565 `fb475bba` を含む。§5.4）、ckd stg `da9afc4f8`、runner `9fbfe8f7`（sha256 `e8816a3c…ef775`）。**注: 本文書の検証窓口の後、staging PWA は別タスクの配備で `ccef10f1-e8eb-4b52-8830-612dd65cfc75` / `assets/index-B4uiRi0X.js`（stg `f188d861`）に更新された（API は不変）。以下の PWA を含む証跡は当時の build（`index-DO1Hh8Ko.js`）で取得したもので、現行 build での再実行は §9 の通り**、PWA version `e2672da9-f729-4720-a367-dc4eb209d638` / asset `assets/index-DO1Hh8Ko.js`（stg `d57e67d2`）、hosted runner binary `ato-connected-realization-worker-9fbfe8f7`（sha256 `e8816a3c…ef775`、6 slot active）。
 - 追加で読んだ作業ブランチ: ato-api `cc37c8f9`/`9340d477`（#941/#942 のブランチ。export/import 関連ファイルは未変更）、ato `17442ceb5`（#1609 の fixture 修正）。
 - 本文書は他タスクの証跡を再掲・統合するもので、記載された E2E を本タスクが再実行したものではない。出所を各節に示す。
   - 責任モデル/権限表/在庫: `.tmp/portable-v1-stabilize/audit/LIBRARY-AUDIT.md`、`audit/inventory.json`（30 entries: portable catalogue 8, classic sample 8, durable 14）。
@@ -18,7 +18,7 @@
   - deploy・Runner・Manifest の読み戻し: `.tmp/portable-v1-stabilize/ops/PHASE1-OPS-REPORT.md`、`ops/deploy-api-staging.log`、`ops/deploy-api-staging-2.log`。
   - negative E2E: `.tmp/portable-v1-stabilize/e2e/evidence/D-negatives.json`、`D-run2.log`。
   - MCP 実機検証（SSRF fail-closed / presigned upload）: `.tmp/portable-v1-stabilize/ssrf-staging/`。
-- この文書が主張しないこと: production の状態、任意アプリの意味的等価性、未実行の negative/crash テストの合否、GPU 異環境の再現、`ato.transfer/v1` lane の動作。
+- この文書が主張しないこと: production の状態、任意アプリの意味的等価性、未実行の negative/crash テストの合否、GPU 異環境の再現、`ckd.transfer/v1` lane の動作。
 
 ## 1. 結論（1 段落）
 
@@ -74,7 +74,7 @@ PWA 側も同じ事実でボタンを出し分ける: `portable_export_available
 | Add-from-Discover（portable） | import-app 経路 | `POST /v1/capsule-bundles/:bundleId/import-app` | K 保持、新 Application/Instance |
 | Import | 新 Application/Instance + `portable_application_imports` | prepare → PUT → complete → validation → import-app | K は bundle の `root_contract_ref`、D は明示選択 |
 | Export | `portable_application_export_jobs` → v4 bundle | `POST /v1/portable-application-exports/instances/:id` ほか | K 保持（app-only）または snapshot K を seal（with-data） |
-| Transfer & backup（並行 lane） | `ato.transfer/v1` zip（`transfer_uploads` / `transfer_imports`） | `/v1/transfers/{exports,uploads,imports}`（`api/src/routes/transfers.ts:92-193`） | Portable Capsule とは別形式・別 permission |
+| Transfer & backup（並行 lane） | `ckd.transfer/v1` zip（`transfer_uploads` / `transfer_imports`） | `/v1/transfers/{exports,uploads,imports}`（`api/src/routes/transfers.ts:92-193`） | Portable Capsule とは別形式・別 permission |
 
 Import は「新 Application/Instance を作る」操作であり、Add は「既存 release を解決して Instance を作る」操作である。この差が §2 の export 可否を決める。
 
@@ -121,7 +121,7 @@ npx vitest run --project workers \
 
 ## 5. Staging E2E 証跡
 
-環境: API `https://staging.api.ato.run`、PWA `https://stg-app.ato.run`、D1 `ato-store-db-stg`。実行時点の tip は `version-before.json` で一致確認（ato `9fbfe8f7f`, ato-api `6ce3827e`, ato-pwa `d57e67d2`）。
+環境: API `https://stg-api.openexplore.app`、PWA `https://stg.openexplore.app`、D1 `ato-store-db-stg`。実行時点の tip は `version-before.json` で一致確認（ato `9fbfe8f7f`, ato-api `6ce3827e`, ato-pwa `d57e67d2`）。
 
 | シナリオ | 内容 | K | 主要 ID（短縮） | HTTP / 結果 | 証跡 |
 |---|---|---|---|---|---|
@@ -130,7 +130,7 @@ npx vitest run --project workers \
 | C Discover / Library 境界 | C1: classic Discover listing を Library に保存（参照のみ）。C2: portable Discover listing を import → export → B import | C1: classic listing は K を持たない（`cap_plaza` は publisher の Compute/Schema 参照）。C2: K `sha256:64368f74…3908b`、D `sha256:25fffed8…d61d` | C1: library add 200（`{ok:true,capsule_id}`）、owned instance 0、publisher compute 404。C2: import `cinst_01M60GCAX8J…` verified、export `pexp_01M60GCJN24S…` は v4 で K 保持、B `cinst_01M60GCZTSX…` verified | C1: classic 保存だけでは export を開始できない（owned Instance 不在）。C2: app 200（A）→ B import verified → **B app 200**、K 一致 | `e2e/evidence/C-discover.json`、`C-run.log`（C1/C2 の機能 check は PASS。cleanup は後述の blocker で中断） |
 | D negative E2E | 改ざん / 欠落 object / 権限 / 未対応 D / 異なる K / failure 時の部分 app / 冪等 retry | fixture K `sha256:470ac469…`（export 出力側で一致） | A `pcs_da_d52222ce` / B `pcs_db_957fe2d2`、bundle 数点（`bnd_01M60…`） | 改ざん → `hash_mismatch`、欠落 → `unreachable_objects`、K 不一致 → `validator_failed`、unknown profile → prepare 400、未宣言 D → 422 `portable_derivation_not_declared`、B→A instance 404 / export 409 / export-read 404 / bundle 404 / download 409、failed import 0→0、同一 idempotency key 再送で同一 instance/import（行数 1） | `e2e/evidence/D-negatives.json`、`D-run.log`（API `18f5b7a7` で PASS） |
 
-version guard: 実行中の環境同一性は「API worker version + PWA asset」で判定した（repo tip は参考値。ato の docs-only 変更で FAIL にしない）。D の 1 回目は ato tip の docs-only 移動を誤検知したため GUARD FALSE POSITIVE として記録し、製品 FAIL とはしていない。
+version guard: 実行中の環境同一性は「API worker version + PWA asset」で判定した（repo tip は参考値。ato の docs-only 変更で FAIL にしない）。D の 1 回目は ckd tip の docs-only 移動を誤検知したため GUARD FALSE POSITIVE として記録し、製品 FAIL とはしていない。
 
 - A/B は API `9d95482d`（#941 前）で実行した。#941/#942 の変更は MCP の file-fetch と export 作成 scope に限られ、PWA/API の portable export/import 経路を変更しない。よって A/B の結果は現行 `914ad323` にも成立すると判断するが、**同一 version での再実行はしていない**（UNVERIFIED ではなく「別 version での観測」として記録）。
 - D は `18f5b7a7`（#941/#942 後、#945 前）で実行し PASS（#945 は MCP direct mode のみ変更するため D の結果に影響しない）。D のうち「非 import Instance の export は 409」は probe の field 誤りと managed pool 枯渇で UNVERIFIED（コード根拠は §2.1/§2.2）。
@@ -139,7 +139,7 @@ version guard: 実行中の環境同一性は「API worker version + PWA asset�
 
 | 観測 | A（app-only） | B（with-data） |
 |---|---|---|
-| 元 bundle | `bnd_01M60DT3…`, validation ready, v3, profile `ato.portable-application/1`, D 2 本（python + oci） | 同 fixture を再 import: `bnd_01M60E3W2C…`, ready, K `sha256:470ac469…` |
+| 元 bundle | `bnd_01M60DT3…`, validation ready, v3, profile `ckd.portable-application/1`, D 2 本（python + oci） | 同 fixture を再 import: `bnd_01M60E3W2C…`, ready, K `sha256:470ac469…` |
 | A import | instance `cinst_01M60DT8…`, import `pai_01M60DT8VNQ6…`, verified, receipt true, app root 200 / health 200 | instance `cinst_01M60E40MM…`, import `pai_01M60E40PXAK…`, verified, root 200 |
 | export 出力 | `pexp_01M60DTFV9N6…`, `bnd_01M60DTG…`, `bundle_sha256` `sha256:10ceaf34…`, 12543 bytes, `contract_ref` `sha256:470ac469…`, envelope v4/profile 2 | `pexp_01M60E482B…`, `bnd_01M60E4B9…`, `bundle_sha256` `sha256:6dbd11e3…`, 32041 bytes, K-prime `sha256:c020b51c…`, envelope v4/profile 2, snapshot あり |
 | B import | instance `cinst_01M60DV39…`, import `pai_01M60DV3B89…`, verified, receipt true, root 200 / health 200, `new_instance`/`new_import` true | instance `cinst_01M60E4WD…`, import `pai_01M60E4XH4…`, verified, receipt true, state GET 200 で A と完全一致 |
@@ -153,7 +153,7 @@ version guard: 実行中の環境同一性は「API worker version + PWA asset�
 | 項目 | 変更 | 検証（実行済み） | 配備・状態 |
 |---|---|---|---|
 | MCP file-fetch の SSRF fail-closed | ato-api #941（`34503880`）+ #945（`d95fab7f`）: サーバ側 fetch を platform 管理ホストの完全一致 allowlist に限定し、DoH で A/AAAA の private/reserved を拒否。任意 URL は fetch せず、既存 presign 経路（`prepare_import` の `direct_upload:true` + `complete_import_upload`）へ fail closed。#945 は direct mode に `format_version`/`profile` を必須化（実機で NULL envelope が validator に claim されない不具合を修正） | unit: MCP + compute-source = 50 passed（#945 後 36 passed を含む）。staging 実機（delegated MCP token、final version `914ad323`）: **20/20 PASS** — untrusted host → `file_download_url_untrusted` + `next_action` + bundle 行 0→0、IP literal/http → `file_download_url_invalid`、allowlist host → `file_download_failed`（=allowlist+DoH 通過）、direct prepare → presigned R2 URL（`upload_direct:true`）→ PUT 200 → complete → **validation ready（format 3 / `/1`, K `470ac469…`）→ import_app(python) → `verified` / `fully_satisfied=true` → app 200・`/api/notes` 200**、stored digest/size/envelope 一致、write token の export は `portable_export_source_unavailable`、**read-only token の export は 403 `insufficient_scope`（jobs 0）**、run 前後で version 不変 | API staging version `914ad323`（stg `d95fab7f`、最終） |
-| MCP export の scope 境界 | ato-api #942（`90b277ae`）: `export_app` を `apps:write` 必須に変更（`get_export`/`check_library_exportability` は `apps:read` のまま）。`ato.transfer/v1` の「apps:read token に bundle を渡さない」規則と整合 | unit: 同 test file 35 passed（read-only → `insufficient_scope`/job 行なし、write → route 到達、read tools は維持） | API staging version `18f5b7a7`（2026-10-28T05:33Z）。#945 後は `914ad323` |
+| MCP export の scope 境界 | ato-api #942（`90b277ae`）: `export_app` を `apps:write` 必須に変更（`get_export`/`check_library_exportability` は `apps:read` のまま）。`ckd.transfer/v1` の「apps:read token に bundle を渡さない」規則と整合 | unit: 同 test file 35 passed（read-only → `insufficient_scope`/job 行なし、write → route 到達、read tools は維持） | API staging version `18f5b7a7`（2026-10-28T05:33Z）。#945 後は `914ad323` |
 | Rust test 復旧 | ato #1609（`4988e265`）: `StateAttachmentV1.backing` の test fixture 2 箇所に `backing: None`（production/serde/canonical bytes は不変） | macOS: `ato-ipc` 84+4+16(+1 ignored)+23 passed / `ato-runtime-attempt` 197 passed。Linux 実機（ubuntu-sugamo）: `network_bridge::deny_bridge_tests::binds_a_private_socket_under_a_path_longer_than_sun_len` = 1 passed（`network_bridge::` 3 passed） | コードのみ（runner 再配備なし） |
 | python process 実 Runner E2E | 変更なし（stg の #1608 を使用） | 新規 `pcr_` account: validation ready → import-app（python D 明示選択）→ `verification=verified`, `receipt.fully_satisfied=true`, `realization=process`, `contract_ref=sha256:470ac469…`, app 200・`/api/notes` 200 | runner `9fbfe8f7`（slot1–6 active） |
 | Runner / staging 衛生 | 変更なし | slot1–6 active（2026-10-28T04:19:42Z 以降）、binary sha256 `e8816a3c…ef775` = 期待値、journal warning なし、rollback 用 drop-in backup + 旧 binary 保持。前回 session の `pcv1_*` 残骸 251 行を FK-safe に削除（削除前 snapshot あり）。immutable な `capsule_bundles` 77 行（69 ready / 4 rejected / 4 uploading）は設計上保持 | rollback 可 |
@@ -203,8 +203,8 @@ Production への deploy・migration・flag/secret 変更・CI 実装は行っ�
 3. **process memory**: 移送しない（DECISION §0/§12、`DECISION.md:16,71`）。
 4. **GPU 異環境保証**: 保証しない。portable catalogue には GPU 要求アプリ（Wan Animation: nvidia 1x, 46GiB VRAM 等）があるが、GPU 間の再現 E2E は未実施（`inventory.json` の `host` 情報、監査 §5.4）。
 5. **v2 computation-root の読み替え**: しない。decoder は version で明示分岐し（`.tmp/portable-capsule-20261028/ato/lib/objects/src/portable_bundle.rs:241-262`）、v2 を v3/v4 として解釈しない。
-6. **filesystem volume の with-data**: **コードは実装済みだが E2E 未検証で、DECISION と矛盾する**。DECISION §12 は「filesystem volume の with-data 保証は v1 対象外」（`DECISION.md:182`）、I4 の現状欄は「実装済み（volume は対象外）」（`:112`）。一方コードは停止済み volume checkpoint の export（`portable_instance_export.ts:305` の `state_volume_checkpoint_required`、route 側 `:396-430`）と `ato.state.filesystem@1` 復元（`portable_instance_snapshot.ts:212-260`）を持つ。**判断が必要**（コードを制限するか DECISION を更新するか）。
-7. **2 本の転送 lane**: Portable Capsule（`.capsule` v3/v4）と `ato.transfer/v1` zip が staging で併存する。後者は origin/main 由来（`e6ab0f38`, `463f478d`）で、first-party session + same-origin のみ、`apps:read` token では取得できない設計（`api/src/routes/transfers.ts:9-13`）。staging は `TRANSFERS_ENABLED=true`（`api/wrangler.toml:215,478`）。どちらが「Library export」の正規 UX かは**製品判断**（監査 §4.1/§8）。
+6. **filesystem volume の with-data**: **コードは実装済みだが E2E 未検証で、DECISION と矛盾する**。DECISION §12 は「filesystem volume の with-data 保証は v1 対象外」（`DECISION.md:182`）、I4 の現状欄は「実装済み（volume は対象外）」（`:112`）。一方コードは停止済み volume checkpoint の export（`portable_instance_export.ts:305` の `state_volume_checkpoint_required`、route 側 `:396-430`）と `ckd.state.filesystem@1` 復元（`portable_instance_snapshot.ts:212-260`）を持つ。**判断が必要**（コードを制限するか DECISION を更新するか）。
+7. **2 本の転送 lane**: Portable Capsule（`.capsule` v3/v4）と `ckd.transfer/v1` zip が staging で併存する。後者は origin/main 由来（`e6ab0f38`, `463f478d`）で、first-party session + same-origin のみ、`apps:read` token では取得できない設計（`api/src/routes/transfers.ts:9-13`）。staging は `TRANSFERS_ENABLED=true`（`api/wrangler.toml:215,478`）。どちらが「Library export」の正規 UX かは**製品判断**（監査 §4.1/§8）。
 8. **Library の命名・コピー文言の不整合**: 可視 Library は My Apps、サーバ Library は保存参照。加えて「Save to Library makes your own copy」は API の実態（既存 release の Instance 作成または同一 bundle の import）と一致しない（監査 §3/§4）。
 9. **保存 reference の silent hide**: `user_library_entries` は FK なし・可視性フィルタ付き INNER JOIN のため、blocked/unlisted/削除で**エラーなく消える**。実装上 capsules の hard-delete 経路は無く、現実の症状は「Library/recents から静かに消える」。orphan 行は API から削除できない（`DELETE` は解決不能時に 200 no-op、`routes/user_library.ts:180-210`、監査 §6）。v1 で修正しない。
 10. **public_try は account export 対象外**（§2.2）。guest の作業を export する経路は v1 に無い。
@@ -226,10 +226,10 @@ Production への deploy・migration・flag/secret 変更・CI 実装は行っ�
 
 1. **D enumeration が未公開**: formation は選択済み derivation_ref のみ、export は bundle 単位の derivation_refs、`get_app_schema` は K/D を返さない。
 2. **seal 前の K 候補読み取りが無い**: ready 後の `get_formation_job.result` のみ（`job_outcome.ts:81-96`）。
-3. **frozen-K reform の user API が無い**: CLI `ato reform` と admin reformation のみ（`apps/cli/src/lib.rs:2659-2663`, `api/src/routes/admin.ts:959`）。
-4. **Runtime-Network 探索が CLI 専用**: `ato form --runtime-network` 相当が MCP に無い。
+3. **frozen-K reform の user API が無い**: CLI `ckd reform` と admin reformation のみ（`apps/cli/src/lib.rs:2659-2663`, `api/src/routes/admin.ts:959`）。
+4. **Runtime-Network 探索が CLI 専用**: `ckd form --runtime-network` 相当が MCP に無い。
 5. **receipt 確認が間接的**: `wait_formation_job` は compact summary、full receipt は `get_formation_job` / `get_import`。
-6. **object-graph の private 登録が MCP に無い**: `/v1/capsule-object-graphs` + CLI `ato upload` のみ。
+6. **object-graph の private 登録が MCP に無い**: `/v1/capsule-object-graphs` + CLI `ckd upload` のみ。
 7. **認証境界**: MCP は management OAuth（`apps:read`/`apps:write`）、user-owned Runtime token は別設計。
 
 最小提案（新 engine なし）:
@@ -280,7 +280,7 @@ gh -R ato-run/ato pr view 1609 --json state,mergeCommit              # MERGED 49
 # 反映確認（deploy log の Postflight 行と health）
 grep -E 'Deployed ato-store-staging|Postflight|Health check|LOCK_' .tmp/portable-v1-stabilize/ops/deploy-api-staging-3.log
 # active=914ad323-335f-4b91-8463-02b44cd518ed, secrets=37, LOCK_RELEASED
-curl -s https://staging.api.ato.run/health                            # {"status":"ok",...}
+curl -s https://stg-api.openexplore.app/health                            # {"status":"ok",...}
 ```
 
 ### 8.4 rollback pointer（未実行）
@@ -314,13 +314,13 @@ node .tmp/portable-v1-stabilize/audit/durable-query.mjs
 | filesystem volume の with-data 実 E2E | **NOT RUN** | コードは存在するが staging 未観測。DECISION §12 と不一致 |
 | GPU 異環境（GPU→non-GPU / 異 GPU）再現 | **NOT VERIFIED** | GPU 要求アプリは catalogue にあるが E2E なし |
 | MCP 経由の import E2E | **PASS** | delegated token で direct upload → validation ready → import → receipt verified → app 200（20/20）。export は write token で provenance 409、read-only token で 403 を実測。export 成果物の MCP 経由ダウンロード（bytes）は未実行 |
-| `ato.transfer/v1` lane の動作確認 | **NOT RUN** | 併存 lane。flag は staging で true だが実行していない |
+| `ckd.transfer/v1` lane の動作確認 | **NOT RUN** | 併存 lane。flag は staging で true だが実行していない |
 | Library saved-ref の消失挙動の実観測 | **部分観測** | C1 で保存参照 1 行を作成（`cap_plaza`）。参照先の可視性喪失による silent hide 自体は未観測（コード根拠は監査 §6） |
 | filesystem volume の with-data 実 E2E | **NOT RUN** | C2 の instance は volume を持ち cleanup で `state_volume_retained` を観測したが、with-data export の実 E2E は未実施 |
 | 現行 staging PWA build（`index-B4uiRi0X.js` / `ccef10f1`）での再実行 | **NOT RUN** | 本文書の PWA 証跡は `index-DO1Hh8Ko.js` 時点。別タスクの配備で PWA が更新されたため、現行 build での再実行が必要 |
 | PWA production 配備（#561/#563/#565） | **NOT RUN** | staging のみ。main からの明示的な別デプロイが必要 |
 | pinned Release Manifest 下の統合 E2E | **NOT RUN** | 現行 pin は stale で Manifest 未更新。promotion gate G2 |
-| production API との契約差（read 経路） | **PASS（主要3経路、read-only）** | prod API 実測: `/v1/client-compatibility` 200 `{api_contract:1,min_pwa_contract:1}`、`/v1/discover/apps(/page)` は `__ato_client_*` query 付きで 200（routing 前に strip）、`contract=0` で 426 `pwa_update_required`、`/api/auth/get-session` も同様。payload shape は prod/stg 一致（staging のみ `ai_rating`、PWA 型で optional）。**残 UNVERIFIED**: analytics-events の POST payload、旧 PWA binary の update 画面、prod API の次回 deploy 後の fence 維持（prod は hotfix build 532032ac で main 祖先ではない） |
+| production API との契約差（read 経路） | **PASS（主要3経路、read-only）** | prod API 実測: `/v1/client-compatibility` 200 `{api_contract:1,min_pwa_contract:1}`、`/v1/discover/apps(/page)` は `__ckd_client_*` query 付きで 200（routing 前に strip）、`contract=0` で 426 `pwa_update_required`、`/api/auth/get-session` も同様。payload shape は prod/stg 一致（staging のみ `ai_rating`、PWA 型で optional）。**残 UNVERIFIED**: analytics-events の POST payload、旧 PWA binary の update 画面、prod API の次回 deploy 後の fence 維持（prod は hotfix build 532032ac で main 祖先ではない） |
 | 独立 Preview Runner での PWA 検証 | **NOT RUN** | 利用可能な host が無い（user 報告）。Preview リソースは回収済み |
 | catalogue API 不達時の home 前置き表示 | **PASS** | Playwright で `/v1/discover*`・`/v1/apps`・`/v1/capsule-bundles` を abort しても shell 起動・server-rendered 前置き・About 表示を確認（真の 5xx 障害ではなく API 遮断による document-level 検証） |
 | 統合 staging 検証（PWA #561 + Portable 回帰、同一 build） | **PASS（21/21）** | 同一 deployed identity（PWA `5ffddf63` / asset `index-CGL6ctxK.js`、API `914ad323`）で PWA home/About/SEO と portable flows を検証。identity は前後で不変 |

@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const BASE: &str = "schema = 1\n\n[[process]]\nid = \"a\"\ncommand = [\"a\"]\n\n[[process]]\nid = \"b\"\ncommand = [\"b\"]\n\n[[process]]\nid = \"c\"\ncommand = [\"c\"]\n\n[[adapter]]\ntarget = \"a\"\nuse = \"ato.process@1\"\n\n[[port]]\nid = \"a.out\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"client\"\ninternal = true\nenvironment = \"PEER\"\n\n[[port]]\nid = \"b.in\"\nnode = \"b\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7001\"\n\n[[port]]\nid = \"c.in\"\nnode = \"c\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7002\"\n";
+const BASE: &str = "schema = 1\n\n[[process]]\nid = \"a\"\ncommand = [\"a\"]\n\n[[process]]\nid = \"b\"\ncommand = [\"b\"]\n\n[[process]]\nid = \"c\"\ncommand = [\"c\"]\n\n[[adapter]]\ntarget = \"a\"\nuse = \"ckd.process@1\"\n\n[[port]]\nid = \"a.out\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"client\"\ninternal = true\nenvironment = \"PEER\"\n\n[[port]]\nid = \"b.in\"\nnode = \"b\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7001\"\n\n[[port]]\nid = \"c.in\"\nnode = \"c\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7002\"\n";
 
 fn project(name: &str, body: &str) -> PathBuf {
     let dir = Path::new(".")
@@ -49,7 +49,7 @@ fn main() {
         .unwrap();
         let instance = instances
             .iter()
-            .find(|instance| instance.adapter_id == "ato.process@1")
+            .find(|instance| instance.adapter_id == "ckd.process@1")
             .expect("a process adapter instance");
         instance.config["environment"]["PEER"]
             .as_str()
@@ -80,7 +80,7 @@ fn main() {
     println!("duplicate connection: load_config accepts the same edge twice");
 
     // W2: two internal Ports of one process, wired to each other.
-    let same_node = "schema = 1\n\n[[process]]\nid = \"a\"\ncommand = [\"a\"]\n\n[[adapter]]\ntarget = \"a\"\nuse = \"ato.process@1\"\n\n[[port]]\nid = \"a.left\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"client\"\ninternal = true\nenvironment = \"PEER\"\n\n[[port]]\nid = \"a.right\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7003\"\n\n[[connection]]\nfrom = \"a.left\"\nto = \"a.right\"\n";
+    let same_node = "schema = 1\n\n[[process]]\nid = \"a\"\ncommand = [\"a\"]\n\n[[adapter]]\ntarget = \"a\"\nuse = \"ckd.process@1\"\n\n[[port]]\nid = \"a.left\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"client\"\ninternal = true\nenvironment = \"PEER\"\n\n[[port]]\nid = \"a.right\"\nnode = \"a\"\nprotocol = \"fixture.text@1\"\nrole = \"server\"\ninternal = true\naddress = \"127.0.0.1:7003\"\n\n[[connection]]\nfrom = \"a.left\"\nto = \"a.right\"\n";
     let node = project("same-node", same_node);
     let config = ato_local_execution::authoring::load_config(&node)
         .expect("load_config accepts a connection between two Ports of one process");

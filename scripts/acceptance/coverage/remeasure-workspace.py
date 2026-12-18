@@ -25,7 +25,7 @@ def main():
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
     plan = json.loads(a.plan.read_text())
-    assert plan["schema"] == "ato.formation-node-static-workspace-remeasurement/1"
+    assert plan["schema"] == "ckd.formation-node-static-workspace-remeasurement/1"
     assert plan["network"] == "denied" and plan["model_calls"] == 0
     assert len(plan["applications"]) == 6
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=a.checkout, text=True).strip()
@@ -65,7 +65,7 @@ def main():
                         "B": {"sha256": digest(b_out), "inventory_record": b, "selected_runs": runs}})
         print(json.dumps({"app": app["name"], "A": records[-1]["A"]["observation"]["result"].get("status"),
                           "B_terminal": b.get("terminal"), "ids": ids}), flush=True)
-    result = {"schema": "ato.formation-node-static-workspace-remeasurement-results/1",
+    result = {"schema": "ckd.formation-node-static-workspace-remeasurement-results/1",
               "execution_sha": revision, "plan_sha256": digest(a.plan),
               "binary_hashes": {k: digest(v) for k, v in tools.items()},
               "applications": records, "model_calls": 0, "network": "denied"}

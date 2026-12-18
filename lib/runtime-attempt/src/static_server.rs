@@ -1,5 +1,5 @@
 //! A loopback static server over an already-verified route table: request
-//! path to file and media type. Used by `ato run` for a static application
+//! path to file and media type. Used by `ckd run` for a static application
 //! and by a Formation attempt to observe a static candidate over real HTTP.
 //! The caller vouches for every file; this only answers requests.
 
@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use serde::Deserialize;
-/// Loopback-only static realization used by `ato run`.
+/// Loopback-only static realization used by `ckd run`.
 pub struct StaticApplicationServer {
     address: SocketAddr,
     running: Arc<AtomicBool>,
@@ -138,7 +138,7 @@ impl Drop for StaticApplicationServer {
     fn drop(&mut self) {
         self.running.store(false, Ordering::Release);
         if let Ok(mut stream) = TcpStream::connect_timeout(&self.address, Duration::from_secs(1)) {
-            let _ = stream.write_all(b"GET /__ato_shutdown__ HTTP/1.1\r\n\r\n");
+            let _ = stream.write_all(b"GET /__ckd_shutdown__ HTTP/1.1\r\n\r\n");
         }
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
@@ -202,12 +202,12 @@ fn serve_request(
         {
             content_type = Some(value.trim().to_owned());
         } else if let Some((name, value)) = line.split_once(':')
-            && name.eq_ignore_ascii_case("x-ato-state-token")
+            && name.eq_ignore_ascii_case("x-ckd-state-token")
         {
             persistence_token = Some(value.trim().to_owned());
         }
     }
-    if method == "POST" && request_path == "/__ato/instance-state/local-storage" {
+    if method == "POST" && request_path == "/__ckd/instance-state/local-storage" {
         let Some(state) = state else {
             return write_response(
                 &mut stream,
@@ -278,7 +278,7 @@ fn serve_request(
             method,
         );
     }
-    if let Some(asset_id) = request_path.strip_prefix("/__ato/assets/") {
+    if let Some(asset_id) = request_path.strip_prefix("/__ckd/assets/") {
         let selected = state.and_then(|state| state.assets.get(asset_id));
         let Some(asset) = selected else {
             return write_response(
@@ -356,16 +356,16 @@ function current(){{
 }}
 function persist(){{
   const body=JSON.stringify({{local_storage:current()}});
-  queue=queue.then(()=>fetch('/__ato/instance-state/local-storage',{{
+  queue=queue.then(()=>fetch('/__ckd/instance-state/local-storage',{{
     method:'POST',credentials:'same-origin',keepalive:true,
-    headers:{{'content-type':'application/json','x-ato-state-token':'{persistence_token}'}},body
+    headers:{{'content-type':'application/json','x-ckd-state-token':'{persistence_token}'}},body
   }})).catch(()=>{{}});
   return queue;
 }}
 Storage.prototype.setItem=function(key,value){{rawSet.call(this,key,value);if(this===storage)persist();}};
 Storage.prototype.removeItem=function(key){{rawRemove.call(this,key);if(this===storage)persist();}};
 Storage.prototype.clear=function(){{rawClear.call(this);if(this===storage)persist();}};
-window.__atoLocalStateFlush=persist;
+window.__ckdLocalStateFlush=persist;
 }})();</script>"#
     );
     let mut html = String::from_utf8(body.to_vec())

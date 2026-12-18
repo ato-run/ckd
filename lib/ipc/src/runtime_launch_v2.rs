@@ -29,7 +29,7 @@ use crate::runtime_launch_v3::{
     RUNTIME_LAUNCH_SPEC_V3_PROTOCOL, RunnerVolumeBackingV3, RuntimeLaunchSpecV3, StateAttachmentV3,
 };
 
-pub const RUNTIME_LAUNCH_SPEC_V2_PROTOCOL: &str = "ato.runtime-launch-spec.v2";
+pub const RUNTIME_LAUNCH_SPEC_V2_PROTOCOL: &str = "ckd.runtime-launch-spec.v2";
 
 /// Surface Endpoint protocol. Matches the v1 endpoint vocabulary.
 pub const SERVICE_ENDPOINT_HTTP: &str = "http";
@@ -334,7 +334,7 @@ impl RuntimeLaunchSpecV2 {
                 for name in ids
                     .iter()
                     .map(|id| crate::oci_component_inputs::input_env_name(id))
-                    .chain(std::iter::once("ATO_OUTPUT_DIR".to_owned()))
+                    .chain(std::iter::once("CKD_OUTPUT_DIR".to_owned()))
                 {
                     if env_names.contains(name.as_str()) {
                         return Err(RuntimeLaunchSpecError::EnvConflict { name });
@@ -349,12 +349,12 @@ impl RuntimeLaunchSpecV2 {
                             .map(|attachment| attachment.mount_target.as_str()),
                     )
                     .any(|target| {
-                        std::path::Path::new(target).starts_with("/.ato-data")
-                            || std::path::Path::new("/.ato-data").starts_with(target)
+                        std::path::Path::new(target).starts_with("/.ckd-data")
+                            || std::path::Path::new("/.ckd-data").starts_with(target)
                     })
                 {
                     return Err(RuntimeLaunchSpecError::MountConflict {
-                        target: "/.ato-data".to_owned(),
+                        target: "/.ckd-data".to_owned(),
                     });
                 }
             }

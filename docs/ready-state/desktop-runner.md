@@ -38,20 +38,20 @@ substrate*. CRIU is a later *inner Ready-State mechanism*. The two are not
 conflated: the substrate question ("where does a session run?") is answered in
 M0; the Ready-State question ("can we restore a warm session?") is not.
 
-## Developer diagnostic (`ato doctor desktop-runner`)
+## Developer diagnostic (`ckd doctor desktop-runner`)
 
 The probe is surfaced through a read-only doctor command (MacBook M1):
 
 ```sh
-ato doctor desktop-runner          # human summary
-ato doctor desktop-runner --json   # raw DesktopRunnerFacts receipt
+ckd doctor desktop-runner          # human summary
+ckd doctor desktop-runner --json   # raw DesktopRunnerFacts receipt
 ```
 
 It only probes — it never starts the `container` service or launches a
 workload. Example on a macOS < 26 Apple-silicon host (no `container`):
 
 ```text
-ato doctor desktop-runner
+ckd doctor desktop-runner
   host: macos/aarch64 (15.7.4)  ·  runtime 0.7.1  ·  virtualization available
 
   Desktop Runner: unavailable
@@ -68,7 +68,7 @@ with `substrate: apple_containerization`, `isolation: vm_wrapped_container`,
 
 ### Live validation
 
-| Host | `ato doctor desktop-runner` expectation |
+| Host | `ckd doctor desktop-runner` expectation |
 |---|---|
 | macOS < 26, Apple silicon | command succeeds; `host_arch=aarch64` (even under Rosetta); `backends: []`; `apple_containerization available=false`; diagnostics name macOS 26+ and missing `container`; no service start; no automatic managed-runner handoff |
 | macOS 26+, Apple silicon, `container` installed | `apple_containerization available=true`; one cold-OCI backend (`guest=linux/aarch64`, `vm_wrapped_container`, all `supports_*=false`); service status *detected*, not auto-started |
@@ -131,8 +131,8 @@ decision carries `is_executable_now: false`, and `suggest_managed_runner` is a
 | `suggest_managed_runner` | no safe local path (no backend / wrong class / Ready-State on without a sealed artifact) |
 | `ready_state_restore` | exact class match + a restore-capable backend (unreachable until a future milestone) |
 
-`ato doctor desktop-runner` shows this decision (human + `--json`'s
-`{facts, placement}` object). It changes **no** default `ato run` path; the run
+`ckd doctor desktop-runner` shows this decision (human + `--json`'s
+`{facts, placement}` object). It changes **no** default `ckd run` path; the run
 path consults the decision only when the Desktop Runner is explicitly selected
 (MacBook M3).
 
@@ -140,10 +140,10 @@ path consults the decision only when the Desktop Runner is explicitly selected
 
 The first *executable* Desktop Runner path (`cold_oci.rs` + `execute.rs`). It
 runs **only** when the Desktop Runner is explicitly selected — the default
-`ato run` is untouched:
+`ckd run` is untouched:
 
 ```sh
-ATO_DESKTOP_RUNNER_EXECUTE=1 ato run ./my-oci-capsule    # or: ATO_RUN_PROVIDER=desktop
+CKD_DESKTOP_RUNNER_EXECUTE=1 ckd run ./my-oci-capsule    # or: CKD_RUN_PROVIDER=desktop
 ```
 
 It is fail-closed, in order:
@@ -207,7 +207,7 @@ kernel and minimal rootfs, and CRIU has kernel-feature dependencies, so the
 ```sh
 # Requires macOS 26 + Apple silicon + `container` installed and its
 # system service running (or opt in to starting it).
-ATO_DESKTOP_SMOKE_START_SERVICE=1 \
+CKD_DESKTOP_SMOKE_START_SERVICE=1 \
   cargo test -p cli desktop_runner::smoke -- --ignored --nocapture
 ```
 
@@ -216,7 +216,7 @@ deletes** it, and prints a receipt with `host_os`, `host_arch`, macOS version,
 `container` version, `substrate = apple_containerization`, `isolation_boundary =
 vm_wrapped_container`, `ready_state_kind = cold_oci`, `image`, elapsed
 start→health, and `cleanup_ok`. The image is overridable with
-`ATO_DESKTOP_SMOKE_IMAGE`.
+`CKD_DESKTOP_SMOKE_IMAGE`.
 
 Hardening (M1): a **unique container name per run** (`ato-desktop-smoke-<pid>-<ms>`),
 a `Drop`-guarded cleanup that runs even if an assertion fails, **per-command

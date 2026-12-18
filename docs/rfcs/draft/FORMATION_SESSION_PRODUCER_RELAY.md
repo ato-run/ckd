@@ -8,7 +8,7 @@ acceptance remain separate gates. It grants no Search or Runtime authorization.
 
 `ato-formation-session-mcp --connection PATH` keeps the existing direct stdio
 mode. Only an owner process outside the Native sandbox may read the private authorization component beside this public Session
-connection. The strict `ato.formation-session-connection/2` JSON contains only
+connection. The strict `ckd.formation-session-connection/2` JSON contains only
 schema, address, search_id, configuration_ref and agent. Its sibling `.capability`
 is a non-serializable binary component bound to that immutable scope; address may
 change on reconnection. It is not an owner credential or Runtime ticket. Public
@@ -38,7 +38,7 @@ owned by the original Session/Coordinator/Rust authority.
 
 ## Producer descriptor
 
-The strict `ato.formation-session-relay/2` public descriptor contains only schema,
+The strict `ckd.formation-session-relay/2` public descriptor contains only schema,
 loopback address and immutable binding (Search, configuration, agent, expiry).
 The Unix v2 descriptor uses a socket instead of address. Neither descriptor
 contains a token, private component path, owner connection path, Ato credential,
@@ -83,7 +83,7 @@ descriptors are retained as evidence. Broker shutdown does not cancel a Search.
 
 On Unix, an owner may select `--relay-socket /absolute/path/to/fresh.sock`
 alongside `--connection` and `--publish-relay`. The same `--relay` client
-recognizes the strict `ato.formation-session-unix-relay/2` descriptor, which
+recognizes the strict `ckd.formation-session-unix-relay/2` descriptor, which
 replaces `address` with `socket` and retains the same public binding. Authorization remains separate.
 Authenticated request/reply wire framing stays unchanged. This adds a physical
 transport to the existing three model tools, not another CandidateProducer engine.
@@ -117,12 +117,12 @@ cannot renew them. The broker handles connections serially and rejects new reque
 after expiry. An in-flight request remains subject to the Session authority's
 deadline and effect/cleanup rules.
 
-The capability itself is never sent over TCP. `ato.formation-session-relay-request/1`
+The capability itself is never sent over TCP. `ckd.formation-session-relay-request/1`
 contains a fresh 32-byte random hex nonce, the exact frozen binding, MCP request,
 and HMAC-SHA256 proof. Its proof covers the JSON serialization of the tuple
 `[request_schema, nonce, binding, request]` using the decoded capability as key.
 The response contains `ok`, optional MCP `response`, and a proof covering
-`["ato.formation-session-relay-reply/1", nonce, request_proof, ok, response]`.
+`["ckd.formation-session-relay-reply/1", nonce, request_proof, ok, response]`.
 The `hmac` library performs constant-time verification. Domain separation and
 nonce/request binding reject request reflection and unrelated reply replay; a
 process that takes the old port cannot manufacture accepted MCP evidence.

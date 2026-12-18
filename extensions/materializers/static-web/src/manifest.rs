@@ -1,4 +1,4 @@
-//! Layer 2: the immutable `ato.static-web-manifest/v1` delivery contract.
+//! Layer 2: the immutable `ckd.static-web-manifest/v1` delivery contract.
 //!
 //! The manifest deliberately contains only immutable output facts. Mutable
 //! host assignment, delivery state, headers, and deployment credentials belong
@@ -14,23 +14,23 @@ use unicode_normalization::UnicodeNormalization;
 use url::Url;
 
 /// Schema tag shared with the static-content Worker.
-pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ato.static-web-manifest/v1";
+pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ckd.static-web-manifest/v1";
 
 /// The embedding origins a v1 manifest is produced with, in the only permitted
 /// order (byte-identical with the ato-api mirror and the ato-contents edge).
 pub const STATIC_WEB_FRAME_ANCESTORS_V1: &[&str] = &[
     "https://ato.run",
-    "https://app.ato.run",
-    "https://stg-app.ato.run",
+    "https://openexplore.app",
+    "https://stg.openexplore.app",
 ];
 /// The set baked into manifests published before 2026-11; it still lists the
 /// retired Store origin. Accepted so those content-addressed manifests stay
 /// valid, never produced.
 pub const STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1: &[&str] = &[
     "https://ato.run",
-    "https://app.ato.run",
+    "https://openexplore.app",
     "https://staging.store.ato.run",
-    "https://stg-app.ato.run",
+    "https://stg.openexplore.app",
 ];
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
 const MAX_FILE_COUNT: usize = 10_000;

@@ -32,7 +32,7 @@ class UnixConnection(http.client.HTTPConnection):
 def validate_history(raw):
     if not isinstance(raw, dict) or set(raw) != {"schema", "jobs"}:
         raise ValueError("invalid_history")
-    if raw["schema"] != "ato.gpu-chat-history/1" or not isinstance(raw["jobs"], list) or len(raw["jobs"]) > MAX_JOBS:
+    if raw["schema"] != "ckd.gpu-chat-history/1" or not isinstance(raw["jobs"], list) or len(raw["jobs"]) > MAX_JOBS:
         raise ValueError("invalid_history")
     ids = set()
     for job in raw["jobs"]:
@@ -71,7 +71,7 @@ class Chat:
         self.persist()
 
     def persist(self):
-        raw = json.dumps({"schema": "ato.gpu-chat-history/1", "jobs": self.jobs}, ensure_ascii=False).encode()
+        raw = json.dumps({"schema": "ckd.gpu-chat-history/1", "jobs": self.jobs}, ensure_ascii=False).encode()
         if len(raw) > MAX_HISTORY_BYTES:
             raise ValueError("history_capacity_exceeded")
         temporary = self.output / ".chat-history.partial"
@@ -83,7 +83,7 @@ class Chat:
 
     def history(self):
         with self.lock:
-            return json.loads(json.dumps({"schema": "ato.gpu-chat-history/1", "jobs": self.jobs}))
+            return json.loads(json.dumps({"schema": "ckd.gpu-chat-history/1", "jobs": self.jobs}))
 
     def start(self, request_id, prompt):
         if not isinstance(request_id, str) or str(uuid.UUID(request_id)) != request_id:
@@ -305,16 +305,16 @@ def handler(chat):
 def main():
     scratch = Path(os.environ["TMPDIR"]) / "gpu-llm"
     socket_path = Path(os.environ["TMPDIR"]) / "llm.sock"
-    assets = Path(os.environ.get("ATO_INPUT_ASSETS_DIR", scratch / "no-assets"))
+    assets = Path(os.environ.get("CKD_INPUT_ASSETS_DIR", scratch / "no-assets"))
     restored = list(assets.glob("*/chat-history.json"))
     if len(restored) > 1:
         raise ValueError("Select exactly one saved chat-history input")
     if restored and restored[0].stat().st_size > MAX_HISTORY_BYTES:
         raise ValueError("history_capacity_exceeded")
     history = json.loads(restored[0].read_text()) if restored else None
-    chat = Chat(os.environ["ATO_OUTPUT_DIR"], socket_path, history)
-    server = ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), handler(chat))
-    chat.startup = EngineStartup(chat, scratch, Path(os.environ["ATO_INPUT_PATH_SOFTWARE"]), Path(os.environ["ATO_INPUT_PATH_MODELS"]), engine_health)
+    chat = Chat(os.environ["CKD_OUTPUT_DIR"], socket_path, history)
+    server = ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), handler(chat))
+    chat.startup = EngineStartup(chat, scratch, Path(os.environ["CKD_INPUT_PATH_SOFTWARE"]), Path(os.environ["CKD_INPUT_PATH_MODELS"]), engine_health)
     worker = threading.Thread(target=chat.startup.run)
     signal.signal(signal.SIGTERM, lambda *_: chat.startup.stop.set())
     signal.signal(signal.SIGINT, lambda *_: chat.startup.stop.set())

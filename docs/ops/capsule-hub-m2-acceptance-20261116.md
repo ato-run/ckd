@@ -14,8 +14,8 @@ Parent: ato #1819（重複 Issue なし）。契約: `docs/rfcs/draft/capsule-hu
 | CLI | ato #1828/#1829 | 大容量 publish/download のストリーミング |
 | Core | ato #1824/#1825 | remote digest 参照・Source-backed Native D・managed Rust toolchain・Adapter 監査 |
 | Core | ato #1830/#1831 | remote native artifact の zip 展開 |
-| Core | ato #1838/#1839 | v2 native terminal 観測（probe port 不要、`ato.contract.terminal@1`、`lib/pty-host`） |
-| Core | ato #1840/#1841 | 宣言 argv（`ato.native.argv`） |
+| Core | ato #1838/#1839 | v2 native terminal 観測（probe port 不要、`ckd.contract.terminal@1`、`lib/pty-host`） |
+| Core | ato #1840/#1841 | 宣言 argv（`ckd.native.argv`） |
 | Core | ato #1842/#1843 | 複数の terminal route が同一 Contract を実現 |
 | Core | ato #1848/#1849 | argv の descriptor 往復テスト |
 | CLI | ato #1826/#1827 | multi-D 明示選択 UI・`--list-derivations` |
@@ -37,7 +37,7 @@ Parent: ato #1819（重複 Issue なし）。契約: `docs/rfcs/draft/capsule-hu
   未完了 complete 404 かつ version/tag なし、R2 checksum 不一致 403。
 - 初回の `capsules/ato/solidcraft` 公開: `sha256:1f1895ec…`、2 derivations、`native_terminal`、
   `requires.platforms=["macos/aarch64"]`、`verification=experimental / 0 runs`（成功 Run のみ数える）。
-- ページ `https://stg-app.ato.run/capsules/ato/solidcraft` は 200 で描画。
+- ページ `https://stg.openexplore.app/capsules/ato/solidcraft` は 200 で描画。
 
 ## 3. M1 再検証（2026-11-17）
 
@@ -53,7 +53,7 @@ Parent: ato #1819（重複 Issue なし）。契約: `docs/rfcs/draft/capsule-hu
 - D2 の `require-valid-or-local-override` と `--allow-unsigned-native` はユーザーが明示承認。
   D1 の宣言・署名要件は変更していない。K も変更していない。
 - 再検証: `scripts/acceptance/verify-solidcraft-native.sh`。managed toolchain/Cargo registry の再利用を
-  `ATO_TEST_REUSE_ENV_ROOT=1` と `ATO_TEST_ENV_ROOT` で明示し、Run の source/target は新規作成。
+  `CKD_TEST_REUSE_ENV_ROOT=1` と `CKD_TEST_ENV_ROOT` で明示し、Run の source/target は新規作成。
 - bundle: `sha256:35f940038bc66cec78eb53485738bf029d4ce68d619993a024f8a3a10c10c7e3`。
 - Contract: `sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98`。
 - D1: `sha256:f58cdca4697158f519a9a24d7bc36a7deb00a531b913fce3859deccbb46551e9`。
@@ -117,7 +117,7 @@ API と PWA の active version は lease 下の検証前後で一致し、health
 Wrangler のテレメトリ待ちが発生したため、以降の管理コマンドだけ送信を無効にした。
 ロック付き手順全体は exit 0、lease の解放も確認済み。API/PWA の再配備、migration、flag 変更は行っていない。
 
-ブラウザー実機で [staging 詳細ページ](https://stg-app.ato.run/capsules/ato/solidcraft) の
+ブラウザー実機で [staging 詳細ページ](https://stg.openexplore.app/capsules/ato/solidcraft) の
 「確認済み」「3 件の成功した実行」、新しい D1/D2 の実行方法 2 行、bundle digest、
 D2 の明示 override コマンドを確認した。Hub README は metadata として更新し、bundle の input tree は変更していない。
 
@@ -132,7 +132,7 @@ ato #1888/#1889 と ato-pwa #1022/#1023 により、macOS arm64 の prerelease `
 staging installer の固定経路を公開した。CLI source は `6b16e9e3998c4f4477461aa372fb2d314cadc6e0`、
 PWA source は `69316be2e92ea3fb77f1ce56338fad6fbadfa051`。
 
-新規 HOME / ATO_HOME / Rust / Cargo / cache から公開 installer を変更せず実行し、exit 0。
+新規 HOME / CKD_HOME / Rust / Cargo / cache から公開 installer を変更せず実行し、exit 0。
 公開 release の archive・配置された CLI の hash 一致を確認後、同じ公開 bundle で D1、D2、D2 再実行に成功した。
 三つの receipt は同一 K、明示した D、異なる attempt と `fully_satisfied=true` を記録。
 D2 初回は 2,624.8 秒、二回目は 260.492 秒。cache manifest と artifact digest、二回目の

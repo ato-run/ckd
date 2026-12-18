@@ -1,4 +1,4 @@
-//! Transport and on-disk form for an `ato.state.filesystem@1` attachment.
+//! Transport and on-disk form for an `ckd.state.filesystem@1` attachment.
 //!
 //! ## Why this is new code
 //!
@@ -21,7 +21,7 @@ use anyhow::{Context, Result, bail, ensure};
 use sha2::{Digest, Sha256};
 
 /// The state protocol this module implements. A Runner refuses any other.
-pub const STATE_ARTIFACT_FORMAT: &str = "ato.state.filesystem@1";
+pub const STATE_ARTIFACT_FORMAT: &str = "ckd.state.filesystem@1";
 
 /// The largest state artifact this Runner will pack or accept.
 ///
@@ -211,7 +211,7 @@ fn unpack_tree_bounded(
     std::fs::create_dir_all(parent)
         .with_context(|| format!("failed to create {}", parent.display()))?;
     let staging = tempfile::Builder::new()
-        .prefix(".ato-state-staging-")
+        .prefix(".ckd-state-staging-")
         .tempdir_in(parent)
         .context("failed to create the state staging directory")?;
 
@@ -221,7 +221,7 @@ fn unpack_tree_bounded(
 
     if destination.exists() {
         let discarded = tempfile::Builder::new()
-            .prefix(".ato-state-replaced-")
+            .prefix(".ckd-state-replaced-")
             .tempdir_in(parent)
             .context("failed to stage the replaced state directory")?;
         let discarded_path = discarded.path().join("previous");
@@ -896,12 +896,12 @@ impl StateArtifactTransport for LeaseStateArtifactTransport {
             .post(self.url("revisions"))
             .bearer_auth(&self.token)
             .header("content-type", "application/octet-stream")
-            .header("x-ato-state-key", state_key)
-            .header("x-ato-writer-fence", writer_fence.to_string())
-            .header("x-ato-commit-request-id", commit_request_id)
-            .header("x-ato-artifact-digest", artifact.digest())
+            .header("x-ckd-state-key", state_key)
+            .header("x-ckd-writer-fence", writer_fence.to_string())
+            .header("x-ckd-commit-request-id", commit_request_id)
+            .header("x-ckd-artifact-digest", artifact.digest())
             .header(
-                "x-ato-parent-revision-ref",
+                "x-ckd-parent-revision-ref",
                 parent_revision_ref.unwrap_or(""),
             )
             .body(artifact.bytes().to_vec())
@@ -1169,7 +1169,7 @@ mod tests {
                 entry
                     .file_name()
                     .to_string_lossy()
-                    .starts_with(".ato-state")
+                    .starts_with(".ckd-state")
             })
             .collect();
         assert!(strays.is_empty(), "staging directories were left behind");

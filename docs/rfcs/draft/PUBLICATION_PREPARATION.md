@@ -14,20 +14,20 @@ static HTML or a Python application without a manifest, Ato compiles them
 into the initial portable Contract. The client may propose up to four Python
 routes using a source-relative script, a pinned interpreter version, a guest
 port and optional argv entries. The script can read
-`ATO_ENDPOINT_APP_HTTP_PORT` or receive the selected port as an argv entry
+`CKD_ENDPOINT_APP_HTTP_PORT` or receive the selected port as an argv entry
 that matches the guest port. Formation validates and seals the source
 without executing the program or installing dependencies. Adding an
 alternative route changes the artifact and its declared Derivations while
 retaining K. A bundle or authored source retains its declared Contract and
 routes. A proposed HTTP check on those targets must already be declared
 exactly or is reported as unsupported.
-Use an `ato.capsule/2` manifest with an `ato.process@1` route and
+Use an `ckd.capsule/2` manifest with an `ckd.process@1` route and
 `[[derivation.service]]` entries to form a native process service group.
 Set an empty `runtimes = {}` on the route. Each service declares its own
 Python version, Ports and `connect` edges.
 The preparation shows the serving Ports and peer edges by service and keeps
 the authored K and D unchanged.
-An authored `ato.capsule/2` can define a single OCI container or an OCI
+An authored `ckd.capsule/2` can define a single OCI container or an OCI
 service group. Supply `oci_archives` as image-reference and path pairs
 within the authorized workspace. Keep the archives beside the source tree.
 Each archive must match the pinned manifest, platform, and complete config
@@ -41,8 +41,8 @@ Unrecognized required checks prevent approval.
 
 A macOS desktop preparation can freeze a `native_window` task with a
 `criterion` and one to four exact button labels in `press`. Its
-`ato.capsule/2` route declares `ato.native@1`,
-`ato.native.presentation = "local-window"`, a bundled `.app` tarball and
+`ckd.capsule/2` route declares `ckd.native@1`,
+`ckd.native.presentation = "local-window"`, a bundled `.app` tarball and
 `signature_target = "bundle"`. The original K and D remain fixed.
 `/ready` observes that the Run owns an on-screen window. The desktop
 criterion uses separate evidence from the window.
@@ -59,7 +59,7 @@ the judge decision, citations and OCR digests. The raw pictures and
 transcribed text are discarded.
 
 A valid Developer ID bundle uses its declared signature policy. When a
-valid ad-hoc signature is allowed by the route, `ato publish authorize-native
+valid ad-hoc signature is allowed by the route, `ckd publish authorize-native
 <preparation-id>` records the owner's terminal consent for the fixed
 artifact before verification. Upload still needs report approval and
 confirmed stop. The recipient must make its own decision about running an
@@ -132,33 +132,33 @@ resumes status by preparation ID. A browser task uses
 is underway. The owner reviews the report and the exact artifact named by
 the approval command. The agent can request the upload once an approval
 appears in the report. The publication result identifies a route with
-confirmed verification and includes the explicit `ato run --derivation`
+confirmed verification and includes the explicit `ckd run --derivation`
 selection for recipients.
 
 The manual route accepts the same request JSON shown by the MCP tool schema.
 
 ```sh
-ato publish prepare request.json --workspace /path/to/source
-ato publish start "$preparation_id"
-ato publish wait "$preparation_id"
-ato publish approve "$preparation_id" --report-ref "$report_ref"
-ato publish commit "$preparation_id" --report-ref "$report_ref"
+ckd publish prepare request.json --workspace /path/to/source
+ckd publish start "$preparation_id"
+ckd publish wait "$preparation_id"
+ckd publish approve "$preparation_id" --report-ref "$report_ref"
+ckd publish commit "$preparation_id" --report-ref "$report_ref"
 ```
 
 For browser tasks, configure the absolute helper directory using
-`ATO_PUBLICATION_BROWSER_VERIFIER` and install that helper's locked
+`CKD_PUBLICATION_BROWSER_VERIFIER` and install that helper's locked
 dependencies. The Linux worker needs usable bubblewrap, Chrome, and system
 fonts so Chrome can observe visible text.
-`ATO_BROWSER_CHROME_PATH` and `ATO_PUBLICATION_NODE` can select local binaries.
+`CKD_BROWSER_CHROME_PATH` and `CKD_PUBLICATION_NODE` can select local binaries.
 Set `JEV_API_KEY` for the independent judge, and `DEEPSEEK_API_KEY` when using
 the model-based browser driver. These keys are forwarded to the contained
-helper by file descriptor. Optional `ATO_JEV_MODEL` and
-`ATO_BROWSER_AGENT_MODEL` settings select the model identities recorded in
+helper by file descriptor. Optional `CKD_JEV_MODEL` and
+`CKD_BROWSER_AGENT_MODEL` settings select the model identities recorded in
 the preparation and receipt.
 
 For structured browser verification the owner can configure a local Ollama
-service using `ATO_OLLAMA_JUDGE_URL`, `ATO_OLLAMA_JUDGE_MODEL` and
-`ATO_OLLAMA_JUDGE_DIGEST`. The URL is a literal HTTP loopback origin with
+service using `CKD_OLLAMA_JUDGE_URL`, `CKD_OLLAMA_JUDGE_MODEL` and
+`CKD_OLLAMA_JUDGE_DIGEST`. The URL is a literal HTTP loopback origin with
 an explicit port. The model is a preinstalled tagged local model and the
 digest is the 64-character lowercase value from `GET /api/tags`. The
 preparation pins all three. The helper checks the digest before and after

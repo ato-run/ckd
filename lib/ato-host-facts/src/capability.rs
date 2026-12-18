@@ -1,7 +1,7 @@
 //! The decision: can this host run this declared route?
 //!
 //! Facts are observed once ([`HostFacts::probe`]); the decision is pure over
-//! them. That split is what lets `ato pack` report the same answer `ato run`
+//! them. That split is what lets `ckd pack` report the same answer `ckd run`
 //! will admit on, and lets both be tested from a recorded probe instead of a
 //! live daemon.
 
@@ -369,7 +369,7 @@ impl HostFacts {
     }
 }
 
-/// The one decision `ato pack` reports and `ato run` admits on.
+/// The one decision `ckd pack` reports and `ckd run` admits on.
 pub fn execution_status(
     host: &HostFacts,
     requirements: &ExecutionRequirements,
@@ -386,7 +386,7 @@ pub fn execution_status(
             ReasonCode::StateNeedsLinuxSandbox,
             "the route declares filesystem state that is mounted into a process, which needs the \
              Linux bubblewrap sandbox; container routes carry state as a volume instead, and \
-             `ato run` refuses before realizing anything on a host without it",
+             `ckd run` refuses before realizing anything on a host without it",
         ));
     }
 

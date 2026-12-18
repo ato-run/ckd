@@ -49,7 +49,7 @@ class Server(socketserver.TCPServer):
 
 
 def main() -> None:
-    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
     with Server(("127.0.0.1", port), Handler) as server:
         server.serve_forever()
 

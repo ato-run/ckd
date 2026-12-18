@@ -19,8 +19,8 @@ fn reference(c: char) -> ComputationRef {
 fn record(stream: &str, before: &ComputationRef, after: &ComputationRef) -> RecordEnvelope {
     RecordEnvelope {
         id: RecordId::new(stream, 0),
-        adapter_id: "ato.workspace@1".into(),
-        protocol_id: ProtocolId::parse("ato.workspace@1").unwrap(),
+        adapter_id: "ckd.workspace@1".into(),
+        protocol_id: ProtocolId::parse("ckd.workspace@1").unwrap(),
         port_id: PortId::parse("workspace.main").unwrap(),
         direction: Direction::Inbound,
         payload_ref: ContentRef::parse(format!("blake3:{}", "d".repeat(64))).unwrap(),

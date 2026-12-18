@@ -22,7 +22,7 @@
 //! state working copy      --bind----->  attachment.mount_target   (e.g. /data)
 //! ```
 //!
-//! This is why `ATO_STATE_PATH_<KEY>` stops being the ABI. A ComputeSchema can
+//! This is why `CKD_STATE_PATH_<KEY>` stops being the ABI. A ComputeSchema can
 //! now declare `DATABASE_PATH=/data/app.sqlite` and mean it, under both
 //! realizations, because `mount_target` is a real path in both. The env var is
 //! still exported as a convenience, but nothing has to read it.
@@ -39,7 +39,7 @@ use super::resolved::ResolvedRuntimeLaunchContext;
 /// Where the workspace appears inside the sandbox.
 pub const GUEST_APP_ROOT: &str = "/app";
 /// Where the Runner binary is bound so it can act as the Landlock shim.
-const GUEST_SHIM: &str = "/.ato/runner";
+const GUEST_SHIM: &str = "/.ckd/runner";
 /// Where provisioned toolchains live, at the SAME absolute path Formation
 /// built against.
 ///
@@ -50,7 +50,7 @@ const GUEST_SHIM: &str = "/.ato/runner";
 /// temporary on either.
 pub const TOOLCHAIN_ROOT: &str = "/opt/ato/toolchains";
 /// Where the serialized Landlock policy is bound.
-const GUEST_POLICY: &str = "/.ato/sandbox-policy.json";
+const GUEST_POLICY: &str = "/.ckd/sandbox-policy.json";
 
 /// A mount the workload will see.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -395,7 +395,7 @@ pub fn guest_cwd(context: &ResolvedRuntimeLaunchContext) -> Result<String> {
 ///
 /// ```text
 /// endpoint "http"  ->  Runner allocates a free host port
-///                  ->  ATO_ENDPOINT_HTTP_PORT=<that port>
+///                  ->  CKD_ENDPOINT_HTTP_PORT=<that port>
 ///                  ->  workload binds it; readiness probes the same port
 /// ```
 ///
@@ -404,7 +404,7 @@ pub fn guest_cwd(context: &ResolvedRuntimeLaunchContext) -> Result<String> {
 /// Formation time rather than teaching the Runner about it.
 pub fn endpoint_port_env_name(endpoint_name: &str) -> String {
     format!(
-        "ATO_ENDPOINT_{}_PORT",
+        "CKD_ENDPOINT_{}_PORT",
         endpoint_name
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {

@@ -56,7 +56,7 @@ portable laneは一時primary/allowlistとし、本作業の検証は元からal
 
 新しいbundleを登録した直後、非同期validatorがpendingのためAPIが409拒否し、その後bundleがreadyになる競合を実際に再現した。#1580は同一結果・同一fenceでこの409だけを最大60秒待つ。別の拒否・stale fenceは即時終了する。修正後の新規Artifactは2件とも成功したが、その2回で待機branchが実際に発動したことまではログにない。待機・予算・fence維持はunitで検証済み。
 
-固定8081を直接bindするProcess DはFormationで成功したがHostedでPermissionErrorとなった。Sandboxを緩和せず、既存ABI `ATO_ENDPOINT_APP_HTTP_PORT`を読むDに変更すると同じKで成功した。この環境差も#1582へ残した。
+固定8081を直接bindするProcess DはFormationで成功したがHostedでPermissionErrorとなった。Sandboxを緩和せず、既存ABI `CKD_ENDPOINT_APP_HTTP_PORT`を読むDに変更すると同じKで成功した。この環境差も#1582へ残した。
 
 ## Source / K / D / Receipt / Runの対応
 

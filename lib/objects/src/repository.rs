@@ -1237,8 +1237,8 @@ mod tests {
     ) -> RecordEnvelope {
         RecordEnvelope {
             id: RecordId::new(stream, 0),
-            adapter_id: "ato.workspace@1".to_owned(),
-            protocol_id: ProtocolId::parse("ato.workspace@1").unwrap(),
+            adapter_id: "ckd.workspace@1".to_owned(),
+            protocol_id: ProtocolId::parse("ckd.workspace@1").unwrap(),
             port_id: PortId::parse("workspace.main").unwrap(),
             direction: Direction::Inbound,
             payload_ref: ContentRef::parse(format!("blake3:{}", "d".repeat(64))).unwrap(),
@@ -1251,13 +1251,13 @@ mod tests {
 
     fn operation_record() -> RecordEnvelopeV2 {
         RecordEnvelopeV2::seal(RecordBodyV2 {
-            protocol_id: ProtocolId::parse("ato.workspace@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.workspace@1").unwrap(),
             operation_id: OperationId::parse("put").unwrap(),
             port_id: PortId::parse("workspace.main").unwrap(),
             payload_ref: ContentRef::parse(format!("blake3:{}", "d".repeat(64))).unwrap(),
             payload_version: 1,
             required_features: BTreeSet::from(["atomic-write".to_owned()]),
-            recorded_by: Some("ato.workspace.local@1".to_owned()),
+            recorded_by: Some("ckd.workspace.local@1".to_owned()),
             stream: "main".to_owned(),
             local_seq: 7,
             writer_order: 11,
@@ -1270,13 +1270,13 @@ mod tests {
     #[test]
     fn record_candidate_validation_does_not_persist_or_assign_global_order() {
         let candidate = RecordCandidate {
-            protocol_id: ProtocolId::parse("ato.pty@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.pty@1").unwrap(),
             operation_id: OperationId::parse("input").unwrap(),
             port_id: PortId::parse("terminal.main").unwrap(),
             payload: b"input".to_vec(),
             payload_version: 1,
             required_features: BTreeSet::new(),
-            recorded_by: Some("ato.pty.local@1".to_owned()),
+            recorded_by: Some("ckd.pty.local@1".to_owned()),
             stream: "main".to_owned(),
             local_seq: 1,
             caused_by: Vec::new(),

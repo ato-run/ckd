@@ -53,10 +53,10 @@ There is no manifest to author, so the **operator sets it on the builder**
 (applies to every import build the builder claims while set):
 
 ```
-ATO_SNAPSHOT_BUILDER_WARMUP_PATHS=/          # comma-separated
-ATO_SNAPSHOT_BUILDER_CONTENT_READY_PATH=/
-ATO_SNAPSHOT_BUILDER_STABLE_SUCCESSES=1      # optional
-ATO_SNAPSHOT_BUILDER_STABLE_INTERVAL_MS=250  # optional
+CKD_SNAPSHOT_BUILDER_WARMUP_PATHS=/          # comma-separated
+CKD_SNAPSHOT_BUILDER_CONTENT_READY_PATH=/
+CKD_SNAPSHOT_BUILDER_STABLE_SUCCESSES=1      # optional
+CKD_SNAPSHOT_BUILDER_STABLE_INTERVAL_MS=250  # optional
 ```
 
 An invalid path here is a **build error**, not a silent skip (a typo that quietly
@@ -100,12 +100,12 @@ sudo python3 -c "import json;print(json.load(open('/var/lib/ato/snapshots/<job>/
 
 At restore, `RESTORE_PROF … content_ready_ms=<N>` is emitted per lease (from
 `RestoreReceipt.content_ready_ms`, computed on every restore — **not** a
-`snapshot::bench` span, which is off unless `ATO_READY_STATE_BENCH=1`). `ungated`
+`snapshot::bench` span, which is off unless `CKD_READY_STATE_BENCH=1`). `ungated`
 there means no HTTP probe gated readiness (a supervisor artifact).
 
 ## 4. UFFD preview (P1, optional, off by default)
 
-`ATO_RUNNER_UFFD_PREVIEW=1` on a Connected Runner opts its restore leases into
+`CKD_RUNNER_UFFD_PREVIEW=1` on a Connected Runner opts its restore leases into
 UFFD demand-paging (the ~512 MB eager rehydrate moves off the restore critical
 path). The flag is **lease-kind-agnostic**: `handle_restore_snapshot_lease` reads
 it once (`crates/cli/src/application/runner_agent.rs:4600`) and passes it
@@ -127,11 +127,11 @@ optimization, so a preview opt-in can never take a runner's leases down with it:
    (`crates/snapshot/src/mem_backend_selector.rs`: "a binding-required capsule is
    never UFFD until Phase 8 `BindingLease`"), and it is enforced **in the backend**
    rather than at a call site precisely because the runner lane never evaluates
-   `decide_mem_backend` — `ATO_RUNNER_UFFD_PREVIEW` flows straight from env into
+   `decide_mem_backend` — `CKD_RUNNER_UFFD_PREVIEW` flows straight from env into
    `RestoreReadyStateInput`, so a call-site check would be bypassable.
 2. **Host capability** via `FirecrackerBackend::probe()` (`crate::uffd::evaluate`:
    x86_64 + `/dev/kvm` + Firecracker ≥ 1.0 + kernel userfaultfd) — an unsupported
-   host degrades to File, logging why. The env gate `ATO_FC_UFFD` (test smokes)
+   host degrades to File, logging why. The env gate `CKD_FC_UFFD` (test smokes)
    stays ungated and hard-fails by contrast.
 3. **Memory image fully RESIDENT in the local CAS** — `CasStore::has_all_chunks`
    over the whole chunk list, not `CasStore::open`. Openable is not populated:
@@ -179,29 +179,29 @@ smoke to be enforced.
 > and (per the table above) precisely when UFFD is slower.
 >
 > **Nothing in the code prevents this pessimization; the operator does. Leave
-> `ATO_RUNNER_UFFD_PREVIEW` off on any runner that restores from a whole-fetched
+> `CKD_RUNNER_UFFD_PREVIEW` off on any runner that restores from a whole-fetched
 > artifact.**
 >
 > UFFD pays off only once memory is demand-paged from a remote object store
 > instead of whole-fetched — the deferred **R2-direct paging** work. That page
 > source does not exist on the product path yet: `UffdMode::Cas` builds a remote
-> read-through only under `ATO_FC_UFFD_REMOTE` (a test-only env read in
+> read-through only under `CKD_FC_UFFD_REMOTE` (a test-only env read in
 > `FirecrackerBackend::restore`), and `CasSource::ensure_local`
 > (`crates/snapshot/src/uffd_page_server.rs`) early-returns when `remote` is `None`.
 
-### The other two UFFD lanes (`ato run`, development only)
+### The other two UFFD lanes (`ckd run`, development only)
 
-There is **no `ato run --experimental-uffd` CLI flag** — the only two hits for
+There is **no `ckd run --experimental-uffd` CLI flag** — the only two hits for
 that string on `nightly` are a test docstring and an aspirational row in
 `docs/ready-state/uffd-productization-roadmap.md`. Every UFFD lane is an env var,
-and the two `ato run` lanes do *not* gate identically
+and the two `ckd run` lanes do *not* gate identically
 (`crates/cli/src/application/pipeline/phases/run.rs:3925-4000`):
 
 | env var | lane | binding check | memory-locality check |
 |---|---|---|---|
-| `ATO_READY_STATE_UFFD_AUTO_PREVIEW=1` | U15 auto-select — `decide_mem_backend` chooses | ✅ `capsule_no_bindings` | ✅ `local_cas_has_memory` |
-| `ATO_READY_STATE_UFFD_PREVIEW=1` | U11 forced preview | ❌ none | ✅ bails: `"UFFD preview requires the memory image in the local CAS; it is not present."` (`:3988`) |
-| `ATO_RUNNER_UFFD_PREVIEW=1` | P1 Connected Runner (§4 above) | ✅ `declares_required_bindings` refuses (#1127) | ✅ **full** `has_all_chunks` sweep (#1127) |
+| `CKD_READY_STATE_UFFD_AUTO_PREVIEW=1` | U15 auto-select — `decide_mem_backend` chooses | ✅ `capsule_no_bindings` | ✅ `local_cas_has_memory` |
+| `CKD_READY_STATE_UFFD_PREVIEW=1` | U11 forced preview | ❌ none | ✅ bails: `"UFFD preview requires the memory image in the local CAS; it is not present."` (`:3988`) |
+| `CKD_RUNNER_UFFD_PREVIEW=1` | P1 Connected Runner (§4 above) | ✅ `declares_required_bindings` refuses (#1127) | ✅ **full** `has_all_chunks` sweep (#1127) |
 
 Auto-select takes precedence over the forced preview when both are set
 (`run.rs:3925`). Both are off by default (`…/ready_state/flags.rs:62-82`).
@@ -209,11 +209,11 @@ Auto-select takes precedence over the forced preview when both are set
 All three lanes end at the same place — the boolean they compute is passed as
 `RestoreReadyStateInput.uffd_preview` (`run.rs:4018`) — so since #1127 the backend's
 three gates apply to **all** of them. That closes the U11 forced lane's
-binding-invariant hole too: combined with `ATO_READY_STATE_BINDINGS_PREVIEW=1` it can
+binding-invariant hole too: combined with `CKD_READY_STATE_BINDINGS_PREVIEW=1` it can
 still *ask* for UFFD on a binding-required capsule, but `uffd_preview_mode` refuses
 and the restore runs on File.
 
-⚠️ The two `ato run` lanes' own locality checks are still **first-chunk probes**, not
+⚠️ The two `ckd run` lanes' own locality checks are still **first-chunk probes**, not
 full residency sweeps — `memory.chunks.first()` + `store.has_chunk` (`run.rs:3934`,
 `:3983`, `crates/cli/src/application/ready_state/diagnostics.rs:55-58`, which calls
 itself "a cheap, honest liveness check"). They are now only a pre-check: a
@@ -245,11 +245,11 @@ no longer aborts the run — it silently downgrades to File.
 These bit us during the first staging rollout — encode them in any repeat.
 Items 4–7 describe **ato-api / D1 state**, which is not in this repo: they are
 recorded operational context from that rollout, not claims verifiable from the
-`ato` tree. Re-confirm against ato-api before relying on a schema detail.
+`ckd` tree. Re-confirm against ato-api before relying on a schema detail.
 
 1. **Disk / ENOSPC.** Each build writes a ~1 GB `rootfs.ext4` to
    `/var/lib/ato/snapshots/<job>/` plus (imports) several GB of docker images.
-   `ATO_FC_WORK` is on `/var/lib/ato` (not the 16 GB `/tmp` tmpfs — that older
+   `CKD_FC_WORK` is on `/var/lib/ato` (not the 16 GB `/tmp` tmpfs — that older
    gotcha is mitigated), but the disk still fills at ~10 builds. **Batch import
    builds ≤ 2–3 and clean between**: `docker system prune -f`, then
    `rm -rf /var/lib/ato/snapshots/*` for dirs that are *not* your in-flight batch.
@@ -257,12 +257,12 @@ recorded operational context from that rollout, not claims verifiable from the
    `/var/lib/ato/snapshots/<job>/manifest.json` at restore. So (a) never delete a
    live capsule's job dir during cleanup, and (b) a job dir clobbered by a later
    failed rebuild makes restore fail `No such file`.
-3. **`ATO_FC_VSOCK=1` on the builder forces vsock onto every build.** Supervisor
+3. **`CKD_FC_VSOCK=1` on the builder forces vsock onto every build.** Supervisor
    artifacts (imports) carry a `supervisor_build` receipt, so they stay
    consistent. Plain **recipe** artifacts get `has_vsock=true` with no supervisor
    receipt → the runner refuses them ("declares a vsock binding channel but
    carries no supervisor_build receipt"). To warm recipe apps, unset
-   `ATO_FC_VSOCK=1` for their build (or only warm import/supervisor capsules).
+   `CKD_FC_VSOCK=1` for their build (or only warm import/supervisor capsules).
 4. **Repoint metadata after (re)building** or preview dispatch fails closed to
    offer `"preparing"`. Dispatch requires
    `capsule_snapshot_metadata.snapshot_artifact_manifest_hash` ==

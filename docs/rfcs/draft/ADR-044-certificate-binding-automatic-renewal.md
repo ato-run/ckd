@@ -19,7 +19,7 @@ Capsule's component. Caddy renews on its own schedule (about 30 days before
 expiry, and it may renew at any hour); Stalwart needs the current certificate
 and key at process start. The product requirements are:
 
-1. The certificate and the private key reach Stalwart as **two `ato.secret@1`
+1. The certificate and the private key reach Stalwart as **two `ckd.secret@1`
    Bindings**, read through Stalwart's `EnvironmentVariable` configuration
    reference. No host directory mount, no new Runner capability.
 2. **Automatic renewal is the top requirement.** Caddy renews; a root oneshot
@@ -49,14 +49,14 @@ contains the refreshable-Binding path):
 | Piece | Where | State |
 |---|---|---|
 | Binding declaration, per-step injection | `lib/formation/src/authoring.rs`, `apps/portable-application/src/lib.rs` (`resolve_application_bindings`, `binding_environment_name`) | Existing. Value limit 64 KiB, NUL rejected; a multi-line PEM is **already legal here**. |
-| Env name shape | `binding_environment_name` → `ATO_BINDING_<ID uppercased>` | Existing. Only the two OpenAI embedding protocols are special-cased. |
+| Env name shape | `binding_environment_name` → `CKD_BINDING_<ID uppercased>` | Existing. Only the two OpenAI embedding protocols are special-cased. |
 | Durable Binding config | `portable_application_imports.binding_config_encrypted`, AAD `["portable-instance-binding-config", instanceId, parentRoot]`, `capsule_binding_grant.ts` | Existing, encrypted at rest, Instance/Contract-bound. |
 | Per-Run one-time grant | `runner_leases` `POST /:id/runtime-bindings`: `DELETE … RETURNING` the single row, AAD `[runId, leaseId, parentRoot]` | Existing, one-time by construction. |
 | Runner secret boundary | `ResolvedSecret` (no `Serialize`, redacting `Debug`, single `expose_for_spawn` accessor) in `lib/runtime-attempt/src/launch/resolved.rs` | Existing. |
-| Refreshable secret path | `ato.secret-refresh@1`, `portable_binding_update_grants`, `binding_config_generation`, route `PUT /v1/runtime/binding-updates/:grantId` | Existing in `ato-api` `main` (migration `0294`). Run-scoped capability delivered **inside the workload's Binding value**; it updates the durable config and rotates its token, and it does **not** start a Run. |
+| Refreshable secret path | `ckd.secret-refresh@1`, `portable_binding_update_grants`, `binding_config_generation`, route `PUT /v1/runtime/binding-updates/:grantId` | Existing in `ato-api` `main` (migration `0294`). Run-scoped capability delivered **inside the workload's Binding value**; it updates the durable config and rotates its token, and it does **not** start a Run. |
 | Owner start / stop | `POST /compute-instances/:id/start` → `ensureReadyRoute` (single-flight wake; re-reads and opens the durable config), `POST /compute-instances/:id/stop` → `stopInstanceRuntime` | Existing, owner session + `apps:write`. |
-| Operator surface | `/v1/operator` group (`requireAdmin()` + `ato_session`) and `/v1/internal` (`MANAGED_RUNNER_ADMIN_TOKEN`) | Existing; interactive admin session or one static service token. Neither is a per-Instance credential. |
-| K5 observation | `ato.contract.tls@1` and receipt `/3` evidence (serial, SAN, validity, chain, anchor) | S1, unmerged (`feat/mail-tls-contract-observation`, ato#1666). **This design depends on it.** |
+| Operator surface | `/v1/operator` group (`requireAdmin()` + `openexplore_session`) and `/v1/internal` (`MANAGED_RUNNER_ADMIN_TOKEN`) | Existing; interactive admin session or one static service token. Neither is a per-Instance credential. |
+| K5 observation | `ckd.contract.tls@1` and receipt `/3` evidence (serial, SAN, validity, chain, anchor) | S1, unmerged (`feat/mail-tls-contract-observation`, ato#1666). **This design depends on it.** |
 
 ## Detected blocker: the OCI environment channel could not carry a multi-line value
 
@@ -73,17 +73,17 @@ was a gap between two existing rules rather than a missing capability.
   line breaks, so a service group fed two PEM Bindings fails at admission.
 
 Because it failed closed, the old behaviour was safe; it was also why
-"certificate as an `ato.secret@1` Binding" could not reach D1 without one
+"certificate as an `ckd.secret@1` Binding" could not reach D1 without one
 change. Docker's `--env-file` has no escaping or quoting, so the value cannot
 be encoded into that file.
 
-**Adopted ato change (small, no new capability; implemented here).** Deliver
+**Adopted ckd change (small, no new capability; implemented here).** Deliver
 environment values that cannot be represented in `--env-file` through the
 docker client's own environment instead:
 
 1. Validation keeps rejecting NUL and `\r`, and stops rejecting `\n`.
 2. The staged environment file carries only names whose value has no line break,
-   and it is written `0600` (it may hold an `ato.secret@1` value).
+   and it is written `0600` (it may hold an `ckd.secret@1` value).
 3. For each remaining name the argv gains `--env NAME` **without a value**
    (the docker CLI then propagates `NAME` from its own environment), and the
    spawned docker client gets that variable set explicitly — `DockerClient::command`
@@ -116,7 +116,7 @@ move the decoding problem into the workload and add a mail-specific convention.
 mount — the withdrawn option (b) of the plan, and it would put key material into
 an artifact tree that the artifact guard scans for exactly those bytes.
 
-## Decision 1 — two `ato.secret@1` Bindings, declared by D
+## Decision 1 — two `ckd.secret@1` Bindings, declared by D
 
 The Derivation declares the two values; Stalwart reads them from its own
 environment through its configuration registry:
@@ -124,22 +124,22 @@ environment through its configuration registry:
 ```toml
 [[binding]]
 id = "mail_cert_pem"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "mail_key_pem"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 ```
 
-The injected names are `ATO_BINDING_MAIL_CERT_PEM` and
-`ATO_BINDING_MAIL_KEY_PEM` (derived, not authored), and the Stalwart
+The injected names are `CKD_BINDING_MAIL_CERT_PEM` and
+`CKD_BINDING_MAIL_KEY_PEM` (derived, not authored), and the Stalwart
 configuration references them:
 
 ```json
-{ "certificate": { "@type": "EnvironmentVariable", "variable": "ATO_BINDING_MAIL_CERT_PEM" },
-  "privateKey":  { "@type": "EnvironmentVariable", "variable": "ATO_BINDING_MAIL_KEY_PEM" } }
+{ "certificate": { "@type": "EnvironmentVariable", "variable": "CKD_BINDING_MAIL_CERT_PEM" },
+  "privateKey":  { "@type": "EnvironmentVariable", "variable": "CKD_BINDING_MAIL_KEY_PEM" } }
 ```
 
 `Certificate.certificate` / `privateKey` accepting `EnvironmentVariable` is the
@@ -183,7 +183,7 @@ new Run (env) ──▶ Stalwart  ──▶ K5 observation records the presented
 - A single static operator or service token (`MANAGED_RUNNER_ADMIN_TOKEN`
   style) with no Instance/domain scoping and no rotation.
 - Any path where the workload rotates the secret it consumes. The
-  `ato.secret-refresh@1` capability exists for a workload that holds a
+  `ckd.secret-refresh@1` capability exists for a workload that holds a
   short-lived credential; a mail server cannot act as the renewal actor, and a
   compromised workload must not be able to name its own replacement key.
 
@@ -214,14 +214,14 @@ Endpoints:
 Both live beside the existing `/v1/operator` group but **not** behind
 `requireAdmin()`: they authenticate the grant token instead. Issuing, rotating
 and revoking a grant stays an admin-session action on the existing operator
-surface (`requireAdmin()` + `ato_session`), so a host compromise cannot mint
+surface (`requireAdmin()` + `openexplore_session`), so a host compromise cannot mint
 itself a wider credential.
 
 Request body (strict, unknown fields refused):
 
 ```json
 {
-  "schema": "ato.certificate-binding-update/1",
+  "schema": "ckd.certificate-binding-update/1",
   "domain": "mail.ato.run",
   "expected_generation": 7,
   "values": { "mail_cert_pem": "<PEM>", "mail_key_pem": "<PEM>" },
@@ -244,7 +244,7 @@ Request body (strict, unknown fields refused):
    from the body. Load the bundle's `validator_report`
    (`required_bindings`) and require that the body's value keys are exactly
    `{certificate_binding_id, private_key_binding_id}`, that both are declared,
-   that both are `ato.secret@1`, and that the Instance is `active` with a
+   that both are `ckd.secret@1`, and that the Instance is `active` with a
    `running`/`ready` lease, no stop request, and no active restore hold.
 3. **Value shape checks (cheap, no X.509 parsing in the Worker).** Each value
    must be ≤ 64 KiB, free of NUL, a single PEM block with the expected header
@@ -302,8 +302,8 @@ Request body (strict, unknown fields refused):
 ### What it must refuse
 
 - Any value key other than the two allowlisted Binding ids, and any id that is
-  not declared `ato.secret@1` in the bundle (this also rules out writing an
-  operator-managed binding such as `ato.tcp-egress@1`).
+  not declared `ckd.secret@1` in the bundle (this also rules out writing an
+  operator-managed binding such as `ckd.tcp-egress@1`).
 - Any domain other than the grant's, and any Instance other than the grant's.
 - `expected_generation` that is not the current generation.
 - A stale, revoked, rotated or expired token; a token used for a different
@@ -319,7 +319,7 @@ Request body (strict, unknown fields refused):
 
 | Path | Verdict |
 |---|---|
-| `ato.secret-refresh@1` run capability (`portable_binding_update_grants`) | **Not reusable as the renewal actor.** The token is delivered inside the workload's Binding value, so the host cannot obtain it without asking Stalwart; the update does not start a Run; and it would let the consumer name its own replacement. Its *design* is reused: the same sealed config, the same generation CAS, the same rotation-on-use and constant-time hash comparison. |
+| `ckd.secret-refresh@1` run capability (`portable_binding_update_grants`) | **Not reusable as the renewal actor.** The token is delivered inside the workload's Binding value, so the host cannot obtain it without asking Stalwart; the update does not start a Run; and it would let the consumer name its own replacement. Its *design* is reused: the same sealed config, the same generation CAS, the same rotation-on-use and constant-time hash comparison. |
 | Owner session / device credential + `PUT /:bundleId/import-app` (which does seal owner-supplied bindings) and `POST /compute-instances/:id/start` | **Rejected for this requirement.** Everything needs an owner session, i.e. a human, or a long-lived full-account credential. It also cannot restart a running Run: `start` returns the existing ready route. |
 | Admin session (`/v1/operator`) | **Rejected as the per-renewal credential** (an interactive admin session or Cloudflare Access; far too broad) but **kept for grant issuance/rotation/revocation**, which is the correct place for it. |
 | `MANAGED_RUNNER_ADMIN_TOKEN` / `/v1/internal` | **Rejected.** One environment-wide static token, no instance/domain scoping, no rotation, no per-use audit. |
@@ -386,7 +386,7 @@ durable Binding config ciphertext; the audit record's integrity.
 | T3 | Key read by another Instance | The value is sealed with AAD `[instanceId, parentRoot]`, so a ciphertext cannot be opened for another Instance; the per-Run grant is one-time (`DELETE … RETURNING`) with AAD `[runId, leaseId, parentRoot]`; the renewal grant names exactly one Instance and two binding ids. | A compromised control plane is out of scope (it can already re-seal). |
 | T4 | Key read by the Runner host | The environment file is created 0600 (before the first byte is written) inside a Runner-owned runtime directory, removed as soon as `docker run` returns and on every early-return path (RAII guard); a multi-line value is also in the docker client's environment for the launch window. `/proc/<pid>/environ` is readable by root and by the same UID. | Root on the host can always read it. The docker client environment is inherited by any child it spawns (credential helpers, hooks) for that window; the review must keep those children bounded, and the window ends with the client process. |
 | T5 | Key read by other workloads | Only the Stalwart container receives the two variables. Every other service in the group gets its own environment; the Runner writes one environment file per container. | Any process inside the Stalwart container can read them, and Stalwart persists the pair in its own registry (the field is marked `secret`, so its API does not return it). This is the Instance-compromise boundary, not a key-loss boundary. |
-| T6 | Cross-Instance or cross-binding write through the renewal credential | The API resolves the Instance from the grant, requires the two binding ids to be declared `ato.secret@1`, and refuses everything else. | A stolen token can still roll the allowlisted pair for its own Instance; the audit record and the serial mismatch alert are the detection. |
+| T6 | Cross-Instance or cross-binding write through the renewal credential | The API resolves the Instance from the grant, requires the two binding ids to be declared `ckd.secret@1`, and refuses everything else. | A stolen token can still roll the allowlisted pair for its own Instance; the audit record and the serial mismatch alert are the detection. |
 | T7 | An old certificate is silently kept or served | The K5 reflection proof (below) compares the presented serial with the export record after every renewal; a mismatch is an alert, and `notAfter < 14 d` is an alert even when nothing changed. | A hand-run renewal can skip the comparison; the runbook makes it a gate. |
 | T8 | The exporter is tricked into reading another domain's key | It reads only the paths in a root-owned 0600 allowlist, one entry at a time; the file must be root-owned and root-only or the tool refuses to start. | Root compromise is out of scope. |
 | T9 | The renewal token leaks into an image, layer or log | The token lives in one 0400 file outside the repository and outside the export directory; it is rotated on use and expires. | A root compromise of the host reads it, exactly as it reads the key. |
@@ -456,12 +456,12 @@ Implemented and verified locally in this worktree:
 
 - `tools/cert-export` (`ato-cert-export`): the allowlist, validation, export
   directory, change detection, `*.prev` retention, and the
-  `ato.certificate-binding-update/1` payload printer. 46 tests, `clippy -D
+  `ckd.certificate-binding-update/1` payload printer. 46 tests, `clippy -D
   warnings`, `fmt --check`. No network I/O.
 - The OCI environment channel (the detected blocker above): multi-line values
   travel as `--env NAME` with the value in the docker client environment, the
   single-line file is `0600`, NUL/CR stay refused. 40 adapter tests, clippy
-  clean. This is what makes a PEM `ato.secret@1` Binding able to reach D1 at
+  clean. This is what makes a PEM `ckd.secret@1` Binding able to reach D1 at
   all.
 - This document and `docs/ops/cert-binding-renewal-runbook.md`.
 
@@ -469,11 +469,11 @@ Not implemented, deliberately:
 
 - The `ato-api` table, endpoints and Run-replace flow described above. They are
   specified here but not written; they are a separate `ato-api` change that
-  depends on S1 (receipt `/3`) being merged and on the `ato` OCI environment
+  depends on S1 (receipt `/3`) being merged and on the `ckd` OCI environment
   fix.
 - The S3 sample (`samples/ato-mail`): declaring the two bindings
   (`mail_cert_pem` / `mail_key_pem`) and pointing Stalwart's registry at
-  `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`. The sample exists
+  `CKD_BINDING_MAIL_CERT_PEM` / `CKD_BINDING_MAIL_KEY_PEM`. The sample exists
   on its own stacked branch; wiring the exporter to it is staging work.
 - Anything on the host: no systemd unit, no timer, no token, no export
   directory is installed. No Caddy instance was read.

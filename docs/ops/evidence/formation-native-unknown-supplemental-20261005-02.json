@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-native-supplemental-evidence/1",
+  "schema": "ckd.formation-native-supplemental-evidence/1",
   "measurement_id": "formation-native-real-unknown-20261005-02",
   "purpose": "real UNKNOWN recovery only",
   "gate_passed": false,
@@ -54,7 +54,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }

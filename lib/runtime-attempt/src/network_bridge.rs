@@ -5,10 +5,10 @@
 use anyhow::ensure;
 use anyhow::{Context, Result};
 
-pub const GUEST_SOCKET: &str = "/.ato/egress.sock";
+pub const GUEST_SOCKET: &str = "/.ckd/egress.sock";
 pub const PROXY_PORT: u16 = 32189;
-pub const INGRESS_ROOT: &str = "/.ato/ingress";
-pub const PEER_ROOT: &str = "/.ato/peers";
+pub const INGRESS_ROOT: &str = "/.ckd/ingress";
+pub const PEER_ROOT: &str = "/.ckd/peers";
 
 /// Ingress is a distinct owner endpoint. Its guest peer may dial only a
 /// declared port on its OWN loopback, never a host resource. The handshake

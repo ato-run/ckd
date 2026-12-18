@@ -172,7 +172,7 @@ fn unknown_descriptor_kind_is_typed_unsupported_instead_of_web_fallback() {
     let raw = serde_json::json!({
         "descriptor": {
             "kind": "future_surface",
-            "profile": "ato.future.v1",
+            "profile": "ckd.future.v1",
             "surface_id": "surface-future"
         },
         "access": {
@@ -260,7 +260,7 @@ fn negotiation_requires_capsule_runner_and_client_profile_intersection() {
 
 #[test]
 fn negotiation_does_not_guess_a_transport_for_an_unknown_profile() {
-    let future_profile = "ato.pixel-stream.v2".to_string();
+    let future_profile = "ckd.pixel-stream.v2".to_string();
     let requirement = SessionSurfaceRequirement {
         kind: SessionSurfaceKind::PixelStream,
         profiles: Some(vec![future_profile.clone()]),

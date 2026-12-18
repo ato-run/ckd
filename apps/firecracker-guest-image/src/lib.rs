@@ -22,8 +22,8 @@ use guest_agent::pixel::PixelProducerConfig;
 use guest_agent::supervisor::{StdioMode, SupervisorConfig};
 use serde::{Deserialize, Serialize};
 
-const AUTHORING_SEMANTICS_ID: &str = "ato.authoring@1";
-const HTTP_ADAPTER_ID: &str = "ato.http@1";
+const AUTHORING_SEMANTICS_ID: &str = "ckd.authoring@1";
+const HTTP_ADAPTER_ID: &str = "ckd.http@1";
 const MAX_AUTHORING_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_WORKSPACE_BYTES: u64 = 64 * 1024 * 1024;
 
@@ -187,7 +187,7 @@ pub fn derive_guest_build_plan(
     let computation = resolve_computation(objects, target)?;
     ensure!(
         computation.object().semantics == SemanticsId::parse(AUTHORING_SEMANTICS_ID)?,
-        "fresh guest construction requires ato.authoring@1"
+        "fresh guest construction requires ckd.authoring@1"
     );
     let state = load_authoring_state(&computation, objects)?;
     ensure!(state.version == 1, "unsupported authoring state version");
@@ -307,7 +307,7 @@ pub fn derive_guest_build_plan(
         !http_relays.is_empty()
             || profile.pixel_surface.is_some()
             || profile.stdio_mode == StdioMode::Pty,
-        "Computation has no ato.http@1 Adapter and no explicit native surface profile"
+        "Computation has no ckd.http@1 Adapter and no explicit native surface profile"
     );
 
     if let Some(pixel) = &profile.pixel_surface {
@@ -560,7 +560,7 @@ fn init_script(plan: &GuestBuildPlan) -> String {
         relays.push_str(&format!("\n/usr/local/bin/ato-guest-agent tcp-relay --listen-guest-port {} --target 127.0.0.1:{} >/dev/console 2>&1 &", pixel.rfb_port, pixel.rfb_port));
     }
     format!(
-        "#!/bin/sh\nexport PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nexport PYTHONDONTWRITEBYTECODE=1 HOME=/tmp\nmount -t proc proc /proc 2>/dev/null || true\nmount -t sysfs sysfs /sys 2>/dev/null || true\nmount -t devtmpfs devtmpfs /dev 2>/dev/null || true\nmount -t tmpfs tmpfs /tmp 2>/dev/null || true\nmount -t tmpfs tmpfs /run 2>/dev/null || true\nmkdir -p /run/ato/bindings\n{relays}\nexport ATO_GUEST_AGENT_MODE=vsock ATO_GUEST_AGENT_VSOCK_PORT=1025 ATO_BINDINGS_ROOT=/run/ato/bindings\nexec /usr/local/bin/ato-guest-agent >/dev/console 2>&1\n"
+        "#!/bin/sh\nexport PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nexport PYTHONDONTWRITEBYTECODE=1 HOME=/tmp\nmount -t proc proc /proc 2>/dev/null || true\nmount -t sysfs sysfs /sys 2>/dev/null || true\nmount -t devtmpfs devtmpfs /dev 2>/dev/null || true\nmount -t tmpfs tmpfs /tmp 2>/dev/null || true\nmount -t tmpfs tmpfs /run 2>/dev/null || true\nmkdir -p /run/ato/bindings\n{relays}\nexport CKD_GUEST_AGENT_MODE=vsock CKD_GUEST_AGENT_VSOCK_PORT=1025 CKD_BINDINGS_ROOT=/run/ato/bindings\nexec /usr/local/bin/ato-guest-agent >/dev/console 2>&1\n"
     )
 }
 

@@ -555,13 +555,13 @@ fn environment_for(
         );
     }
     if let Some(first) = ports.first() {
-        environment.insert("ATO_NATIVE_PORT".to_owned(), first.guest_port.to_string());
+        environment.insert("CKD_NATIVE_PORT".to_owned(), first.guest_port.to_string());
     }
     for (id, path) in &request.state_paths {
         environment.insert(state_path_env_name(id), path.display().to_string());
     }
     environment.insert(
-        "ATO_RUNTIME_DIR".to_owned(),
+        "CKD_RUNTIME_DIR".to_owned(),
         scratch_root.display().to_string(),
     );
     for name in ["TMPDIR", "TMP", "TEMP"] {
@@ -860,11 +860,11 @@ impl Drop for NativeDesktopCandidate {
         drop(self.window_probe.take());
         if self.stopped {
             if let Err(error) = remove_owned(&self.owned) {
-                eprintln!("[ato run] {error:#}");
+                eprintln!("[ckd run] {error:#}");
             }
         } else if !self.owned.is_empty() {
             eprintln!(
-                "[ato run] native_process_stop_unconfirmed: retaining {} and pids {:?}",
+                "[ckd run] native_process_stop_unconfirmed: retaining {} and pids {:?}",
                 self.retained.display(),
                 self.pids
             );
@@ -1152,7 +1152,7 @@ fn start_inner(
     };
     let evidence = ato_formation::request::RealizationEvidence {
         port_operations: Vec::new(),
-        executor: "ato native desktop adapter (macOS Seatbelt)".to_owned(),
+        executor: "ckd native desktop adapter (macOS Seatbelt)".to_owned(),
         containment: "seatbelt: read-only artifact/workspace, Run-scoped state writes, \
                       declared loopback Ports only; window/display not enforced"
             .to_owned(),
@@ -1245,7 +1245,7 @@ fn start_terminal(
     };
     let evidence = ato_formation::request::RealizationEvidence {
         port_operations: Vec::new(),
-        executor: "ato native desktop adapter (macOS Seatbelt, PTY)".to_owned(),
+        executor: "ckd native desktop adapter (macOS Seatbelt, PTY)".to_owned(),
         containment: "seatbelt: read-only artifact/workspace, Run-scoped state writes; the terminal is a Run-owned PTY and the route opens no listening socket".to_owned(),
         workspace: format!(
             "artifact and workspace mounted read-only; {}",
@@ -1885,7 +1885,7 @@ time.sleep(0.3)
         }
         // A tiny artifact: a wrapper that serves its own proof document on the
         // declared Port, exactly the shape the fixture uses.
-        let wrapper = b"#!/bin/sh\nexec python3 -m http.server \"$ATO_NATIVE_PORT\" --bind 127.0.0.1 --directory \"$(dirname \"$0\")\"\n";
+        let wrapper = b"#!/bin/sh\nexec python3 -m http.server \"$CKD_NATIVE_PORT\" --bind 127.0.0.1 --directory \"$(dirname \"$0\")\"\n";
         let artifact = tiny_artifact(
             "app/run.sh",
             wrapper,
@@ -2354,7 +2354,7 @@ time.sleep(0.3)
     /// profile can be applied; elsewhere the same measured fact refuses first.
     #[test]
     fn a_bundle_target_is_recorded_in_the_native_evidence() {
-        let wrapper = b"#!/bin/sh\nexec python3 -m http.server \"$ATO_NATIVE_PORT\" --bind 127.0.0.1 --directory \"$(dirname \"$0\")\"\n";
+        let wrapper = b"#!/bin/sh\nexec python3 -m http.server \"$CKD_NATIVE_PORT\" --bind 127.0.0.1 --directory \"$(dirname \"$0\")\"\n";
         let artifact = tiny_artifact(
             "MyApp.app/Contents/MacOS/MyApp",
             wrapper,

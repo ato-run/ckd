@@ -46,15 +46,15 @@ class Config:
 
     @classmethod
     def from_environment(cls) -> "Config":
-        runtime = json.loads(_required("ATO_BINDING_CHATWOOT_RUNTIME"))
-        gmail_binding = _refreshable_binding(_required("ATO_BINDING_GMAIL_OAUTH"))
-        oauth_client = json.loads(_required("ATO_BINDING_GOOGLE_OAUTH_CLIENT"))
+        runtime = json.loads(_required("CKD_BINDING_CHATWOOT_RUNTIME"))
+        gmail_binding = _refreshable_binding(_required("CKD_BINDING_GMAIL_OAUTH"))
+        oauth_client = json.loads(_required("CKD_BINDING_GOOGLE_OAUTH_CLIENT"))
         label_id = os.environ.get("GMAIL_SUPPORT_LABEL_ID") or None
         return cls(
             database_path=Path(os.environ.get("BRIDGE_DATABASE", "/var/lib/gmail-bridge/bridge.sqlite3")),
             listen_host=os.environ.get("LISTEN_HOST", "0.0.0.0"),
             listen_port=int(os.environ.get("LISTEN_PORT", "8080")),
-            app_origin=_required("ATO_BINDING_APP_ORIGIN").rstrip("/"),
+            app_origin=_required("CKD_BINDING_APP_ORIGIN").rstrip("/"),
             chatwoot_url=os.environ.get("CHATWOOT_URL", "http://chatwoot:3000"),
             chatwoot_api_token=str(runtime["api_token"]),
             chatwoot_public_hmac_token=str(runtime["inbox_hmac_token"]),
@@ -83,7 +83,7 @@ class Config:
             maximum_message_bytes=int(
                 os.environ.get("GMAIL_MAXIMUM_MESSAGE_BYTES", str(25 * 1024 * 1024))
             ),
-            egress_socks_url=os.environ.get("ATO_BINDING_GOOGLE_HTTPS_EGRESS"),
+            egress_socks_url=os.environ.get("CKD_BINDING_GOOGLE_HTTPS_EGRESS"),
             restricted_proxy_target=(
                 str(runtime["https_proxy_target"])
                 if runtime.get("https_proxy_target")

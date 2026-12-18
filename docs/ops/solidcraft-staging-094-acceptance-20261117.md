@@ -17,7 +17,7 @@ production build の既定は latest のまま。Windows / x64 の配布・実�
 - ato #1888 → #1889: CLI version / staging release workflow。
 - ato-pwa #1022 → #1023: installer / staging 固定。
 - [release workflow](https://github.com/ato-run/ato/actions/runs/44041494599): build・公開とも成功。
-- 配信 installer: `https://stg-app.ato.run/install.sh`。
+- 配信 installer: `https://stg.openexplore.app/install.sh`。
 
 ## 固定した配備
 
@@ -43,7 +43,7 @@ lease 解放と手順全体の exit 0 を確認。API 再配備、migration、fe
 
 ## クリーンインストールと結果
 
-Apple M1 / macOS 15.8.1 上で HOME、ATO_HOME、XDG config/cache、Cargo/Rustup home、TMPDIR を新規作成した。
+Apple M1 / macOS 15.8.1 上で HOME、CKD_HOME、XDG config/cache、Cargo/Rustup home、TMPDIR を新規作成した。
 PATH は新規 bin と OS 標準に限定し、既存 CLI、認証情報、Rust、registry、native cache は再利用していない。
 OS と Apple command-line tools を再インストールした検証ではない。
 

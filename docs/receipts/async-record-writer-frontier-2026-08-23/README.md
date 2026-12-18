@@ -24,7 +24,7 @@ Status: implementation complete; Draft PR open
 - sealed RecordFrontier with recomputed causal cut;
 - frontier/segment reload from immutable closure;
 - run-to-frontier association performed above the Writer;
-- `ato.replay@2` frontier provenance and explicit v2 encap;
+- `ckd.replay@2` frontier provenance and explicit v2 encap;
 - v2 recording bypasses legacy per-Record head advancement.
 
 ## Focused verification

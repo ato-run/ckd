@@ -27,7 +27,7 @@ pub const MAX_DECISION_TIMEOUT_MS: u64 = 120_000;
 
 /// Schema of the durable evidence record of one inspection. Bounded,
 /// read-only, deterministic input, typed output.
-pub const INSPECTION_SCHEMA: &str = "ato.formation-inspection/1";
+pub const INSPECTION_SCHEMA: &str = "ckd.formation-inspection/1";
 /// Inspection evidence a search may hold; kinds x candidates bound it too.
 pub const MAX_INSPECTION_RECORDS: usize = 128;
 pub const MAX_REFUSAL_ENTRIES: usize = 32;

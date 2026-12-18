@@ -18,7 +18,7 @@ const MAX_SCHEMA_BYTES: usize = 16 * 1024;
 const MAX_OPERATION_NAME_BYTES: usize = 64;
 const MAX_SCHEMA_DEPTH: usize = 8;
 const MAX_ACCEPTED_OPERATIONS: usize = 1024;
-const WEBMCP_PROTOCOL_ID: &str = "ato.webmcp@1";
+const WEBMCP_PROTOCOL_ID: &str = "ckd.webmcp@1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

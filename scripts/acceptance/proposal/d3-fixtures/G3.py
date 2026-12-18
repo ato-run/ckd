@@ -5,4 +5,4 @@ import os
 import oss_http
 oss_http.test(HandlerClass=oss_http.SimpleHTTPRequestHandler,
               ServerClass=oss_http.ThreadingHTTPServer,
-              port=int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT']), bind='127.0.0.1')
+              port=int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT']), bind='127.0.0.1')

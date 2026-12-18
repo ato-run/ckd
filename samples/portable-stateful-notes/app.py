@@ -139,7 +139,7 @@ INDEX_HTML = """<!doctype html>
 
 if __name__ == "__main__":
     initialize()
-    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
     if not 1 <= port <= 65535:
         raise ValueError("invalid HTTP port")
     ThreadingHTTPServer(("0.0.0.0", port), NotesHandler).serve_forever()

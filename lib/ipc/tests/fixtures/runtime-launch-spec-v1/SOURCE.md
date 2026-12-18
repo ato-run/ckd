@@ -17,7 +17,7 @@ what makes the digest safe to persist on a Run receipt.
 
 `portable-oci-working-dir.json` is the Hosted projection of a portable
 single-container OCI route that declares `oci.working_dir = /opt/app`, a
-workspace mount at `/.ato-workspace` and a state slot at the image VOLUME
+workspace mount at `/.ckd-workspace` and a state slot at the image VOLUME
 `/opt/app/server-data`. ato-api's `portableRouteRealization` reproduces it
 byte for byte; the Runner maps it onto the common OCI Adapter.
 

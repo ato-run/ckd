@@ -57,7 +57,7 @@ fn a_forbidden_field_is_refused_by_name_at_any_depth() {
     for (field, payload) in [
         (
             "run_id",
-            serde_json::json!({ "protocol": "ato.formation-job.v1", "run_id": "run_1" }),
+            serde_json::json!({ "protocol": "ckd.formation-job.v1", "run_id": "run_1" }),
         ),
         (
             "writer_fence",
@@ -79,7 +79,7 @@ fn a_forbidden_field_is_refused_by_name_at_any_depth() {
         ),
     ] {
         let error = reject_forbidden_fields(&payload).unwrap_err();
-        assert_eq!(error.code(), "ATO_ERR_FORMATION_FORBIDDEN_FIELD");
+        assert_eq!(error.code(), "CKD_ERR_FORMATION_FORBIDDEN_FIELD");
         assert!(format!("{error}").contains(field), "{field}: {error}");
     }
 }
@@ -87,9 +87,9 @@ fn a_forbidden_field_is_refused_by_name_at_any_depth() {
 #[test]
 fn an_unknown_protocol_fails_closed() {
     let mut value: serde_json::Value = serde_json::from_str(PYTHON_JOB).expect("json");
-    value["protocol"] = serde_json::json!("ato.formation-job.v99");
+    value["protocol"] = serde_json::json!("ckd.formation-job.v99");
     let error = FormationJobV1::parse(&value.to_string()).unwrap_err();
-    assert_eq!(error.code(), "ATO_ERR_FORMATION_UNSUPPORTED_VERSION");
+    assert_eq!(error.code(), "CKD_ERR_FORMATION_UNSUPPORTED_VERSION");
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn a_mutable_ref_cannot_stand_in_for_a_pinned_commit() {
         // waiting to be found.
         assert_eq!(
             error.code(),
-            "ATO_ERR_FORMATION_SOURCE_NOT_PINNED",
+            "CKD_ERR_FORMATION_SOURCE_NOT_PINNED",
             "{candidate}"
         );
     }
@@ -116,7 +116,7 @@ fn a_subdirectory_cannot_escape_its_repository() {
         let error = FormationJobV1::parse(&value.to_string()).unwrap_err();
         assert_eq!(
             error.code(),
-            "ATO_ERR_FORMATION_SOURCE_INVALID",
+            "CKD_ERR_FORMATION_SOURCE_INVALID",
             "{candidate}"
         );
     }
@@ -129,7 +129,7 @@ fn publishing_a_networked_build_is_refused() {
     let mut value: serde_json::Value = serde_json::from_str(PYTHON_JOB).expect("json");
     value["policy"]["publish_enabled"] = serde_json::json!(true);
     let error = FormationJobV1::parse(&value.to_string()).unwrap_err();
-    assert_eq!(error.code(), "ATO_ERR_FORMATION_POLICY_UNSAFE");
+    assert_eq!(error.code(), "CKD_ERR_FORMATION_POLICY_UNSAFE");
 
     // The same job with the network denied is fine.
     value["policy"]["network"] = serde_json::json!("denied");
@@ -142,7 +142,7 @@ fn oci_is_reserved_but_refused() {
     value["requested_outputs"] = serde_json::json!(["oci_image"]);
     let error = FormationJobV1::parse(&value.to_string()).unwrap_err();
     // Accepting it and producing nothing would be worse than saying so.
-    assert_eq!(error.code(), "ATO_ERR_FORMATION_OUTPUT_UNSUPPORTED");
+    assert_eq!(error.code(), "CKD_ERR_FORMATION_OUTPUT_UNSUPPORTED");
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn a_candidate_must_name_an_artifact_this_result_produced() {
     let error = FormationResultV1::parse(&value.to_string()).unwrap_err();
     // Otherwise the control plane would register a schema whose artifact
     // nothing in this result vouches for.
-    assert_eq!(error.code(), "ATO_ERR_FORMATION_RESULT_INVALID");
+    assert_eq!(error.code(), "CKD_ERR_FORMATION_RESULT_INVALID");
     assert!(format!("{error}").contains("did not produce"), "{error}");
 }
 
@@ -175,7 +175,7 @@ fn a_state_slot_cannot_mount_outside_the_guest_root() {
         let error = FormationResultV1::parse(&value.to_string()).unwrap_err();
         assert_eq!(
             error.code(),
-            "ATO_ERR_FORMATION_RESULT_INVALID",
+            "CKD_ERR_FORMATION_RESULT_INVALID",
             "{candidate}"
         );
     }

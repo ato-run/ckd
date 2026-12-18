@@ -8,10 +8,10 @@
           "path": "/",
           "port": "app.http",
           "status": 200,
-          "verifier": "ato.contract.http@1"
+          "verifier": "ckd.contract.http@1"
         }
       ],
-      "schema": "ato.contract/1"
+      "schema": "ckd.contract/1"
     },
     "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
     "browser_contract": null,
@@ -91,10 +91,10 @@
           "path": "/",
           "port": "app.http",
           "status": 200,
-          "verifier": "ato.contract.http@1"
+          "verifier": "ckd.contract.http@1"
         }
       ],
-      "schema": "ato.contract/1"
+      "schema": "ckd.contract/1"
     },
     "inspection_evidence": [],
     "known_derivations": [],
@@ -108,7 +108,7 @@
           "operation": "python_http_process@1"
         }
       ],
-      "schema": "ato.formation-operation-catalog/1"
+      "schema": "ckd.formation-operation-catalog/1"
     },
     "remaining_budget": {
       "attempts_remaining": 4,
@@ -120,7 +120,7 @@
     "runtime_constraint": {
       "kind": "any"
     },
-    "schema": "ato.formation-proposal-request/2",
+    "schema": "ckd.formation-proposal-request/2",
     "search_id": "source-search",
     "source_context": []
   }

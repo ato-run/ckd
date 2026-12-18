@@ -7,7 +7,7 @@ contract-root portable application profile. It serves one page and a
 ## Run
 
 ```sh
-ato run capsules/koh0920/interop-static
+ckd run capsules/koh0920/interop-static
 ```
 
 The local realization prints the URL it serves. Add `--no-open` to verify and

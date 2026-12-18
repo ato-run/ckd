@@ -610,7 +610,7 @@ mod tests {
 
     use super::*;
 
-    const ORIGIN_VALUE: &str = "https://app.ato.run";
+    const ORIGIN_VALUE: &str = "https://openexplore.app";
 
     struct TestAuthorizer;
 
@@ -683,12 +683,14 @@ mod tests {
 
     #[test]
     fn config_rejects_lookalike_origins_and_public_rfb_addresses() {
-        assert!(is_normalized_allowed_origin("https://app.ato.run"));
+        assert!(is_normalized_allowed_origin("https://openexplore.app"));
         assert!(is_normalized_allowed_origin("http://localhost:5173"));
         assert!(!is_normalized_allowed_origin(
             "http://localhost.evil.example"
         ));
-        assert!(!is_normalized_allowed_origin("https://app.ato.run/path"));
+        assert!(!is_normalized_allowed_origin(
+            "https://openexplore.app/path"
+        ));
         assert!(is_private_rfb_address("127.0.0.1:5900".parse().unwrap()));
         assert!(is_private_rfb_address("172.16.0.2:5900".parse().unwrap()));
         assert!(!is_private_rfb_address("8.8.8.8:5900".parse().unwrap()));
@@ -979,7 +981,7 @@ mod tests {
         .unwrap();
         let mut raw = TcpStream::connect(gateway.local_addr()).await.unwrap();
         let request = format!(
-            "GET / HTTP/1.1\r\nHost: {}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nOrigin: {ORIGIN_VALUE}\r\nx-ato-surface-assertion: valid-paste\r\n\r\n",
+            "GET / HTTP/1.1\r\nHost: {}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nOrigin: {ORIGIN_VALUE}\r\nx-ckd-surface-assertion: valid-paste\r\n\r\n",
             gateway.local_addr()
         );
         raw.write_all(request.as_bytes()).await.unwrap();

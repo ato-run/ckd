@@ -11,13 +11,13 @@ use serde::{Deserialize, Serialize};
 /// Version of the tagged-union session-surface contract in this module.
 pub const SESSION_SURFACE_CONTRACT_VERSION: &str = "1";
 /// Profile for browser-rendered HTTP applications.
-pub const WEB_SURFACE_PROFILE: &str = "ato.web-surface.v1";
+pub const WEB_SURFACE_PROFILE: &str = "ckd.web-surface.v1";
 /// Profile for browser-rendered RFB pixel streams.
-pub const PIXEL_STREAM_PROFILE: &str = "ato.pixel-stream.v1";
+pub const PIXEL_STREAM_PROFILE: &str = "ckd.pixel-stream.v1";
 /// Reserved v1 profile for interactive terminal streams.
-pub const TERMINAL_SURFACE_PROFILE: &str = "ato.terminal-surface.v1";
+pub const TERMINAL_SURFACE_PROFILE: &str = "ckd.terminal-surface.v1";
 /// Audience required on assertions accepted by a runner surface gateway.
-pub const SURFACE_GATEWAY_ASSERTION_AUDIENCE: &str = "ato.runner.surface-gateway";
+pub const SURFACE_GATEWAY_ASSERTION_AUDIENCE: &str = "ckd.runner.surface-gateway";
 
 /// Coarse kind used during capsule/runner/client capability negotiation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

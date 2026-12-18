@@ -41,13 +41,13 @@ impl NativePlan {
 
     pub(super) fn reference(&self) -> Result<String> {
         Ok(bundle_sha256(&serde_jcs::to_vec(&json!({
-            "schema": "ato.publication.native-window/1", "task": self.task,
+            "schema": "ckd.publication.native-window/1", "task": self.task,
         }))?))
     }
 
     pub(super) fn effective_contract(&self, base: &str) -> Result<String> {
         Ok(bundle_sha256(&serde_jcs::to_vec(&json!({
-            "schema": "ato.publication.native-window-contract/1", "base_contract_ref": base,
+            "schema": "ckd.publication.native-window-contract/1", "base_contract_ref": base,
             "native_task_ref": self.reference()?,
         }))?))
     }

@@ -14,8 +14,8 @@ echo " $SUITE"
 echo "══════════════════════════════════"
 check_ato
 
-STORE_API_STAGING="https://staging.api.ato.run"
-STORE_API_PROD="https://api.ato.run"
+STORE_API_STAGING="https://stg-api.openexplore.app"
+STORE_API_PROD="https://api.openexplore.app"
 STORE_WEB_STAGING="https://staging.ato.run"
 STORE_WEB_PROD="https://ato.run"
 
@@ -81,7 +81,7 @@ test_store_web_reachable() {
 # Automated: GET /v1/capsules returns valid JSON
 # ---------------------------------------------------------------------------
 test_store_list_endpoint() {
-    local out="$ATO_TEST_TMP/store_list.txt"
+    local out="$CKD_TEST_TMP/store_list.txt"
     if curl -sf --max-time 15 "$STORE_API_PROD/v1/capsules?limit=1" -o "$out" 2>/dev/null; then
         if command -v jq &>/dev/null; then
             if jq -e '.' "$out" &>/dev/null; then
@@ -105,7 +105,7 @@ test_store_list_endpoint() {
 # Automated: publish a small capsule (requires auth)
 # ---------------------------------------------------------------------------
 test_publish_small_capsule() {
-    local tmp_dir="$ATO_TEST_TMP/store-publish-test"
+    local tmp_dir="$CKD_TEST_TMP/store-publish-test"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -116,18 +116,18 @@ run = "python3 -c 'print(\"published\")'"
 runtime = "source/python"
 EOF
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/store_publish.txt"
-    if ( cd "$tmp_dir" && run_cmd 60 "$out" ato publish ); then
+    local out="$CKD_TEST_TMP/store_publish.txt"
+    if ( cd "$tmp_dir" && run_cmd 60 "$out" ckd publish ); then
         if grep -qiE "ato\.run/|published|success|upload" "$out"; then
-            pass "ato publish — small capsule uploaded successfully"
+            pass "ckd publish — small capsule uploaded successfully"
         else
-            pass "ato publish — exited 0 (check output for URL)"
+            pass "ckd publish — exited 0 (check output for URL)"
         fi
     else
         if grep -qi "auth\|login\|unauthorized" "$out"; then
-            skip "ato publish — requires authentication (run: ato login)"
+            skip "ckd publish — requires authentication (run: ckd login)"
         else
-            fail "ato publish" "$(tail -5 "$out")"
+            fail "ckd publish" "$(tail -5 "$out")"
         fi
     fi
     rm -rf "$tmp_dir"
@@ -157,7 +157,7 @@ test_rate_limit_response_code() {
 # ---------------------------------------------------------------------------
 test_concurrent_publish() {
     checklist "Concurrent publish from same publisher" \
-        "Run two 'ato publish' commands in parallel from the same account (different terminals)" \
+        "Run two 'ckd publish' commands in parallel from the same account (different terminals)" \
         "Both complete successfully OR one gets a clear conflict error" \
         "No duplicate capsule entries or corrupt metadata in the store" \
         "Both share URLs are independently usable after the publishes complete"
@@ -169,7 +169,7 @@ test_concurrent_publish() {
 test_large_artifact_upload() {
     checklist "Large capsule publish (>500MB artifact)" \
         "Create a capsule that bundles a large model weight file (>500MB)" \
-        "Run: ato publish <capsule-dir>" \
+        "Run: ckd publish <capsule-dir>" \
         "Upload progress is shown (not a silent hang)" \
         "Upload resumes if connection drops mid-transfer" \
         "Published capsule is downloadable via share URL by another user"
@@ -181,7 +181,7 @@ test_large_artifact_upload() {
 test_cdn_propagation() {
     checklist "CDN propagation — publish then pull from different regions" \
         "Publish a capsule from Region A (e.g. Japan)" \
-        "Within 60 seconds, run: ato run <share-url> from Region B (e.g. US East)" \
+        "Within 60 seconds, run: ckd run <share-url> from Region B (e.g. US East)" \
         "The run succeeds (CDN cache has propagated)" \
         "Download speed from Region B is fast (CDN edge serving, not origin)"
 }
@@ -194,7 +194,7 @@ test_publisher_deletion() {
         "Note the share URL of a capsule from publisher X" \
         "Delete publisher X's account" \
         "Navigate to the share URL — does it 404 or show a 'publisher deleted' page?" \
-        "Running 'ato run <share-url>' gives a clear 'capsule unavailable' error, not a panic" \
+        "Running 'ckd run <share-url>' gives a clear 'capsule unavailable' error, not a panic" \
         "Document the behavior (permanent URL vs. linked-to-publisher)"
 }
 
@@ -204,8 +204,8 @@ test_publisher_deletion() {
 test_cloudflare_degradation() {
     checklist "Cloudflare / R2 degradation handling" \
         "Simulate an R2 outage (or wait for a real incident)" \
-        "Run: ato publish — confirm graceful failure with retry hint" \
-        "Run: ato run <capsule> — confirm graceful failure, not a silent hang" \
+        "Run: ckd publish — confirm graceful failure with retry hint" \
+        "Run: ckd run <capsule> — confirm graceful failure, not a silent hang" \
         "Check Cloudflare status page for incident correlation" \
         "After recovery, publish and run succeed without user action"
 }

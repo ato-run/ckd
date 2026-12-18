@@ -16,9 +16,9 @@ struct Client {
 
 impl Client {
     fn connect(home: &Path, workspace: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_ato"))
-            .env("ATO_HOME", home)
-            .env_remove("ATO_PUBLICATION_BROWSER_VERIFIER")
+        let mut child = Command::new(env!("CARGO_BIN_EXE_ckd"))
+            .env("CKD_HOME", home)
+            .env_remove("CKD_PUBLICATION_BROWSER_VERIFIER")
             .args(["publish", "mcp", "--workspace"])
             .arg(workspace)
             .stdin(Stdio::piped())

@@ -14,7 +14,7 @@ Manual verification for the local path ingress router runtime.
 
 ```bash
 ATOHOME="$(mktemp -d /tmp/ato-ingress.XXXXXX)"
-export ATO_HOME="$ATOHOME"
+export CKD_HOME="$ATOHOME"
 ```
 
 Run the ingress smoke capsule:
@@ -36,7 +36,7 @@ Watch for output like:
 In another terminal:
 
 ```bash
-export ATO_HOME="$ATOHOME"
+export CKD_HOME="$ATOHOME"
 cargo run -p ato-cli -- ps --all --json | jq .
 ```
 
@@ -83,7 +83,7 @@ cargo run -p ato-cli -- stop --all
 Verify no managed containers remain:
 
 ```bash
-podman ps --filter label=io.ato.managed=true
+podman ps --filter label=io.ckd.managed=true
 ```
 
 Expected: empty list.
@@ -102,7 +102,7 @@ http://127.0.0.1:<router-port>/i/<session-token>/api/  → alias route (api serv
 - No WebSocket support
 - No env injection yet (separate PR)
 - Path-based apps with absolute asset paths may still fail
-- Router runs as a tokio task within `ato run` (not a separate process)
+- Router runs as a tokio task within `ckd run` (not a separate process)
 - Response body is buffered (not streamed) — http-body version mismatch
   between axum 0.7 (http-body 1.0) and hyper 0.14 (http-body 0.4); streaming
   is tracked as follow-up work

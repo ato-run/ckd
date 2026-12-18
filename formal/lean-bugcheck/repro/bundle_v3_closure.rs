@@ -21,9 +21,9 @@ use ato_objects::{
 };
 use ato_portable_application::bundle_sha256;
 
-const CONTRACT: &str = "ato.contract/1";
-const APPLICATION: &str = "ato.application/1";
-const DERIVATION: &str = "ato.derivation/1";
+const CONTRACT: &str = "ckd.contract/1";
+const APPLICATION: &str = "ckd.application/1";
+const DERIVATION: &str = "ckd.derivation/1";
 
 struct Leaf(&'static str);
 
@@ -186,7 +186,7 @@ fn main() {
 
     // 4. A structured object with no registered extractor is refused rather than
     //    skipped, so an unknown schema cannot hide its own references.
-    let unknown_bytes = b"{\"schema\":\"ato.derivation/9\"}".to_vec();
+    let unknown_bytes = b"{\"schema\":\"ckd.derivation/9\"}".to_vec();
     let unknown_ref = bundle_sha256(&unknown_bytes);
     let (contract, contract_bytes) = structured(CONTRACT);
     let (application, application_bytes) = structured(APPLICATION);
@@ -197,7 +197,7 @@ fn main() {
             (
                 unknown_ref.clone(),
                 PortableBundleObjectKind::Structured,
-                Some("ato.derivation/9"),
+                Some("ckd.derivation/9"),
                 unknown_bytes,
             ),
         ],

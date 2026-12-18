@@ -1,4 +1,4 @@
-//! Wire contract for `ato.terminal-surface.v1`.
+//! Wire contract for `ckd.terminal-surface.v1`.
 //!
 //! PTY payload travels as binary WebSocket frames. Only bounded, typed control
 //! messages use text frames; terminal bytes are never interpreted as JSON.
@@ -6,7 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 /// WebSocket subprotocol required by the terminal surface gateway.
-pub const TERMINAL_WEBSOCKET_SUBPROTOCOL: &str = "ato.terminal.v1";
+pub const TERMINAL_WEBSOCKET_SUBPROTOCOL: &str = "ckd.terminal.v1";
 /// Maximum PTY input carried by one client binary frame.
 pub const MAX_TERMINAL_INPUT_FRAME_BYTES: usize = 64 * 1024;
 /// Maximum PTY output carried by one server binary frame.

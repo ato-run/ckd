@@ -78,7 +78,7 @@ class Controller:
         self.receiver.mkdir()
         self.token = self.root / 'coordinator-token'
         self.cells = self.root / 'cells'; self.cells.mkdir()
-        self.summary = {'schema': 'ato.formation-adaptive-100-raw/1', 'plan_sha256': args.plan_sha256,
+        self.summary = {'schema': 'ckd.formation-adaptive-100-raw/1', 'plan_sha256': args.plan_sha256,
                         'preregistration_commit': args.preregistration_commit,
                         'started_at': utc(), 'applications': [], 'pilot_gate': 'pending'}
 
@@ -147,7 +147,7 @@ class Controller:
         tmp = cell / '.tmp'; tmp.mkdir()
         local_root = cell / 'known'; local_root.mkdir()
         known = cell / 'known.json'
-        env = dict(self.environment, TMPDIR=str(tmp), ATO_HOME=str(cell / 'ato-home'))
+        env = dict(self.environment, TMPDIR=str(tmp), CKD_HOME=str(cell / 'ato-home'))
         command = [self.plan['binaries']['coverage_baseline']['path'], app['archive_path'],
                    'sha256:' + app['archive_sha256'], str(local_root), self.plan['binaries']['worker']['path'], str(known)]
         started = time.monotonic()

@@ -75,16 +75,16 @@ fn preset_draft(dir: &Path) -> AuthoringDraft {
 
 /// A hand-written document that says exactly what `single-html/v1` synthesizes.
 const EQUIVALENT_TO_SINGLE_HTML: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
@@ -92,12 +92,12 @@ spa_fallback = false
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -107,7 +107,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -197,27 +197,27 @@ fn who_wrote_the_draft_never_reaches_a_digest() {
 // ─── 3. a deliberately weak Contract ────────────────────────────────────────
 
 const DELIBERATELY_WEAK: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "up"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 
@@ -267,7 +267,7 @@ fn a_malformed_capsule_document_fails_hard_and_never_falls_back_to_a_preset() {
         ("index.html", "<!doctype html><p>hi"),
         (
             CAPSULE_FILE_NAME,
-            "schema = \"ato.capsule/1\"\n[[derive.step]]\nid = \"a\"\nuse = \"ato.process@1\"\nop = \"serve\"\n",
+            "schema = \"ckd.capsule/1\"\n[[derive.step]]\nid = \"a\"\nuse = \"ckd.process@1\"\nop = \"serve\"\n",
         ),
     ]);
     let evidence = detect(dir.path()).expect("detects");

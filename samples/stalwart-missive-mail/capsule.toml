@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Stalwart and Missive staging mail"
@@ -6,22 +6,22 @@ surface_path = "/health"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[binding]]
 id = "smtp_egress"
-protocol = "ato.tcp-egress@1"
+protocol = "ckd.tcp-egress@1"
 required = true
 
 [[binding]]
 id = "relay_auth"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[state]]
 id = "mail_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/lib/stalwart"
 access = "read-write"
 
@@ -30,14 +30,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "missive-live"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[derivation]]
 id = "oci-service-group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]

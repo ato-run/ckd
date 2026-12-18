@@ -289,7 +289,7 @@ impl ResolvedRuntimeLaunchContext {
     }
 
     /// Where the workload writes files the Runner saves as outputs when the Run
-    /// stops (`ATO_OUTPUT_DIR`). Host-boundary only in v0.
+    /// stops (`CKD_OUTPUT_DIR`). Host-boundary only in v0.
     pub fn with_output_dir(mut self, dir: Option<PathBuf>) -> Self {
         self.output_dir = dir;
         self
@@ -491,6 +491,6 @@ mod tests {
             vec![],
         )
         .unwrap_err();
-        assert_eq!(error.code(), "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD");
+        assert_eq!(error.code(), "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD");
     }
 }

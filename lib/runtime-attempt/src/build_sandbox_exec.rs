@@ -78,7 +78,7 @@ pub fn sandbox_exec(args: &[String]) -> Result<()> {
     // The child is part of bwrap's PID namespace and dies when its init/workload
     // exits. Start it before Landlock; the source never controls the relay.
     let _relay = if head.iter().any(|a| a == "--scoped-network") {
-        let shim = flag(head, "--relay-shim").unwrap_or("/.ato/formation");
+        let shim = flag(head, "--relay-shim").unwrap_or("/.ckd/formation");
         Some(crate::network_bridge::start_namespace_relay(shim)?)
     } else {
         None

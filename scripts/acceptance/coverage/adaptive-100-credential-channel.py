@@ -42,7 +42,7 @@ def main():
             print('READY_FOR_REQUESTER_CREDENTIAL', flush=True)
             raw = sys.stdin.buffer.read(32769)
             keys = json.loads(raw)
-            if set(keys) != {'DEEPSEEK_API_KEY', 'ATO_DECISION_JEV_API_KEY'}:
+            if set(keys) != {'DEEPSEEK_API_KEY', 'CKD_DECISION_JEV_API_KEY'}:
                 raise ValueError('key scope')
             if not all(isinstance(v, str) and 1 <= len(v) <= 8192 and all(33 <= ord(c) <= 126 for c in v)
                        for v in keys.values()): raise ValueError('format')

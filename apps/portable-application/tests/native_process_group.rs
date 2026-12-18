@@ -40,7 +40,7 @@ fn the_native_process_group_binds_one_route_with_its_declared_edge() {
             .iter()
             .map(|port| (port.id.as_str(), port.protocol.as_str()))
             .collect::<Vec<_>>(),
-        [("backend.http", "ato.tcp@1"), ("app.http", "ato.http@1"),]
+        [("backend.http", "ckd.tcp@1"), ("app.http", "ckd.http@1"),]
     );
     // K observes the responses the author declared; the group adds no
     // topology, internal reachability, or process observation to it.
@@ -149,7 +149,7 @@ fn a_service_reaches_its_declared_peer_only_through_the_broker_shim() {
                 command: vec!["python3".to_owned(), "backend.py".to_owned()],
                 cwd: ".".into(),
                 environment: BTreeMap::from([(
-                    "ATO_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
+                    "CKD_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
                     backend_port.to_string(),
                 )]),
                 readiness: (Ipv4Addr::LOCALHOST, backend_port).into(),
@@ -161,11 +161,11 @@ fn a_service_reaches_its_declared_peer_only_through_the_broker_shim() {
                 cwd: ".".into(),
                 environment: BTreeMap::from([
                     (
-                        "ATO_ENDPOINT_APP_HTTP_PORT".to_owned(),
+                        "CKD_ENDPOINT_APP_HTTP_PORT".to_owned(),
                         proxy_port.to_string(),
                     ),
                     (
-                        "ATO_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
+                        "CKD_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
                         shim_port.to_string(),
                     ),
                 ]),

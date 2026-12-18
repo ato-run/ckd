@@ -39,7 +39,7 @@ struct DaemonStateInner {
 impl DaemonState {
     /// Create a new `DaemonState`.  Loads the port allocator from
     /// `${ato_home}/state/netd/stable_origin_ports.json` and the runtime
-    /// identity from `${ATO_HOME}/state/netd/runtime_identity.json`.
+    /// identity from `${CKD_HOME}/state/netd/runtime_identity.json`.
     pub async fn new(ato_home: PathBuf) -> anyhow::Result<Self> {
         let ingress = IngressManager::new(&ato_home).await?;
         let runtime_identity = RuntimeIdentity::load_or_create(&ato_home)?;

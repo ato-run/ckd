@@ -25,7 +25,7 @@ fn fixture() -> Result<(MemoryObjectStore, ComputationRef)> {
                 "capture":"unsupported"
             }],
             "adapter": [{
-                "use":"ato.http@1",
+                "use":"ckd.http@1",
                 "config":null,
                 "target":"app",
                 "port":"web",
@@ -36,7 +36,7 @@ fn fixture() -> Result<(MemoryObjectStore, ComputationRef)> {
             "port": [{
                 "id":"web",
                 "node":"app",
-                "protocol":"ato.http@1",
+                "protocol":"ckd.http@1",
                 "role":"server"
             }],
             "connection": [],
@@ -51,7 +51,7 @@ fn fixture() -> Result<(MemoryObjectStore, ComputationRef)> {
         boundary: Boundary::from([(
             PortId::parse("web")?,
             PortDef {
-                protocol: ProtocolId::parse("ato.http@1")?,
+                protocol: ProtocolId::parse("ckd.http@1")?,
                 role: RoleId::parse("server")?,
             },
         )]),
@@ -120,7 +120,7 @@ fn init_uses_semantic_relay_and_zero_binding_supervisor() -> Result<()> {
     let plan = derive_guest_build_plan(&target, &objects, &profile(temp.path()))?;
     let init = init_script(&plan);
     assert!(init.contains("--listen-guest-port 38865 --target 127.0.0.1:38866"));
-    assert!(init.contains("ATO_GUEST_AGENT_MODE=vsock"));
+    assert!(init.contains("CKD_GUEST_AGENT_MODE=vsock"));
     let supervisor = supervisor_config(&plan)?;
     assert!(supervisor.bindings_env.is_empty());
     assert!(supervisor.services.is_empty());

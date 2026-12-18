@@ -7,7 +7,7 @@ The one identity this fixture pins is the body of the `update` step:
 The item id is assigned deterministically per fresh process, and the Scenario
 captures it, so the transcript digest is stable across runs.
 
-The listen port comes from the Runtime's ATO_ENDPOINT_APP_HTTP_PORT injection.
+The listen port comes from the Runtime's CKD_ENDPOINT_APP_HTTP_PORT injection.
 """
 
 import json
@@ -109,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

@@ -40,7 +40,7 @@ cd samples/simple-todo
 ./build.sh
 
 # Package as a Capsule
-ato pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
+ckd pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
 ```
 
 ### Project Structure
@@ -92,7 +92,7 @@ bun install
 bun run dev
 
 # Build Capsule
-ato pack --bundle --manifest ./capsule.toml --output my-app.capsule
+ckd pack --bundle --manifest ./capsule.toml --output my-app.capsule
 ```
 
 ### Project Structure
@@ -139,7 +139,7 @@ cargo test
 
 For production key generation, use:
 ```bash
-ato keygen --name my-production-key
+ckd keygen --name my-production-key
 ```
 
 See [keys/README.md](./keys/README.md) for details.

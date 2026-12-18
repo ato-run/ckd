@@ -487,7 +487,7 @@ impl ExecutionPlanProposal {
                         .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
                     || key.starts_with("LD_")
                     || key.starts_with("DYLD_")
-                    || key.starts_with("ATO_")
+                    || key.starts_with("CKD_")
                     || matches!(
                         key.as_str(),
                         "PATH"
@@ -630,7 +630,7 @@ impl ExecutionPlanProposal {
             || !self.setup_scripts.is_empty()
         {
             steps.push(
-                json!({"id":"check-toolchain","use":"ato.process@1","op":"exec",
+                json!({"id":"check-toolchain","use":"ckd.process@1","op":"exec",
                 "argv":[executable,"--version"],"cwd":self.cwd,"network":"scoped-dependencies"}),
             );
         }
@@ -666,7 +666,7 @@ impl ExecutionPlanProposal {
                 if !path.ends_with(".txt") {
                     return Err(ProposalError("unsupported_dependency_manifest"));
                 }
-                let directory = format!("/app/.ato-dependencies/python-{}", steps.len());
+                let directory = format!("/app/.ckd-dependencies/python-{}", steps.len());
                 let minor = self
                     .runtime
                     .version
@@ -719,7 +719,7 @@ impl ExecutionPlanProposal {
                     ),
                 ] {
                     steps.push(
-                        json!({"id":format!("dependencies-{}",steps.len()),"use":"ato.process@1",
+                        json!({"id":format!("dependencies-{}",steps.len()),"use":"ckd.process@1",
                         "op":"exec","argv":argv,"cwd":self.cwd,"network":phase}),
                     );
                 }
@@ -788,7 +788,7 @@ impl ExecutionPlanProposal {
                 }
                 _ => return Err(ProposalError("unsupported_dependency_operation")),
             };
-            steps.push(json!({"id":format!("dependencies-{}",steps.len()),"use":"ato.process@1","op":"exec",
+            steps.push(json!({"id":format!("dependencies-{}",steps.len()),"use":"ckd.process@1","op":"exec",
                 "argv":argv,"cwd":self.cwd,"network":"scoped-dependencies"}));
         }
         if self.runtime.name == "node"
@@ -818,15 +818,15 @@ impl ExecutionPlanProposal {
                 .toolchains
                 .get("npm")
                 .ok_or(ProposalError("runtime_toolchain_unavailable"))?;
-            steps.push(json!({"id":format!("build-{}",steps.len()),"use":"ato.process@1","op":"exec",
+            steps.push(json!({"id":format!("build-{}",steps.len()),"use":"ckd.process@1","op":"exec",
                 "argv":[format!("/opt/ato/toolchains/node/{}/bin/npm", self.runtime.version),"run",script],"cwd":self.cwd,"network":"scoped-build"}));
         }
         let serving_port = if let Some(root) = &self.static_output {
             steps.push(
-                json!({"id":"app","use":"ato.browser@1","op":"serve","cwd":".",
+                json!({"id":"app","use":"ckd.browser@1","op":"serve","cwd":".",
                 "source":"workspace","root":root,"entry":"index.html","spa_fallback":false}),
             );
-            json!({"id":port,"use":"ato.http@1","from":"app"})
+            json!({"id":port,"use":"ckd.http@1","from":"app"})
         } else {
             let mut argv = if !self.setup_scripts.is_empty() {
                 vec![
@@ -842,8 +842,8 @@ impl ExecutionPlanProposal {
                     .to_string(),
                 ]
             } else if let Some(script) = &self.launch_script {
-                let guard = r#"const fs=require('node:fs'),crypto=require('node:crypto');const p=JSON.parse(process.argv[1]);let code='source_launch_manifest_changed';try{if(fs.statSync(p.file).size>8388608)throw Error();const b=fs.readFileSync(p.file);if('sha256:'+crypto.createHash('sha256').update(b).digest('hex')!==p.sha256)throw Error();const m=JSON.parse(b);code='source_launch_script_missing';if(typeof m.scripts?.[p.script]!=='string')throw Error();}catch{console.error('ATO_FORMATION_FAILURE '+JSON.stringify({code,message:'The source-owned launch script is unavailable in the frozen manifest'}));process.exit(1);}"#;
-                steps.push(json!({"id":"check-launch-script","use":"ato.process@1","op":"exec","argv":[executable,"-e",guard,json!({"file":format!("/app/{entrypoint}"),"sha256":self.entrypoint.digest,"script":script}).to_string()],"cwd":self.cwd,"network":"denied"}));
+                let guard = r#"const fs=require('node:fs'),crypto=require('node:crypto');const p=JSON.parse(process.argv[1]);let code='source_launch_manifest_changed';try{if(fs.statSync(p.file).size>8388608)throw Error();const b=fs.readFileSync(p.file);if('sha256:'+crypto.createHash('sha256').update(b).digest('hex')!==p.sha256)throw Error();const m=JSON.parse(b);code='source_launch_script_missing';if(typeof m.scripts?.[p.script]!=='string')throw Error();}catch{console.error('CKD_FORMATION_FAILURE '+JSON.stringify({code,message:'The source-owned launch script is unavailable in the frozen manifest'}));process.exit(1);}"#;
+                steps.push(json!({"id":"check-launch-script","use":"ckd.process@1","op":"exec","argv":[executable,"-e",guard,json!({"file":format!("/app/{entrypoint}"),"sha256":self.entrypoint.digest,"script":script}).to_string()],"cwd":self.cwd,"network":"denied"}));
                 let mut argv = vec![
                     format!("/opt/ato/toolchains/node/{}/bin/npm", self.runtime.version),
                     "run".into(),
@@ -886,12 +886,12 @@ impl ExecutionPlanProposal {
                 argv.extend(self.argv.iter().cloned());
             }
             steps.push(
-            json!({"id":"app","use":"ato.process@1","op":"serve","argv":argv,"cwd":self.cwd,"env":self.environment}),
+            json!({"id":"app","use":"ckd.process@1","op":"serve","argv":argv,"cwd":self.cwd,"env":self.environment}),
         );
-            json!({"id":port,"use":"ato.http@1","from":"app","guest_port":self.guest_port})
+            json!({"id":port,"use":"ckd.http@1","from":"app","guest_port":self.guest_port})
         };
-        let mut document = json!({"schema":"ato.capsule/1",
-            "input":[{"id":"workspace","use":"ato.workspace@1","path":"."}],
+        let mut document = json!({"schema":"ckd.capsule/1",
+            "input":[{"id":"workspace","use":"ckd.workspace@1","path":"."}],
             "runtime":runtimes,"derive":{"step":steps},
             "port":[serving_port],
             "contract":{"require":contract_requirements(&frozen.base_contract)},"requirements":self.requirements,
@@ -999,10 +999,10 @@ impl ExecutionPlanProposal {
             return Err(ProposalError("proposal_contract_unsupported"));
         };
         validate_http_contract(&frozen.base_contract, source, port)?;
-        let mut document = json!({"schema":"ato.capsule/1",
-            "input":[{"id":"workspace","use":"ato.workspace@1","path":"."}],
+        let mut document = json!({"schema":"ckd.capsule/1",
+            "input":[{"id":"workspace","use":"ckd.workspace@1","path":"."}],
             "derive":{"step":[{"id":"app","use":crate::source_oci_plan::OCI_PROTOCOL,"op":"serve","source":"workspace","env":self.environment}]},
-            "port":[{"id":port,"use":"ato.http@1","from":"app","guest_port":self.guest_port}],
+            "port":[{"id":port,"use":"ckd.http@1","from":"app","guest_port":self.guest_port}],
             "source_oci":recipe,"requirements":self.requirements,
             "state":self.state.iter().map(|s| json!({"id":s.id,"use":crate::authoring::STATE_FILESYSTEM_PROTOCOL,"mount":s.mount,"access":s.access})).collect::<Vec<_>>(),
             "contract":{"require":contract_requirements(&frozen.base_contract)}});

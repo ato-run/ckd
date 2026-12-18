@@ -178,7 +178,7 @@ pub fn produce_static_web_bundle_guarded(
                 size,
                 r2_key: blob_r2_key(&digest).map_err(anyhow::Error::from)?,
                 custom_metadata: StaticWebBlobMetadataV1 {
-                    schema: "ato.static-blob/v1".to_owned(),
+                    schema: "ckd.static-blob/v1".to_owned(),
                     sha256: digest,
                 },
             });
@@ -200,7 +200,7 @@ pub fn produce_static_web_bundle_guarded(
     let manifest_hex = format!("{:x}", Sha256::digest(&manifest_bytes));
     let manifest_digest = format!("sha256:{manifest_hex}");
     let receipt = StaticWebBundleReceiptV1 {
-        schema: "ato.static-web-bundle-receipt/v1".to_owned(),
+        schema: "ckd.static-web-bundle-receipt/v1".to_owned(),
         materialization_id: plan.materialization_id.clone(),
         manifest_digest: manifest_digest.clone(),
         production_host_label: host_label('p', &manifest_digest).map_err(anyhow::Error::from)?,
@@ -418,7 +418,7 @@ mod tests {
         );
         assert!(one.receipt.blobs.iter().all(|blob| {
             blob.r2_key.starts_with("static/v1/blobs/sha256/")
-                && blob.custom_metadata.schema == "ato.static-blob/v1"
+                && blob.custom_metadata.schema == "ckd.static-blob/v1"
                 && blob.custom_metadata.sha256 == blob.digest
         }));
         assert!(
@@ -450,7 +450,7 @@ mod tests {
             serde_json::from_slice(&bridged_bundle.manifest_bytes).unwrap();
         assert!(
             manifest["files"]
-                .get("__ato/browser-runner-bridge-v0.1.2.js")
+                .get("__ckd/browser-runner-bridge-v0.1.2.js")
                 .is_some()
         );
         assert!(

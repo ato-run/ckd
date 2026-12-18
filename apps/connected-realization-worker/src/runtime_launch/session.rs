@@ -49,10 +49,10 @@ mod tests {
             &BTreeMap::new(),
         )?;
         let host = ProcessLaunchHost {
-            shim: std::env::var_os("ATO_TEST_WORKER_BIN")
+            shim: std::env::var_os("CKD_TEST_WORKER_BIN")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| std::env::current_exe().expect("test executable")),
-            runtime_root: context.workspace_root().join(".ato/test-runtime"),
+            runtime_root: context.workspace_root().join(".ckd/test-runtime"),
             output: None,
         };
         let endpoint_ports = context
@@ -243,7 +243,7 @@ mod tests {
     /// fixture makes that claim honestly.
     const APPEND_ROW_THEN_SERVE: &str = r#"
 import os, socket, sqlite3, sys
-path = os.path.join(os.environ["ATO_STATE_PATH_APP_DATA"], "app.sqlite")
+path = os.path.join(os.environ["CKD_STATE_PATH_APP_DATA"], "app.sqlite")
 connection = sqlite3.connect(path)
 connection.execute("CREATE TABLE IF NOT EXISTS notes (body TEXT)")
 connection.execute("INSERT INTO notes VALUES (?)", (sys.argv[1],))
@@ -251,7 +251,7 @@ connection.commit()
 connection.close()
 listener = socket.socket()
 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-listener.bind(("127.0.0.1", int(os.environ["ATO_ENDPOINT_HTTP_PORT"])))
+listener.bind(("127.0.0.1", int(os.environ["CKD_ENDPOINT_HTTP_PORT"])))
 listener.listen(8)
 while True:
     listener.accept()[0].close()
@@ -259,7 +259,7 @@ while True:
 
     fn spec_for(run_id: &str, writer_fence: Option<u64>, note: &str) -> RuntimeLaunchSpecV1 {
         RuntimeLaunchSpecV1 {
-            protocol: "ato.runtime-launch-spec.v1".to_owned(),
+            protocol: "ckd.runtime-launch-spec.v1".to_owned(),
             context: ato_ipc::runtime_launch::LaunchContextV1 {
                 run_id: run_id.to_owned(),
                 // The App is the SAME across both Runs; only the Run differs.
@@ -818,7 +818,7 @@ while True:
     //
     // The same production `lease::start` → `lease::finish` as the process
     // tests above, for a single container and for a service group, with real
-    // pinned images. `ATO_OCI_OWNERSHIP_FIXTURE_OUT=<dir>` writes each case
+    // pinned images. `CKD_OCI_OWNERSHIP_FIXTURE_OUT=<dir>` writes each case
     // normalized, to compare two builds.
 
     const WHOAMI: &str = "docker.io/traefik/whoami@sha256:4f90b33ddca9c4d4f06527070d6e503b16d71016edea036842be2a84e60c91cb";
@@ -864,7 +864,7 @@ while True:
         let owner = oci_owner(case, &run_id);
         let host = ProcessLaunchHost {
             shim: std::env::current_exe().unwrap(),
-            runtime_root: context.workspace_root().join(".ato/test-runtime"),
+            runtime_root: context.workspace_root().join(".ckd/test-runtime"),
             output: None,
         };
         let active = super::super::lease::start(
@@ -913,7 +913,7 @@ while True:
                     .unwrap()
                     .into_iter()
                     .filter_map(|entry| entry.split_once('=').map(|(name, _)| name.to_owned()))
-                    .filter(|name| name.starts_with("ATO_") || name == "MODE")
+                    .filter(|name| name.starts_with("CKD_") || name == "MODE")
                     .collect::<Vec<_>>();
                 names.sort();
                 serde_json::json!({
@@ -961,7 +961,7 @@ while True:
             "left_networks": left.networks.len(),
         });
         normalize_container_ids(&mut document["evidence"]);
-        if let Some(dir) = std::env::var_os("ATO_OCI_OWNERSHIP_FIXTURE_OUT") {
+        if let Some(dir) = std::env::var_os("CKD_OCI_OWNERSHIP_FIXTURE_OUT") {
             let dir = PathBuf::from(dir);
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(
@@ -1060,7 +1060,7 @@ while True:
             "",
             BTreeMap::new(),
             vec![super::super::resolved::ResolvedSecret::new(
-                "ATO_BINDING_ADMIN_SECRET",
+                "CKD_BINDING_ADMIN_SECRET",
                 "itest-secret",
             )],
             vec![ResolvedStateAttachment::new(
@@ -1112,7 +1112,7 @@ while True:
             egress: vec![super::super::lease::TcpEgressGrant {
                 grant_id: "grant-1".to_owned(),
                 binding_id: "upstream".to_owned(),
-                environment: "ATO_BINDING_UPSTREAM".to_owned(),
+                environment: "CKD_BINDING_UPSTREAM".to_owned(),
                 service_id: "backend".to_owned(),
                 destination_cidr: "1.1.1.1/32".to_owned(),
                 ports: vec![443],
@@ -1139,7 +1139,7 @@ while True:
             backend["environment"]
                 .as_array()
                 .unwrap()
-                .contains(&serde_json::json!("ATO_BINDING_UPSTREAM"))
+                .contains(&serde_json::json!("CKD_BINDING_UPSTREAM"))
         );
         let web = service("web");
         assert_eq!(web["networks"], 1);
@@ -1147,7 +1147,7 @@ while True:
             !web["environment"]
                 .as_array()
                 .unwrap()
-                .contains(&serde_json::json!("ATO_BINDING_UPSTREAM"))
+                .contains(&serde_json::json!("CKD_BINDING_UPSTREAM"))
         );
     }
 }

@@ -299,7 +299,7 @@ fn route(
             recorded.download_requests.push(p.to_owned());
             if request
                 .headers
-                .get("x-ato-validation-claim-id")
+                .get("x-ckd-validation-claim-id")
                 .map(String::as_str)
                 != Some(claim_id)
             {
@@ -400,7 +400,7 @@ fn http_get(server: &StaticApplicationServer, path: &str) -> (u16, Vec<u8>) {
     (status, response.bytes().unwrap().to_vec())
 }
 
-/// Materialize the exported tree and serve it exactly as `ato run` does for a
+/// Materialize the exported tree and serve it exactly as `ckd run` does for a
 /// Static Web route. The returned server owns the loopback listener; the
 /// caller asserts over real HTTP, not over the bundle's claims.
 fn materialize_and_serve(
@@ -714,11 +714,11 @@ fn a_static_materialization_keeps_the_existing_saved_data_capture_path() {
     });
     source.job["job"]["include_saved_data"] = json!(true);
     source.job["job"]["capture"] = json!({
-        "schema": "ato.portable-instance-capture/1",
+        "schema": "ckd.portable-instance-capture/1",
         "resources": [{
             "object_id": "obj-1",
             "slot": "browser",
-            "protocol": "ato.browser-instance-state@1",
+            "protocol": "ckd.browser-instance-state@1",
             "size": state.len(),
         }],
         "assets": [],

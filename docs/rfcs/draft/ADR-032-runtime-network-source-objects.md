@@ -57,7 +57,7 @@ lower limit. The >32 MiB acceptance includes a 64 MiB case below that limit.
 There is no public digest endpoint and no signed download URL. The existing
 attempt source endpoint authenticates the Runtime, checks assignment, claim,
 search/request state, expiration and the ticket fence on every acquisition.
-Object-reference requests require x-ato-attempt-fence. Legacy inline requests
+Object-reference requests require x-ckd-attempt-fence. Legacy inline requests
 retain their old client's header compatibility; supplied fences are always
 checked. UNKNOWN, expired/unclaimed and foreign Runtime attempts cannot fetch.
 The ready object's owner grant is checked again. An already-admitted streaming
@@ -104,7 +104,7 @@ its size failure does not remove a K receipt.
 
 ## Compatibility and rollout
 
-Merge ato-api and ato wire changes as a pair after review. Future deployment
+Merge ato-api and ckd wire changes as a pair after review. Future deployment
 order: migration 0298 -> API -> Runtime binaries -> requester binaries. Existing inline
 clients can use the new API. New object-reference clients require that API;
 old Runtime binaries should not receive archives above their 32 MiB limit.

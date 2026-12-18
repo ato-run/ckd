@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-registry-metadata-observation/1",
+  "schema": "ckd.formation-registry-metadata-observation/1",
   "observed_at": "2026-09-30T01:51:05.235417+00:00",
   "allowed_hosts": [
     "auth.docker.io",

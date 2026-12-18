@@ -1128,7 +1128,7 @@ mod tests {
             },
             ato_formation::authoring::BoundPort {
                 id: "backend.tcp".into(),
-                protocol: "ato.tcp@1".into(),
+                protocol: "ckd.tcp@1".into(),
                 from: "backend".into(),
                 guest_port: Some(8081),
                 client_address_transport: None,
@@ -1201,7 +1201,7 @@ mod tests {
     /// receipt, and a realization that has not been stopped yet.
     fn verified_attempt() -> FormationAttempt {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "root".to_owned(),
                 verifier: HTTP_CONTRACT_VERIFIER.to_owned(),
@@ -1324,12 +1324,12 @@ mod tests {
     #[test]
     fn a_restarted_or_redelivered_attempt_is_never_realized_twice() {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let derivation: ato_formation::authoring::BoundDerivation =
             serde_json::from_value(serde_json::json!({
-                "schema": "ato.derivation/1",
+                "schema": "ckd.derivation/1",
                 "inputs": [], "runtimes": {}, "steps": [], "ports": [], "state": [],
                 "effects": "pure"
             }))
@@ -1395,7 +1395,7 @@ mod tests {
     /// K: `GET /` on `app.http` answers `status`.
     fn served_route(status: u16) -> (BoundContract, ato_formation::authoring::BoundDerivation) {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "root".to_owned(),
                 verifier: HTTP_CONTRACT_VERIFIER.to_owned(),
@@ -1412,7 +1412,7 @@ mod tests {
             }],
         };
         let derivation = serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {}, "steps": [],
             "ports": [{ "id": "app.http", "protocol": "http", "from": "process" }],
             "state": [],

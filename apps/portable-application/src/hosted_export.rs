@@ -19,7 +19,7 @@ use crate::instance_snapshot::{
 use crate::portability_export::repack_portable_dependencies_with_archives;
 use crate::{PortableApplicationError, bundle_sha256, profile};
 
-pub const HOSTED_CAPTURE_SCHEMA: &str = "ato.portable-instance-capture/1";
+pub const HOSTED_CAPTURE_SCHEMA: &str = "ckd.portable-instance-capture/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -217,7 +217,7 @@ mod tests {
             resources: vec![HostedCaptureResourceV1 {
                 object_id: "obj-1".to_owned(),
                 slot: "browser".to_owned(),
-                protocol: "ato.browser-instance-state@1".to_owned(),
+                protocol: "ckd.browser-instance-state@1".to_owned(),
                 size: 56,
             }],
             assets: vec![HostedCaptureAssetV1 {
@@ -248,7 +248,7 @@ mod tests {
                 },
             ],
         };
-        let state = br#"{"local_storage":[{"key":"direct-photo","value":"ato-asset-alias://asset-0001"},{"key":"json-photo","value":"\"ato-asset-alias://asset-0001\""}],"version":1}"#;
+        let state = br#"{"local_storage":[{"key":"direct-photo","value":"ckd-asset-alias://asset-0001"},{"key":"json-photo","value":"\"ckd-asset-alias://asset-0001\""}],"version":1}"#;
         let mut capture = capture;
         capture.resources[0].size = state.len() as u64;
         let (_, exported) = build_hosted_export(
@@ -274,13 +274,13 @@ mod tests {
     #[test]
     fn saved_capture_rejects_an_unbound_asset_alias_uri() {
         let source = source_bundle();
-        let state = br#"{"local_storage":[{"key":"photo","value":"ato-asset-alias://asset-0001"}],"version":1}"#;
+        let state = br#"{"local_storage":[{"key":"photo","value":"ckd-asset-alias://asset-0001"}],"version":1}"#;
         let capture = HostedInstanceCaptureV1 {
             schema: HOSTED_CAPTURE_SCHEMA.to_owned(),
             resources: vec![HostedCaptureResourceV1 {
                 object_id: "obj-1".to_owned(),
                 slot: "browser".to_owned(),
-                protocol: "ato.browser-instance-state@1".to_owned(),
+                protocol: "ckd.browser-instance-state@1".to_owned(),
                 size: state.len() as u64,
             }],
             assets: vec![HostedCaptureAssetV1 {

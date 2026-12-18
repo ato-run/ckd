@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-changedetection-functional-state-proof/1",
+  "schema": "ckd.formation-changedetection-functional-state-proof/1",
   "preregistration": {
     "at": "2026-10-02T08:52:51.560718+00:00",
     "common_Runtime_code_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
@@ -65,7 +65,7 @@
         }
       },
       "fresh_receipt": {
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "contract_ref": "sha256:ba864ae817c507b0b277c2d657390ba25fb7f78ecc9566150fd0a7040be36fb6",
         "derivation_ref": "sha256:6c93495644135d090394732375230848786dfbdb0af18e604bad7e2cdd919390",
         "target": {
@@ -147,7 +147,7 @@
         "API_calls": 0
       },
       "browser": {
-        "schema": "ato.formation-functional-observation/1",
+        "schema": "ckd.formation-functional-observation/1",
         "mode": "create",
         "pass": true,
         "code_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
@@ -183,7 +183,7 @@
         }
       },
       "fresh_receipt": {
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "contract_ref": "sha256:ba864ae817c507b0b277c2d657390ba25fb7f78ecc9566150fd0a7040be36fb6",
         "derivation_ref": "sha256:6c93495644135d090394732375230848786dfbdb0af18e604bad7e2cdd919390",
         "target": {
@@ -259,7 +259,7 @@
         "API_calls": 0
       },
       "browser": {
-        "schema": "ato.formation-functional-observation/1",
+        "schema": "ckd.formation-functional-observation/1",
         "mode": "verify-delete",
         "pass": true,
         "code_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
@@ -304,11 +304,11 @@
   "prior_observer_failure": {
     "proof_sha256": "e421f1c04eee85740875bba9d40ee4b71354c3600786b077b934d8d82972bd72",
     "evidence": {
-      "schema": "ato.formation-preserved-functional-observer-failure/1",
+      "schema": "ckd.formation-preserved-functional-observer-failure/1",
       "failure": "90-second observer readiness window ended before the common retained Runtime finished; no browser/UI was started",
       "fresh_same_K_PASS": true,
       "fresh_receipt": {
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "contract_ref": "sha256:ba864ae817c507b0b277c2d657390ba25fb7f78ecc9566150fd0a7040be36fb6",
         "derivation_ref": "sha256:6c93495644135d090394732375230848786dfbdb0af18e604bad7e2cdd919390",
         "target": {

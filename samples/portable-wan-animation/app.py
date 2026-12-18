@@ -13,10 +13,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 WORKSPACE = Path(__file__).resolve().parent
 SCRATCH = Path(os.environ["TMPDIR"]) / "wan"
-SOFTWARE = Path(os.environ["ATO_INPUT_PATH_SOFTWARE"])
-MODELS = Path(os.environ["ATO_INPUT_PATH_WAN_MODELS"])
-ASSETS = Path(os.environ.get("ATO_INPUT_ASSETS_DIR", SCRATCH / "no-assets"))
-OUTPUT = Path(os.environ["ATO_OUTPUT_DIR"])
+SOFTWARE = Path(os.environ["CKD_INPUT_PATH_SOFTWARE"])
+MODELS = Path(os.environ["CKD_INPUT_PATH_WAN_MODELS"])
+ASSETS = Path(os.environ.get("CKD_INPUT_ASSETS_DIR", SCRATCH / "no-assets"))
+OUTPUT = Path(os.environ["CKD_OUTPUT_DIR"])
 SCRATCH.mkdir(parents=True, exist_ok=True)
 STATE = {"phase": "installing", "disk_after_delivery": shutil.disk_usage(SCRATCH)._asdict()}
 LOCK = threading.Lock()
@@ -154,6 +154,6 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-server = ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))), Handler)
+server = ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))), Handler)
 threading.Thread(target=prepare, daemon=True).start()
 server.serve_forever()

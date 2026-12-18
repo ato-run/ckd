@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dead-code heuristics for the ato workspace. Usage: scan.py <repo> <cargo-check.json> <outdir>"""
+"""Dead-code heuristics for the ckd workspace. Usage: scan.py <repo> <cargo-check.json> <outdir>"""
 import json, os, re, subprocess, sys, collections
 repo, checkjson, out = sys.argv[1:4]
 files = [f for f in subprocess.check_output(['git','-C',repo,'ls-files','*.rs'],text=True).split() ]

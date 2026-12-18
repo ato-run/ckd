@@ -16,18 +16,18 @@ const MAX_REVISION: u64 = 9_007_199_254_740_990;
 pub struct DescribeArgs {
     /// Public reference: capsules/<owner>/<name>[:tag|@sha256:…].
     pub reference: String,
-    /// Exact route reference from `ato run <REFERENCE> --list-derivations`.
+    /// Exact route reference from `ckd run <REFERENCE> --list-derivations`.
     #[arg(long)]
     pub derivation: String,
     /// Write {"expected_revision":N,"info":{…}} from this JSON file.
     /// Without a file, prints the current public information as JSON.
     #[arg(long)]
     pub file: Option<PathBuf>,
-    /// Ato API origin, matching the credential saved by ato login.
-    #[arg(long, env = "ATO_API_URL", default_value = crate::auth_device::DEFAULT_API_URL)]
+    /// Ato API origin, matching the credential saved by ckd login.
+    #[arg(long, env = "CKD_API_URL", default_value = crate::auth_device::DEFAULT_API_URL)]
     pub api_url: String,
     /// Owner credential for updates only; otherwise uses the origin-scoped saved login.
-    #[arg(long, env = "ATO_API_TOKEN", hide_env_values = true)]
+    #[arg(long, env = "CKD_API_TOKEN", hide_env_values = true)]
     pub token: Option<String>,
 }
 

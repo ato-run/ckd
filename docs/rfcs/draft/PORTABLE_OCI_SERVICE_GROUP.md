@@ -7,14 +7,14 @@ Tracking: ato-run/ato-api#630 (P2 ato-api#634, P3 ato-api#635, P4 ato-api#636)
 ## Decision
 
 One Derivation may realize its Application with several cooperating OCI
-containers on one Runner. This is an **evaluator capability of `ato.oci@1`**,
+containers on one Runner. This is an **evaluator capability of `ckd.oci@1`**,
 not a new application kind, execution ABI, or Semantic Core object.
 
 A group is expressed with objects that already exist:
 
 | Concept | Bound representation |
 |---|---|
-| service | one `BoundStep` with `protocol = "ato.oci@1"`, `op = "serve"` |
+| service | one `BoundStep` with `protocol = "ckd.oci@1"`, `op = "serve"` |
 | service Port | one `BoundPort` with `from = <step id>` |
 | service state | `BoundStep.state` naming a `BoundDerivation.state` slot |
 | service Binding | `BoundStep.bindings` naming an Application Binding |
@@ -24,7 +24,7 @@ each omitted from canonical JSON when empty. Every Derivation formed before
 this contract therefore keeps its exact bytes and `DerivationRef`; a
 regression test pins a staging-published `ContractRef`/`DerivationRef` pair.
 
-`[[derivation.service]]` in `ato.capsule/2` is authoring shorthand. It
+`[[derivation.service]]` in `ckd.capsule/2` is authoring shorthand. It
 compiles to the objects above and to nothing else. A future general grammar can
 move to typed `derivation.step` without changing identity.
 
@@ -36,7 +36,7 @@ together inside one selected route.
 
 A route with more than one serving step is admitted only when:
 
-- it has 2–4 steps, each `ato.oci@1`/`serve`, each id a single RFC 1123 DNS
+- it has 2–4 steps, each `ckd.oci@1`/`serve`, each id a single RFC 1123 DNS
   label (it becomes the container's network alias);
 - the route-level `runtimes` holds only the shared `oci.platform`; each step
   holds a digest-pinned `oci.image` and positive `oci.memory_bytes`,
@@ -46,15 +46,15 @@ A route with more than one serving step is admitted only when:
   millis and 1024 pids (`ato_ipc::oci_service_group`, the single authority for
   both the profile and the launch spec);
 - there are 1–8 Ports, each with a guest port and served by a declared step;
-  exactly one Port is the Application Surface Port and uses `ato.http@1`; all
-  others use the payload-opaque `ato.tcp@1`; every step serves at least one
+  exactly one Port is the Application Surface Port and uses `ckd.http@1`; all
+  others use the payload-opaque `ckd.tcp@1`; every step serves at least one
   Port so its readiness can be probed;
 - at most one filesystem state slot exists, visible to exactly one step and
   not mounted over that step's workspace;
 - every Application Binding is visible to exactly one step; environment-name
   collisions are checked per service, so siblings may reuse a name;
 - a route without an external network Binding has `effects = "pure"`; a route
-  with `ato.tcp-egress@1` has `effects = "requires-confirmation"` or
+  with `ckd.tcp-egress@1` has `effects = "requires-confirmation"` or
   `"non-repeatable"`;
 - there is no workspace build or compiler.
 
@@ -103,7 +103,7 @@ closed.
 ## Launch
 
 - The Runner lease kind stays `runtime_launch`. A group travels as
-  `launch_spec.protocol = "ato.runtime-launch-spec.v2"`; v1 specs keep their
+  `launch_spec.protocol = "ckd.runtime-launch-spec.v2"`; v1 specs keep their
   type, bytes and digest. A Runner build without v2 refuses the spec before
   anything is spawned.
 - Scheduling requires `execution_abi=oci` and
@@ -193,7 +193,7 @@ never creates an empty volume elsewhere. A Runner must advertise
 `execution_abi=oci`, `runtime_feature=oci_service_group_v1` and
 `runtime_feature=runner_persistent_volume_v1`.
 
-**Wire.** `ato.runtime-launch-spec.v3` is the v2 group with
+**Wire.** `ckd.runtime-launch-spec.v3` is the v2 group with
 `state_attachments[]` of `{state_key, mount_target, access = read_write,
 writer_fence, backing: {kind: runner_volume, volume_ref, capacity_bytes,
 initialize_from_revision_ref}}`. A new protocol rather than a v2 field
@@ -341,7 +341,7 @@ requiring renewable authority when they consume ato-managed compute.
 ### External TCP Binding and egress grant
 
 External connectivity reuses the Application Binding boundary. An Application
-declares `protocol = "ato.tcp-egress@1"`; exactly one service references that
+declares `protocol = "ckd.tcp-egress@1"`; exactly one service references that
 Binding. D therefore records which service needs the connection, while the
 actual endpoint and permission remain mutable Instance input and do not alter
 the Contract, Application or Derivation identity.
@@ -380,7 +380,7 @@ uses an operator-managed fixed-address sink.
 ### Fixed TCP allocation and active generation
 
 A fixed TCP allocation is operator-created and Runner-affine. It names an
-existing `ato.tcp@1` `BoundPort`; it does not add a public-port semantic to D.
+existing `ckd.tcp@1` `BoundPort`; it does not add a public-port semantic to D.
 The Coordinator stores the stable allocation independently from its active
 Run binding. Restore and clone receive neither.
 
@@ -454,7 +454,7 @@ Runner credentials are added to it. Authored public/secret environment or
 workspace/state mount collisions with the selected data namespace are refused.
 A service without a mapping receives neither data environment nor data mounts.
 A mapped service receives only its own `outputs/<safe-service-id>` directory at
-`ATO_OUTPUT_DIR`, when the Grant permits outputs. HostBoundary output ownership
+`CKD_OUTPUT_DIR`, when the Grant permits outputs. HostBoundary output ownership
 requires the service's explicit user to match the trusted workload UID/GID;
 foreign or missing output principals are refused. The global output root is
 never mounted into a component. Output count and byte limits remain one set of

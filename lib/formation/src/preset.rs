@@ -497,7 +497,7 @@ pub fn synthesize_authoring_with_identity(
             }],
             state: vec![],
             // `node-static/v1` builds before it serves. That step is not yet
-            // expressible in `ato.capsule/1` — writing it out needs the
+            // expressible in `ckd.capsule/1` — writing it out needs the
             // resolver that picks the package manager and the Node version,
             // which still lives in the execution projection — so it is carried
             // here rather than pretended into an argv nobody resolved.

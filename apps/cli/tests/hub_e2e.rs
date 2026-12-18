@@ -1,4 +1,4 @@
-//! End-to-end `ato hub push|pull` tests against the **real** coordinator.
+//! End-to-end `ckd hub push|pull` tests against the **real** coordinator.
 //!
 //! Unlike `tests/hub.rs` (which uses a recording stub), these tests start the
 //! `capsulehub` service library in-process on an ephemeral loopback port. That
@@ -154,10 +154,10 @@ impl Drop for RealHub {
 
 fn ato() -> AssertCommand {
     let mut command =
-        AssertCommand::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        AssertCommand::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(60));
-    command.env_remove("ATO_HUB_URL");
-    command.env_remove("ATO_HUB_TOKEN");
+    command.env_remove("CKD_HUB_URL");
+    command.env_remove("CKD_HUB_TOKEN");
     command
 }
 
@@ -187,7 +187,7 @@ fn unknown_profile_bundle(directory: &Path, v3: &Path) -> PathBuf {
     let bytes = fs::read(v3).expect("read the v3 fixture");
     let mut value: serde_json::Value = serde_json::from_slice(&bytes).expect("valid bundle JSON");
     value["index"]["profile"] =
-        serde_json::Value::String("ato.portable-application/999".to_owned());
+        serde_json::Value::String("ckd.portable-application/999".to_owned());
     let path = directory.join("unknown-profile.capsule");
     fs::write(&path, serde_json::to_vec(&value).expect("serialize"))
         .expect("write the unknown-profile fixture");
@@ -203,7 +203,7 @@ fn push(command: &mut AssertCommand, capsule: &Path, hub: &RealHub, token: Optio
     if let Some(token) = token {
         command.args(["--token", token]);
     }
-    command.output().expect("ato hub push runs")
+    command.output().expect("ckd hub push runs")
 }
 
 fn pull(command: &mut AssertCommand, link: &str, output: &Path) -> Output {
@@ -211,7 +211,7 @@ fn pull(command: &mut AssertCommand, link: &str, output: &Path) -> Output {
         .args(["hub", "pull", link, "--allow-loopback-http", "--output"])
         .arg(output)
         .output()
-        .expect("ato hub pull runs")
+        .expect("ckd hub pull runs")
 }
 
 fn pull_with_token(command: &mut AssertCommand, link: &str, output: &Path, token: &str) -> Output {
@@ -227,7 +227,7 @@ fn pull_with_token(command: &mut AssertCommand, link: &str, output: &Path, token
         ])
         .arg(output)
         .output()
-        .expect("ato hub pull runs")
+        .expect("ckd hub pull runs")
 }
 
 fn pull_with_env_token(
@@ -244,9 +244,9 @@ fn pull_with_env_token(
         command.arg("--hub-url").arg(configured_hub);
     }
     command
-        .env("ATO_HUB_TOKEN", token)
+        .env("CKD_HUB_TOKEN", token)
         .output()
-        .expect("ato hub pull runs")
+        .expect("ckd hub pull runs")
 }
 
 fn link_from(output: &Output) -> String {
@@ -626,19 +626,19 @@ fn real_coordinator_withholds_the_env_token_from_a_foreign_hub() {
         .args(["--hub-url", "https://other.example", "--output"])
         .arg(&explicit_output)
         .output()
-        .expect("ato hub pull runs");
+        .expect("ckd hub pull runs");
     assert_success(&explicit);
     assert_eq!(fs::read(&explicit_output).unwrap(), original);
 
-    // 5. ATO_HUB_URL is the configured hub, so the env token is sent.
+    // 5. CKD_HUB_URL is the configured hub, so the env token is sent.
     let env_url_output = directory.path().join("env-url.capsule");
     let env_url = ato()
         .args(["hub", "pull", &link, "--allow-loopback-http", "--output"])
         .arg(&env_url_output)
-        .env("ATO_HUB_URL", hub.base_url())
-        .env("ATO_HUB_TOKEN", PUT_TOKEN)
+        .env("CKD_HUB_URL", hub.base_url())
+        .env("CKD_HUB_TOKEN", PUT_TOKEN)
         .output()
-        .expect("ato hub pull runs");
+        .expect("ckd hub pull runs");
     assert_success(&env_url);
     assert_eq!(fs::read(&env_url_output).unwrap(), original);
 }

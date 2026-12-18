@@ -33,7 +33,7 @@ pub fn hosted_budget_binding(owner: &str, search: &str) -> Result<String> {
                 .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-'),
         "invalid hosted budget identity"
     );
-    let bytes = serde_jcs::to_vec(&("ato.hosted-provider-budget-binding/1", owner, search))?;
+    let bytes = serde_jcs::to_vec(&("ckd.hosted-provider-budget-binding/1", owner, search))?;
     Ok(format!("sha256:{:x}", Sha256::digest(bytes)))
 }
 

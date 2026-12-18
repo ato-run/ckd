@@ -1,6 +1,6 @@
 ---
 name: lean-bugcheck
-description: Find real bugs in ato by modelling small security-critical decision logic in Lean 4, proving the intended property, and turning failed proofs into kernel-checked counterexamples plus Rust reproductions. Also refreshes the dead/unused-code inventory. Use when asked for a "Lean bug check", formal verification, proof-based bug hunting, or an unused-code sweep of this repo.
+description: Find real bugs in ckd by modelling small security-critical decision logic in Lean 4, proving the intended property, and turning failed proofs into kernel-checked counterexamples plus Rust reproductions. Also refreshes the dead/unused-code inventory. Use when asked for a "Lean bug check", formal verification, proof-based bug hunting, or an unused-code sweep of this repo.
 ---
 
 # Lean bug check (proof-failure-driven bug hunting)

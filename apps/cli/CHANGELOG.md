@@ -4,6 +4,24 @@ All notable changes to `ato-cli` will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- The `ato` name is retired; there are no compatibility aliases.
+  - The CLI executable is `ckd` (the `ato` executable is gone), and so are
+    `ckd-object-graph-upload`, `ckd-activity-mcp`, `ckd-formation-session-mcp`,
+    `ckd-runtime-validator` and `ckd-portable-validator`.
+  - Format identifiers and schema ids `ato.*` are now `ckd.*`
+    (for example `ckd.contract/…`, `ckd.capsule/2`), and so are the project
+    files (`ckd.data.json`, `ckd.operations.yaml`, `ckd.lock.json`, …).
+  - Environment variables `ATO_*` are now `CKD_*`; headers `x-ato-*` are
+    `x-ckd-*`.
+  - The per-user and per-project directory `.ato` is now `.ckd`; the in-app
+    path `/__ato` is `/__ckd`; URI schemes `ato-local://`, `ato-asset://`,
+    `ato-asset-alias://`, `ato-sandbox://` and `ato-remote://` are `ckd-*://`.
+  - Default service hosts moved to `api.openexplore.app` and
+    `openexplore.app`.
+  See `docs/ckd-rename.md`.
+
 ## [0.4.117] - 2026-05-05
 
 ### Fixed

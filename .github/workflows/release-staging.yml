@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 60
     env:
       CARGO_TERM_COLOR: always
-      ATO_BUILD_REQUIRE_GIT_SHA: '1'
+      CKD_BUILD_REQUIRE_GIT_SHA: '1'
     steps:
       - uses: actions/checkout@v6
         with:

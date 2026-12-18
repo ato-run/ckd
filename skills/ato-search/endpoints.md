@@ -1,6 +1,6 @@
 # ato-search API Reference
 
-Base URL: `https://api.ato.run`
+Base URL: `https://api.openexplore.app`
 Schema version: `1` (always pin requests against this value)
 
 All responses include `schema_version` so callers can detect server

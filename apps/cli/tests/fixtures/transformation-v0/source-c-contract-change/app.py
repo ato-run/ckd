@@ -1,7 +1,7 @@
 """Source C: source A's implementation with a different authored Contract.
 
 The server itself is A's; the manifest's observation differs (status 201), so
-the candidate derives a different ContractRef and `ato reform` refuses it
+the candidate derives a different ContractRef and `ckd reform` refuses it
 before anything is built or executed.
 """
 
@@ -29,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

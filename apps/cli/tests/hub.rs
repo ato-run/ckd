@@ -1,10 +1,10 @@
-//! `ato share push` / `ato share pull` integration tests.
+//! `ckd share push` / `ckd share pull` integration tests.
 //!
-//! The deprecated `ato hub push` / `ato hub pull` aliases are covered by the
+//! The deprecated `ckd hub push` / `ckd hub pull` aliases are covered by the
 //! dedicated tests at the end of this file; every other test exercises the
-//! canonical `ato share` commands.
+//! canonical `ckd share` commands.
 //!
-//! Each test runs the real `ato` binary against an in-process HTTP hub on a
+//! Each test runs the real `ckd` binary against an in-process HTTP hub on a
 //! loopback port. The stub hub is intentionally dumb: it stores ciphertext by
 //! id, can serve a tampered byte, and records every request so the tests can
 //! assert that the link fragment (the key) never reaches the network and that
@@ -39,11 +39,11 @@ const PUT_TOKEN: &str = "hub-upload-token";
 
 fn ato() -> AssertCommand {
     let mut command =
-        AssertCommand::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        AssertCommand::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(60));
     // A hub URL must never come from the ambient environment in these tests.
-    command.env_remove("ATO_HUB_URL");
-    command.env_remove("ATO_HUB_TOKEN");
+    command.env_remove("CKD_HUB_URL");
+    command.env_remove("CKD_HUB_TOKEN");
     command
 }
 
@@ -110,7 +110,7 @@ fn unknown_profile_bundle(directory: &Path, v3: &Path) -> PathBuf {
     let bytes = fs::read(v3).expect("read the v3 bundle");
     let mut value: serde_json::Value = serde_json::from_slice(&bytes).expect("valid JSON");
     value["index"]["profile"] =
-        serde_json::Value::String("ato.portable-application/999".to_owned());
+        serde_json::Value::String("ckd.portable-application/999".to_owned());
     let path = directory.join("unknown-profile.capsule");
     fs::write(&path, serde_json::to_vec(&value).expect("serialize")).expect("write the bundle");
     path
@@ -377,7 +377,7 @@ fn push(command: &mut AssertCommand, capsule: &Path, hub: &TestHub) -> Output {
         .args(["--hub-url", &hub.base_url()])
         .args(["--allow-loopback-http", "--token", PUT_TOKEN])
         .output()
-        .expect("ato share push runs")
+        .expect("ckd share push runs")
 }
 
 fn push_without_token(command: &mut AssertCommand, capsule: &Path, hub: &TestHub) -> Output {
@@ -387,7 +387,7 @@ fn push_without_token(command: &mut AssertCommand, capsule: &Path, hub: &TestHub
         .args(["--hub-url", &hub.base_url()])
         .args(["--allow-loopback-http"])
         .output()
-        .expect("ato share push runs")
+        .expect("ckd share push runs")
 }
 
 fn pull(command: &mut AssertCommand, link: &str, output: &Path, force: bool) -> Output {
@@ -399,7 +399,7 @@ fn pull(command: &mut AssertCommand, link: &str, output: &Path, force: bool) -> 
     if force {
         builder.arg("--force");
     }
-    builder.output().expect("ato share pull runs")
+    builder.output().expect("ckd share pull runs")
 }
 
 fn link_from(output: &Output) -> String {
@@ -760,7 +760,7 @@ fn push_accepts_the_hub_url_from_the_environment() {
         .args(["share", "push"])
         .arg(&capsule)
         .args(["--allow-loopback-http", "--token", PUT_TOKEN])
-        .env("ATO_HUB_URL", hub.base_url())
+        .env("CKD_HUB_URL", hub.base_url())
         .output()
         .unwrap();
     assert_success(&pushed);
@@ -817,7 +817,7 @@ fn pull_never_runs_or_imports_the_capsule() {
     let pulled = ato()
         .args(["share", "pull", &link, "--allow-loopback-http", "--output"])
         .arg(&output)
-        .env("ATO_HOME", &ato_home)
+        .env("CKD_HOME", &ato_home)
         .output()
         .unwrap();
     assert_success(&pulled);
@@ -850,9 +850,9 @@ fn pull_with_env_token(
         command.args(["--hub-url", configured_hub]);
     }
     command
-        .env("ATO_HUB_TOKEN", token)
+        .env("CKD_HUB_TOKEN", token)
         .output()
-        .expect("ato share pull runs")
+        .expect("ckd share pull runs")
 }
 
 fn get_requests(hub: &TestHub) -> Vec<RecordedRequest> {
@@ -942,15 +942,15 @@ fn env_token_is_sent_to_the_configured_hub_only() {
     assert_success(&via_flag);
     assert!(flag_output.is_file());
 
-    // `ATO_HUB_URL` is the same configured hub.
+    // `CKD_HUB_URL` is the same configured hub.
     let env_output = directory.path().join("via-env.capsule");
     let via_env = ato()
         .args(["share", "pull", &link, "--allow-loopback-http", "--output"])
         .arg(&env_output)
-        .env("ATO_HUB_URL", hub.base_url())
-        .env("ATO_HUB_TOKEN", "read-token")
+        .env("CKD_HUB_URL", hub.base_url())
+        .env("CKD_HUB_TOKEN", "read-token")
         .output()
-        .expect("ato share pull runs");
+        .expect("ckd share pull runs");
     assert_success(&via_env);
     assert!(env_output.is_file());
 
@@ -1008,7 +1008,7 @@ fn explicit_token_is_sent_even_to_a_non_configured_hub() {
         .args(["--hub-url", "https://other.example", "--output"])
         .arg(&output)
         .output()
-        .expect("ato share pull runs");
+        .expect("ckd share pull runs");
     assert_success(&pulled);
     assert!(output.is_file());
     let gets = get_requests(&hub);
@@ -1021,13 +1021,13 @@ fn explicit_token_is_sent_even_to_a_non_configured_hub() {
 }
 
 // ---------------------------------------------------------------------------
-// `ato share` is canonical; `ato hub push|pull` are deprecated aliases
+// `ckd share` is canonical; `ckd hub push|pull` are deprecated aliases
 // ---------------------------------------------------------------------------
 
 const HUB_PUSH_DEPRECATION: &str =
-    "warning: ato hub push is deprecated; use ato share push instead";
+    "warning: ckd hub push is deprecated; use ckd share push instead";
 const HUB_PULL_DEPRECATION: &str =
-    "warning: ato hub pull is deprecated; use ato share pull instead";
+    "warning: ckd hub pull is deprecated; use ckd share pull instead";
 
 fn hub_push_alias(command: &mut AssertCommand, capsule: &Path, hub: &TestHub) -> Output {
     command
@@ -1036,7 +1036,7 @@ fn hub_push_alias(command: &mut AssertCommand, capsule: &Path, hub: &TestHub) ->
         .args(["--hub-url", &hub.base_url()])
         .args(["--allow-loopback-http", "--token", PUT_TOKEN])
         .output()
-        .expect("ato hub push alias runs")
+        .expect("ckd hub push alias runs")
 }
 
 fn hub_pull_alias(command: &mut AssertCommand, link: &str, output: &Path) -> Output {
@@ -1044,11 +1044,11 @@ fn hub_pull_alias(command: &mut AssertCommand, link: &str, output: &Path) -> Out
         .args(["hub", "pull", link, "--allow-loopback-http", "--output"])
         .arg(output)
         .output()
-        .expect("ato hub pull alias runs")
+        .expect("ckd hub pull alias runs")
 }
 
 /// Assert the alias printed exactly the one deprecation line and return the
-/// remaining stderr, so it can be compared byte-for-byte with `ato share`.
+/// remaining stderr, so it can be compared byte-for-byte with `ckd share`.
 fn without_deprecation(output: &Output, expected_line: &str) -> String {
     let message = stderr(output);
     let (first, rest) = message.split_once('\n').unwrap_or((message.as_str(), ""));
@@ -1096,13 +1096,13 @@ fn share_and_the_deprecated_aliases_document_the_same_arguments() {
     let hub_push_help = help_of(&["hub", "push", "--help"]);
     assert!(
         hub_push_help.to_lowercase().contains("deprecated")
-            && hub_push_help.contains("ato share push"),
+            && hub_push_help.contains("ckd share push"),
         "{hub_push_help}"
     );
     let hub_pull_help = help_of(&["hub", "pull", "--help"]);
     assert!(
         hub_pull_help.to_lowercase().contains("deprecated")
-            && hub_pull_help.contains("ato share pull"),
+            && hub_pull_help.contains("ckd share pull"),
         "{hub_pull_help}"
     );
     let hub_help = help_of(&["hub", "--help"]);
@@ -1111,7 +1111,7 @@ fn share_and_the_deprecated_aliases_document_the_same_arguments() {
         "{hub_help}"
     );
     assert!(
-        hub_help.to_lowercase().contains("deprecated") && hub_help.contains("ato share"),
+        hub_help.to_lowercase().contains("deprecated") && hub_help.contains("ckd share"),
         "{hub_help}"
     );
 

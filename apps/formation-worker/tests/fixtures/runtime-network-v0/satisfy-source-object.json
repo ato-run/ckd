@@ -1,5 +1,5 @@
 {
-  "protocol": "ato.runtime-network/0",
+  "protocol": "ckd.runtime-network/0",
   "search_id": "search_0f1e2d3c4b5a69788796a5b4c3d2e1f0",
   "contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
   "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
@@ -51,9 +51,9 @@
         "path": "/",
         "port": "app.http",
         "status": 200,
-        "verifier": "ato.contract.http@1"
+        "verifier": "ckd.contract.http@1"
       }
     ],
-    "schema": "ato.contract/1"
+    "schema": "ckd.contract/1"
   }
 }

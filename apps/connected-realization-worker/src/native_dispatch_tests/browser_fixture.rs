@@ -190,7 +190,7 @@ pub(super) struct BrowserFixture {
 impl BrowserFixture {
     pub fn create() -> Self {
         let root = PathBuf::from(
-            std::env::var_os("ATO_NATIVE_BROWSER_FIXTURE_DIR")
+            std::env::var_os("CKD_NATIVE_BROWSER_FIXTURE_DIR")
                 .expect("explicit new own fixture directory"),
         );
         assert!(root.is_absolute());
@@ -199,7 +199,7 @@ impl BrowserFixture {
             .create(&root)
             .expect("create new private fixture directory");
         let origin = origin(
-            &std::env::var("ATO_NATIVE_BROWSER_ORIGIN")
+            &std::env::var("CKD_NATIVE_BROWSER_ORIGIN")
                 .unwrap_or_else(|_| "https://127.0.0.1:4179".into()),
         )
         .unwrap();
@@ -327,7 +327,7 @@ impl BrowserFixture {
                 execution.clone(),
             ))
             .expect("fixture identity is fixed once");
-        self.atomic_json("ready.json", &json!({"version":1,"gateway_ws_url":format!("ws://{public}/__ato/surface"),
+        self.atomic_json("ready.json", &json!({"version":1,"gateway_ws_url":format!("ws://{public}/__ckd/surface"),
             "origin":self.origin,"session_id":scope.session_id,"surface_id":scope.surface_id,"execution":execution,
             "principal":{"kind":"user","id":"fixture-owner"},"exp_unix_sec":self.clock.get().unwrap().1,
             "initial_width":640,"initial_height":480,"checkpoint_file":self.root.join("checkpoint.json"),"checkpoint_result_file":self.root.join("checkpoint-result.json"),"done_file":self.root.join("done.json"),"result_file":self.root.join("result.json")})).unwrap();

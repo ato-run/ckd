@@ -1,0 +1,853 @@
+kind	old	new	status	note
+cli	ato-capsulehub	ckd-capsulehub	later	runner-side binary; rename with the runner migration
+cli	ato-cert-export	ckd-cert-export	later	runner-side binary; rename with the runner migration
+cli	ato-connected-realization-worker	ckd-connected-realization-worker	later	runner-side binary; rename with the runner migration
+cli	ato-coordinator	ckd-coordinator	later	runner-side binary; rename with the runner migration
+cli	ato-firecracker-capture	ckd-firecracker-capture	later	runner-side binary; rename with the runner migration
+cli	ato-firecracker-guest-image	ckd-firecracker-guest-image	later	runner-side binary; rename with the runner migration
+cli	ato-firecracker-smoke	ckd-firecracker-smoke	later	runner-side binary; rename with the runner migration
+cli	ato-formation-worker	ckd-formation-worker	later	runner-side binary; rename with the runner migration
+cli	ato-guest-agent	ckd-guest-agent	later	runner-side binary; rename with the runner migration
+cli	ato-local-runtime	ckd-local-runtime	later	runner-side binary; rename with the runner migration
+cli	ato-native-surface-gateway	ckd-native-surface-gateway	later	runner-side binary; rename with the runner migration
+cli	ato-netd	ckd-netd	later	runner-side binary; rename with the runner migration
+cli	ato-oci-relay	ckd-oci-relay	later	runner-side binary; rename with the runner migration
+cli	ato-runtime-image-ledger	ckd-runtime-image-ledger	later	runner-side binary; rename with the runner migration
+cli	ato (binary)	ckd	rename	CLI
+cli	ato-activity-mcp	ckd-activity-mcp	rename	binary
+cli	ato-formation-session-mcp	ckd-formation-session-mcp	rename	binary
+cli	ato-object-graph-upload	ckd-object-graph-upload	rename	binary
+cli	ato-portable-validator	ckd-portable-validator	rename	binary
+cli	ato-runtime-validator	ckd-runtime-validator	rename	binary
+env_var	ATO_3B_TEST_PAUSED_CHILD	CKD_3B_TEST_PAUSED_CHILD	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_	CKD_ACCEPTANCE_	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_DECISION_LOG	CKD_ACCEPTANCE_DECISION_LOG	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_DECISION_POLICY	CKD_ACCEPTANCE_DECISION_POLICY	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_DECISION_PROVIDER	CKD_ACCEPTANCE_DECISION_PROVIDER	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_DECLARED_EFFECTS	CKD_ACCEPTANCE_DECLARED_EFFECTS	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_EXACT_RUNTIME	CKD_ACCEPTANCE_EXACT_RUNTIME	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_GENERATION_CONTEXT	CKD_ACCEPTANCE_GENERATION_CONTEXT	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS	CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_GENERATION_INPUT	CKD_ACCEPTANCE_GENERATION_INPUT	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_GENERATION_LOG	CKD_ACCEPTANCE_GENERATION_LOG	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_GENERATION_PROVIDER	CKD_ACCEPTANCE_GENERATION_PROVIDER	rename	CLI/runtime env
+env_var	ATO_ACCEPTANCE_SETTLE_SECS	CKD_ACCEPTANCE_SETTLE_SECS	rename	CLI/runtime env
+env_var	ATO_ACTIVITY_CONNECTION_FILE	CKD_ACTIVITY_CONNECTION_FILE	rename	CLI/runtime env
+env_var	ATO_ADMIN_BEARER	CKD_ADMIN_BEARER	rename	CLI/runtime env
+env_var	ATO_ADMIN_TOKEN	CKD_ADMIN_TOKEN	rename	CLI/runtime env
+env_var	ATO_AIRGAP_INSIDE	CKD_AIRGAP_INSIDE	rename	CLI/runtime env
+env_var	ATO_API_BASE	CKD_API_BASE	rename	CLI/runtime env
+env_var	ATO_API_ORIGIN	CKD_API_ORIGIN	rename	CLI/runtime env
+env_var	ATO_API_TOKEN	CKD_API_TOKEN	rename	CLI/runtime env
+env_var	ATO_API_URL	CKD_API_URL	rename	CLI/runtime env
+env_var	ATO_BIN	CKD_BIN	rename	CLI/runtime env
+env_var	ATO_BINARY	CKD_BINARY	rename	CLI/runtime env
+env_var	ATO_BINDINGS_ROOT	CKD_BINDINGS_ROOT	rename	CLI/runtime env
+env_var	ATO_BINDING_	CKD_BINDING_	rename	CLI/runtime env
+env_var	ATO_BINDING_ADMIN_SECRET	CKD_BINDING_ADMIN_SECRET	rename	CLI/runtime env
+env_var	ATO_BINDING_APP_ORIGIN	CKD_BINDING_APP_ORIGIN	rename	CLI/runtime env
+env_var	ATO_BINDING_CHATWOOT_RUNTIME	CKD_BINDING_CHATWOOT_RUNTIME	rename	CLI/runtime env
+env_var	ATO_BINDING_CHATWOOT_SECRET_KEY	CKD_BINDING_CHATWOOT_SECRET_KEY	rename	CLI/runtime env
+env_var	ATO_BINDING_EMBEDDING	CKD_BINDING_EMBEDDING	rename	CLI/runtime env
+env_var	ATO_BINDING_EMBEDDING_KEY	CKD_BINDING_EMBEDDING_KEY	rename	CLI/runtime env
+env_var	ATO_BINDING_GMAIL_OAUTH	CKD_BINDING_GMAIL_OAUTH	rename	CLI/runtime env
+env_var	ATO_BINDING_GOOGLE_HTTPS_EGRESS	CKD_BINDING_GOOGLE_HTTPS_EGRESS	rename	CLI/runtime env
+env_var	ATO_BINDING_GOOGLE_OAUTH_CLIENT	CKD_BINDING_GOOGLE_OAUTH_CLIENT	rename	CLI/runtime env
+env_var	ATO_BINDING_MAIL_CERT_PEM	CKD_BINDING_MAIL_CERT_PEM	rename	CLI/runtime env
+env_var	ATO_BINDING_MAIL_KEY_PEM	CKD_BINDING_MAIL_KEY_PEM	rename	CLI/runtime env
+env_var	ATO_BINDING_NETWORK	CKD_BINDING_NETWORK	rename	CLI/runtime env
+env_var	ATO_BINDING_OPAQUE_JSON	CKD_BINDING_OPAQUE_JSON	rename	CLI/runtime env
+env_var	ATO_BINDING_OPENAI	CKD_BINDING_OPENAI	rename	CLI/runtime env
+env_var	ATO_BINDING_RELAY_AUTH	CKD_BINDING_RELAY_AUTH	rename	CLI/runtime env
+env_var	ATO_BINDING_SERVICE	CKD_BINDING_SERVICE	rename	CLI/runtime env
+env_var	ATO_BINDING_SMTP_EGRESS	CKD_BINDING_SMTP_EGRESS	rename	CLI/runtime env
+env_var	ATO_BINDING_UPSTREAM	CKD_BINDING_UPSTREAM	rename	CLI/runtime env
+env_var	ATO_BROWSER_AGENT_MODEL	CKD_BROWSER_AGENT_MODEL	rename	CLI/runtime env
+env_var	ATO_BROWSER_CHROME	CKD_BROWSER_CHROME	rename	CLI/runtime env
+env_var	ATO_BROWSER_CHROME_PATH	CKD_BROWSER_CHROME_PATH	rename	CLI/runtime env
+env_var	ATO_BROWSER_E2E_CHROME	CKD_BROWSER_E2E_CHROME	rename	CLI/runtime env
+env_var	ATO_BROWSER_HOST_SECRET_	CKD_BROWSER_HOST_SECRET_	rename	CLI/runtime env
+env_var	ATO_BROWSER_LAUNCHER_SOCKET	CKD_BROWSER_LAUNCHER_SOCKET	rename	CLI/runtime env
+env_var	ATO_BROWSER_VERIFIER	CKD_BROWSER_VERIFIER	rename	CLI/runtime env
+env_var	ATO_BUILD_COMMIT	CKD_BUILD_COMMIT	rename	CLI/runtime env
+env_var	ATO_BUILD_DIRTY	CKD_BUILD_DIRTY	rename	CLI/runtime env
+env_var	ATO_BUILD_GIT_DIRTY	CKD_BUILD_GIT_DIRTY	rename	CLI/runtime env
+env_var	ATO_BUILD_GIT_SHA	CKD_BUILD_GIT_SHA	rename	CLI/runtime env
+env_var	ATO_BUILD_HOST_SECRET_	CKD_BUILD_HOST_SECRET_	rename	CLI/runtime env
+env_var	ATO_BUILD_ID	CKD_BUILD_ID	rename	CLI/runtime env
+env_var	ATO_BUILD_REQUIRE_GIT_SHA	CKD_BUILD_REQUIRE_GIT_SHA	rename	CLI/runtime env
+env_var	ATO_BUILD_RUSTC	CKD_BUILD_RUSTC	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_	CKD_CAPSULEHUB_	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_ALLOW_ANONYMOUS_READ	CKD_CAPSULEHUB_ALLOW_ANONYMOUS_READ	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_BIND	CKD_CAPSULEHUB_BIND	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_DELETE_TOKEN	CKD_CAPSULEHUB_DELETE_TOKEN	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_MAX_OBJECT_BYTES	CKD_CAPSULEHUB_MAX_OBJECT_BYTES	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_MAX_STORAGE_BYTES	CKD_CAPSULEHUB_MAX_STORAGE_BYTES	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_PUT_AUTH	CKD_CAPSULEHUB_PUT_AUTH	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_PUT_TOKEN	CKD_CAPSULEHUB_PUT_TOKEN	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_RATE_LIMIT_PER_MINUTE	CKD_CAPSULEHUB_RATE_LIMIT_PER_MINUTE	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_RETENTION_SECONDS	CKD_CAPSULEHUB_RETENTION_SECONDS	rename	CLI/runtime env
+env_var	ATO_CAPSULEHUB_STORAGE	CKD_CAPSULEHUB_STORAGE	rename	CLI/runtime env
+env_var	ATO_CAPSULE_REF	CKD_CAPSULE_REF	rename	CLI/runtime env
+env_var	ATO_CERT_BINDING_GRANT	CKD_CERT_BINDING_GRANT	rename	CLI/runtime env
+env_var	ATO_CERT_BINDING_INSTANCE	CKD_CERT_BINDING_INSTANCE	rename	CLI/runtime env
+env_var	ATO_CERT_EXPORT_OPENSSL	CKD_CERT_EXPORT_OPENSSL	rename	CLI/runtime env
+env_var	ATO_CLI	CKD_CLI	rename	CLI/runtime env
+env_var	ATO_CLI_INSTALL_DIR	CKD_CLI_INSTALL_DIR	rename	CLI/runtime env
+env_var	ATO_CLI_SPEC	CKD_CLI_SPEC	rename	CLI/runtime env
+env_var	ATO_COORDINATOR_ORIGIN	CKD_COORDINATOR_ORIGIN	rename	CLI/runtime env
+env_var	ATO_COORDINATOR_STATE_DIR	CKD_COORDINATOR_STATE_DIR	rename	CLI/runtime env
+env_var	ATO_COORDINATOR_TOKEN	CKD_COORDINATOR_TOKEN	rename	CLI/runtime env
+env_var	ATO_COORDINATOR_URL	CKD_COORDINATOR_URL	rename	CLI/runtime env
+env_var	ATO_DATA_DIR	CKD_DATA_DIR	rename	CLI/runtime env
+env_var	ATO_DECISION_JEV_API_KEY	CKD_DECISION_JEV_API_KEY	rename	CLI/runtime env
+env_var	ATO_DECISION_JEV_MODEL	CKD_DECISION_JEV_MODEL	rename	CLI/runtime env
+env_var	ATO_DESKTOP	CKD_DESKTOP	rename	CLI/runtime env
+env_var	ATO_DESKTOP_ATO_STAGE	CKD_DESKTOP_ATO_STAGE	rename	CLI/runtime env
+env_var	ATO_DESKTOP_RUNNER_EXECUTE	CKD_DESKTOP_RUNNER_EXECUTE	rename	CLI/runtime env
+env_var	ATO_DESKTOP_SESSION_ROOT	CKD_DESKTOP_SESSION_ROOT	rename	CLI/runtime env
+env_var	ATO_DESKTOP_SKIP_FRONTEND_BUILD	CKD_DESKTOP_SKIP_FRONTEND_BUILD	rename	CLI/runtime env
+env_var	ATO_DESKTOP_SMOKE_IMAGE	CKD_DESKTOP_SMOKE_IMAGE	rename	CLI/runtime env
+env_var	ATO_DESKTOP_SMOKE_START_SERVICE	CKD_DESKTOP_SMOKE_START_SERVICE	rename	CLI/runtime env
+env_var	ATO_DEV_MODE	CKD_DEV_MODE	rename	CLI/runtime env
+env_var	ATO_E2E_TEST_BIN	CKD_E2E_TEST_BIN	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_	CKD_ENDPOINT_	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_APP_HTTP_PORT	CKD_ENDPOINT_APP_HTTP_PORT	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_BACKEND_HTTP_PORT	CKD_ENDPOINT_BACKEND_HTTP_PORT	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_HTTP_PORT	CKD_ENDPOINT_HTTP_PORT	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_WEB_PORT	CKD_ENDPOINT_WEB_PORT	rename	CLI/runtime env
+env_var	ATO_ENV_BOUNDARY_TEST_CHILD	CKD_ENV_BOUNDARY_TEST_CHILD	rename	CLI/runtime env
+env_var	ATO_ERR_	CKD_ERR_	rename	CLI/runtime env
+env_var	ATO_ERR_COMPAT_HARDWARE	CKD_ERR_COMPAT_HARDWARE	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_FORBIDDEN_FIELD	CKD_ERR_FORMATION_FORBIDDEN_FIELD	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_JOB_INVALID	CKD_ERR_FORMATION_JOB_INVALID	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_MALFORMED	CKD_ERR_FORMATION_MALFORMED	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_OUTPUT_UNSUPPORTED	CKD_ERR_FORMATION_OUTPUT_UNSUPPORTED	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_POLICY_INVALID	CKD_ERR_FORMATION_POLICY_INVALID	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_POLICY_UNSAFE	CKD_ERR_FORMATION_POLICY_UNSAFE	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_RESULT_INVALID	CKD_ERR_FORMATION_RESULT_INVALID	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_SOURCE_INVALID	CKD_ERR_FORMATION_SOURCE_INVALID	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_SOURCE_NOT_PINNED	CKD_ERR_FORMATION_SOURCE_NOT_PINNED	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_TARGET_INVALID	CKD_ERR_FORMATION_TARGET_INVALID	rename	CLI/runtime env
+env_var	ATO_ERR_FORMATION_UNSUPPORTED_VERSION	CKD_ERR_FORMATION_UNSUPPORTED_VERSION	rename	CLI/runtime env
+env_var	ATO_ERR_LOCKFILE_TAMPERED	CKD_ERR_LOCKFILE_TAMPERED	rename	CLI/runtime env
+env_var	ATO_ERR_POLICY_VIOLATION	CKD_ERR_POLICY_VIOLATION	rename	CLI/runtime env
+env_var	ATO_ERR_PROVISIONING_LOCK_INCOMPLETE	CKD_ERR_PROVISIONING_LOCK_INCOMPLETE	rename	CLI/runtime env
+env_var	ATO_ERR_PROVISIONING_TLS_TRUST	CKD_ERR_PROVISIONING_TLS_TRUST	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_	CKD_ERR_RUNTIME_LAUNCH_SPEC_	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV	CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY	CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_ENDPOINT_CONFLICT	CKD_ERR_RUNTIME_LAUNCH_SPEC_ENDPOINT_CONFLICT	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT	CKD_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD	CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_SERVICE_GROUP	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_SERVICE_GROUP	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME	CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT	CKD_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT	CKD_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT	rename	CLI/runtime env
+env_var	ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION	CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION	rename	CLI/runtime env
+env_var	ATO_ERR_STORAGE_NO_SPACE	CKD_ERR_STORAGE_NO_SPACE	rename	CLI/runtime env
+env_var	ATO_EVIDENCE_DIR	CKD_EVIDENCE_DIR	rename	CLI/runtime env
+env_var	ATO_EXEC_PHASE	CKD_EXEC_PHASE	rename	CLI/runtime env
+env_var	ATO_EXPERIMENTAL_V3_PACK	CKD_EXPERIMENTAL_V3_PACK	rename	CLI/runtime env
+env_var	ATO_EXPLICIT_PLACEMENT_ENV_CHILD	CKD_EXPLICIT_PLACEMENT_ENV_CHILD	rename	CLI/runtime env
+env_var	ATO_EXPLICIT_PLACEMENT_TEST_ENVELOPE	CKD_EXPLICIT_PLACEMENT_TEST_ENVELOPE	rename	CLI/runtime env
+env_var	ATO_EXPLICIT_PLACEMENT_TEST_RUNNER_ID	CKD_EXPLICIT_PLACEMENT_TEST_RUNNER_ID	rename	CLI/runtime env
+env_var	ATO_EXPLORATION_TEST_ROOT	CKD_EXPLORATION_TEST_ROOT	rename	CLI/runtime env
+env_var	ATO_FC_BIN	CKD_FC_BIN	rename	CLI/runtime env
+env_var	ATO_FC_BOOT_TIMEOUT_S	CKD_FC_BOOT_TIMEOUT_S	rename	CLI/runtime env
+env_var	ATO_FC_KERNEL	CKD_FC_KERNEL	rename	CLI/runtime env
+env_var	ATO_FC_ROOTFS_READONLY	CKD_FC_ROOTFS_READONLY	rename	CLI/runtime env
+env_var	ATO_FC_TAP_HOST_CIDR	CKD_FC_TAP_HOST_CIDR	rename	CLI/runtime env
+env_var	ATO_FC_TEST_ROOTFS	CKD_FC_TEST_ROOTFS	rename	CLI/runtime env
+env_var	ATO_FC_UFFD	CKD_FC_UFFD	rename	CLI/runtime env
+env_var	ATO_FC_UFFD_HOTSET	CKD_FC_UFFD_HOTSET	rename	CLI/runtime env
+env_var	ATO_FC_UFFD_REMOTE	CKD_FC_UFFD_REMOTE	rename	CLI/runtime env
+env_var	ATO_FC_VSOCK	CKD_FC_VSOCK	rename	CLI/runtime env
+env_var	ATO_FC_WORK	CKD_FC_WORK	rename	CLI/runtime env
+env_var	ATO_FILE_WRITE_TEST_CHILD	CKD_FILE_WRITE_TEST_CHILD	rename	CLI/runtime env
+env_var	ATO_FILE_WRITE_TEST_ROOT	CKD_FILE_WRITE_TEST_ROOT	rename	CLI/runtime env
+env_var	ATO_FORMATION_EXECUTION_DEADLINE_MS	CKD_FORMATION_EXECUTION_DEADLINE_MS	rename	CLI/runtime env
+env_var	ATO_FORMATION_EXECUTION_REMAINING_MS	CKD_FORMATION_EXECUTION_REMAINING_MS	rename	CLI/runtime env
+env_var	ATO_FORMATION_FAILURE	CKD_FORMATION_FAILURE	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_APP_ARCHIVE	CKD_FORMATION_NATIVE_APP_ARCHIVE	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_CGROUP_PARENT	CKD_FORMATION_NATIVE_CGROUP_PARENT	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_HELPER_ARCHIVE	CKD_FORMATION_NATIVE_HELPER_ARCHIVE	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_HELPER_CPU_MILLIS	CKD_FORMATION_NATIVE_HELPER_CPU_MILLIS	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_HELPER_IMAGE	CKD_FORMATION_NATIVE_HELPER_IMAGE	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_HELPER_MEMORY_MIB	CKD_FORMATION_NATIVE_HELPER_MEMORY_MIB	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_HELPER_PIDS	CKD_FORMATION_NATIVE_HELPER_PIDS	rename	CLI/runtime env
+env_var	ATO_FORMATION_NATIVE_PIXEL	CKD_FORMATION_NATIVE_PIXEL	rename	CLI/runtime env
+env_var	ATO_FORMATION_TOKEN	CKD_FORMATION_TOKEN	rename	CLI/runtime env
+env_var	ATO_FS_	CKD_FS_	rename	CLI/runtime env
+env_var	ATO_FS_LIST_SYNC	CKD_FS_LIST_SYNC	rename	CLI/runtime env
+env_var	ATO_FS_READ_SYNC	CKD_FS_READ_SYNC	rename	CLI/runtime env
+env_var	ATO_FS_WRITE_SYNC	CKD_FS_WRITE_SYNC	rename	CLI/runtime env
+env_var	ATO_GENERATION_ENV_TEST_PROBE	CKD_GENERATION_ENV_TEST_PROBE	rename	CLI/runtime env
+env_var	ATO_GENERATION_JEV_API_KEY	CKD_GENERATION_JEV_API_KEY	rename	CLI/runtime env
+env_var	ATO_GENERATION_JEV_MODEL	CKD_GENERATION_JEV_MODEL	rename	CLI/runtime env
+env_var	ATO_GITHUB_API_BASE_URL	CKD_GITHUB_API_BASE_URL	rename	CLI/runtime env
+env_var	ATO_GUEST_AGENT_MODE	CKD_GUEST_AGENT_MODE	rename	CLI/runtime env
+env_var	ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET	CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET	rename	CLI/runtime env
+env_var	ATO_GUEST_AGENT_TERMINAL_VSOCK_PORT	CKD_GUEST_AGENT_TERMINAL_VSOCK_PORT	rename	CLI/runtime env
+env_var	ATO_GUEST_AGENT_VSOCK_PORT	CKD_GUEST_AGENT_VSOCK_PORT	rename	CLI/runtime env
+env_var	ATO_GUEST_MODE	CKD_GUEST_MODE	rename	CLI/runtime env
+env_var	ATO_GUEST_TARGET	CKD_GUEST_TARGET	rename	CLI/runtime env
+env_var	ATO_HARDENING_REQUEST	CKD_HARDENING_REQUEST	rename	CLI/runtime env
+env_var	ATO_HOME	CKD_HOME	rename	CLI/runtime env
+env_var	ATO_HOME_DIR	CKD_HOME_DIR	rename	CLI/runtime env
+env_var	ATO_HOSTED_PROCESS_SHIM	CKD_HOSTED_PROCESS_SHIM	rename	CLI/runtime env
+env_var	ATO_HOSTED_PROPOSAL_PROVIDER	CKD_HOSTED_PROPOSAL_PROVIDER	rename	CLI/runtime env
+env_var	ATO_HOSTED_VALIDATOR_FIXTURE_OUT	CKD_HOSTED_VALIDATOR_FIXTURE_OUT	rename	CLI/runtime env
+env_var	ATO_HOST_TEST_VALUE	CKD_HOST_TEST_VALUE	rename	CLI/runtime env
+env_var	ATO_HUB_TOKEN	CKD_HUB_TOKEN	rename	CLI/runtime env
+env_var	ATO_HUB_URL	CKD_HUB_URL	rename	CLI/runtime env
+env_var	ATO_INGRESS_URL	CKD_INGRESS_URL	rename	CLI/runtime env
+env_var	ATO_INPUT_	CKD_INPUT_	rename	CLI/runtime env
+env_var	ATO_INPUT_ASSETS_DIR	CKD_INPUT_ASSETS_DIR	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_	CKD_INPUT_PATH_	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_MODELS	CKD_INPUT_PATH_MODELS	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_OTHER	CKD_INPUT_PATH_OTHER	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_SOFTWARE	CKD_INPUT_PATH_SOFTWARE	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_WAN_2_2	CKD_INPUT_PATH_WAN_2_2	rename	CLI/runtime env
+env_var	ATO_INPUT_PATH_WAN_MODELS	CKD_INPUT_PATH_WAN_MODELS	rename	CLI/runtime env
+env_var	ATO_INSTALL_DIR	CKD_INSTALL_DIR	rename	CLI/runtime env
+env_var	ATO_INTERACTIVE_REQUIREMENT	CKD_INTERACTIVE_REQUIREMENT	rename	CLI/runtime env
+env_var	ATO_JEV_MODEL	CKD_JEV_MODEL	rename	CLI/runtime env
+env_var	ATO_LARGE_CAPSULE	CKD_LARGE_CAPSULE	rename	CLI/runtime env
+env_var	ATO_LOCAL_RUNTIME_CREDENTIAL_FILE	CKD_LOCAL_RUNTIME_CREDENTIAL_FILE	rename	CLI/runtime env
+env_var	ATO_LOCAL_RUNTIME_WORK_ROOT	CKD_LOCAL_RUNTIME_WORK_ROOT	rename	CLI/runtime env
+env_var	ATO_LOCK_FILE_NAME	CKD_LOCK_FILE_NAME	rename	CLI/runtime env
+env_var	ATO_LOG	CKD_LOG	rename	CLI/runtime env
+env_var	ATO_MANAGED_HOSTED_BAD_COMPONENT	CKD_MANAGED_HOSTED_BAD_COMPONENT	rename	CLI/runtime env
+env_var	ATO_MANAGED_HOSTED_TEST_IMAGE	CKD_MANAGED_HOSTED_TEST_IMAGE	rename	CLI/runtime env
+env_var	ATO_MANAGED_HOSTED_TEST_ROOT	CKD_MANAGED_HOSTED_TEST_ROOT	rename	CLI/runtime env
+env_var	ATO_MANAGED_SDK_FIXTURE_DIR	CKD_MANAGED_SDK_FIXTURE_DIR	rename	CLI/runtime env
+env_var	ATO_MCP_ACCESS_TOKEN	CKD_MCP_ACCESS_TOKEN	rename	CLI/runtime env
+env_var	ATO_NATIVE_BROWSER_FIXTURE_DIR	CKD_NATIVE_BROWSER_FIXTURE_DIR	rename	CLI/runtime env
+env_var	ATO_NATIVE_BROWSER_ORIGIN	CKD_NATIVE_BROWSER_ORIGIN	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_DERIVATION	CKD_NATIVE_GEANY_DERIVATION	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_FRAME	CKD_NATIVE_GEANY_FRAME	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_MANIFEST	CKD_NATIVE_GEANY_MANIFEST	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_PRIVATE	CKD_NATIVE_GEANY_PRIVATE	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_RESULT	CKD_NATIVE_GEANY_RESULT	rename	CLI/runtime env
+env_var	ATO_NATIVE_GEANY_SOURCE	CKD_NATIVE_GEANY_SOURCE	rename	CLI/runtime env
+env_var	ATO_NATIVE_GUI_CRASH_OWNER	CKD_NATIVE_GUI_CRASH_OWNER	rename	CLI/runtime env
+env_var	ATO_NATIVE_GUI_CRASH_ROOT	CKD_NATIVE_GUI_CRASH_ROOT	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_APP_ARCHIVE	CKD_NATIVE_PIXEL_APP_ARCHIVE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_CGROUP_PARENT	CKD_NATIVE_PIXEL_CGROUP_PARENT	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_FRAMEBUFFER_RESIZE	CKD_NATIVE_PIXEL_FRAMEBUFFER_RESIZE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_HELPER_ARCHIVE	CKD_NATIVE_PIXEL_HELPER_ARCHIVE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_HELPER_CPU_MILLIS	CKD_NATIVE_PIXEL_HELPER_CPU_MILLIS	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_HELPER_IMAGE	CKD_NATIVE_PIXEL_HELPER_IMAGE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_HELPER_MEMORY_MIB	CKD_NATIVE_PIXEL_HELPER_MEMORY_MIB	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_HELPER_PIDS	CKD_NATIVE_PIXEL_HELPER_PIDS	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_STATIC_APP	CKD_NATIVE_PIXEL_STATIC_APP	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_BUNDLE	CKD_NATIVE_PIXEL_TEST_BUNDLE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_CGROUP_PARENT	CKD_NATIVE_PIXEL_TEST_CGROUP_PARENT	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_CONTROLS	CKD_NATIVE_PIXEL_TEST_CONTROLS	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_DERIVATION	CKD_NATIVE_PIXEL_TEST_DERIVATION	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_HOST_IP	CKD_NATIVE_PIXEL_TEST_HOST_IP	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEST_NO_NETWORK	CKD_NATIVE_PIXEL_TEST_NO_NETWORK	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_TEXT_PASTE	CKD_NATIVE_PIXEL_TEXT_PASTE	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_WORKLOAD_GID	CKD_NATIVE_PIXEL_WORKLOAD_GID	rename	CLI/runtime env
+env_var	ATO_NATIVE_PIXEL_WORKLOAD_UID	CKD_NATIVE_PIXEL_WORKLOAD_UID	rename	CLI/runtime env
+env_var	ATO_NATIVE_PORT	CKD_NATIVE_PORT	rename	CLI/runtime env
+env_var	ATO_NATIVE_SURFACE_IDLE_SECS	CKD_NATIVE_SURFACE_IDLE_SECS	rename	CLI/runtime env
+env_var	ATO_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR	CKD_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR	rename	CLI/runtime env
+env_var	ATO_NATIVE_TERMINAL_BROWSER_ORIGIN	CKD_NATIVE_TERMINAL_BROWSER_ORIGIN	rename	CLI/runtime env
+env_var	ATO_NATIVE_TERMINAL_TEST_IMAGE	CKD_NATIVE_TERMINAL_TEST_IMAGE	rename	CLI/runtime env
+env_var	ATO_NATIVE_TERMINAL_WORKLOAD_GID	CKD_NATIVE_TERMINAL_WORKLOAD_GID	rename	CLI/runtime env
+env_var	ATO_NATIVE_TERMINAL_WORKLOAD_UID	CKD_NATIVE_TERMINAL_WORKLOAD_UID	rename	CLI/runtime env
+env_var	ATO_NATIVE_TEST_ROOT	CKD_NATIVE_TEST_ROOT	rename	CLI/runtime env
+env_var	ATO_NODE	CKD_NODE	rename	CLI/runtime env
+env_var	ATO_OBJECTS_DIR	CKD_OBJECTS_DIR	rename	CLI/runtime env
+env_var	ATO_OCI_DATA_TEST_HOST_BOUNDARY	CKD_OCI_DATA_TEST_HOST_BOUNDARY	rename	CLI/runtime env
+env_var	ATO_OCI_DATA_TEST_IMAGE	CKD_OCI_DATA_TEST_IMAGE	rename	CLI/runtime env
+env_var	ATO_OCI_DATA_WORKLOAD_GID	CKD_OCI_DATA_WORKLOAD_GID	rename	CLI/runtime env
+env_var	ATO_OCI_DATA_WORKLOAD_UID	CKD_OCI_DATA_WORKLOAD_UID	rename	CLI/runtime env
+env_var	ATO_OCI_DIRECT_EGRESS	CKD_OCI_DIRECT_EGRESS	rename	CLI/runtime env
+env_var	ATO_OCI_FORWARD_TRACE	CKD_OCI_FORWARD_TRACE	rename	CLI/runtime env
+env_var	ATO_OCI_OWNERSHIP_FIXTURE_OUT	CKD_OCI_OWNERSHIP_FIXTURE_OUT	rename	CLI/runtime env
+env_var	ATO_OCI_RELAY_TRACE	CKD_OCI_RELAY_TRACE	rename	CLI/runtime env
+env_var	ATO_OCI_RUN_ONCE_TIMEOUT_SECS	CKD_OCI_RUN_ONCE_TIMEOUT_SECS	rename	CLI/runtime env
+env_var	ATO_OUTPUT_DIR	CKD_OUTPUT_DIR	rename	CLI/runtime env
+env_var	ATO_PID	CKD_PID	rename	CLI/runtime env
+env_var	ATO_PIXEL_APP_PID	CKD_PIXEL_APP_PID	rename	CLI/runtime env
+env_var	ATO_PIXEL_RFB_PORT	CKD_PIXEL_RFB_PORT	rename	CLI/runtime env
+env_var	ATO_PIXEL_WINDOW_ID	CKD_PIXEL_WINDOW_ID	rename	CLI/runtime env
+env_var	ATO_PRIVATE_COMMON_CGROUP	CKD_PRIVATE_COMMON_CGROUP	rename	CLI/runtime env
+env_var	ATO_PROMPT	CKD_PROMPT	rename	CLI/runtime env
+env_var	ATO_READINESS_TIMEOUT_MS	CKD_READINESS_TIMEOUT_MS	rename	CLI/runtime env
+env_var	ATO_READY_STATE_BENCH	CKD_READY_STATE_BENCH	rename	CLI/runtime env
+env_var	ATO_READY_STATE_BINDINGS_PREVIEW	CKD_READY_STATE_BINDINGS_PREVIEW	rename	CLI/runtime env
+env_var	ATO_READY_STATE_UFFD_	CKD_READY_STATE_UFFD_	rename	CLI/runtime env
+env_var	ATO_READY_STATE_UFFD_AUTO_PREVIEW	CKD_READY_STATE_UFFD_AUTO_PREVIEW	rename	CLI/runtime env
+env_var	ATO_READY_STATE_UFFD_PREVIEW	CKD_READY_STATE_UFFD_PREVIEW	rename	CLI/runtime env
+env_var	ATO_READY_TIMEOUT	CKD_READY_TIMEOUT	rename	CLI/runtime env
+env_var	ATO_RELAY_DATA_TOKEN	CKD_RELAY_DATA_TOKEN	rename	CLI/runtime env
+env_var	ATO_RELAY_TOKEN	CKD_RELAY_TOKEN	rename	CLI/runtime env
+env_var	ATO_RELAY_ZIG	CKD_RELAY_ZIG	rename	CLI/runtime env
+env_var	ATO_RELEASE_BASE_URL	CKD_RELEASE_BASE_URL	rename	CLI/runtime env
+env_var	ATO_REQUIRE_DOCKER_E2E	CKD_REQUIRE_DOCKER_E2E	rename	CLI/runtime env
+env_var	ATO_RESIZE_TEST_IMAGE	CKD_RESIZE_TEST_IMAGE	rename	CLI/runtime env
+env_var	ATO_RUNNER_CREDENTIALS_FILE	CKD_RUNNER_CREDENTIALS_FILE	rename	CLI/runtime env
+env_var	ATO_RUNNER_ENROLLMENT_TOKEN	CKD_RUNNER_ENROLLMENT_TOKEN	rename	CLI/runtime env
+env_var	ATO_RUNNER_ID	CKD_RUNNER_ID	rename	CLI/runtime env
+env_var	ATO_RUNNER_ISOLATION	CKD_RUNNER_ISOLATION	rename	CLI/runtime env
+env_var	ATO_RUNNER_MAX_SLOTS	CKD_RUNNER_MAX_SLOTS	rename	CLI/runtime env
+env_var	ATO_RUNNER_NATIVE_PIXEL	CKD_RUNNER_NATIVE_PIXEL	rename	CLI/runtime env
+env_var	ATO_RUNNER_NATIVE_PIXEL_APP_ARCHIVE	CKD_RUNNER_NATIVE_PIXEL_APP_ARCHIVE	rename	CLI/runtime env
+env_var	ATO_RUNNER_NATIVE_TERMINAL	CKD_RUNNER_NATIVE_TERMINAL	rename	CLI/runtime env
+env_var	ATO_RUNNER_PUBLIC_BASE_URL	CKD_RUNNER_PUBLIC_BASE_URL	rename	CLI/runtime env
+env_var	ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT	CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT	rename	CLI/runtime env
+env_var	ATO_RUNNER_ROTATE_DEVICE_KEY	CKD_RUNNER_ROTATE_DEVICE_KEY	rename	CLI/runtime env
+env_var	ATO_RUNNER_SLOT_ID	CKD_RUNNER_SLOT_ID	rename	CLI/runtime env
+env_var	ATO_RUNNER_SSH	CKD_RUNNER_SSH	rename	CLI/runtime env
+env_var	ATO_RUNNER_SSH_KEY	CKD_RUNNER_SSH_KEY	rename	CLI/runtime env
+env_var	ATO_RUNNER_STATE_VOLUME_ROOT	CKD_RUNNER_STATE_VOLUME_ROOT	rename	CLI/runtime env
+env_var	ATO_RUNNER_TOKEN	CKD_RUNNER_TOKEN	rename	CLI/runtime env
+env_var	ATO_RUNNER_UFFD_PREVIEW	CKD_RUNNER_UFFD_PREVIEW	rename	CLI/runtime env
+env_var	ATO_RUNNER_WORKLOAD_GID	CKD_RUNNER_WORKLOAD_GID	rename	CLI/runtime env
+env_var	ATO_RUNNER_WORKLOAD_UID	CKD_RUNNER_WORKLOAD_UID	rename	CLI/runtime env
+env_var	ATO_RUNTIME_BINDINGS	CKD_RUNTIME_BINDINGS	rename	CLI/runtime env
+env_var	ATO_RUNTIME_DIR	CKD_RUNTIME_DIR	rename	CLI/runtime env
+env_var	ATO_RUNTIME_FIXED_TCP_ALLOWLIST	CKD_RUNTIME_FIXED_TCP_ALLOWLIST	rename	CLI/runtime env
+env_var	ATO_RUNTIME_HIDDEN_SURFACE_LISTEN	CKD_RUNTIME_HIDDEN_SURFACE_LISTEN	rename	CLI/runtime env
+env_var	ATO_RUNTIME_NETWORK_API	CKD_RUNTIME_NETWORK_API	rename	CLI/runtime env
+env_var	ATO_RUNTIME_NETWORK_CONTROLS	CKD_RUNTIME_NETWORK_CONTROLS	rename	CLI/runtime env
+env_var	ATO_RUNTIME_NETWORK_TOKEN_FILE	CKD_RUNTIME_NETWORK_TOKEN_FILE	rename	CLI/runtime env
+env_var	ATO_RUNTIME_SURFACE_LISTEN	CKD_RUNTIME_SURFACE_LISTEN	rename	CLI/runtime env
+env_var	ATO_RUNTIME_SURFACE_TARGET	CKD_RUNTIME_SURFACE_TARGET	rename	CLI/runtime env
+env_var	ATO_RUNTIME_WORK_ROOT	CKD_RUNTIME_WORK_ROOT	rename	CLI/runtime env
+env_var	ATO_RUN_CONTROL_VERIFICATION_KEY	CKD_RUN_CONTROL_VERIFICATION_KEY	rename	CLI/runtime env
+env_var	ATO_RUN_PROVIDER	CKD_RUN_PROVIDER	rename	CLI/runtime env
+env_var	ATO_RUN_TOKEN	CKD_RUN_TOKEN	rename	CLI/runtime env
+env_var	ATO_SERVICE_	CKD_SERVICE_	rename	CLI/runtime env
+env_var	ATO_SERVICE_API_URL	CKD_SERVICE_API_URL	rename	CLI/runtime env
+env_var	ATO_SERVICE_LOG_DIR	CKD_SERVICE_LOG_DIR	rename	CLI/runtime env
+env_var	ATO_SERVICE_WEB_URL	CKD_SERVICE_WEB_URL	rename	CLI/runtime env
+env_var	ATO_SESSION	CKD_SESSION	rename	CLI/runtime env
+env_var	ATO_SESSION_ID	CKD_SESSION_ID	rename	CLI/runtime env
+env_var	ATO_SESSION_REDACT	CKD_SESSION_REDACT	rename	CLI/runtime env
+env_var	ATO_SHA	CKD_SHA	rename	CLI/runtime env
+env_var	ATO_SKIP_CARGO_FALLBACK	CKD_SKIP_CARGO_FALLBACK	rename	CLI/runtime env
+env_var	ATO_SKIP_CHECKSUM	CKD_SKIP_CHECKSUM	rename	CLI/runtime env
+env_var	ATO_SKIP_NACELLE_INSTALL	CKD_SKIP_NACELLE_INSTALL	rename	CLI/runtime env
+env_var	ATO_SNAPSHOT_BUILDER_CONTENT_READY_PATH	CKD_SNAPSHOT_BUILDER_CONTENT_READY_PATH	rename	CLI/runtime env
+env_var	ATO_SNAPSHOT_BUILDER_STABLE_INTERVAL_MS	CKD_SNAPSHOT_BUILDER_STABLE_INTERVAL_MS	rename	CLI/runtime env
+env_var	ATO_SNAPSHOT_BUILDER_STABLE_SUCCESSES	CKD_SNAPSHOT_BUILDER_STABLE_SUCCESSES	rename	CLI/runtime env
+env_var	ATO_SNAPSHOT_BUILDER_WARMUP_PATHS	CKD_SNAPSHOT_BUILDER_WARMUP_PATHS	rename	CLI/runtime env
+env_var	ATO_STATE_	CKD_STATE_	rename	CLI/runtime env
+env_var	ATO_STATE_DIR	CKD_STATE_DIR	rename	CLI/runtime env
+env_var	ATO_STATE_PATH	CKD_STATE_PATH	rename	CLI/runtime env
+env_var	ATO_STATE_PATH_	CKD_STATE_PATH_	rename	CLI/runtime env
+env_var	ATO_STATE_PATH_APP_DATA	CKD_STATE_PATH_APP_DATA	rename	CLI/runtime env
+env_var	ATO_STATE_PATH_DATA	CKD_STATE_PATH_DATA	rename	CLI/runtime env
+env_var	ATO_STATE_PATH_SAVE	CKD_STATE_PATH_SAVE	rename	CLI/runtime env
+env_var	ATO_STEP6_BOOT_CMD	CKD_STEP6_BOOT_CMD	rename	CLI/runtime env
+env_var	ATO_STEP6_GUEST_URL	CKD_STEP6_GUEST_URL	rename	CLI/runtime env
+env_var	ATO_STEP6_IMAGE	CKD_STEP6_IMAGE	rename	CLI/runtime env
+env_var	ATO_STOP_TIMEOUT	CKD_STOP_TIMEOUT	rename	CLI/runtime env
+env_var	ATO_STORE	CKD_STORE	rename	CLI/runtime env
+env_var	ATO_STORE_API_URL	CKD_STORE_API_URL	rename	CLI/runtime env
+env_var	ATO_SUPERVISOR_CONFIG	CKD_SUPERVISOR_CONFIG	rename	CLI/runtime env
+env_var	ATO_TELEMETRY	CKD_TELEMETRY	rename	CLI/runtime env
+env_var	ATO_TEST_ABSENT_DECISION_KEY	CKD_TEST_ABSENT_DECISION_KEY	rename	CLI/runtime env
+env_var	ATO_TEST_AMBIENT	CKD_TEST_AMBIENT	rename	CLI/runtime env
+env_var	ATO_TEST_AMBIENT_CREDENTIAL	CKD_TEST_AMBIENT_CREDENTIAL	rename	CLI/runtime env
+env_var	ATO_TEST_ASSUME_TTY	CKD_TEST_ASSUME_TTY	rename	CLI/runtime env
+env_var	ATO_TEST_AUTO	CKD_TEST_AUTO	rename	CLI/runtime env
+env_var	ATO_TEST_BROWSER_CHROME	CKD_TEST_BROWSER_CHROME	rename	CLI/runtime env
+env_var	ATO_TEST_BROWSER_NODE	CKD_TEST_BROWSER_NODE	rename	CLI/runtime env
+env_var	ATO_TEST_CAPTURE_LOWERING_BASELINE	CKD_TEST_CAPTURE_LOWERING_BASELINE	rename	CLI/runtime env
+env_var	ATO_TEST_ENV_ROOT	CKD_TEST_ENV_ROOT	rename	CLI/runtime env
+env_var	ATO_TEST_EXISTING_CONTAINER_ID	CKD_TEST_EXISTING_CONTAINER_ID	rename	CLI/runtime env
+env_var	ATO_TEST_EXISTING_CONTAINER_PID	CKD_TEST_EXISTING_CONTAINER_PID	rename	CLI/runtime env
+env_var	ATO_TEST_HERMETIC	CKD_TEST_HERMETIC	rename	CLI/runtime env
+env_var	ATO_TEST_KEEP_RESULTS	CKD_TEST_KEEP_RESULTS	rename	CLI/runtime env
+env_var	ATO_TEST_NETWORK	CKD_TEST_NETWORK	rename	CLI/runtime env
+env_var	ATO_TEST_PARTIAL_GROUP_ROOT	CKD_TEST_PARTIAL_GROUP_ROOT	rename	CLI/runtime env
+env_var	ATO_TEST_PASTE	CKD_TEST_PASTE	rename	CLI/runtime env
+env_var	ATO_TEST_REAL_DOCKER	CKD_TEST_REAL_DOCKER	rename	CLI/runtime env
+env_var	ATO_TEST_REAL_PODMAN	CKD_TEST_REAL_PODMAN	rename	CLI/runtime env
+env_var	ATO_TEST_REUSE_ENV_ROOT	CKD_TEST_REUSE_ENV_ROOT	rename	CLI/runtime env
+env_var	ATO_TEST_TMP	CKD_TEST_TMP	rename	CLI/runtime env
+env_var	ATO_TEST_WORKER_BIN	CKD_TEST_WORKER_BIN	rename	CLI/runtime env
+env_var	ATO_TEST_WORKER_SECRET	CKD_TEST_WORKER_SECRET	rename	CLI/runtime env
+env_var	ATO_TEXT_PASTE_TEST_IMAGE	CKD_TEXT_PASTE_TEST_IMAGE	rename	CLI/runtime env
+env_var	ATO_TOKEN	CKD_TOKEN	rename	CLI/runtime env
+env_var	ATO_TOOL_	CKD_TOOL_	rename	CLI/runtime env
+env_var	ATO_TSNETD_PATH	CKD_TSNETD_PATH	rename	CLI/runtime env
+env_var	ATO_TSNET_AUTH_KEY	CKD_TSNET_AUTH_KEY	rename	CLI/runtime env
+env_var	ATO_TSNET_CONTROL_URL	CKD_TSNET_CONTROL_URL	rename	CLI/runtime env
+env_var	ATO_TSNET_GRPC_SOCKET	CKD_TSNET_GRPC_SOCKET	rename	CLI/runtime env
+env_var	ATO_TSNET_HOSTNAME	CKD_TSNET_HOSTNAME	rename	CLI/runtime env
+env_var	ATO_TSNET_SOCKS_PORT	CKD_TSNET_SOCKS_PORT	rename	CLI/runtime env
+env_var	ATO_TUTORIAL_LOCAL	CKD_TUTORIAL_LOCAL	rename	CLI/runtime env
+env_var	ATO_URL	CKD_URL	rename	CLI/runtime env
+env_var	ATO_VER	CKD_VER	rename	CLI/runtime env
+env_var	ATO_VERIFIER_SECRETS_FD	CKD_VERIFIER_SECRETS_FD	rename	CLI/runtime env
+file_name	ato.data.json	ckd.data.json	rename	developer/app file
+file_name	ato.data.toml	ckd.data.toml	rename	developer/app file
+file_name	ato.lock.json	ckd.lock.json	rename	developer/app file
+file_name	ato.oci.lock.json	ckd.oci.lock.json	rename	developer/app file
+file_name	ato.operations.yaml	ckd.operations.yaml	rename	developer/app file
+format_id	ato.acceptance.proposal-requester-evidence/1	ckd.acceptance.proposal-requester-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.activity-experience@1	ckd.activity-experience@1	rename	app/runtime format (in ckd)
+format_id	ato.activity.room@1	ckd.activity.room@1	rename	app/runtime format (in ckd)
+format_id	ato.actor.handoff@1	ckd.actor.handoff@1	rename	app/runtime format (in ckd)
+format_id	ato.actor.message@1	ckd.actor.message@1	rename	app/runtime format (in ckd)
+format_id	ato.actor.notify@1	ckd.actor.notify@1	rename	app/runtime format (in ckd)
+format_id	ato.actor.request@1	ckd.actor.request@1	rename	app/runtime format (in ckd)
+format_id	ato.adapter.control@1	ckd.adapter.control@1	rename	app/runtime format (in ckd)
+format_id	ato.adapter@1	ckd.adapter@1	rename	app/runtime format (in ckd)
+format_id	ato.application/1	ckd.application/1	rename	app/runtime format (in ckd)
+format_id	ato.application/2	ckd.application/2	rename	app/runtime format (in ckd)
+format_id	ato.authoring@1	ckd.authoring@1	rename	app/runtime format (in ckd)
+format_id	ato.binding.secret@1	ckd.binding.secret@1	rename	app/runtime format (in ckd)
+format_id	ato.binding@1	ckd.binding@1	rename	app/runtime format (in ckd)
+format_id	ato.browser-contract/0	ckd.browser-contract/0	rename	app/runtime format (in ckd)
+format_id	ato.browser-instance-state@1	ckd.browser-instance-state@1	rename	app/runtime format (in ckd)
+format_id	ato.browser-verifier/0	ckd.browser-verifier/0	rename	app/runtime format (in ckd)
+format_id	ato.browser.checkpoint@1	ckd.browser.checkpoint@1	rename	app/runtime format (in ckd)
+format_id	ato.browser.computation@1	ckd.browser.computation@1	rename	app/runtime format (in ckd)
+format_id	ato.browser.keyboard@1	ckd.browser.keyboard@1	rename	app/runtime format (in ckd)
+format_id	ato.browser@1	ckd.browser@1	rename	app/runtime format (in ckd)
+format_id	ato.build-record/1	ckd.build-record/1	rename	app/runtime format (in ckd)
+format_id	ato.capsule-program-source-projection/v1	ckd.capsule-program-source-projection/v1	rename	app/runtime format (in ckd)
+format_id	ato.capsule/1	ckd.capsule/1	rename	app/runtime format (in ckd)
+format_id	ato.capsule/2	ckd.capsule/2	rename	app/runtime format (in ckd)
+format_id	ato.capsule/3	ckd.capsule/3	rename	app/runtime format (in ckd)
+format_id	ato.cert-export.allowlist/1	ckd.cert-export.allowlist/1	rename	app/runtime format (in ckd)
+format_id	ato.cert-export.allowlist/2	ckd.cert-export.allowlist/2	rename	app/runtime format (in ckd)
+format_id	ato.cert-export.meta/1	ckd.cert-export.meta/1	rename	app/runtime format (in ckd)
+format_id	ato.certificate-binding-plan/1	ckd.certificate-binding-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.certificate-binding-update/1	ckd.certificate-binding-update/1	rename	app/runtime format (in ckd)
+format_id	ato.config@1	ckd.config@1	rename	app/runtime format (in ckd)
+format_id	ato.contract-verification-receipt/1	ckd.contract-verification-receipt/1	rename	app/runtime format (in ckd)
+format_id	ato.contract-verification-receipt/2	ckd.contract-verification-receipt/2	rename	app/runtime format (in ckd)
+format_id	ato.contract-verification-receipt/3	ckd.contract-verification-receipt/3	rename	app/runtime format (in ckd)
+format_id	ato.contract-verification-receipt/4	ckd.contract-verification-receipt/4	rename	app/runtime format (in ckd)
+format_id	ato.contract-verification-receipt/5	ckd.contract-verification-receipt/5	rename	app/runtime format (in ckd)
+format_id	ato.contract.http@1	ckd.contract.http@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.instance-snapshot@1	ckd.contract.instance-snapshot@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.probe@1	ckd.contract.probe@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.scenario@1	ckd.contract.scenario@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.scenario@2	ckd.contract.scenario@2	rename	app/runtime format (in ckd)
+format_id	ato.contract.terminal@1	ckd.contract.terminal@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.tls@1	ckd.contract.tls@1	rename	app/runtime format (in ckd)
+format_id	ato.contract.workspace@1	ckd.contract.workspace@1	rename	app/runtime format (in ckd)
+format_id	ato.contract/1	ckd.contract/1	rename	app/runtime format (in ckd)
+format_id	ato.current-kutt-retained-functional-state-proof/1	ckd.current-kutt-retained-functional-state-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.data-ports/1	ckd.data-ports/1	rename	app/runtime format (in ckd)
+format_id	ato.data-ports/2	ckd.data-ports/2	rename	app/runtime format (in ckd)
+format_id	ato.data-resource-conformance/1	ckd.data-resource-conformance/1	rename	app/runtime format (in ckd)
+format_id	ato.data-resource-receipt/1	ckd.data-resource-receipt/1	rename	app/runtime format (in ckd)
+format_id	ato.data.export-set/v1	ckd.data.export-set/v1	rename	app/runtime format (in ckd)
+format_id	ato.data.export/v1	ckd.data.export/v1	rename	app/runtime format (in ckd)
+format_id	ato.data.json@1	ckd.data.json@1	rename	app/runtime format (in ckd)
+format_id	ato.declared-execution-inspection/1	ckd.declared-execution-inspection/1	rename	app/runtime format (in ckd)
+format_id	ato.derivation-candidates/1	ckd.derivation-candidates/1	rename	app/runtime format (in ckd)
+format_id	ato.derivation-transformation-evidence/1	ckd.derivation-transformation-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.derivation/1	ckd.derivation/1	rename	app/runtime format (in ckd)
+format_id	ato.discover-upstream-lock/1	ckd.discover-upstream-lock/1	rename	app/runtime format (in ckd)
+format_id	ato.effective-contract/0	ckd.effective-contract/0	rename	app/runtime format (in ckd)
+format_id	ato.endpoint.tcp@1	ckd.endpoint.tcp@1	rename	app/runtime format (in ckd)
+format_id	ato.exec-id/v1	ckd.exec-id/v1	rename	app/runtime format (in ckd)
+format_id	ato.execution-contract/v1	ckd.execution-contract/v1	rename	app/runtime format (in ckd)
+format_id	ato.fixed-tcp@1	ckd.fixed-tcp@1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-100-plan/1	ckd.formation-adaptive-100-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-100-preflight-manifest/1	ckd.formation-adaptive-100-preflight-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-100-raw-manifest/1	ckd.formation-adaptive-100-raw-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-100/1	ckd.formation-adaptive-100/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-acceptance/1	ckd.formation-adaptive-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-adaptive-decision-response/1	ckd.formation-adaptive-decision-response/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-agent-ci-comparison/1	ckd.formation-agent-ci-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-agent-linux-ci-comparison/1	ckd.formation-agent-linux-ci-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-agent-output-leak-scan/1	ckd.formation-agent-output-leak-scan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-agent-session-acceptance-plan/1	ckd.formation-agent-session-acceptance-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-agent-windows-ci-final/1	ckd.formation-agent-windows-ci-final/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-autonomous-acceptance/1	ckd.formation-autonomous-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-autonomous-raw-manifest/1	ckd.formation-autonomous-raw-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-bound-http-control-input-proof/1	ckd.formation-bound-http-control-input-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-bound-http-controls/1	ckd.formation-bound-http-controls/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-budget-terminal-ci-comparison/1	ckd.formation-budget-terminal-ci-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/1	ckd.formation-candidate-producer-prompt/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/10	ckd.formation-candidate-producer-prompt/10	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/11	ckd.formation-candidate-producer-prompt/11	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/12	ckd.formation-candidate-producer-prompt/12	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/13	ckd.formation-candidate-producer-prompt/13	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/2	ckd.formation-candidate-producer-prompt/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/3	ckd.formation-candidate-producer-prompt/3	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/4	ckd.formation-candidate-producer-prompt/4	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/5	ckd.formation-candidate-producer-prompt/5	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/6	ckd.formation-candidate-producer-prompt/6	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/7	ckd.formation-candidate-producer-prompt/7	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/8	ckd.formation-candidate-producer-prompt/8	rename	app/runtime format (in ckd)
+format_id	ato.formation-candidate-producer-prompt/9	ckd.formation-candidate-producer-prompt/9	rename	app/runtime format (in ckd)
+format_id	ato.formation-changedetection-functional-state-proof/1	ckd.formation-changedetection-functional-state-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-ci-static-recheck/1	ckd.formation-ci-static-recheck/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-codex-prototype-selection/1	ckd.formation-codex-prototype-selection/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-context-provider-offline-verification/1	ckd.formation-context-provider-offline-verification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-context-recovery-offline/1	ckd.formation-context-recovery-offline/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coordinator-state-functional-proof/1	ckd.formation-coordinator-state-functional-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-100-ci-base/1	ckd.formation-coverage-100-ci-base/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-100-evidence/1	ckd.formation-coverage-100-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-100-plan/1	ckd.formation-coverage-100-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-100/1	ckd.formation-coverage-100/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-50-current-comparison/1	ckd.formation-coverage-50-current-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-50-plan/1	ckd.formation-coverage-50-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-50-routing-correction/1	ckd.formation-coverage-50-routing-correction/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-50/1	ckd.formation-coverage-50/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-append/1	ckd.formation-coverage-append/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-cohort/1	ckd.formation-coverage-cohort/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-measurement-policy/1	ckd.formation-coverage-measurement-policy/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-observation/1	ckd.formation-coverage-observation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-coverage-results/1	ckd.formation-coverage-results/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-d2-final-integration/1	ckd.formation-d2-final-integration/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d2-evidence/1	ckd.formation-deepseek-d2-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-execution-driver-review/1	ckd.formation-deepseek-d3-execution-driver-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-execution-driver-review/2	ckd.formation-deepseek-d3-execution-driver-review/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-plan/1	ckd.formation-deepseek-d3-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-plan/2	ckd.formation-deepseek-d3-plan/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-prereg-verification/1	ckd.formation-deepseek-d3-prereg-verification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-results/2	ckd.formation-deepseek-d3-results/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-deepseek-d3-v2-verification/1	ckd.formation-deepseek-d3-v2-verification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-derivation-draft/1	ckd.formation-derivation-draft/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-efficacy-amendment/1	ckd.formation-efficacy-amendment/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-efficacy-e2-oracle/1	ckd.formation-efficacy-e2-oracle/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-efficacy-e2-oracle/2	ckd.formation-efficacy-e2-oracle/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-efficacy-preregistration/1	ckd.formation-efficacy-preregistration/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-existing-app-functional-regression/1	ckd.formation-existing-app-functional-regression/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-existing-browser-app-regression/1	ckd.formation-existing-browser-app-regression/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-existing-converter-functional-regression/1	ckd.formation-existing-converter-functional-regression/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-existing-note-cleanup/1	ckd.formation-existing-note-cleanup/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-existing-static-bridge-classification/1	ckd.formation-existing-static-bridge-classification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-100-ledger/1	ckd.formation-exploration-100-ledger/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-100-plan/1	ckd.formation-exploration-100-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-100-resource/1	ckd.formation-exploration-100-resource/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-budget-summary/1	ckd.formation-exploration-budget-summary/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-checkpoint/1	ckd.formation-exploration-checkpoint/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-config/1	ckd.formation-exploration-config/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-config/2	ckd.formation-exploration-config/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-diagnostics/1	ckd.formation-exploration-diagnostics/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-remeasurement-proposed-plan/1	ckd.formation-exploration-remeasurement-proposed-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-repair-ledger/1	ckd.formation-exploration-repair-ledger/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-repair-pilot-plan/1	ckd.formation-exploration-repair-pilot-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-result/1	ckd.formation-exploration-result/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-small-ledger/1	ckd.formation-exploration-small-ledger/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-exploration-verification/1	ckd.formation-exploration-verification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-final-embedding-control/1	ckd.formation-final-embedding-control/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-final-embedding-controls/1	ckd.formation-final-embedding-controls/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-final-protected-input-lifecycle-controls/1	ckd.formation-final-protected-input-lifecycle-controls/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-final-source-regression-proof/1	ckd.formation-final-source-regression-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-functional-observation/1	ckd.formation-functional-observation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-functional-preexecution-harness-interruption/1	ckd.formation-functional-preexecution-harness-interruption/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-functional-preparation/1	ckd.formation-functional-preparation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-context-acceptance/1	ckd.formation-generation-context-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-context/1	ckd.formation-generation-context/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-context/2	ckd.formation-generation-context/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-point/1	ckd.formation-generation-point/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-point/2	ckd.formation-generation-point/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-point/3	ckd.formation-generation-point/3	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-policy/1	ckd.formation-generation-policy/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-prompt/1	ckd.formation-generation-prompt/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-prompt/2	ckd.formation-generation-prompt/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-generation-prompt/3	ckd.formation-generation-prompt/3	rename	app/runtime format (in ckd)
+format_id	ato.formation-independent-api-final-comparison/1	ckd.formation-independent-api-final-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-independent-api-preparation/1	ckd.formation-independent-api-preparation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-independent-api-readiness/1	ckd.formation-independent-api-readiness/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-independent-api-source-acceptance/1	ckd.formation-independent-api-source-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-input-acceptance/1	ckd.formation-input-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-input-checkpoint/1	ckd.formation-input-checkpoint/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-inspection/1	ckd.formation-inspection/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-integration-windows-fix-local/1	ckd.formation-integration-windows-fix-local/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-interrupted-http-input-unknown/1	ckd.formation-interrupted-http-input-unknown/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-job/1	ckd.formation-job/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-known-vs-adaptive-100/1	ckd.formation-known-vs-adaptive-100/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-known-vs-exploration/1	ckd.formation-known-vs-exploration/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-kutt-private-functional-state-proof/1	ckd.formation-kutt-private-functional-state-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-kutt-private-http-acceptance/1	ckd.formation-kutt-private-http-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-kutt-source-result-product-acceptance/1	ckd.formation-kutt-source-result-product-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-lowering-capabilities/1	ckd.formation-lowering-capabilities/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-lowering-capabilities/2	ckd.formation-lowering-capabilities/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-lowering-capabilities/3	ckd.formation-lowering-capabilities/3	rename	app/runtime format (in ckd)
+format_id	ato.formation-lowering-capabilities/4	ckd.formation-lowering-capabilities/4	rename	app/runtime format (in ckd)
+format_id	ato.formation-lowering-capabilities/5	ckd.formation-lowering-capabilities/5	rename	app/runtime format (in ckd)
+format_id	ato.formation-merge-review-evidence/1	ckd.formation-merge-review-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-session-launch/1	ckd.formation-native-session-launch/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-source-acceptance/1	ckd.formation-native-source-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-stop-acceptance/1	ckd.formation-native-stop-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-supplemental-evidence/1	ckd.formation-native-supplemental-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-terminal-entry-proof/1	ckd.formation-native-terminal-entry-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-native-unknown-supplemental-evidence/1	ckd.formation-native-unknown-supplemental-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-node-build-qualification/1	ckd.formation-node-build-qualification/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-node-build-remeasurement-results/1	ckd.formation-node-build-remeasurement-results/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-node-build-remeasurement/1	ckd.formation-node-build-remeasurement/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-node-static-workspace-ledger/1	ckd.formation-node-static-workspace-ledger/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-node-static-workspace-remeasurement/1	ckd.formation-node-static-workspace-remeasurement/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-oci-candidate-comparison/1	ckd.formation-oci-candidate-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-oci-source-qualification-d1/1	ckd.formation-oci-source-qualification-d1/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-offline-canonical-review/1	ckd.formation-offline-canonical-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-offline-proposal-review/1	ckd.formation-offline-proposal-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-operation-catalog/1	ckd.formation-operation-catalog/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-owned-local-owner-input/1	ckd.formation-owned-local-owner-input/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-owner-input-cleanup/1	ckd.formation-owner-input-cleanup/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-platform-ci-comparison/1	ckd.formation-platform-ci-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-post-ci-dependency-review/1	ckd.formation-post-ci-dependency-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-pre-dispatch-call-budget-control/1	ckd.formation-pre-dispatch-call-budget-control/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-preserved-functional-observer-failure/1	ckd.formation-preserved-functional-observer-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-preserved-infrastructure-failure/1	ckd.formation-preserved-infrastructure-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-preserved-reasoning-budget-failure/1	ckd.formation-preserved-reasoning-budget-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-preserved-unanswered-round/1	ckd.formation-preserved-unanswered-round/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-private-preexecution-actual-unknown/1	ckd.formation-private-preexecution-actual-unknown/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-private-preexecution-interruption/1	ckd.formation-private-preexecution-interruption/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-isolation-os-fixture-failure/1	ckd.formation-producer-isolation-os-fixture-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-isolation-os-fixture/1	ckd.formation-producer-isolation-os-fixture/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-isolation-preflight-comparison/1	ckd.formation-producer-isolation-preflight-comparison/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-isolation-preflight-failure/1	ckd.formation-producer-isolation-preflight-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-isolation-preflight/1	ckd.formation-producer-isolation-preflight/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-producer-network-profile-review/1	ckd.formation-producer-network-profile-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-product-input-runtime-acceptance/1	ckd.formation-product-input-runtime-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-production-runtime-proof/1	ckd.formation-production-runtime-proof/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-proposal-provenance/1	ckd.formation-proposal-provenance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-proposal-request/1	ckd.formation-proposal-request/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-proposal-request/2	ckd.formation-proposal-request/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-proposal/1	ckd.formation-proposal/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-proposal/2	ckd.formation-proposal/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-protected-input-lifecycle-control/1	ckd.formation-protected-input-lifecycle-control/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-provider-initial-input-equivalence/1	ckd.formation-provider-initial-input-equivalence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-public-price-snapshot/1	ckd.formation-public-price-snapshot/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-reasoning-accounting/1	ckd.formation-reasoning-accounting/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-reasoning-input/1	ckd.formation-reasoning-input/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-reasoning-step/1	ckd.formation-reasoning-step/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-reconciliation-relay-ci/1	ckd.formation-reconciliation-relay-ci/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-registry-metadata-observation/1	ckd.formation-registry-metadata-observation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-release-secret-scan/1	ckd.formation-release-secret-scan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-repair-raw-manifest/1	ckd.formation-repair-raw-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-repository-evidence/1	ckd.formation-repository-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-response-loss-acceptance/1	ckd.formation-response-loss-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-restart-acceptance/1	ckd.formation-restart-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-search-state/1	ckd.formation-search-state/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-service-qualification-d0/1	ckd.formation-service-qualification-d0/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-service-qualification-d0/2	ckd.formation-service-qualification-d0/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-connection/2	ckd.formation-session-connection/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-hardening-evidence/1	ckd.formation-session-hardening-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-producer-relay-evidence/1	ckd.formation-session-producer-relay-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-public-input/1	ckd.formation-session-public-input/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-relay-reply/1	ckd.formation-session-relay-reply/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-relay-request/1	ckd.formation-session-relay-request/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-relay/1	ckd.formation-session-relay/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-relay/2	ckd.formation-session-relay/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-response/1	ckd.formation-session-response/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-unix-relay/2	ckd.formation-session-unix-relay/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-session-view/1	ckd.formation-session-view/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-shared-reasoning-ledger/1	ckd.formation-shared-reasoning-ledger/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-shared-reasoning-pilot-plan/1	ckd.formation-shared-reasoning-pilot-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-shared-reasoning-preregistration/1	ckd.formation-shared-reasoning-preregistration/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-shared-reasoning-raw-manifest/1	ckd.formation-shared-reasoning-raw-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-skill-integration-local/1	ckd.formation-skill-integration-local/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-source-oci-d2-hardening/1	ckd.formation-source-oci-d2-hardening/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-source-oci-d2/1	ckd.formation-source-oci-d2/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-source-oci-prereg/1	ckd.formation-source-oci-prereg/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-source-result-view/1	ckd.formation-source-result-view/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-source-result/1	ckd.formation-source-result/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-stack-review/1	ckd.formation-stack-review/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-staging-publication-guard/1	ckd.formation-staging-publication-guard/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-static-browser-observation/1	ckd.formation-static-browser-observation/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-static-functional-append/1	ckd.formation-static-functional-append/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-static-functional-plan/1	ckd.formation-static-functional-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-typed-generation-acceptance/1	ckd.formation-typed-generation-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-v0-production-acceptance/1	ckd.formation-v0-production-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-v0-staging-acceptance/1	ckd.formation-v0-staging-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-variable-acceptance/1	ckd.formation-variable-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-wbo-expectations/1	ckd.formation-wbo-expectations/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-worker-update/1	ckd.formation-worker-update/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-worker-update/2	ckd.formation-worker-update/2	rename	app/runtime format (in ckd)
+format_id	ato.formation-workspace-acceptance/1	ckd.formation-workspace-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.formation-workspace-inventory/1	ckd.formation-workspace-inventory/1	rename	app/runtime format (in ckd)
+format_id	ato.formation.attempt-record/1	ckd.formation.attempt-record/1	rename	app/runtime format (in ckd)
+format_id	ato.formation.control-regression-evidence/1	ckd.formation.control-regression-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.frozen-verification-input/1	ckd.frozen-verification-input/1	rename	app/runtime format (in ckd)
+format_id	ato.frozen-verification-input/2	ckd.frozen-verification-input/2	rename	app/runtime format (in ckd)
+format_id	ato.functional-http-acceptance/1	ckd.functional-http-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.functional-verification-state/1	ckd.functional-verification-state/1	rename	app/runtime format (in ckd)
+format_id	ato.gpu-chat-history/1	ckd.gpu-chat-history/1	rename	app/runtime format (in ckd)
+format_id	ato.gpu-engine-startup/1	ckd.gpu-engine-startup/1	rename	app/runtime format (in ckd)
+format_id	ato.hosted-formation-outcome/1	ckd.hosted-formation-outcome/1	rename	app/runtime format (in ckd)
+format_id	ato.hosted-provider-budget-binding/1	ckd.hosted-provider-budget-binding/1	rename	app/runtime format (in ckd)
+format_id	ato.http-api@1	ckd.http-api@1	rename	app/runtime format (in ckd)
+format_id	ato.http@1	ckd.http@1	rename	app/runtime format (in ckd)
+format_id	ato.io.pty@1	ckd.io.pty@1	rename	app/runtime format (in ckd)
+format_id	ato.javascript@1	ckd.javascript@1	rename	app/runtime format (in ckd)
+format_id	ato.llama-layer-placement/1	ckd.llama-layer-placement/1	rename	app/runtime format (in ckd)
+format_id	ato.local-application/1	ckd.local-application/1	rename	app/runtime format (in ckd)
+format_id	ato.local-instance-run/1	ckd.local-instance-run/1	rename	app/runtime format (in ckd)
+format_id	ato.local-instance/1	ckd.local-instance/1	rename	app/runtime format (in ckd)
+format_id	ato.local-restored-instance-snapshot/1	ckd.local-restored-instance-snapshot/1	rename	app/runtime format (in ckd)
+format_id	ato.local-run-lifecycle/1	ckd.local-run-lifecycle/1	rename	app/runtime format (in ckd)
+format_id	ato.local-run-stop-unconfirmed/1	ckd.local-run-stop-unconfirmed/1	rename	app/runtime format (in ckd)
+format_id	ato.lock/v1	ckd.lock/v1	rename	app/runtime format (in ckd)
+format_id	ato.magic@1	ckd.magic@1	rename	app/runtime format (in ckd)
+format_id	ato.managed-embedding@1	ckd.managed-embedding@1	rename	app/runtime format (in ckd)
+format_id	ato.materialize.browser@1	ckd.materialize.browser@1	rename	app/runtime format (in ckd)
+format_id	ato.materialize.vm.snapshot@1	ckd.materialize.vm.snapshot@1	rename	app/runtime format (in ckd)
+format_id	ato.materialize.workspace.snapshot@1	ckd.materialize.workspace.snapshot@1	rename	app/runtime format (in ckd)
+format_id	ato.model-set/1	ckd.model-set/1	rename	app/runtime format (in ckd)
+format_id	ato.model-set@1	ckd.model-set@1	rename	app/runtime format (in ckd)
+format_id	ato.model-set@2	ckd.model-set@2	rename	app/runtime format (in ckd)
+format_id	ato.native-acceptance-budget-audit/1	ckd.native-acceptance-budget-audit/1	rename	app/runtime format (in ckd)
+format_id	ato.native-acceptance-campaign/1	ckd.native-acceptance-campaign/1	rename	app/runtime format (in ckd)
+format_id	ato.native-acceptance-start-admission/1	ckd.native-acceptance-start-admission/1	rename	app/runtime format (in ckd)
+format_id	ato.native-live-response-conflict-cut/1	ckd.native-live-response-conflict-cut/1	rename	app/runtime format (in ckd)
+format_id	ato.native-pixel-producer-acceptance/1	ckd.native-pixel-producer-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.native-private-scan-adjudication/1	ckd.native-private-scan-adjudication/1	rename	app/runtime format (in ckd)
+format_id	ato.native.source-build/1	ckd.native.source-build/1	rename	app/runtime format (in ckd)
+format_id	ato.native@1	ckd.native@1	rename	app/runtime format (in ckd)
+format_id	ato.native@2	ckd.native@2	rename	app/runtime format (in ckd)
+format_id	ato.npm-native-evidence/1	ckd.npm-native-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.npm-native-plan/1	ckd.npm-native-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.oci-image-acquisition/1	ckd.oci-image-acquisition/1	rename	app/runtime format (in ckd)
+format_id	ato.oci@1	ckd.oci@1	rename	app/runtime format (in ckd)
+format_id	ato.offload-cpu-negative-audit/1	ckd.offload-cpu-negative-audit/1	rename	app/runtime format (in ckd)
+format_id	ato.open-compute/1	ckd.open-compute/1	rename	app/runtime format (in ckd)
+format_id	ato.openai.embeddings.api-key@1	ckd.openai.embeddings.api-key@1	rename	app/runtime format (in ckd)
+format_id	ato.openai.embeddings.api-key@2	ckd.openai.embeddings.api-key@2	rename	app/runtime format (in ckd)
+format_id	ato.openai.embeddings.base-url@1	ckd.openai.embeddings.base-url@1	rename	app/runtime format (in ckd)
+format_id	ato.operation-catalog@1	ckd.operation-catalog@1	rename	app/runtime format (in ckd)
+format_id	ato.operations/v1	ckd.operations/v1	rename	app/runtime format (in ckd)
+format_id	ato.operations/v2	ckd.operations/v2	rename	app/runtime format (in ckd)
+format_id	ato.ops.cli-094-release-manifest/1	ckd.ops.cli-094-release-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.ops.solidcraft-gui-staging-acceptance/1	ckd.ops.solidcraft-gui-staging-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.ops.solidcraft-stable-cli-acceptance/1	ckd.ops.solidcraft-stable-cli-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.ops.solidcraft-staging-cli-acceptance/1	ckd.ops.solidcraft-staging-cli-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.portable-application/1	ckd.portable-application/1	rename	app/runtime format (in ckd)
+format_id	ato.portable-application/2	ckd.portable-application/2	rename	app/runtime format (in ckd)
+format_id	ato.portable-application/999	ckd.portable-application/999	rename	app/runtime format (in ckd)
+format_id	ato.portable-instance-capture/1	ckd.portable-instance-capture/1	rename	app/runtime format (in ckd)
+format_id	ato.portable-instance-snapshot/1	ckd.portable-instance-snapshot/1	rename	app/runtime format (in ckd)
+format_id	ato.portable-instance-snapshot/2	ckd.portable-instance-snapshot/2	rename	app/runtime format (in ckd)
+format_id	ato.portable-tree/1	ckd.portable-tree/1	rename	app/runtime format (in ckd)
+format_id	ato.portable-tree/2	ckd.portable-tree/2	rename	app/runtime format (in ckd)
+format_id	ato.process-startup/1	ckd.process-startup/1	rename	app/runtime format (in ckd)
+format_id	ato.process@1	ckd.process@1	rename	app/runtime format (in ckd)
+format_id	ato.provider-call-accounting/1	ckd.provider-call-accounting/1	rename	app/runtime format (in ckd)
+format_id	ato.pty.local@1	ckd.pty.local@1	rename	app/runtime format (in ckd)
+format_id	ato.pty@1	ckd.pty@1	rename	app/runtime format (in ckd)
+format_id	ato.python-build-plan/1	ckd.python-build-plan/1	rename	app/runtime format (in ckd)
+format_id	ato.python-dependency-artifacts/1	ckd.python-dependency-artifacts/1	rename	app/runtime format (in ckd)
+format_id	ato.python-wheel-build/1	ckd.python-wheel-build/1	rename	app/runtime format (in ckd)
+format_id	ato.python-wheel-metadata-failure/1	ckd.python-wheel-metadata-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.ready-state/v1	ckd.ready-state/v1	rename	app/runtime format (in ckd)
+format_id	ato.relay-envelope/1	ckd.relay-envelope/1	rename	app/runtime format (in ckd)
+format_id	ato.relay-envelope/2	ckd.relay-envelope/2	rename	app/runtime format (in ckd)
+format_id	ato.relay-request/1	ckd.relay-request/1	rename	app/runtime format (in ckd)
+format_id	ato.replay@1	ckd.replay@1	rename	app/runtime format (in ckd)
+format_id	ato.replay@2	ckd.replay@2	rename	app/runtime format (in ckd)
+format_id	ato.retained-candidate/1	ckd.retained-candidate/1	rename	app/runtime format (in ckd)
+format_id	ato.retained-functional-preregistration/1	ckd.retained-functional-preregistration/1	rename	app/runtime format (in ckd)
+format_id	ato.retained-process-workspace/1	ckd.retained-process-workspace/1	rename	app/runtime format (in ckd)
+format_id	ato.retained-static-web/1	ckd.retained-static-web/1	rename	app/runtime format (in ckd)
+format_id	ato.runner-lease-owner/1	ckd.runner-lease-owner/1	rename	app/runtime format (in ckd)
+format_id	ato.runner-run-journal/1	ckd.runner-run-journal/1	rename	app/runtime format (in ckd)
+format_id	ato.runner-surface@1	ckd.runner-surface@1	rename	app/runtime format (in ckd)
+format_id	ato.runner-volume/1	ckd.runner-volume/1	rename	app/runtime format (in ckd)
+format_id	ato.runtime-cpu-request/v1	ckd.runtime-cpu-request/v1	rename	app/runtime format (in ckd)
+format_id	ato.runtime-image-inventory/1	ckd.runtime-image-inventory/1	rename	app/runtime format (in ckd)
+format_id	ato.runtime-image-inventory/2	ckd.runtime-image-inventory/2	rename	app/runtime format (in ckd)
+format_id	ato.runtime-network.search-budget/0	ckd.runtime-network.search-budget/0	rename	app/runtime format (in ckd)
+format_id	ato.runtime-network/0	ckd.runtime-network/0	rename	app/runtime format (in ckd)
+format_id	ato.runtime-publication-checkpoint/1	ckd.runtime-publication-checkpoint/1	rename	app/runtime format (in ckd)
+format_id	ato.runtime-publication-error/1	ckd.runtime-publication-error/1	rename	app/runtime format (in ckd)
+format_id	ato.runtime-start-failure/1	ckd.runtime-start-failure/1	rename	app/runtime format (in ckd)
+format_id	ato.scenario-transcript-raw/1	ckd.scenario-transcript-raw/1	rename	app/runtime format (in ckd)
+format_id	ato.scenario-transcript/1	ckd.scenario-transcript/1	rename	app/runtime format (in ckd)
+format_id	ato.scenario-verifier-evidence/1	ckd.scenario-verifier-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.scenario/1	ckd.scenario/1	rename	app/runtime format (in ckd)
+format_id	ato.scenario/2	ckd.scenario/2	rename	app/runtime format (in ckd)
+format_id	ato.secret-refresh@1	ckd.secret-refresh@1	rename	app/runtime format (in ckd)
+format_id	ato.secret@1	ckd.secret@1	rename	app/runtime format (in ckd)
+format_id	ato.snapshot-acceptance/v1	ckd.snapshot-acceptance/v1	rename	app/runtime format (in ckd)
+format_id	ato.snapshot-artifact-envelope/v1	ckd.snapshot-artifact-envelope/v1	rename	app/runtime format (in ckd)
+format_id	ato.snapshot-manifest/v1	ckd.snapshot-manifest/v1	rename	app/runtime format (in ckd)
+format_id	ato.snapshot@1	ckd.snapshot@1	rename	app/runtime format (in ckd)
+format_id	ato.solidcraft-cache-acceptance/1	ckd.solidcraft-cache-acceptance/1	rename	app/runtime format (in ckd)
+format_id	ato.source-archive.raw-tar-gzip/1	ckd.source-archive.raw-tar-gzip/1	rename	app/runtime format (in ckd)
+format_id	ato.source-archive.raw-tar-zstd/1	ckd.source-archive.raw-tar-zstd/1	rename	app/runtime format (in ckd)
+format_id	ato.source-archive.raw-tar/1	ckd.source-archive.raw-tar/1	rename	app/runtime format (in ckd)
+format_id	ato.source-archive/v1	ckd.source-archive/v1	rename	app/runtime format (in ckd)
+format_id	ato.source-oci-materialization/1	ckd.source-oci-materialization/1	rename	app/runtime format (in ckd)
+format_id	ato.source-oci-recipe/1	ckd.source-oci-recipe/1	rename	app/runtime format (in ckd)
+format_id	ato.source-oci-request/1	ckd.source-oci-request/1	rename	app/runtime format (in ckd)
+format_id	ato.state-continuity-evidence/1	ckd.state-continuity-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.state.filesystem@1	ckd.state.filesystem@1	rename	app/runtime format (in ckd)
+format_id	ato.state.other@1	ckd.state.other@1	rename	app/runtime format (in ckd)
+format_id	ato.stateful-transformation-evidence/1	ckd.stateful-transformation-evidence/1	rename	app/runtime format (in ckd)
+format_id	ato.static-blob/v1	ckd.static-blob/v1	rename	app/runtime format (in ckd)
+format_id	ato.static-web-bundle-receipt/v1	ckd.static-web-bundle-receipt/v1	rename	app/runtime format (in ckd)
+format_id	ato.static-web-manifest/v1	ckd.static-web-manifest/v1	rename	app/runtime format (in ckd)
+format_id	ato.submission-wizard-wire/v1	ckd.submission-wizard-wire/v1	rename	app/runtime format (in ckd)
+format_id	ato.tcp-egress@1	ckd.tcp-egress@1	rename	app/runtime format (in ckd)
+format_id	ato.tcp@1	ckd.tcp@1	rename	app/runtime format (in ckd)
+format_id	ato.terminal-screen@1	ckd.terminal-screen@1	rename	app/runtime format (in ckd)
+format_id	ato.transfer/v1	ckd.transfer/v1	rename	app/runtime format (in ckd)
+format_id	ato.transformation-candidate/1	ckd.transformation-candidate/1	rename	app/runtime format (in ckd)
+format_id	ato.webmcp@1	ckd.webmcp@1	rename	app/runtime format (in ckd)
+format_id	ato.worker-binary-manifest/1	ckd.worker-binary-manifest/1	rename	app/runtime format (in ckd)
+format_id	ato.workspace-checkpoint/1	ckd.workspace-checkpoint/1	rename	app/runtime format (in ckd)
+format_id	ato.workspace-data/1	ckd.workspace-data/1	rename	app/runtime format (in ckd)
+format_id	ato.workspace-lease/1	ckd.workspace-lease/1	rename	app/runtime format (in ckd)
+format_id	ato.workspace.local@1	ckd.workspace.local@1	rename	app/runtime format (in ckd)
+format_id	ato.workspace/1	ckd.workspace/1	rename	app/runtime format (in ckd)
+format_id	ato.workspace/999	ckd.workspace/999	rename	app/runtime format (in ckd)
+format_id	ato.workspace@1	ckd.workspace@1	rename	app/runtime format (in ckd)
+header	X-Ato-Blake3	x-ckd-Blake3	rename	runner/coordinator protocol
+header	X-Ato-Lease-Token	x-ckd-Lease-Token	rename	runner/coordinator protocol
+header	X-Ato-Outbox-ID	x-ckd-Outbox-ID	rename	runner/coordinator protocol
+header	X-Ato-Runner-Key-Epoch	x-ckd-Runner-Key-Epoch	rename	runner/coordinator protocol
+header	X-Ato-Runner-Nonce	x-ckd-Runner-Nonce	rename	runner/coordinator protocol
+header	X-Ato-Runner-Signature	x-ckd-Runner-Signature	rename	runner/coordinator protocol
+header	X-Ato-Runner-Timestamp	x-ckd-Runner-Timestamp	rename	runner/coordinator protocol
+header	X-Ato-Sha256	x-ckd-Sha256	rename	runner/coordinator protocol
+header	x-ato-activity-host	x-ckd-activity-host	rename	runner/coordinator protocol
+header	x-ato-admin-token	x-ckd-admin-token	rename	runner/coordinator protocol
+header	x-ato-artifact-digest	x-ckd-artifact-digest	rename	runner/coordinator protocol
+header	x-ato-asset-filename	x-ckd-asset-filename	rename	runner/coordinator protocol
+header	x-ato-asset-sha256	x-ckd-asset-sha256	rename	runner/coordinator protocol
+header	x-ato-attempt-fence	x-ckd-attempt-fence	rename	runner/coordinator protocol
+header	x-ato-bundle-id	x-ckd-bundle-id	rename	runner/coordinator protocol
+header	x-ato-bundle-index-digest	x-ckd-bundle-index-digest	rename	runner/coordinator protocol
+header	x-ato-commit-request-id	x-ckd-commit-request-id	rename	runner/coordinator protocol
+header	x-ato-content-ref	x-ckd-content-ref	rename	runner/coordinator protocol
+header	x-ato-contract-ref	x-ckd-contract-ref	rename	runner/coordinator protocol
+header	x-ato-derivation-ref	x-ckd-derivation-ref	rename	runner/coordinator protocol
+header	x-ato-object-graph-id	x-ckd-object-graph-id	rename	runner/coordinator protocol
+header	x-ato-parent-revision-ref	x-ckd-parent-revision-ref	rename	runner/coordinator protocol
+header	x-ato-part-sha256	x-ckd-part-sha256	rename	runner/coordinator protocol
+header	x-ato-root-computation-ref	x-ckd-root-computation-ref	rename	runner/coordinator protocol
+header	x-ato-run-assertion	x-ckd-run-assertion	rename	runner/coordinator protocol
+header	x-ato-state-key	x-ckd-state-key	rename	runner/coordinator protocol
+header	x-ato-state-token	x-ckd-state-token	rename	runner/coordinator protocol
+header	x-ato-surface-assertion	x-ckd-surface-assertion	rename	runner/coordinator protocol
+header	x-ato-trace-id	x-ckd-trace-id	rename	runner/coordinator protocol
+header	x-ato-validation-claim-id	x-ckd-validation-claim-id	rename	runner/coordinator protocol
+header	x-ato-validator-agent-id	x-ckd-validator-agent-id	rename	runner/coordinator protocol
+header	x-ato-workspace-digest	x-ckd-workspace-digest	rename	runner/coordinator protocol
+header	x-ato-writer-fence	x-ckd-writer-fence	rename	runner/coordinator protocol
+js_global	window.__ato*	window.__ckd*	rename	injected app globals
+js_global	window.ato	window.ckd	rename	in-app API
+token_cookie	ato_path	ckd_path	rename	ckd
+uri_scheme	ato-asset-alias://	ckd-asset-alias://	rename	instance state
+uri_scheme	ato-asset://	ckd-asset://	rename	app-level reference
+uri_scheme	ato-local://	ckd-local://	rename	app-level reference
+uri_scheme	ato-remote://	ckd-remote://	rename	app-level reference
+uri_scheme	ato-sandbox://	ckd-sandbox://	rename	app-level reference
+url_path	/.ato	/.ckd	rename	runtime state directory
+url_path	/__ato	/__ckd	rename	app-host reserved path
+url_path	__ato/ (path segment)	__ckd/	rename	in-app path

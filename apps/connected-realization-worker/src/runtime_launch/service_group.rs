@@ -1,4 +1,4 @@
-//! Realize an `ato.runtime-launch-spec.v2` OCI service group on this Runner.
+//! Realize an `ckd.runtime-launch-spec.v2` OCI service group on this Runner.
 //!
 //! The group itself — one `--internal` network per Run, one container per
 //! service in authored order, each after its own readiness, reverse-order
@@ -120,7 +120,7 @@ mod tests {
             workspace.path().to_path_buf(),
             "",
             BTreeMap::new(),
-            vec![ResolvedSecret::new("ATO_BINDING_ADMIN_SECRET", "s")],
+            vec![ResolvedSecret::new("CKD_BINDING_ADMIN_SECRET", "s")],
             vec![ResolvedStateAttachment::new(
                 "data",
                 None,
@@ -179,7 +179,7 @@ mod tests {
         assert!(
             !web.environment
                 .keys()
-                .any(|name| name.starts_with("ATO_STATE_PATH")),
+                .any(|name| name.starts_with("CKD_STATE_PATH")),
             "nor does its path"
         );
     }

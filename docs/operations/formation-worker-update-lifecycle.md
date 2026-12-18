@@ -97,7 +97,7 @@ passes to `--work-root`).
 
 ```json
 {
-  "schema": "ato.formation-worker-update/1",
+  "schema": "ckd.formation-worker-update/1",
   "phase": "active",
   "target_version": null,
   "target_digest": null,
@@ -170,7 +170,7 @@ scripts/ops/formation-worker-update.sh status --work-root <work_root>
 
 # verify the candidate, request the update, wait for quiescence, record
 # `updating`, install the binary (prints the remaining operator steps)
-scripts/ops/formation-worker-update.sh update   --candidate /path/to/ato-formation-worker-0.1.1   --target-version 0.1.1 --target-digest <64 hex>   --api-base https://api.ato.run --runner-id <runner_id>   --work-root <work_root> [--execute]
+scripts/ops/formation-worker-update.sh update   --candidate /path/to/ato-formation-worker-0.1.1   --target-version 0.1.1 --target-digest <64 hex>   --api-base https://api.openexplore.app --runner-id <runner_id>   --work-root <work_root> [--execute]
 
 # restore the previous binary and clear a terminal journal
 scripts/ops/formation-worker-update.sh rollback --work-root <work_root> [--execute]

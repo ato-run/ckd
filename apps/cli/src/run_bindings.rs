@@ -15,7 +15,7 @@ use ato_portable_application::{
 pub(super) fn parse_env(value: &str) -> Result<(String, String), &'static str> {
     let (id, variable) = value
         .split_once('=')
-        .ok_or("expected BINDING_ID=ENV_VAR, for example admin_password=ATO_ADMIN_PASSWORD")?;
+        .ok_or("expected BINDING_ID=ENV_VAR, for example admin_password=CKD_ADMIN_PASSWORD")?;
     if id.is_empty()
         || variable.is_empty()
         || !variable.bytes().enumerate().all(|(index, byte)| {
@@ -68,7 +68,7 @@ pub(super) fn resolve(
         let mut hints = Vec::new();
         for binding in &missing {
             let (purpose, example) = describe(binding);
-            let variable = format!("ATO_BIND_{}", binding.id.to_ascii_uppercase());
+            let variable = format!("CKD_BIND_{}", binding.id.to_ascii_uppercase());
             let flag = format!("--bind-env {}={variable}", binding.id);
             let hint = match example {
                 Some(example) => format!(
@@ -90,7 +90,7 @@ pub(super) fn resolve(
         let (purpose, example) = describe(binding);
         let hidden_help = || {
             format!(
-                "Could not read `{id}` without echo. Use --bind-env {id}=ATO_BIND_{}",
+                "Could not read `{id}` without echo. Use --bind-env {id}=CKD_BIND_{}",
                 id.to_ascii_uppercase()
             )
         };
@@ -181,10 +181,10 @@ pub(super) fn read_visible(cancelled: &AtomicBool) -> Result<Option<String>> {
 /// example. Unknown protocols may carry confidential values.
 fn describe(binding: &ApplicationBindingV1) -> (&'static str, Option<&'static str>) {
     match binding.protocol.as_str() {
-        "ato.config@1" => ("app setting", Some("example-value")),
+        "ckd.config@1" => ("app setting", Some("example-value")),
         OPENAI_EMBEDDING_BASE_URL_PROTOCOL => ("service base URL", Some("https://api.example/v1")),
-        "ato.secret@1" => ("secret such as a password or token", None),
-        "ato.secret-refresh@1" => ("refresh credential", None),
+        "ckd.secret@1" => ("secret such as a password or token", None),
+        "ckd.secret-refresh@1" => ("refresh credential", None),
         OPENAI_EMBEDDING_API_KEY_PROTOCOL => ("API key", None),
         ato_formation::authoring::TCP_EGRESS_PROTOCOL => ("outbound connection setting", None),
         _ => ("value requested by the app", None),

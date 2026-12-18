@@ -48,7 +48,7 @@ worker (host)
   `contained-node-helper`, never a host path.
 - **Keys never in an environment.** The worker writes `{JEV_API_KEY,
   DEEPSEEK_API_KEY}` to a close-on-exec pipe and hands its read end to the
-  helper as fd 3 (`ATO_VERIFIER_SECRETS_FD`). The helper reads and closes it
+  helper as fd 3 (`CKD_VERIFIER_SECRETS_FD`). The helper reads and closes it
   and removes any key from `process.env` before anything is launched, so its
   own `/proc/<pid>/environ` carries no key and neither does anything it
   starts. The key file the worker reads (`~/.config/ato/formation-browser.env`)
@@ -73,9 +73,9 @@ worker (host)
   browser Contract away from any Runtime without that fact
   (`verifier_containment_unavailable`). Local admission refuses with
   `browser_verifier_containment_unavailable` before anything runs.
-- **Development escape hatch, explicit.** `ato form --verify-browser
+- **Development escape hatch, explicit.** `ckd form --verify-browser
   --allow-uncontained-browser-verifier` runs the helper on the host where no
-  sandbox exists (macOS). It is not accepted by `ato runtime-network serve`,
+  sandbox exists (macOS). It is not accepted by `ckd runtime-network serve`,
   never advertised, and every receipt says `containment: none`,
   `filesystem: host`. Keys still travel on fd 3.
 - **Cleanup by namespace.** Killing the sandbox's bubblewrap ends its PID
@@ -97,7 +97,7 @@ worker (host)
 
 - A Runtime needs Linux, bubblewrap with nested user namespaces, a Node
   install and a Chrome binary named explicitly (`--browser-chrome` /
-  `ATO_BROWSER_CHROME_PATH`) to offer browser verification.
+  `CKD_BROWSER_CHROME_PATH`) to offer browser verification.
 - macOS Runtimes advertise `runtime.browser = false`.
 - The sandbox shares the host network namespace; a helper compromised through
   its dependencies could reach the network (not the filesystem). Narrowing

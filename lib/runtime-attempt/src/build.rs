@@ -811,7 +811,7 @@ fn run_step_with_variables(
 /// that should decide what the platform says about it.
 #[cfg(unix)]
 fn typed_step_failure(output: &[u8]) -> Option<FormationFailure> {
-    const MARKER: &str = "ATO_FORMATION_FAILURE ";
+    const MARKER: &str = "CKD_FORMATION_FAILURE ";
     #[derive(serde::Deserialize)]
     struct Reported {
         code: String,
@@ -1037,7 +1037,7 @@ mod tests {
     fn a_typed_failure_after_megabytes_is_still_typed() {
         let error = run(
             &format!(
-                "{CHATTY}; echo; echo 'ATO_FORMATION_FAILURE {{\"code\":\"dependency_unavailable\",\"message\":\"no wheel\"}}'; exit 2"
+                "{CHATTY}; echo; echo 'CKD_FORMATION_FAILURE {{\"code\":\"dependency_unavailable\",\"message\":\"no wheel\"}}'; exit 2"
             ),
             Duration::from_secs(60),
         )

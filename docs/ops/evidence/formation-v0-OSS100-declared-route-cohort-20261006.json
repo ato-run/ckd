@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-OSS100-declared-v0-route-cohort/1",
+  "schema": "ckd.formation-OSS100-declared-v0-route-cohort/1",
   "measurement_id": "formation-v0-OSS100-native-20261006-01",
   "posthoc_not_preregistered": true,
   "uses_measurement_outcomes": false,

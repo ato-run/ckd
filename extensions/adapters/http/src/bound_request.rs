@@ -111,7 +111,7 @@ pub struct RequestTemplate {
 fn name_valid(name: &str, binding: bool) -> bool {
     !name.is_empty()
         && name.len() <= 128
-        && !name.starts_with("ATO_")
+        && !name.starts_with("CKD_")
         && name
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || (!binding && b".-".contains(&b)))

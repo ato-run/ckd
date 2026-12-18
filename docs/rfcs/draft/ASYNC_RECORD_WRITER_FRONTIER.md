@@ -126,14 +126,14 @@ this closure validation.
 The Record Writer generates only Record IDs, segment digests, and
 RecordFrontier identity. It has no ComputationRef input and never updates a Run
 head. The supervisor stores a separate, higher-level association from an
-explicitly sealed Run target to its RecordFrontier. `ato.replay@2` carries the
+explicitly sealed Run target to its RecordFrontier. `ckd.replay@2` carries the
 frontier reference as provenance; it does not derive its target from it.
 
 ## Compatibility
 
-Legacy `ato.replay@1` authoring can continue using per-Record files and head
+Legacy `ckd.replay@1` authoring can continue using per-Record files and head
 chaining while old bundles migrate. A configuration selecting
-`ato.replay@2` routes ordinary operations only through the asynchronous writer
+`ckd.replay@2` routes ordinary operations only through the asynchronous writer
 and leaves the legacy observation/head path empty. New v2 encap resolves its
 Record closure from the sealed frontier.
 

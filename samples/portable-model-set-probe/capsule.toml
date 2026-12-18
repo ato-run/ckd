@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 # Data Plane probe: a route that consumes a small Model Set. The manifest is
 # carried with the source and pinned by digest; its objects are delivered by
@@ -10,12 +10,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[input]]
 id = "models"
-use = "ato.model-set@1"
+use = "ckd.model-set@1"
 path = "models/probe.model-set.json"
 ref = "sha256:3881fe2c6ade65dba5717197f0832a7fc924ca154513669ba01aa8cbd8b384d9"
 
@@ -24,7 +24,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -33,7 +33,7 @@ body_digest = "sha256:72082f81f8dfafd1160670d32359f43737930a3778d4180cd08b3e5c05
 
 [[derivation]]
 id = "gpu"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000

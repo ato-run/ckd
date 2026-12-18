@@ -1,6 +1,6 @@
 require 'json'
 
-config = JSON.parse(ENV.fetch('ATO_BINDING_CHATWOOT_RUNTIME'))
+config = JSON.parse(ENV.fetch('CKD_BINDING_CHATWOOT_RUNTIME'))
 required = %w[
   bootstrap_admin_email bootstrap_admin_name bootstrap_admin_password
   bridge_admin_token ato_account_id instance_id oauth_operator_user_id
@@ -28,14 +28,14 @@ inbox = account.inboxes.find_by(name: 'Gmail Support', channel_type: 'Channel::A
 unless inbox
   channel = Channel::Api.create!(
     account: account,
-    webhook_url: 'http://127.0.0.1:8080/__ato/chatwoot/webhook',
+    webhook_url: 'http://127.0.0.1:8080/__ckd/chatwoot/webhook',
     hmac_mandatory: true
   )
   inbox = account.inboxes.create!(name: 'Gmail Support', channel: channel)
 end
 channel = inbox.channel
 channel.update!(
-  webhook_url: 'http://127.0.0.1:8080/__ato/chatwoot/webhook',
+  webhook_url: 'http://127.0.0.1:8080/__ckd/chatwoot/webhook',
   hmac_mandatory: true
 )
 InboxMember.find_or_create_by!(inbox: inbox, user: user)

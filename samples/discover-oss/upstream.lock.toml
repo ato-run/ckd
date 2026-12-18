@@ -1,4 +1,4 @@
-schema = "ato.discover-upstream-lock/1"
+schema = "ckd.discover-upstream-lock/1"
 
 [[application]]
 id = "memos"

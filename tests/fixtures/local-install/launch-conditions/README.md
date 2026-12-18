@@ -2,11 +2,11 @@
 
 Deterministic OCI capsule fixture that declares launch conditions so the
 installed-state ledger carries non-trivial relaunch claims after
-`ato install --from-local`:
+`ckd install --from-local`:
 
 - `[state.data] attach = "explicit"` (with a `services.main` state binding) → a
   `state` launch condition recorded with status `UserGrantRequired` (drivable
-  later with `ato launch capsule://local/launch-conditions?state.data=prompt`).
+  later with `ckd launch capsule://local/launch-conditions?state.data=prompt`).
 - `[targets.app] port = 18891` → a `port` launch condition declaration.
 
 The manifest schema only permits `state_bindings` on OCI targets, so this

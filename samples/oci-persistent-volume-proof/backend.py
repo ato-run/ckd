@@ -14,7 +14,7 @@ import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-DATA = os.environ.get("ATO_STATE_PATH_DATA", "/data")
+DATA = os.environ.get("CKD_STATE_PATH_DATA", "/data")
 DATABASE = os.path.join(DATA, "proof.sqlite")
 MAX_VALUE = 4096
 

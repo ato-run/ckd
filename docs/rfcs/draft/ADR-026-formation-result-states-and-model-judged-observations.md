@@ -48,7 +48,7 @@ Where the code stands (not changed by this ADR):
 
 The fields land with the result types when execution moves into the shared
 crate (stage 2a/2b) and the hosted result wire becomes
-`ato.formation-result.v2` (stage 2d). Until then, attempts keep their
+`ckd.formation-result.v2` (stage 2d). Until then, attempts keep their
 current failure codes.
 
 ## 2. Model-judged observations are their own evidence class

@@ -1,4 +1,4 @@
-//! The Runner's side of the `ato.runtime-launch-spec.v1` contract.
+//! The Runner's side of the `ckd.runtime-launch-spec.v1` contract.
 //!
 //! `ato-ipc` owns the wire type; this owns what the wire type deliberately
 //! withholds. Keeping the two in different crates is what stops a redeemed

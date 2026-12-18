@@ -31,11 +31,11 @@ refusals. A qualified route is still only a candidate, never a verified app.
 The existing K template remains GET / = 200 + input identity. No K mutation or
 functional product claim. D has exact `node` and `pnpm` or `yarn` runtimes and:
 
-1. `ato.process@1 exec`: `[manager, install, --frozen-lockfile]` for pnpm/Yarn 1,
+1. `ckd.process@1 exec`: `[manager, install, --frozen-lockfile]` for pnpm/Yarn 1,
    or `[yarn, install, --immutable]` for Yarn >=2; cwd `.`;
    network `dependency-resolution` requirement (not permission).
-2. `ato.process@1 exec`: `[manager, run, build]`; cwd `.`; network denied.
-3. `ato.browser@1 serve`: source `workspace`, explicit relative output root,
+2. `ckd.process@1 exec`: `[manager, run, build]`; cwd `.`; network denied.
+3. `ckd.browser@1 serve`: source `workspace`, explicit relative output root,
    index.html, cwd `.`, SPA fallback; network denied.
 
 No `workspace_build` inferred command expansion; no shell text is synthesized

@@ -1,4 +1,4 @@
-//! `ato.capsule/2`: a native route may declare a Terminal surface, and its K
+//! `ckd.capsule/2`: a native route may declare a Terminal surface, and its K
 //! observes the declared exchanges.
 //!
 //! The surface reuses the existing `terminal_exchange` vocabulary and its
@@ -11,19 +11,19 @@ use ato_formation::native_surface::NativeProbeOperation;
 fn manifest(surface: &str, observation: &str, extra_route: &str) -> String {
     format!(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "terminal"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derivation]]
 id = "native"
-use = "ato.native@1"
+use = "ckd.native@1"
 runtimes = {{}}
 os = "macos"
 arch = "aarch64"
@@ -57,7 +57,7 @@ ready_output = [114, 101, 97, 100, 121, 62, 32]"#;
 
 const OBSERVATION: &str = r#"[[contract.observation]]
 id = "exchange"
-use = "ato.contract.terminal@1"
+use = "ckd.contract.terminal@1"
 port = "app.terminal"
 path = "/result""#;
 
@@ -160,7 +160,7 @@ fn a_terminal_route_must_not_declare_a_guest_port() {
 fn a_terminal_route_refuses_an_http_observation() {
     let observation = r#"[[contract.observation]]
 id = "http"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.terminal"
 path = "/"
 status = 200"#;
@@ -172,7 +172,7 @@ status = 200"#;
 fn every_declared_operation_must_be_observed() {
     let observation = r#"[[contract.observation]]
 id = "other"
-use = "ato.contract.terminal@1"
+use = "ckd.contract.terminal@1"
 port = "app.terminal"
 path = "/elsewhere""#;
     let error = error_of(&manifest(SURFACE, observation, ""));

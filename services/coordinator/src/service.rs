@@ -22,12 +22,12 @@ pub struct ServiceState {
 }
 
 pub fn default_state_dir() -> PathBuf {
-    std::env::var_os("ATO_COORDINATOR_STATE_DIR")
+    std::env::var_os("CKD_COORDINATOR_STATE_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             std::env::var_os("HOME")
-                .map(|home| PathBuf::from(home).join(".ato/coordinator"))
-                .unwrap_or_else(|| PathBuf::from(".ato/coordinator"))
+                .map(|home| PathBuf::from(home).join(".ckd/coordinator"))
+                .unwrap_or_else(|| PathBuf::from(".ckd/coordinator"))
         })
 }
 

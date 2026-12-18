@@ -43,9 +43,9 @@ const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
 
 /// Truthful transports of an already verified source archive. These labels
 /// deliberately do not claim the removed canonical snapshot encoder's v1.
-pub const RAW_TAR_FORMAT: &str = "ato.source-archive.raw-tar/1";
-pub const RAW_TAR_GZIP_FORMAT: &str = "ato.source-archive.raw-tar-gzip/1";
-pub const RAW_TAR_ZSTD_FORMAT: &str = "ato.source-archive.raw-tar-zstd/1";
+pub const RAW_TAR_FORMAT: &str = "ckd.source-archive.raw-tar/1";
+pub const RAW_TAR_GZIP_FORMAT: &str = "ckd.source-archive.raw-tar-gzip/1";
+pub const RAW_TAR_ZSTD_FORMAT: &str = "ckd.source-archive.raw-tar-zstd/1";
 
 /// Decompress by what the BYTES say, not by what the URL ended in.
 ///
@@ -78,7 +78,7 @@ fn decompressed(bytes: &[u8]) -> Result<std::borrow::Cow<'_, [u8]>, SourceError>
 /// and a closure ref that omitted the rules would let them look equal.
 ///
 /// v1: a source tree is regular files and directories. Nothing else.
-pub const RESOLVER_CONTRACT_V1: &str = "ato.source-resolver.v1";
+pub const RESOLVER_CONTRACT_V1: &str = "ckd.source-resolver.v1";
 
 /// v2: v1, plus contained relative symlinks as entries of their own.
 ///
@@ -104,7 +104,7 @@ pub const RESOLVER_CONTRACT_V1: &str = "ato.source-resolver.v1";
 /// It also means no recorded v1 closure changes meaning or needs migrating:
 /// every tree v1 could measure still measures to the same v1 digest, and a
 /// tree v1 refused now has a v2 identity it never had before.
-pub const RESOLVER_CONTRACT_V2: &str = "ato.source-resolver.v2";
+pub const RESOLVER_CONTRACT_V2: &str = "ckd.source-resolver.v2";
 
 #[derive(Debug, thiserror::Error)]
 pub enum SourceError {
@@ -1370,7 +1370,7 @@ mod tests {
         // Two digests produced under different projection rules are not
         // comparable, and a ref that omitted the rules would let them look equal.
         let one = SourceClosureRef::derive("sha256:aa", "", RESOLVER_CONTRACT_V1).unwrap();
-        let two = SourceClosureRef::derive("sha256:aa", "", "ato.source-resolver.v2").unwrap();
+        let two = SourceClosureRef::derive("sha256:aa", "", "ckd.source-resolver.v2").unwrap();
         assert_ne!(one, two);
     }
 

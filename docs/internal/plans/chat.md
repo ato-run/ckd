@@ -8,7 +8,7 @@ AFFiNEをAtoで動かせる？
 
 # chatgpt response
 
-結論: **動かせる可能性は高いですが、現時点で `ato run github.com/toeverything/AFFiNE` 一発で source-native に動く対象ではありません。**  
+結論: **動かせる可能性は高いですが、現時点で `ckd run github.com/toeverything/AFFiNE` 一発で source-native に動く対象ではありません。**  
 最短ルートは **OCI / Docker Compose 相当の capsule 化**、本命ルートはその後の **source-native 化** です。
 
 AFFiNE は単純な Node アプリではなく、Node + Yarn 4 + Rust native module を持つ大きめの monorepo です。公式の build docs でも Node.js と Rust toolchain が必要で、native module と server-native module の build 手順が明記されています。現在の `.nvmrc` は Node `22.22.3`、`.yarnrc.yml` は Yarn `4.13.0` を指しています。([GitHub](https://raw.githubusercontent.com/toeverything/AFFiNE/master/docs/BUILDING.md))([GitHub](https://raw.githubusercontent.com/toeverything/AFFiNE/master/.nvmrc))([GitHub](https://raw.githubusercontent.com/toeverything/AFFiNE/master/.yarnrc.yml))
@@ -103,7 +103,7 @@ client
   ↓
 compute materialization request
   - source_tree_hash
-  - capsule.toml / ato.lock.json digest
+  - capsule.toml / ckd.lock.json digest
   - target
   - build spec
   - dependency derivation hash
@@ -214,7 +214,7 @@ Public format:
     人間が配る・ダブルクリックで開く・共有する形式
 
 Internal/cache format:
-  .ato-layer / CAS blob
+  .ckd-layer / CAS blob
     依存関係やビルド成果物を content-addressed に保存する内部形式
 ```
 
@@ -276,7 +276,7 @@ affine.capsule
 }
 ```
 
-重要なのは、**ユーザーの secrets / `.env` 実値 / HOME の絶対パス / persistent state は絶対に入れない**ことです。`.capsule` は「実行可能な配布物」ではあるが、「ユーザー環境のコピー」ではない。state は `durability = "persistent"` の要求だけを記録し、実体はローカル ATO_HOME 側で作るべきです。
+重要なのは、**ユーザーの secrets / `.env` 実値 / HOME の絶対パス / persistent state は絶対に入れない**ことです。`.capsule` は「実行可能な配布物」ではあるが、「ユーザー環境のコピー」ではない。state は `durability = "persistent"` の要求だけを記録し、実体はローカル CKD_HOME 側で作るべきです。
 
 また、`.capsule` は必ず streaming verification 可能にした方がいいです。既存仕様でも `capsule.toml` と `signature.json` を先に読み、manifest hash、署名、payload hash を検証してから展開する流れになっています。展開時も絶対パス、`../` traversal、危険なリンク、デバイスファイルを拒否する設計が入っています。
 
@@ -400,7 +400,7 @@ Source:
   github.com/toeverything/AFFiNE @ commit ...
 
 Recipe:
-  affine.ato.recipe by kohsuke / ato-community
+  affine.ckd.recipe by kohsuke / ato-community
 
 Materialized by:
   Ato Build Server linux-x86_64-glibc
@@ -419,7 +419,7 @@ Permissions:
 ```text
 affine.capsule
 ├── capsule.toml              # 実行レシピ
-├── ato.lock.json             # 解決済み依存・実行条件
+├── ckd.lock.json             # 解決済み依存・実行条件
 ├── source.provenance.json    # upstream repo / commit / source hash
 ├── materialization.json      # 事前ビルド依存層の参照
 ├── policy.json               # network / env / state / secrets
@@ -440,10 +440,10 @@ Search: AFFiNE
 ユーザーが動かせたら、そのレシピを投稿できる。
 
 ```text
-ato run github.com/toeverything/AFFiNE
-ato recipe init
-ato recipe test
-ato recipe publish
+ckd run github.com/toeverything/AFFiNE
+ckd recipe init
+ckd recipe test
+ckd recipe publish
 ```
 
 この流れはかなり強いです。ソフト作者を巻き込まなくても、ユーザー側・コミュニティ側から「動くレシピ」が増える。Atoはそれを検証し、Execution Identity と materialization cache で再利用可能にする。
@@ -486,7 +486,7 @@ Ato Desktop / CLI
 ```text
 recipe layer:
   capsule.toml
-  ato.lock.json
+  ckd.lock.json
   source provenance
   service graph
   required secrets
@@ -600,7 +600,7 @@ explicit allow:
 ローカルのファイル構造はこういう形がよいです。
 
 ```text
-~/.ato/
+~/.ckd/
   store/
     blobs/
     sources/
@@ -744,7 +744,7 @@ materialized-output/
 クライアントは署名と hash を検証して、ローカル CAS に import する。
 
 ```text
-~/.ato/store/
+~/.ckd/store/
   deps/<hash>
   builds/<hash>
   runtimes/<hash>
@@ -908,7 +908,7 @@ Ato Client が常に主導権を持ちます。サーバーは `install/build済
 ```text
 User
   |
-  | open affine.capsule / ato run github.com/toeverything/AFFiNE --recipe affine
+  | open affine.capsule / ckd run github.com/toeverything/AFFiNE --recipe affine
   v
 Ato Client
   |
@@ -1243,20 +1243,20 @@ AFFiNEまで行く前に、まずは小さな Node/Vite アプリでこれを通
 
 ```text
 初回:
-  ato run github.com/example/vite-app
+  ckd run github.com/example/vite-app
   remote miss
   server build
   layer download
   run
 
 2回目:
-  ato run github.com/example/vite-app
+  ckd run github.com/example/vite-app
   local CAS hit
   install/build skip
   run
 
 別ユーザー:
-  ato run github.com/example/vite-app
+  ckd run github.com/example/vite-app
   remote CAS hit
   layer download
   run

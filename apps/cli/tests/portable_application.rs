@@ -20,14 +20,14 @@ use serde_json::Value;
 
 fn ato() -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(30));
     command
 }
 
 fn ato_with_home(home: &Path) -> Command {
     let mut command = ato();
-    command.env("ATO_HOME", home);
+    command.env("CKD_HOME", home);
     command
 }
 
@@ -79,7 +79,7 @@ fn attach_test_snapshot(source: PortableApplicationBundle) -> Vec<u8> {
         repack_portable_dependencies(&source, PortableDependencyProfile::Cached, &BTreeMap::new())
             .unwrap();
     let state_value = serde_json::to_string(&serde_json::json!({
-        "photo": "ato-asset-alias://asset-1",
+        "photo": "ckd-asset-alias://asset-1",
         "todos": ["one", "two"]
     }))
     .unwrap();
@@ -274,7 +274,7 @@ fn a_local_process_reads_an_offline_model_set_but_cannot_change_it() {
         source.join("app.py"),
         r#"import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
-model = os.path.join(os.environ['ATO_INPUT_PATH_MODELS'], 'weights.bin')
+model = os.path.join(os.environ['CKD_INPUT_PATH_MODELS'], 'weights.bin')
 with open(model, 'rb') as f:
     weights = f.read()
 denied = False
@@ -290,31 +290,31 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
+HTTPServer(('127.0.0.1', int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
 "#,
     )
     .unwrap();
     fs::write(
         source.join("capsule.toml"),
         format!(
-            r#"schema = "ato.capsule/2"
+            r#"schema = "ckd.capsule/2"
 [application]
 title = "Offline model read boundary fixture"
 surface_path = "/"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[input]]
 id = "models"
-use = "ato.model-set@1"
+use = "ckd.model-set@1"
 path = "models/model-set.json"
 ref = "{}"
 [contract]
 mode = "all"
 [[contract.observation]]
 id = "proof"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -322,7 +322,7 @@ status = 200
 body_digest = "{}"
 [[derivation]]
 id = "cpu-fixture"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "-B", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -1103,7 +1103,7 @@ fn a_run_whose_contract_fails_keeps_nothing_running() {
     let receipt: Value =
         serde_json::from_slice(&fs::read(runtime_root.join("verification-receipt.json")).unwrap())
             .unwrap();
-    assert_eq!(receipt["schema"], "ato.contract-verification-receipt/1");
+    assert_eq!(receipt["schema"], "ckd.contract-verification-receipt/1");
     assert_eq!(receipt["fully_satisfied"], false);
     assert_eq!(receipt["contract_ref"], bundle.index.root_contract_ref);
     assert_eq!(receipt["derivation_ref"], bundle.index.derivations[0]);

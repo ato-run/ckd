@@ -27,7 +27,7 @@
 //!
 //! Nothing can be mounted, so there is no `/app` and no guest path for state:
 //! the workload sees real host paths, and finds its state through
-//! `ATO_STATE_PATH_<KEY>` rather than at `mount_target`.
+//! `CKD_STATE_PATH_<KEY>` rather than at `mount_target`.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -336,7 +336,7 @@ mod tests {
     #[test]
     fn the_command_reenters_the_shim_drops_the_user_and_runs_the_workload() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         std::fs::create_dir_all(&state).unwrap();
         let context = context(workspace.path(), &state, StateAccessV1::ReadWrite);
         let command = host_boundary_command(
@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn the_policy_is_read_only_for_the_workspace_and_writable_only_where_declared() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         let scratch = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(&state).unwrap();
 
@@ -422,7 +422,7 @@ mod tests {
     #[test]
     fn a_delivered_model_set_is_readable_and_never_writable() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         let inputs = tempfile::tempdir().unwrap();
         let scratch = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(&state).unwrap();
@@ -430,7 +430,7 @@ mod tests {
             &context(workspace.path(), &state, StateAccessV1::ReadWrite).with_read_only_inputs(
                 vec![crate::launch::resolved::ResolvedReadOnlyInput {
                     input_id: None,
-                    env_name: "ATO_INPUT_PATH_MODELS".to_owned(),
+                    env_name: "CKD_INPUT_PATH_MODELS".to_owned(),
                     path: inputs.path().to_path_buf(),
                 }],
             ),

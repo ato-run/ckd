@@ -47,19 +47,19 @@ use crate::scenario::{
     SCENARIO_VERIFIER_VERSION, ScenarioObservation, ScenarioResult, is_scenario_ref,
 };
 
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA: &str = "ato.contract-verification-receipt/1";
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2: &str = "ato.contract-verification-receipt/2";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA: &str = "ckd.contract-verification-receipt/1";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2: &str = "ckd.contract-verification-receipt/2";
 /// /3 adds structured TLS evidence to an observation: the certificate the run
 /// actually received, not just the fact that a handshake succeeded.
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3: &str = "ato.contract-verification-receipt/3";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3: &str = "ckd.contract-verification-receipt/3";
 /// /4 adds the connector evidence a relayed Run produces: which connector
 /// reached the Ports, the relay image digest and the relay container id.
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4: &str = "ato.contract-verification-receipt/4";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4: &str = "ckd.contract-verification-receipt/4";
 /// /5 adds the native desktop execution evidence: the materialized artifact
 /// digest, the separate codesign and Gatekeeper verdicts, the explicit local
 /// override decision, and exactly which filesystem/egress/lifecycle rules the
 /// host enforced. Evidence only; it never changes a Contract verdict.
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5: &str = "ato.contract-verification-receipt/5";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5: &str = "ckd.contract-verification-receipt/5";
 /// The trust anchor label a certificate observation must carry to satisfy K:
 /// the public root set, never a private or test anchor.
 pub const TLS_TRUST_ANCHOR_PUBLIC_ROOTS: &str = "public-roots";
@@ -316,12 +316,12 @@ pub struct VerificationEvidence {
     pub input: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
-    /// `ato.contract.terminal@1` only: how many bytes the exchange captured.
+    /// `ckd.contract.terminal@1` only: how many bytes the exchange captured.
     /// The captured bytes themselves stay in the run; the receipt states their
     /// digest and their size.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captured_bytes: Option<u64>,
-    /// `ato.contract.tls@1` only: the certificate that port presented.
+    /// `ckd.contract.tls@1` only: the certificate that port presented.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tls: Option<TlsEvidence>,
 }
@@ -1637,7 +1637,7 @@ mod tests {
         );
         let bytes = receipt.canonical_bytes().unwrap();
         let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(value["schema"], "ato.contract-verification-receipt/1");
+        assert_eq!(value["schema"], "ckd.contract-verification-receipt/1");
         assert_eq!(value["target"]["kind"], "cli-local");
         assert_eq!(value["bundle_sha256"], "sha256:bundle");
         assert_eq!(value["contract_ref"], "sha256:contract");

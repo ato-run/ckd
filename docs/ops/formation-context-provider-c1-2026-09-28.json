@@ -1,9 +1,9 @@
 {
-  "schema": "ato.formation-context-provider-offline-verification/1",
+  "schema": "ckd.formation-context-provider-offline-verification/1",
   "base_sha": "660dbf6eaedc3384017137f1f20282a359d423aa",
-  "point_schema": "ato.formation-generation-point/3",
-  "prompt_version": "ato.formation-generation-prompt/3",
-  "context_schema": "ato.formation-generation-context/2",
+  "point_schema": "ckd.formation-generation-point/3",
+  "prompt_version": "ckd.formation-generation-prompt/3",
+  "context_schema": "ckd.formation-generation-context/2",
   "model_calls": 0,
   "runtime_efficacy_reruns": 0,
   "e2_started": false,
