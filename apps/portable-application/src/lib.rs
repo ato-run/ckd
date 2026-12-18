@@ -6670,7 +6670,7 @@ digest = "capture"
         let mut update_stream = TcpStream::connect(server.address()).unwrap();
         write!(
             update_stream,
-            "POST /__ato/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nX-Ckd-State-Token: test-token\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "POST /__ato/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nX-Ato-State-Token: test-token\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
             update.len()
         )
         .unwrap();
