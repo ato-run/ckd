@@ -170,6 +170,9 @@ pub fn landlock_policy(
         .allow_read_only(read_only)
         .with_network(false)
         .allow_tcp_bind(bind_tcp_ports.iter().copied())
+        // The operator opt-in is process-wide for this worker: only that mode
+        // serializes a policy whose shim may continue namespace-only.
+        .with_landlock_optional(crate::containment::landlock_optional())
 }
 
 /// Build the bwrap argv that runs `argv` under containment.

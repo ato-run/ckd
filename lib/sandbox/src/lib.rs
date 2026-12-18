@@ -343,6 +343,12 @@ pub struct SandboxPolicy {
     /// crate and source hosts its declaration names.
     #[serde(default)]
     pub allowed_connect_remote_tcp_ports: Vec<u16>,
+    /// Whether the in-sandbox shim may continue under namespace-only
+    /// containment when Landlock is unavailable. Only a process launched inside
+    /// an operator-declared disposable container boundary sets this. Older
+    /// serialized policies omit the field and keep Landlock required.
+    #[serde(default)]
+    pub landlock_optional: bool,
     /// Whether this sandbox is in "development mode" (more permissive)
     pub development_mode: bool,
     /// IPC socket paths that must be allowed through the Sandbox.
@@ -362,6 +368,7 @@ impl SandboxPolicy {
             allowed_bind_tcp_ports: Vec::new(),
             allowed_connect_tcp_ports: Vec::new(),
             allowed_connect_remote_tcp_ports: Vec::new(),
+            landlock_optional: false,
             development_mode: false,
             ipc_socket_paths: Vec::new(),
         }
@@ -398,6 +405,16 @@ impl SandboxPolicy {
     /// Enable/disable network access
     pub fn with_network(mut self, enabled: bool) -> Self {
         self.allow_network = enabled;
+        self
+    }
+
+    /// Allow namespace-only containment when Landlock is unavailable.
+    ///
+    /// This is the policy half of the disposable container boundary opt-in.
+    /// Defaults to false, including for policy files written before the field
+    /// existed: those keep today's fail-closed Landlock requirement.
+    pub fn with_landlock_optional(mut self, optional: bool) -> Self {
+        self.landlock_optional = optional;
         self
     }
 
@@ -751,6 +768,25 @@ mod tests {
         old.as_object_mut().unwrap().remove("file_write_paths");
         let restored: SandboxPolicy = serde_json::from_value(old).unwrap();
         assert!(restored.file_write_paths.is_empty());
+    }
+
+    #[test]
+    fn old_serialized_policies_do_not_gain_optional_landlock() {
+        let mut old = serde_json::to_value(SandboxPolicy::new()).unwrap();
+        assert_eq!(old["landlock_optional"], serde_json::json!(false));
+        old.as_object_mut().unwrap().remove("landlock_optional");
+        let restored: SandboxPolicy = serde_json::from_value(old).unwrap();
+        assert!(!restored.landlock_optional);
+    }
+
+    #[test]
+    fn landlock_optional_is_explicit_and_round_trips() {
+        assert!(!SandboxPolicy::new().landlock_optional);
+        let policy = SandboxPolicy::new().with_landlock_optional(true);
+        assert!(policy.landlock_optional);
+        let restored: SandboxPolicy =
+            serde_json::from_slice(&serde_json::to_vec(&policy).unwrap()).unwrap();
+        assert!(restored.landlock_optional);
     }
 
     #[test]

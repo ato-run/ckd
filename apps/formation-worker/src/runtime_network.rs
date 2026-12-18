@@ -44,10 +44,11 @@ use crate::executor::LocalAttemptExecutor;
 use crate::job::{PlannedCandidate, digest, plan_candidate};
 use crate::journal::{AttemptJournal, AttemptLedger, AttemptPermit, AttemptRecordState};
 use crate::local::{self, host_triple};
-use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT, containment_available};
+use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT};
 use anyhow::ensure;
 use ato_formation::source::FileVerifiedArchive;
 use ato_runtime_attempt::admission::EffectAuthorization;
+use ato_runtime_attempt::containment;
 use ato_runtime_attempt::formation_realizer::FormationRealizer;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -513,11 +514,9 @@ pub fn probe_facts(browser_verifier: Option<&BrowserVerifierCommand>) -> BTreeMa
     if let Some(vendor) = cpu_vendor() {
         facts.insert("cpu.vendor".to_owned(), vendor);
     }
-    let contained = containment_available();
-    facts.insert(
-        "containment".to_owned(),
-        if contained { "bwrap+landlock" } else { "none" }.to_owned(),
-    );
+    let containment_label = containment::formation_containment_label();
+    let contained = containment_label != "none";
+    facts.insert("containment".to_owned(), containment_label.to_owned());
     // A process candidate is realized only under containment (ADR-019).
     facts.insert("runtime.process".to_owned(), contained.to_string());
     // Binding-aware serve() replaces this conservative standalone probe.
@@ -2000,7 +1999,10 @@ pub fn ticket_runtime_profile(
     publisher: Option<&Client>,
 ) -> ato_formation::request::RuntimeProfile {
     let mut profile = local::probe_local_runtime();
-    let contained = profile.get("formation.containment") == Some("bwrap+landlock");
+    let contained = containment::process_containment_accepted(
+        profile.get(containment::CAPABILITY_KEY),
+        containment::active(),
+    );
     bind_http_port_capability(
         &mut profile.capabilities,
         contained,

@@ -150,7 +150,12 @@ fn public_fact(key: &str, value: &str, exact: &BTreeMap<String, &'static str>) -
         | ato_formation::port_operations::RUNTIME_CAPABILITY => matches!(value, "true" | "false"),
         "os" => matches!(value, "linux" | "macos" | "windows"),
         "arch" => matches!(value, "x86_64" | "aarch64" | "x86" | "arm" | "riscv64"),
-        "containment" | "formation.containment" => matches!(value, "bwrap+landlock" | "none"),
+        "containment" | "formation.containment" => {
+            matches!(
+                value,
+                "bwrap+landlock" | "bwrap+disposable-container" | "none"
+            )
+        }
         _ => match exact.get(key) {
             Some(&"present") => value == "present",
             Some(&"boolean") => matches!(value, "true" | "false"),
