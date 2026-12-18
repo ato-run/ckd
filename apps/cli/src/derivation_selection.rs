@@ -465,9 +465,9 @@ fn declared_tools(derivation: &BoundDerivation) -> std::collections::BTreeSet<St
         .chain(std::iter::once(&derivation.runtimes))
     {
         for (name, version) in facts {
-            // "ato.*" keys are adapter-owned facts (an artifact reference, an
+            // "ckd.*" keys are adapter-owned facts (an artifact reference, an
             // image digest), not a runtime a host must provision.
-            if !name.starts_with("ato.") {
+            if !name.starts_with("ckd.") {
                 tools.insert(format!("{name} {version}"));
             }
         }
