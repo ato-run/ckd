@@ -80,7 +80,7 @@ fn the_release_path_keeps_version_stable_and_reports_its_profile() {
     let text = String::from_utf8(output.stdout).expect("utf-8");
     assert_eq!(
         text.trim(),
-        format!("ato {}", env!("CARGO_PKG_VERSION")),
+        format!("ckd {}", env!("CARGO_PKG_VERSION")),
         "--version must stay the plain release-line string"
     );
 

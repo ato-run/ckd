@@ -488,7 +488,7 @@ mod tests {
     #[test]
     fn origins_ignore_trailing_slashes_paths_and_host_case() {
         assert_eq!(
-            api_origin("https://API.ato.run/").unwrap(),
+            api_origin("https://API.openexplore.app/").unwrap(),
             "https://api.openexplore.app"
         );
         assert_eq!(
