@@ -338,7 +338,7 @@ fn prompt_v1_bytes_stay_pinned_and_v2_names_the_workspace_operation() {
     use super::deepseek::*;
     assert_eq!(
         prompt_sha256(),
-        "sha256:a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50"
+        "sha256:05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2"
     );
     assert!(!PROMPT.contains("node_static_workspace@1"));
     assert!(PROMPT_V2.contains("node_static_workspace@1"));

@@ -26,7 +26,7 @@ numeric user and an opaque `{derivation_ref, adapter}` native declaration.
 Its Terminal catalog is strictly decoded and validated by runtime-attempt;
 IPC only checks the JSON object's byte bound. The canonical bytes (without the
 file's trailing newline) digest to
-`sha256:dd69e6a80b94332365f8290ababc295dd723dbf27c07aa817a7bf55f239688dc`.
+`sha256:a17e4e0ba95702d1f2680bbdcb58e902240d5097188153e930f4531a82cbadd9`.
 This is a cross-language wire fixture, not native execution admission: both
 the Runner and ordinary OCI conversion continue to refuse native launch.
 
@@ -36,6 +36,6 @@ Ports omit `guest_port`: this host-owned Terminal backend creates a private
 PTY/UDS and private HTTP observation listener, without claiming guest TCP
 listeners. The launch has no OCI endpoints and uses process readiness. Canonical
 bytes digest to
-`sha256:e695edbf0587d918a3ce4b63aaddab443d739ce5fdb6a52119213d94b23e22fc`.
+`sha256:cc93e234884c2f7734edddc98fd44db8c94c8327f6b6a35308b5b83c582101b4`.
 The old native fixture and all pre-native wire digests remain unchanged. Legacy
 missing Port facts stay decodable but cannot authorize this host-owned backend.

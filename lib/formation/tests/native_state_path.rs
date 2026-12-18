@@ -55,7 +55,7 @@ const OLD_DERIVATION_JSON: &str = concat!(
     r#"","id":"workspace","protocol":"ckd.workspace@1"}],"ports":[{"from":"app","guest_port":8000,"id":"app.http","protocol":"ckd.http@1"}],"runtimes":{"python":"3.12.7"},"schema":"ckd.derivation/1","state":[{"access":"read-write","id":"data","mount":"/data","protocol":"ckd.state.filesystem@1"}],"steps":[{"argv":["python3","-B","/app/app.py"],"id":"app","op":"serve","protocol":"ckd.process@1"}]}"#,
 );
 const OLD_DERIVATION_REF: &str =
-    "sha256:c1c2d2a7e103dfcb759ac4aae28aabc6cf714d87d488b593bfb697978f4d8e04";
+    "sha256:f0bf91783a5de666d966ca3eab70d995ce7e40cba8fb77d9b8ce25be89f979bf";
 const OLD_STATE_JSON: &str =
     r#"{"access":"read-write","id":"data","mount":"/data","protocol":"ckd.state.filesystem@1"}"#;
 

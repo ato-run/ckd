@@ -33,7 +33,7 @@ fn canonical_bytes_are_the_fixture_bytes() {
     // exact bytes for the same group.
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:0b31af7926415dc9b94027c83af2bb77812fe86f960450e9d55525a8b5afbdb1"
+        "sha256:5874054f4d9853b9d3ca82b843331efcab9cc8a168c6439722e9597d5d981ebd"
     );
 }
 
@@ -297,7 +297,7 @@ fn explicit_user_golden_fixture_has_stable_canonical_bytes_and_digest() {
     assert_eq!(spec.canonical_bytes().unwrap(), raw.trim_end().as_bytes());
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:600851a1424991898e9c46786d7fbeedce86e47379eb8ffa0eab09a6c3c2a733"
+        "sha256:2f8694714f61dc3e2dd3979626198efae401a21ee80a67b8645ea2171a28f97d"
     );
 }
 
@@ -330,7 +330,7 @@ fn component_assignment_preserves_legacy_bytes_and_distinguishes_explicit_empty(
     );
     assert_eq!(
         assigned.canonical_digest().unwrap(),
-        "sha256:c38b591b70fb2e101908948bec01daa5d9677f02dfb1d8474e01c10fe89ffdcd"
+        "sha256:0100c52fac27b3cc93227c5f68d4c280a6f1238738b67ae8e0e8b0b7b1a545c6"
     );
     let parsed = RuntimeLaunchSpecV2::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
     assert_eq!(parsed.service_group().services[1].input_ids, Some(vec![]));

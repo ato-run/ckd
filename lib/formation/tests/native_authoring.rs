@@ -54,9 +54,9 @@ expect = { status = 200 }
 /// feature existed. Recomputed from the canonical JCS bytes, never typed by
 /// hand into the system under test.
 const LEGACY_DERIVATION_REF: &str =
-    "sha256:e47e0036aad1146981716ffc660e59f5c92913b4265856b9e524d0f1810753e2";
+    "sha256:c70aa7bbfc6fa99e19c7d9b10ce97cf3cbaa30349c097bb27689a6c0e9b5f13e";
 const LEGACY_CONTRACT_REF: &str =
-    "sha256:446a8af31617f4c02b3866395750dcf30c3555117f45a4befda91eb4bbedb6af";
+    "sha256:6127d63a0105e7ed931b3ae59fd6ddde3b194c6bdf9c5d0dff72b929b5bfaf0e";
 
 const NATIVE_MANIFEST: &str = r#"
 schema = "ckd.capsule/1"

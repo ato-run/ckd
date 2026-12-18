@@ -138,7 +138,7 @@ builder, the Docker launch, the HTTP observation and the verifier are real.
 memos Gate A measured values (stable across runs):
 
 ```
-contract_ref            = sha256:64368f746f00ed7be9c5e6846c99639d19d402bdc4e96b022407dc3f8863908b
+contract_ref            = sha256:10fd8b540bd8ab021f1c6c9dc275db40e90893de3af8cc7e167514f6cf9bbec4
 derivation_ref          = sha256:ef094f174599784ad6e0d3dc70746bc365cd8ff6216a7356e98b9d6747ceda4e
 portable_bundle_sha256  = sha256:5102e34d146f734a68ce8afc3e8a12debe1169cf73df113b7e256faa0d1e0962
 verification_receipt.fully_satisfied = true
@@ -148,7 +148,7 @@ formation_kind          = portable_v2
 portable process positive (same pipeline, no Docker):
 
 ```
-contract_ref            = sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5
+contract_ref            = sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9
 derivation_ref          = sha256:769ff433b244677dd2c872a25d01fdf94e0d3d45f414f1c524c1a27d71591481
 portable_bundle_sha256  = sha256:3bb9598aa897216cc6913d82de8dc9e74fc79953752174224483932da70f0b67
 verification_receipt.fully_satisfied = true

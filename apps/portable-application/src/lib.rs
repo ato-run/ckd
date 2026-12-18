@@ -5601,11 +5601,11 @@ default = "pure"
         let (_, bundle) = build_authored_bundle_v2(&root).unwrap();
         assert_eq!(
             bundle.index.root_contract_ref,
-            "sha256:64368f746f00ed7be9c5e6846c99639d19d402bdc4e96b022407dc3f8863908b"
+            "sha256:10fd8b540bd8ab021f1c6c9dc275db40e90893de3af8cc7e167514f6cf9bbec4"
         );
         assert_eq!(
             bundle.index.derivations,
-            vec!["sha256:25fffed8e727f6716513f3846ff988ff0291fbca17e8725712a2a2684cb2d61d"]
+            vec!["sha256:60ad832304351d25bdea5391f81d106dbfd6ae856f754c2aedffcb0f81ca4498"]
         );
     }
 

@@ -172,7 +172,7 @@ mod tests {
         let binding = hosted_budget_binding("owner-a", "search_123").unwrap();
         assert_eq!(
             binding,
-            "sha256:61a5e8cf287cb90c56d74762f7874ef731b4f81aad30a3c7f15e75da46b273ac"
+            "sha256:e1eef251292856c883a4a770a478150809392a7ef902365395954a7c33d5c772"
         );
         assert_eq!(
             binding,

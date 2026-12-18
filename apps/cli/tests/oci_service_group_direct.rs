@@ -22,7 +22,7 @@ use serde_json::Value;
 /// The identity the same sample produced on macOS + Docker Desktop (relay
 /// path), recorded in `docs/ops/1690-oci-service-group-connector.md`.
 const MACOS_BUNDLE_SHA256: &str =
-    "sha256:2c88d86cc1c10039a9454b57ad0962986fabb0aa951970af9567c6b4dcb0a902";
+    "sha256:e8f406c686347aab8499bbe28b1043436b6b3c68d38ccb71f3d00114f78065ee";
 const MACOS_CONTRACT_REF: &str =
     "sha256:68228e9bf2bcadc375cc70747bb23e672290a1a16774d2ed6df387488db5e529";
 const MACOS_DERIVATION_REF: &str =

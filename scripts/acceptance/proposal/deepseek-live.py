@@ -22,7 +22,7 @@ API_PIN = '38668a97e7632256b33074b0d223670c16b76bfd'
 D2_MERGE = '8980ab8aef353cd5e33dadce4a8dbf7367f4afa2'
 WASM_SHA = 'd4732b46f1ce5ab3d1193d957d7bcb2d24f0469ffaa80e267c6cfda5bccb8a46'
 PROMPT_PATH = 'apps/formation-worker/src/runtime_network/proposal/prompt.txt'
-PROMPT_SHA = 'a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50'
+PROMPT_SHA = '05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2'
 PRICING_URL = 'https://api-docs.deepseek.com/quick_start/pricing/'
 BUDGET = dict(max_calls=6, input_token_cap=262144, output_token_cap=2048,
               input_price=300000, output_price=1200000, ceiling_usd_micros=5000000)

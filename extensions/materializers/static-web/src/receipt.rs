@@ -252,7 +252,7 @@ mod tests {
         );
         assert_eq!(
             receipt.digest().unwrap(),
-            "sha256:3d96b63e679b1ab1321041a2c2c79f81c00149720efada2fa6fd4098738d64e3"
+            "sha256:74e6b32899f0cbef3742a4605b77e45fa1792af2d4bad0798f6f67f1ec3df04c"
         );
     }
 

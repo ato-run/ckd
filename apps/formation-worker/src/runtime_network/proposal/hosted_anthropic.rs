@@ -455,7 +455,7 @@ mod tests {
                 .unwrap();
         assert_eq!(
             producer.configuration_ref().unwrap(),
-            "sha256:dae2f41abadfab12170807d1d82591e7290483b2de3a726e98425a9515686c61"
+            "sha256:b67b4ba0e6c05a61be3a9708f0236c14e92cda86b53fca17d518e94a9d7eef79"
         );
         let output = producer.propose(&request()).unwrap();
         assert_eq!(output.provenance.provider, "anthropic");

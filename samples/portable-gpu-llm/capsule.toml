@@ -13,13 +13,13 @@ path = "."
 id = "models"
 use = "ckd.model-set@1"
 path = "models/models.model-set.json"
-ref = "sha256:0dc11e83d60a1c49ce1451af81cfa5a639fcc174e2639619297aef0a00e2eebc"
+ref = "sha256:5556bf6f0b479633bed2ecda13922c76f694480a4937f2b1556b3ffe06c33b1f"
 
 [[input]]
 id = "software"
 use = "ckd.model-set@1"
 path = "models/software.model-set.json"
-ref = "sha256:b6f5cd2523caafc1720282ef036e507cd2c87c6ee8f71b90d1cc7c2c7af07842"
+ref = "sha256:f7909dff0be29240905b5411243f73439e3cd906956ab2834749cc1ec22de1c6"
 
 [contract]
 mode = "all"

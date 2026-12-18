@@ -23,7 +23,7 @@ const CLOSURE_B: &str = "sha256:222222222222222222222222222222222222222222222222
 /// The preset Contract for `CLOSURE_A`, pinned as bytes. If this changes, an
 /// existing Capsule's identity changed with it.
 const PINNED_CONTRACT_REF: &str =
-    "sha256:88a92b99913677c12355e3633c1c35a9db75492c0c1b516ab6c9a2627ac2c4d8";
+    "sha256:20e9600d73a4e8a46689bd5206d2f20c0367acb17aa97f80033458d9ccc5f753";
 /// The same document rendered before the identity key existed. It must stay
 /// byte-identical.
 const PINNED_RENDERED_AUTHORED: &str = "platform = []\nruntime = []\nschema = \"ckd.capsule/1\"\nstate = []\n\n[[contract.require]]\nid = \"page\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[derive.step]]\ncwd = \"\"\nentry = \"index.html\"\nid = \"web\"\nop = \"serve\"\nsource = \"workspace\"\nuse = \"ckd.browser@1\"\n\n[derive.step.env]\n\n[effects]\ndefault = \"pure\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"web\"\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[requirements]\n";

@@ -17,7 +17,7 @@ path = "."
 id = "models"
 use = "ckd.model-set@1"
 path = "models/probe.model-set.json"
-ref = "sha256:3881fe2c6ade65dba5717197f0832a7fc924ca154513669ba01aa8cbd8b384d9"
+ref = "sha256:a6441fa1b79f1b0ceb3c4ba6cd9a5dce2c0ecca9143e0f23200c33869dc4aff0"
 
 [contract]
 mode = "all"

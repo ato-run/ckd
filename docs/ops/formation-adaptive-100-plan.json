@@ -143,7 +143,7 @@
   },
   "prompt": {
     "path": "apps/formation-worker/src/runtime_network/proposal/prompt-v2.txt",
-    "sha256": "2214543ec880dfaee0b605e4bd81dd2a5f070f72ef11d297cd3301a99e71f5b3",
+    "sha256": "19af1b67fc0aa35420b5fbd083e6f9c0fe81e28ed425acf046cc54cbb4988ef3",
     "changed": false
   },
   "decision_config": {
@@ -299,12 +299,12 @@
     "historical_overwrite": false
   },
   "harness_hashes": {
-    "scripts/acceptance/coverage/adaptive-100-credential-channel.py": "0d91dc1779fe46e8c8dba104be7389dcd1f49099b8bb82df2cffde676e4e1589",
-    "scripts/acceptance/coverage/adaptive-100-credential-exec.py": "31553c5753f40fadfa83a8f0f9b5d7b37e7dae6dfae119e86437913e6fb2c15b",
+    "scripts/acceptance/coverage/adaptive-100-credential-channel.py": "39bf5a49fede1ce796e3cf5a4dd6a93e62a1b20367c2c3e30d023391dd49744f",
+    "scripts/acceptance/coverage/adaptive-100-credential-exec.py": "5fd1b8c68a242782a3deb65b1a75ae41ed5d56ac26bf150d3e93843b7d2b2860",
     "scripts/acceptance/coverage/adaptive-100-preflight.rs": "97694d4e10c83d3057ffc69e39e8a337da65d4823c604f0b5cd4d813cd1c0c1a",
     "scripts/acceptance/coverage/adaptive-100-receiver.mjs": "8ecf19e7a3854ad8d69c9908c483e4943de7796167cd33fe7238501f08b17583",
-    "scripts/acceptance/coverage/adaptive-100-requester.rs": "cc63969c94c5a4d1ff5777c663fa094fee1f85a1d104fba5de71bbf793fdad33",
-    "scripts/acceptance/coverage/adaptive-100.py": "b773dbafcfbee949927c252482219dd409ea0987d1efb733fe34132398b6377d"
+    "scripts/acceptance/coverage/adaptive-100-requester.rs": "141224451fe2ff43a877749ec9b2640e4daf0a348c6bcafb0f6056f785be9492",
+    "scripts/acceptance/coverage/adaptive-100.py": "fb0565e90900b46d19db0ef9789ce7840575eef5780362ec50a63899a43d4061"
   },
   "applications": [
     {

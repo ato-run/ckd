@@ -1,8 +1,8 @@
 {
   "protocol": "ckd.runtime-network/0",
   "search_id": "search_0f1e2d3c4b5a69788796a5b4c3d2e1f0",
-  "contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
-  "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+  "contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
+  "base_contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
   "source": {
     "archive_base64": "ZnJvemVuIGluaXRpYWwgY29uZGl0aW9u",
     "archive_digest": "sha256:4d9379a27a59854452956e359fa163a2e44d3e06ee6d82635c7c3171d3453fce",

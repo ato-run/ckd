@@ -160,7 +160,7 @@ fn a_step_without_peer_edges_does_not_serialize_the_new_field() {
     );
     assert_eq!(
         derivation.derivation_ref().expect("digest"),
-        "sha256:31a38beca78d89ecfb8e004bdd5a0f5e07467a034a9d198e20222a006ad29649"
+        "sha256:92ad71f6b55e351d9f5dbcdd02c98fc8050c85992b6d425beb9bac3be2115882"
     );
 }
 

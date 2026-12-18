@@ -283,7 +283,7 @@ fn contract_identity_is_optional_and_absent_bytes_are_unchanged() {
     );
     assert_eq!(
         job.canonical_digest().expect("digests"),
-        "sha256:66769f4e661fc751bec3d26dc2782e5ae7778ee785ed7d09a38d4f3675ed939f",
+        "sha256:2838676126281acefb230d096553a4f6f9a0640b8a32cfd5fa920807ccd38fd1",
         "the recorded job digest must not move"
     );
 

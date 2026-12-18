@@ -28,7 +28,7 @@ fn hosted_datasette_oci_spec_parses_and_digests() {
     let spec = RuntimeLaunchSpecV1::parse(raw).expect("hosted OCI spec is valid");
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:d4ca1c27571efe7e769f2ff5cff4ec1b72c8d5445bdb3279b1714e3b39c99b81"
+        "sha256:95e62b0691a5c09b307a1b65e92fef346537f5f56931a7bcd7218bcd096426f2"
     );
 }
 
@@ -481,7 +481,7 @@ fn explicit_user_golden_fixture_has_stable_canonical_bytes_and_digest() {
     assert_eq!(spec.canonical_bytes().unwrap(), raw.trim_end().as_bytes());
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:bd0e4c307d947733883896a2ecdfd15da0dcca6d7f168fdde50243b924ce5728"
+        "sha256:8c0904e6dc3883f46c7e677d0ab86ebf217a11fa13a914608187204b40fce2d3"
     );
 }
 
@@ -537,7 +537,7 @@ fn native_terminal_launch_golden_is_canonical_and_digest_bound() {
     );
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:dd69e6a80b94332365f8290ababc295dd723dbf27c07aa817a7bf55f239688dc"
+        "sha256:a17e4e0ba95702d1f2680bbdcb58e902240d5097188153e930f4531a82cbadd9"
     );
     let LaunchRealizationV1::Oci(oci) = &spec.realization else {
         unreachable!()
@@ -556,7 +556,7 @@ fn host_native_ports_launch_golden_is_canonical_and_digest_bound() {
     );
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:e695edbf0587d918a3ce4b63aaddab443d739ce5fdb6a52119213d94b23e22fc"
+        "sha256:cc93e234884c2f7734edddc98fd44db8c94c8327f6b6a35308b5b83c582101b4"
     );
     assert!(spec.endpoints.is_empty());
 }

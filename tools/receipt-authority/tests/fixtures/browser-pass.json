@@ -23,7 +23,7 @@
       ],
       "schema": "ckd.contract/1"
     },
-    "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+    "base_contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
     "browser_contract": {
       "criteria": [
         {
@@ -37,21 +37,21 @@
       "original_prompt": "Create a note and see it after a reload.",
       "schema": "ckd.browser-contract/0"
     },
-    "effective_contract_ref": "sha256:fdf1a7e7724023f12546d2e97312a04e1c810644eefb71bdf81869978b323e2f"
+    "effective_contract_ref": "sha256:11a29265ee803d7ac58a0e75d6e476f6a2128aa2d4827cf1928815887e161f4e"
   },
   "operation": "accept_route",
   "request_id": "sat_test",
   "route": {
     "attempt_id": "att_test",
     "derivation_ref": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-    "effective_contract_ref": "sha256:fdf1a7e7724023f12546d2e97312a04e1c810644eefb71bdf81869978b323e2f",
+    "effective_contract_ref": "sha256:11a29265ee803d7ac58a0e75d6e476f6a2128aa2d4827cf1928815887e161f4e",
     "environment_id": "native",
     "runtime_id": "rt_test",
     "verifier_receipts": [
       {
         "kind": "contract_verification",
         "receipt": {
-          "contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+          "contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
           "derivation_ref": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
           "execution": {
             "attempt_id": "att_test",
@@ -81,7 +81,7 @@
         "kind": "browser_contract",
         "receipt": {
           "actions": [],
-          "browser_contract_ref": "sha256:55a8ec4bcbf63ef74ebf85aec6fb1a47c767dc0612ef78d4395d11e76f80a194",
+          "browser_contract_ref": "sha256:589ff9664924f064ae1f68c1b1cbf181f69c95d52b4bbe3f311ffd24fb3c6dd4",
           "containment": {
             "browser_process": "own pid namespace",
             "containment": "bwrap",
