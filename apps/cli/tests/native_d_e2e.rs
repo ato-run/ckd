@@ -39,7 +39,7 @@
 //!
 //! ```text
 //! cargo build -p capsulehub --bin ato-capsulehub
-//! cargo test -p ato-cli --test native_d_e2e -- --nocapture --test-threads=1
+//! cargo test -p ckd --test native_d_e2e -- --nocapture --test-threads=1
 //! ```
 //!
 //! Tests that can launch a native D take a process-wide guard because the

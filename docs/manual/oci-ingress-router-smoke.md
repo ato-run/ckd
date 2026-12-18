@@ -20,7 +20,7 @@ export CKD_HOME="$ATOHOME"
 Run the ingress smoke capsule:
 
 ```bash
-cargo run -p ato-cli -- run samples/recipes/oci-ingress-smoke
+cargo run -p ckd -- run samples/recipes/oci-ingress-smoke
 ```
 
 Watch for output like:
@@ -37,7 +37,7 @@ In another terminal:
 
 ```bash
 export CKD_HOME="$ATOHOME"
-cargo run -p ato-cli -- ps --all --json | jq .
+cargo run -p ckd -- ps --all --json | jq .
 ```
 
 Expected: JSON output includes `"ingress"` block with `primary_url`, `router_port`, `routes`.
@@ -77,7 +77,7 @@ Expected: HTTP 404, body "Not found".
 ### 6. Cleanup
 
 ```bash
-cargo run -p ato-cli -- stop --all
+cargo run -p ckd -- stop --all
 ```
 
 Verify no managed containers remain:

@@ -166,4 +166,4 @@ The integration test file `crates/ato-cli/tests/install_lifecycle_acceptance.rs`
 | `gc_does_not_delete_protected` | explicitly protected revs never returned |
 | `gc_protects_current_even_when_not_in_log` | ghost current rev still protected |
 
-Run: `cargo test -p ato-cli --test install_lifecycle_acceptance -- --test-threads=1`
+Run: `cargo test -p ckd --test install_lifecycle_acceptance -- --test-threads=1`

@@ -7,7 +7,7 @@
 #
 # Prerequisites:
 # 1. Store API running: cd apps/ato-store && pnpm dev
-# 2. ato CLI built: cd apps/ato-cli && cargo build --release
+# 2. ckd CLI built: cargo build --release -p ckd
 # 3. GitHub token set: export GITHUB_TOKEN=ghp_xxxxxxxxxxxx
 
 set -e  # Exit on error
@@ -25,7 +25,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 STORE_URL="http://localhost:8787"
-CKD_CLI="$REPO_ROOT/apps/ato-cli/target/release/ato"
+CKD_CLI="$REPO_ROOT/target/release/ckd"
 TEST_TOKEN="${GITHUB_TOKEN:-}"
 
 # Colors
@@ -105,8 +105,8 @@ check_prerequisites() {
             exit 1
         fi
     else
-        log_fail "Ato CLI not found at $CKD_CLI"
-        log_info "Build with: cd $REPO_ROOT/apps/ato-cli && cargo build --release"
+        log_fail "ckd CLI not found at $CKD_CLI"
+        log_info "Build with: cd $REPO_ROOT && cargo build --release -p ckd"
         exit 1
     fi
     

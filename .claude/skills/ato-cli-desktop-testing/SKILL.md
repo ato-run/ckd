@@ -81,17 +81,17 @@ Use focused `cargo test` invocations for the touched slice first.
 Current hermetic cache / freeze regression set:
 
 ```bash
-cargo test -p ato-cli --test cache_admin -- --nocapture
-cargo test -p ato-cli --test attestation_e2e -- --nocapture
-cargo test -p ato-cli --test cache_warm_run_e2e -- --nocapture
-cargo test -p ato-cli --test freeze -- --nocapture
-cargo test -p ato-cli --test dependency_materializer -- --nocapture
+cargo test -p ckd --test cache_admin -- --nocapture
+cargo test -p ckd --test attestation_e2e -- --nocapture
+cargo test -p ckd --test cache_warm_run_e2e -- --nocapture
+cargo test -p ckd --test freeze -- --nocapture
+cargo test -p ckd --test dependency_materializer -- --nocapture
 ```
 
 Session-start focused regression example:
 
 ```bash
-cargo test -p ato-cli --test ato_desktop_session_e2e -- --nocapture
+cargo test -p ckd --test ato_desktop_session_e2e -- --nocapture
 ```
 
 ### Direct CLI smoke tests

@@ -43,7 +43,7 @@ feat/* (feature flag only) ──PR──▶ nightly
 ### Release promotion
 
 1. `dev → stg` PR; verify on shared Staging.
-2. Bump the `ato-cli` version, refresh Cargo.lock, commit on `dev`, promote.
+2. Bump the `ckd` package version (apps/cli), refresh Cargo.lock, commit on `dev`, promote.
 3. `stg → main` release PR. After merge, tag `vX.Y.Z` on `main` and push the tag
    (`release.yml` publishes artifacts).
 
@@ -114,7 +114,7 @@ git push --delete origin fix/issue-NNN-slug        # remote
 
 ## Release artifacts
 
-`v*` tags fire `release.yml` (cargo-dist), which builds `ato-cli` and publishes
+`v*` tags fire `release.yml` (cargo-dist), which builds the `ckd` package and publishes
 the GitHub release, Homebrew formula and installers. The Desktop is released
 from the separate `ato-run/ato-desktop` repository.
 

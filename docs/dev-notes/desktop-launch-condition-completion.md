@@ -88,7 +88,7 @@ as predicted and purely additive (`launch_context.rs`: `state_mounts` vs
 vs the port-preferences collect step), resolved by union (independent channels,
 no shared state). No conflict markers remain; no semantic conflict; no bug found.
 
-**Build + integrated tests: PASS.** `cargo build -p ato-cli` and
+**Build + integrated tests: PASS.** `cargo build -p ckd` and
 `cargo check --workspace --all-targets` (incl. ato-desktop targets touched by
 #560) are clean on the integrated tree. Focused suites on the integrated tree:
 `secret_injection` 19, `state_binding` 25, `port` 216, `preflight` 78,
@@ -132,7 +132,7 @@ addressed:
 **Re-confirmed post-fix (PASS).** The four fixed branches were re-merged in order
 (#559 → #556 → #558 → #560) onto `dev`: additive conflicts only (`launch_context.rs`
 `state_mounts` + the `PortPreference` carrier; `run.rs` the two sequential
-pre-spawn gates), resolved by union; `cargo build -p ato-cli` and
+pre-spawn gates), resolved by union; `cargo build -p ckd` and
 `cargo check --workspace --all-targets` clean; focused suites **560 passed / 0
 failed** (secret_injection 23, state_binding 29, port 220, preflight 78, relaunch
 27, capsule installed_state 183). No regressions; the new proof-boundary

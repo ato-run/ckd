@@ -41,7 +41,7 @@ commands build and use that checkout's CLI; deployment of matching services is
 not implied.
 
 ```sh
-cargo build -p ato-cli --bin ckd --bin ato --locked
+cargo build -p ckd --bin ckd --bin ato --locked
 ```
 
 ## Verify a supplied bundle
@@ -76,7 +76,7 @@ commands build and use that checkout's CLI; deployment of matching services is
 not implied.
 
 ```sh
-cargo build -p ato-cli --bin ckd --bin ato --locked
+cargo build -p ckd --bin ckd --bin ato --locked
 mkdir -p .tmp/getting-started
 target/debug/ckd run samples/interop-static.capsule --no-open \
   --verification-receipt .tmp/getting-started/receipt.json

@@ -6,7 +6,7 @@ Verify the read-only detail panel for installed apps in the Desktop shell.
 
 - P4b branch (`feat/desktop-install-lifecycle-detail`) built
 - `cargo build -p ato-desktop` completed
-- `ckd` CLI binary available (can be `cargo run -p ato-cli`)
+- `ckd` CLI binary available (can be `cargo run -p ckd`)
 
 ## Hermetic run
 
@@ -21,7 +21,7 @@ echo "CKD_HOME=$CKD_HOME"
 
 ```bash
 # tutorial-step1 is the simplest capsule (type=job, Python, no deps)
-cargo run -p ato-cli -- install samples/tutorial/apps/tutorial-step1 -y --json
+cargo run -p ckd -- install samples/tutorial/apps/tutorial-step1 -y --json
 ```
 
 Expected: outputs `install_profile_key` (IPK). Save for later.
@@ -117,7 +117,7 @@ cargo run -p ato-desktop
 ### 11. Stop and verify badge removal
 
 ```bash
-cargo run -p ato-cli -- stop --all
+cargo run -p ckd -- stop --all
 ```
 
 ```

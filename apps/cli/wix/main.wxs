@@ -60,8 +60,8 @@
 
     <Product
         Id='*'
-        Name='ato-cli'
-        UpgradeCode='91E1EDBC-3923-4EB3-8AD9-02239A1537BA'
+        Name='ckd'
+        UpgradeCode='54F5EDCC-CFAB-4AD5-85FF-DF797E0E6FFD'
         Manufacturer='ato-run'
         Language='1033'
         Codepage='1252'
@@ -83,11 +83,11 @@
             DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
 
         <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
-        <Property Id='DiskPrompt' Value='ato-cli Installation'/>
+        <Property Id='DiskPrompt' Value='ckd Installation'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
             <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
-                <Directory Id='APPLICATIONFOLDER' Name='ato-cli'>
+                <Directory Id='APPLICATIONFOLDER' Name='ckd'>
                     
                     <!--
                       Enabling the license sidecar file in the installer is a four step process:
@@ -110,7 +110,7 @@
                     -->
 
                     <Directory Id='Bin' Name='bin'>
-                        <Component Id='Path' Guid='6DBB2927-20CD-429F-BAD0-687E62082ED6' KeyPath='yes'>
+                        <Component Id='Path' Guid='D0291D06-C40D-4822-9E58-EBB073BCB347' KeyPath='yes'>
                             <Environment
                                 Id='PATH'
                                 Name='PATH'

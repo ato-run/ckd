@@ -1,6 +1,6 @@
 [package]
-name = "ato-cli"
-version = "0.9.6-stg"
+name = "ckd"
+version = "0.1.0-stg"
 edition = "2024"
 description = "CKD command line interface for addressable computations"
 authors = ["ato-run"]
@@ -13,10 +13,15 @@ build = "build.rs"
 layer = "app"
 
 [package.metadata.wix]
-upgrade-guid = "91E1EDBC-3923-4EB3-8AD9-02239A1537BA"
-path-guid = "6DBB2927-20CD-429F-BAD0-687E62082ED6"
+upgrade-guid = "54F5EDCC-CFAB-4AD5-85FF-DF797E0E6FFD"
+path-guid = "D0291D06-C40D-4822-9E58-EBB073BCB347"
 license = false
 eula = false
+
+# The library keeps its crate name; only the package and its artifacts are `ckd`.
+[lib]
+name = "ato_cli"
+path = "src/lib.rs"
 
 [[bin]]
 name = "ckd"

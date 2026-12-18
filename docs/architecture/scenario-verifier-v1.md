@@ -97,7 +97,7 @@ seal-admissible but is never fully satisfied by a deferred scenario.
 ## Reproduction (Linux)
 
 ```sh
-cargo test -p ato-cli --test scenario_verification -- --nocapture
+cargo test -p ckd --test scenario_verification -- --nocapture
 ```
 
 The suite packs `apps/cli/tests/fixtures/scenario-v1/{good,bad,isolation}` and

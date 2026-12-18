@@ -112,10 +112,7 @@ test_error_message_urls() {
 # Automated: capsule.toml schema fields documented in README
 # ---------------------------------------------------------------------------
 test_manifest_fields_documented() {
-    local readme="$SCRIPT_DIR/../../../apps/ato-cli/README.md"
-    if [ ! -f "$readme" ]; then
-        readme="$SCRIPT_DIR/../../../README.md"
-    fi
+    local readme="$SCRIPT_DIR/../../../README.md"
     if [ ! -f "$readme" ]; then
         skip "README.md not found — cannot validate manifest field documentation"
         return

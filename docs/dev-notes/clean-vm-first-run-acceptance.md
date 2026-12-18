@@ -77,7 +77,7 @@ typed error as defense-in-depth.
 With the SHA256s pinned, run the smoke test:
 
 ```bash
-cargo test -p ato-cli --lib -- --ignored real_pkg_install
+cargo test -p ckd --lib -- --ignored real_pkg_install
 ```
 
 This downloads the pkg, verifies the digest, expands it with `pkgutil`,
@@ -147,14 +147,14 @@ podman --connection ato-podman info --format json   # must succeed
 ```
 
 Automated per-property gates that DO pass today:
-- `cargo test -p ato-cli --test gitless_github_source_install_e2e` (no-git fetch/inference)
-- `cargo test -p ato-cli --lib consumer_paths_do_not_spawn_git_commands` (no git on consumer paths)
-- `cargo test -p ato-cli --lib podman_install` (brew-optional strategy ordering, digest fail-closed,
+- `cargo test -p ckd --test gitless_github_source_install_e2e` (no-git fetch/inference)
+- `cargo test -p ckd --lib consumer_paths_do_not_spawn_git_commands` (no git on consumer paths)
+- `cargo test -p ckd --lib podman_install` (brew-optional strategy ordering, digest fail-closed,
   MacosPkg format, `find_binary_in_tree` recursive search, stale remote-zip detection, `containers.conf`
   with `rosetta = false`, incomplete-bundle rejected before promotion, native-arch Mach-O validation)
-- `cargo test -p ato-cli --lib runtime_prepare` (helper preflight → typed `RuntimeProviderIncomplete`)
+- `cargo test -p ckd --lib runtime_prepare` (helper preflight → typed `RuntimeProviderIncomplete`)
 - `cargo test -p capsule --lib podman` (Ato-managed `containers.conf` resolved → `CONTAINERS_CONF`)
-- `cargo test -p ato-cli --lib -- --ignored real_pkg_install` (macOS arm64 + network: real download +
+- `cargo test -p ckd --lib -- --ignored real_pkg_install` (macOS arm64 + network: real download +
   digest-verify of pkg, pkgutil expand, helpers found, arch-validated, `podman --version` runs,
   `containers.conf` written) — SHA256s are pinned; needs macOS arm64 + network to run
 
