@@ -23,6 +23,7 @@ pub mod build;
 pub mod build_sandbox;
 pub mod build_sandbox_exec;
 mod cached_toolchain;
+pub mod containment;
 pub mod control;
 pub mod data_plane;
 pub mod durability;

@@ -44,8 +44,9 @@ use crate::browser_verify::{BrowserVerification, BrowserVerifierCommand};
 use crate::executor::{AttemptExecutor, ExecutedCandidate, LocalAttemptExecutor};
 use crate::job::{copy_tree, digest, plan_candidate};
 use crate::journal::AttemptJournal;
-use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT, containment_available};
+use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT};
 use ato_runtime_attempt::admission::EffectAuthorization;
+use ato_runtime_attempt::containment;
 use ato_runtime_attempt::formation_realizer::FormationRealizer;
 
 /// What a local Formation needs beyond the request itself.
@@ -832,12 +833,8 @@ pub fn probe_local_runtime() -> RuntimeProfile {
         std::env::consts::ARCH.to_owned(),
     );
     capabilities.insert(
-        "formation.containment".to_owned(),
-        if containment_available() {
-            "bwrap+landlock".to_owned()
-        } else {
-            "none".to_owned()
-        },
+        containment::CAPABILITY_KEY.to_owned(),
+        containment::formation_containment_label().to_owned(),
     );
     if Path::new(TOOLCHAIN_ROOT).is_dir() {
         capabilities.insert(
