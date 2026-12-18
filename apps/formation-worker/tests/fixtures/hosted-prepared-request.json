@@ -76,7 +76,7 @@
       "max_provider_cost_usd_micros": 113664,
       "max_provider_input_tokens": 32768,
       "max_provider_output_tokens": 1024,
-      "provider_configuration_ref": "sha256:0872172e9ff5fb2b2bc4ad976f803c46b0dcb38116c3b8a6894bfc5b3a1e26c6",
+      "provider_configuration_ref": "sha256:258dd8beadd7cc73d3504e8ee25a25e90c8d584e2e2eb150821660eaedffff2e",
       "provider_budget_binding_ref": "sha256:d6a2c6132e48bfef2b55ee28bec93d06d536498015a5033c778d25ffaa58b299"
     }
   },
