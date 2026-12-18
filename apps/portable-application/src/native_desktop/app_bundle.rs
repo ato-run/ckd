@@ -81,7 +81,7 @@ pub fn materialize(
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>{name}</string>
-<key>CFBundleIdentifier</key><string>run.ckd.local.{key}</string>
+<key>CFBundleIdentifier</key><string>run.ato.local.{key}</string>
 <key>CFBundleName</key><string>{name}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>

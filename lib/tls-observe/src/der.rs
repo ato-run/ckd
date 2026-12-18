@@ -426,18 +426,18 @@ mod tests {
 
     #[test]
     fn exact_names_match_case_insensitively() {
-        let san = vec!["mail.ckd.test".to_string(), "mail.example".to_string()];
-        assert!(server_name_matches(&san, "mail.ckd.test"));
+        let san = vec!["mail.ato.test".to_string(), "mail.example".to_string()];
+        assert!(server_name_matches(&san, "mail.ato.test"));
         assert!(server_name_matches(&san, "Mail.Ato.Test"));
-        assert!(!server_name_matches(&san, "ckd.test"));
+        assert!(!server_name_matches(&san, "ato.test"));
         assert!(!server_name_matches(&san, "other.invalid"));
-        assert!(!server_name_matches(&[], "mail.ckd.test"));
+        assert!(!server_name_matches(&[], "mail.ato.test"));
     }
 
     #[test]
     fn wildcards_elsewhere_are_not_wildcards() {
         let san = vec!["mail.*.test".to_string(), "*".to_string()];
-        assert!(!server_name_matches(&san, "mail.ckd.test"));
+        assert!(!server_name_matches(&san, "mail.ato.test"));
         assert!(!server_name_matches(&san, "*"));
     }
 

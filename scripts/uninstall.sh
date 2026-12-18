@@ -213,9 +213,9 @@ case "$(uname -s)" in
         remove_target "/Applications/Ato Desktop.app" desktop-bundle
         remove_target "$HOME/Applications/Ato Desktop.app" desktop-bundle
         remove_target "$HOME/Library/Application Support/Ato" desktop-integration
-        remove_target "$HOME/Library/Caches/run.ckd.desktop" desktop-integration
-        remove_target "$HOME/Library/Logs/run.ckd.desktop" desktop-integration
-        remove_target "$HOME/Library/Preferences/run.ckd.desktop.plist" desktop-integration
+        remove_target "$HOME/Library/Caches/run.ato.desktop" desktop-integration
+        remove_target "$HOME/Library/Logs/run.ato.desktop" desktop-integration
+        remove_target "$HOME/Library/Preferences/run.ato.desktop.plist" desktop-integration
         ;;
     Linux)
         remove_target "$HOME/Applications/Ato-Desktop.AppImage" desktop-bundle

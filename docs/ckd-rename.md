@@ -15,10 +15,11 @@ Decided 2026-12-18. The runtime and CLI are **CKD**. The hosted service is
    in this repository.
 4. Names nobody outside the project sees are renamed later. Examples are crate
    and package names (`ato-cli`, `ato_*`), repository names, server-side
-   binaries and their service units, container labels (`ato.dev/*`), internal
-   scripts and agent skills.
-5. These stay as they are: `ato.run`, `atousercontent.com`, Ato, Inc., and the
-   `.capsule` file format.
+   binaries and their service units, container and image labels (`ato.dev/*`,
+   `org.ato.*`, `io.ato.*`), internal scripts and agent skills.
+5. These stay as they are: `ato.run` and identifiers derived from it (such as
+   the `run.ato.*` bundle identifiers), `atousercontent.com`, Ato, Inc., the
+   `.capsule` file format, and host names in test certificates.
 
 ## What changes in this repository
 

@@ -400,7 +400,7 @@ Source:
   github.com/toeverything/AFFiNE @ commit ...
 
 Recipe:
-  affine.ckd.recipe by kohsuke / ato-community
+  affine.ato.recipe by kohsuke / ato-community
 
 Materialized by:
   Ato Build Server linux-x86_64-glibc

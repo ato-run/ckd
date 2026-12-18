@@ -17,10 +17,10 @@ repository root after creating the directories:
     cd lib/tls-observe/tests/fixtures/valid
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
       -keyout key.pem -out cert.pem -sha256 \
-      -subj "/CN=mail.ckd.test" \
+      -subj "/CN=mail.ato.test" \
       -set_serial 0x1234abcd \
       -not_before 20260101000000Z -not_after 20460101000000Z \
-      -addext "subjectAltName=DNS:mail.ckd.test,DNS:mail.example" \
+      -addext "subjectAltName=DNS:mail.ato.test,DNS:mail.example" \
       -addext "basicConstraints=critical,CA:FALSE" \
       -addext "keyUsage=critical,digitalSignature" \
       -addext "extendedKeyUsage=serverAuth"
@@ -43,10 +43,10 @@ repository root after creating the directories:
     cd lib/tls-observe/tests/fixtures/expired
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
       -keyout key.pem -out cert.pem -sha256 \
-      -subj "/CN=mail.ckd.test" \
+      -subj "/CN=mail.ato.test" \
       -set_serial 0x5555 \
       -not_before 20200101000000Z -not_after 20210101000000Z \
-      -addext "subjectAltName=DNS:mail.ckd.test" \
+      -addext "subjectAltName=DNS:mail.ato.test" \
       -addext "basicConstraints=critical,CA:FALSE" \
       -addext "keyUsage=critical,digitalSignature" \
       -addext "extendedKeyUsage=serverAuth"
@@ -61,10 +61,10 @@ not the padding, because ops compares it with the export meta and openssl.
     cd lib/tls-observe/tests/fixtures/high-serial
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
       -keyout key.pem -out cert.pem -sha256 \
-      -subj "/CN=mail.ckd.test" \
+      -subj "/CN=mail.ato.test" \
       -set_serial 0x8f1234abcd \
       -not_before 20260101000000Z -not_after 20460101000000Z \
-      -addext "subjectAltName=DNS:mail.ckd.test" \
+      -addext "subjectAltName=DNS:mail.ato.test" \
       -addext "basicConstraints=critical,CA:FALSE" \
       -addext "keyUsage=critical,digitalSignature" \
       -addext "extendedKeyUsage=serverAuth"

@@ -83,7 +83,7 @@ cargo run -p ato-cli -- stop --all
 Verify no managed containers remain:
 
 ```bash
-podman ps --filter label=io.ckd.managed=true
+podman ps --filter label=io.ato.managed=true
 ```
 
 Expected: empty list.

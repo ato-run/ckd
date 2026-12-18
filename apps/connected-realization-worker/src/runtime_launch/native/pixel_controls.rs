@@ -3,7 +3,7 @@ use anyhow::{Context, Result, ensure};
 use ato_portable_application::oci_archive::ValidatedOciArchive;
 use std::io::{Cursor, Read};
 
-pub(super) const CONTROLS_ABI_LABEL: &str = "org.ckd.native-display.controls-abi";
+pub(super) const CONTROLS_ABI_LABEL: &str = "org.ato.native-display.controls-abi";
 const MAX_CONFIG_BYTES: u64 = 64 * 1024;
 
 /// This is only a metadata reader. The caller must first obtain `verified`
