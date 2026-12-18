@@ -43,7 +43,7 @@ jobs:
         name: Windows durable attempt journal
         run: cargo test -p ato-runtime-attempt --lib journal::tests -- --test-threads=1
       - if: runner.os != 'Windows'
-        run: cargo test -p ato-cli -p ato-adapter-api -p ato-adapter-binding -p ato-adapter-http -p ato-adapter-process -p ato-adapter-pty -p ato-adapter-workspace -p ato-kernel -p ato-objects
+        run: cargo test -p ckd -p ato-adapter-api -p ato-adapter-binding -p ato-adapter-http -p ato-adapter-process -p ato-adapter-pty -p ato-adapter-workspace -p ato-kernel -p ato-objects
       - if: runner.os == 'Windows'
-        run: cargo test -p ato-cli -p ato-adapter-api -p ato-adapter-binding -p ato-adapter-http -p ato-adapter-process -p ato-adapter-pty -p ato-adapter-workspace -p ato-kernel -p ato-objects -- --test-threads=1 --nocapture
-      - run: cargo clippy -p ato-cli --all-targets -- -D warnings
+        run: cargo test -p ckd -p ato-adapter-api -p ato-adapter-binding -p ato-adapter-http -p ato-adapter-process -p ato-adapter-pty -p ato-adapter-workspace -p ato-kernel -p ato-objects -- --test-threads=1 --nocapture
+      - run: cargo clippy -p ckd --all-targets -- -D warnings

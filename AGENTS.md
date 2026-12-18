@@ -121,11 +121,11 @@ Hermetic CLI, desktop, MCP, and manual smoke verification must use a fresh env r
 ```bash
 # Build
  cargo build --workspace                    # All crates
- cargo build -p ato-cli                     # CLI package
+ cargo build -p ckd                         # CLI package
 
 # Test
  cargo test --workspace                     # All tests
- cargo test -p ato-cli test_name            # Single CLI test
+ cargo test -p ckd test_name                # Single CLI test
  cargo test -p ato-computation --lib test_fn
  cargo test -- --nocapture                 # Show output
 

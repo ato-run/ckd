@@ -88,7 +88,7 @@ jobs:
       - name: Derivation transformation v0 E2E (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: >-
-          cargo test -p ato-cli --test derivation_transformation --locked --
+          cargo test -p ckd --test derivation_transformation --locked --
           --nocapture
       - name: Upload transformation v0 evidence (Linux)
         if: always() && runner.os == 'Linux'
@@ -100,7 +100,7 @@ jobs:
       - name: Scenario verifier v1 E2E (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: >-
-          cargo test -p ato-cli --test scenario_verification --locked --
+          cargo test -p ckd --test scenario_verification --locked --
           --nocapture
       - name: Upload scenario verifier v1 evidence (Linux)
         if: always() && runner.os == 'Linux'
@@ -112,7 +112,7 @@ jobs:
       - name: Stateful transformation E2E (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: >-
-          cargo test -p ato-cli --test stateful_transformation --locked --
+          cargo test -p ckd --test stateful_transformation --locked --
           --nocapture
       - name: Upload stateful transformation evidence (Linux)
         if: always() && runner.os == 'Linux'
@@ -138,7 +138,7 @@ jobs:
         env:
           CKD_REQUIRE_DOCKER_E2E: "1"
         run: >-
-          cargo test -p ato-cli --test oci_service_group_direct --locked --
+          cargo test -p ckd --test oci_service_group_direct --locked --
           --nocapture
 
       - name: Clippy workspace

@@ -119,9 +119,9 @@ checklist() {
 }
 
 check_ato() {
-    if ! command -v ato &>/dev/null; then
+    if ! command -v ckd &>/dev/null; then
         echo -e "${RED}Error: ckd not found in PATH${NC}"
-        echo "Build and install first: cd apps/ato-cli && cargo install --path ."
+        echo "Build and install first: cargo install --path apps/cli"
         exit 1
     fi
     info "ckd version: $(ckd --version 2>&1 | head -1)"

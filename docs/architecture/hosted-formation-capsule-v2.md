@@ -239,13 +239,13 @@ without a manual `ckd pack`:
 ```sh
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
-cargo clippy -p ato-formation-worker -p ato-portable-application -p ato-cli \
+cargo clippy -p ato-formation-worker -p ato-portable-application -p ckd \
   --all-targets --locked -- -D warnings
 cargo run --locked -p arch-check
 cargo test -p ato-formation-worker --locked
-cargo test -p ato-cli --test scenario_verification --locked -- --nocapture
-cargo test -p ato-cli --test derivation_transformation --locked -- --nocapture
-cargo test -p ato-cli --test stateful_transformation --locked -- --nocapture
+cargo test -p ckd --test scenario_verification --locked -- --nocapture
+cargo test -p ckd --test derivation_transformation --locked -- --nocapture
+cargo test -p ckd --test stateful_transformation --locked -- --nocapture
 # Gate A (opt-in: Linux Docker + the pinned memos image):
 cargo test -p ato-formation-worker --test hosted_capsule_v2 --locked -- \
   --ignored --nocapture memos

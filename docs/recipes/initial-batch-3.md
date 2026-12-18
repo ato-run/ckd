@@ -119,11 +119,11 @@ AI showcase spike (separate branch):
 
 ```
 cargo fmt --all                             ✅
-cargo check -p capsule -p ato-cli     ✅
-cargo test -p ato-cli oci_multi_service    ✅
-cargo test -p ato-cli oci_session          ✅
-cargo test -p ato-cli oci_compose          ✅
-cargo test -p ato-cli oci_provider         ✅
+cargo check -p capsule -p ckd     ✅
+cargo test -p ckd oci_multi_service    ✅
+cargo test -p ckd oci_session          ✅
+cargo test -p ckd oci_compose          ✅
+cargo test -p ckd oci_provider         ✅
 cargo test -p capsule docker_run_script ✅
 cargo test -p capsule oci_compose_lock  ✅
 git diff --check                           ✅

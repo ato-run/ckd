@@ -29,7 +29,7 @@ A minimal yet functional TODO application showcasing Capsule deployment with a R
 
 - Node.js 18+ and pnpm
 - Python 3.9+
-- ato CLI tools (`cargo build -p ato-cli`)
+- ato CLI tools (`cargo build -p ckd`)
 
 ### Quick Start
 
@@ -154,7 +154,7 @@ Ensure you have the ato CLI built:
 
 ```bash
 cd ../..  # Navigate to repo root
-cargo build -p ato-cli
+cargo build -p ckd
 ```
 
 ### 2. Choose a Sample

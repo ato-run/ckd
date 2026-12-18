@@ -33,14 +33,14 @@ The init container runs `sh -c "echo run_once-smoke: init step completed
 | Podman ≥ 4.x installed | `podman --version` |
 | macOS: Podman machine running | `podman machine start` |
 | Linux: rootless Podman configured | `podman info --format '{{.Host.Security.Rootless}}'` → `true` |
-| `ckd` CLI built from source | `cargo build -p ato-cli` |
+| `ckd` CLI built from source | `cargo build -p ckd` |
 
 ---
 
 ## Run
 
 ```sh
-cargo run -p ato-cli --bin ato -- run samples/recipes/oci-run-once-smoke
+cargo run -p ckd --bin ato -- run samples/recipes/oci-run-once-smoke
 ```
 
 ### Expected console signal
@@ -105,7 +105,7 @@ Then run with a short timeout:
 
 ```sh
 CKD_OCI_RUN_ONCE_TIMEOUT_SECS=3 \
-  cargo run -p ato-cli --bin ato -- run samples/recipes/oci-run-once-smoke
+  cargo run -p ckd --bin ato -- run samples/recipes/oci-run-once-smoke
 ```
 
 Expected:

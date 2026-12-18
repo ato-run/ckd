@@ -16,7 +16,7 @@ tests in `crates/ato-cli/src/adapters/runtime/executors/oci_compose_runner.rs`.
 | Podman ≥ 4.x installed | `podman --version` |
 | macOS: Podman machine running | `podman machine start` |
 | Linux: rootless Podman configured | `podman info --format '{{.Host.Security.Rootless}}'` → `true` |
-| `ckd` CLI built from source | `cargo build -p ato-cli` |
+| `ckd` CLI built from source | `cargo build -p ckd` |
 
 ---
 
@@ -26,7 +26,7 @@ An `#[ignore]` integration test is provided in `oci_compose_runner.rs`.
 Enable it with:
 
 ```sh
-CKD_TEST_REAL_PODMAN=1 cargo test -p ato-cli real_podman -- --ignored --nocapture
+CKD_TEST_REAL_PODMAN=1 cargo test -p ckd real_podman -- --ignored --nocapture
 ```
 
 The test:
@@ -78,7 +78,7 @@ volumes:
 
 ```sh
 # from repo root:
-cargo build -p ato-cli
+cargo build -p ckd
 ```
 
 ### 3. Run with --oci-compose

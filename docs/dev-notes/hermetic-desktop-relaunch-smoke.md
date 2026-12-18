@@ -15,7 +15,7 @@ install. It is a regression harness, not a general package importer.
 ## 0. Build the CLI and Desktop
 
 ```bash
-cargo build -p ato-cli --bin ato
+cargo build -p ckd --bin ato
 # Desktop is built/run from its own crate (see crates/ato-desktop/CLAUDE.md).
 ```
 

@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEFAULT_CSV="$REPO_ROOT/.tmp/ato_cli_webapps.csv"
-DEFAULT_OUT_DIR="$REPO_ROOT/.tmp/ato-cli-verification/$(date +%Y%m%d-%H%M%S)"
+DEFAULT_OUT_DIR="$REPO_ROOT/.tmp/ckd-verification/$(date +%Y%m%d-%H%M%S)"
 
 CSV_FILE="$DEFAULT_CSV"
 OUT_DIR="$DEFAULT_OUT_DIR"
@@ -60,17 +60,17 @@ resolve_ato_bin() {
         return
     fi
 
-    if [ -x "$REPO_ROOT/apps/ato-cli/target/release/ato" ]; then
-        CKD_BIN="$REPO_ROOT/apps/ato-cli/target/release/ato"
+    if [ -x "$REPO_ROOT/target/release/ckd" ]; then
+        CKD_BIN="$REPO_ROOT/target/release/ckd"
         return
     fi
 
-    if command -v ato >/dev/null 2>&1; then
-        CKD_BIN="$(command -v ato)"
+    if command -v ckd >/dev/null 2>&1; then
+        CKD_BIN="$(command -v ckd)"
         return
     fi
 
-    fail "could not find ckd binary; build apps/ato-cli or pass --ato-bin"
+    fail "could not find ckd binary; run cargo build --release -p ckd or pass --ato-bin"
 }
 
 parse_args() {

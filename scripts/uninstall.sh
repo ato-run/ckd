@@ -190,7 +190,7 @@ case "$CKD_INSTALL_DIR" in
     /opt/homebrew/*|/opt/homebrew|/usr/local/Cellar/*|/usr/local/opt/*|/home/linuxbrew/*)
         echo "CKD_INSTALL_DIR=$CKD_INSTALL_DIR looks Homebrew-managed." >&2
         echo "Run instead:" >&2
-        echo "    brew uninstall ato-cli" >&2
+        echo "    brew uninstall ckd" >&2
         echo "    brew uninstall --cask ato 2>/dev/null || true" >&2
         exit 1
         ;;

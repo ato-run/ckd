@@ -99,9 +99,9 @@ for repro in bundle_v2_closure bundle_v3_shape bundle_v3_closure; do
   "$OUT/$repro"
 done
 echo '== rejected resume overwrites the workspace snapshot'
-CKD_CLI="${CKD_CLI:-$TARGET_DIR/debug/ato}"
+CKD_CLI="${CKD_CLI:-$TARGET_DIR/debug/ckd}"
 if [ ! -x "$CKD_CLI" ]; then
-  (cd "$REPO" && cargo build -p ato-cli)
+  (cd "$REPO" && cargo build -p ckd)
 fi
 CKD_CLI="$CKD_CLI" "$HERE/repro/cli_resume.sh"
 echo '== CLI lifecycle ordering, symlink escape and stale lease'
