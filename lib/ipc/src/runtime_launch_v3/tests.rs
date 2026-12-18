@@ -30,11 +30,11 @@ fn canonical_bytes_are_the_fixture_bytes() {
     for (fixture, digest) in [
         (
             VOLUME_FIXTURE,
-            "sha256:fbafe7c3d06ba71df24f4d5c816ecfa16b44966ab042f4a8db083b0e5ddece9a",
+            "sha256:a8b6028839b04106b9093b158f38b1eb5a70913bb107144bd9c7bd5cf99c7a79",
         ),
         (
             SEEDED_FIXTURE,
-            "sha256:1b600ff647b00e8f094aa085bb4980f09b525d23364fb126db65d4a54171cb07",
+            "sha256:c93f7f56ff874b66c2c2c75162da2d965ef985ecb2381ed74d95550acf291316",
         ),
     ] {
         let spec = RuntimeLaunchSpecV3::parse(fixture).expect("fixture is valid");
@@ -75,7 +75,7 @@ fn a_revision_backed_group_is_untouched_by_v3() {
     assert_eq!(parsed.runner_volume("data"), None);
     assert_eq!(
         parsed.canonical_digest().unwrap(),
-        "sha256:5874054f4d9853b9d3ca82b843331efcab9cc8a168c6439722e9597d5d981ebd"
+        "sha256:4eb0e2a3162846a72d24cae9becb22cf14dfae27e6dc39522e05eadd7e51e85d"
     );
 }
 

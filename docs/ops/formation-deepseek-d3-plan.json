@@ -91,7 +91,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -106,7 +106,7 @@
         },
         "serve.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/serve.py",
-          "sha256": "efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+          "sha256": "1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
           "bytes": 438
         }
       },
@@ -186,7 +186,7 @@
         },
         "source_context": [
           {
-            "content_sha256": "sha256:efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+            "content_sha256": "sha256:1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_42",
@@ -228,7 +228,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -243,7 +243,7 @@
         },
         "serve.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/serve.py",
-          "sha256": "efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+          "sha256": "1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
           "bytes": 438
         }
       },
@@ -325,7 +325,7 @@
         },
         "source_context": [
           {
-            "content_sha256": "sha256:51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+            "content_sha256": "sha256:826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_17",
@@ -334,7 +334,7 @@
             "truncated": false
           },
           {
-            "content_sha256": "sha256:efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+            "content_sha256": "sha256:1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_42",
@@ -376,7 +376,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -386,7 +386,7 @@
         },
         "known_bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "oss_http.py": {
@@ -396,7 +396,7 @@
         },
         "serve.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/serve.py",
-          "sha256": "efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+          "sha256": "1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
           "bytes": 438
         }
       },
@@ -508,7 +508,7 @@
         },
         "source_context": [
           {
-            "content_sha256": "sha256:51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+            "content_sha256": "sha256:826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_17",
@@ -517,7 +517,7 @@
             "truncated": false
           },
           {
-            "content_sha256": "sha256:efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+            "content_sha256": "sha256:1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_42",
@@ -559,7 +559,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -574,7 +574,7 @@
         },
         "serve.py": {
           "path": "scripts/acceptance/proposal/d3-fixtures/G3.py",
-          "sha256": "b69f801796e0920f35a5ee13c3a372c36becbaf188071762eedfbf363f031420",
+          "sha256": "e213e9dffabdd22ee0bf1c74a6bf6daf4685270014149607c7c3a3d6279ab563",
           "bytes": 454
         }
       },
@@ -654,7 +654,7 @@
         },
         "source_context": [
           {
-            "content_sha256": "sha256:b69f801796e0920f35a5ee13c3a372c36becbaf188071762eedfbf363f031420",
+            "content_sha256": "sha256:e213e9dffabdd22ee0bf1c74a6bf6daf4685270014149607c7c3a3d6279ab563",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_42",
@@ -696,7 +696,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -833,7 +833,7 @@
         },
         "bad.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/bad.py",
-          "sha256": "51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+          "sha256": "826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
           "bytes": 318
         },
         "health": {
@@ -848,7 +848,7 @@
         },
         "serve.py": {
           "path": "apps/formation-worker/fixtures/proposal-http/serve.py",
-          "sha256": "efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+          "sha256": "1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
           "bytes": 438
         }
       },
@@ -930,7 +930,7 @@
         },
         "source_context": [
           {
-            "content_sha256": "sha256:51d98e2bd500fa3a67011787c82cc5a9aca4b5f9d6843de31ff76410ebf04c06",
+            "content_sha256": "sha256:826528b913cc61449b6853cf182f336e2a195462da752b386d649b65b4848878",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_17",
@@ -939,7 +939,7 @@
             "truncated": false
           },
           {
-            "content_sha256": "sha256:efc2233f420d4ba3058b9300ca82e5bea78fd7f28805fcce59aa616e50fb488c",
+            "content_sha256": "sha256:1e369a32ecbe8010f17b0f47486626e56e99303c9787e71f0494a21722134adf",
             "encoding": "utf8",
             "kind": "entrypoint",
             "logical_id": "e_42",
