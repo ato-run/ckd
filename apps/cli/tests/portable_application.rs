@@ -138,11 +138,11 @@ fn byte_identical_fixture_runs_and_emits_a_fully_satisfied_cli_receipt() {
     let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
     assert_eq!(
         receipt["bundle_sha256"],
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813"
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5"
     );
     assert_eq!(
         receipt["contract_ref"],
-        "sha256:b565e9d771c53ba03548b1a151c0ebbc2b884c1d6ec532f72596ce33a4b741db"
+        "sha256:16a7426110996a8f3939f96d279d2a2bd10b86946ae2e121225291d4f123d3f7"
     );
     assert_eq!(receipt["target"]["kind"], "cli-local");
     assert_eq!(receipt["fully_satisfied"], true);
@@ -196,7 +196,7 @@ fn changed_root_contract_ref_fails_before_running() {
 fn explicitly_selected_process_route_satisfies_the_same_contract_at_runtime() {
     let output = tempfile::tempdir().unwrap();
     let receipt_path = output.path().join("process-receipt.json");
-    let process_ref = "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+    let process_ref = "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
     let run = ato()
         .arg("run")
         .arg(multi_fixture())
@@ -217,11 +217,11 @@ fn explicitly_selected_process_route_satisfies_the_same_contract_at_runtime() {
     let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
     assert_eq!(
         receipt["bundle_sha256"],
-        "sha256:f11e3514e4b6d6a11ef362044cd867d01b8ea3259e126da20a50c07a12cd9cdf"
+        "sha256:517ec4899a8da07fd0465a701a14d744316a07f7eb5422c483bd0bc147819b93"
     );
     assert_eq!(
         receipt["contract_ref"],
-        "sha256:94d7bd2900fa01d8b000d1cf095b0f47bfcc279898c830f0542dd53ee99ffdaf"
+        "sha256:c3e779f5dd6be3dfa172054d8f7615dab17413b012d3f0b9f94c9c165068a4d1"
     );
     assert_eq!(receipt["derivation_ref"], process_ref);
     assert_eq!(receipt["fully_satisfied"], true);
@@ -570,11 +570,11 @@ fn imported_local_instance_can_stop_and_restart_without_reimporting() {
     let instance_id = instance["instance_id"].as_str().unwrap();
     assert_eq!(
         instance["bundle_sha256"],
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813"
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5"
     );
     assert_eq!(
         instance["contract_ref"],
-        "sha256:b565e9d771c53ba03548b1a151c0ebbc2b884c1d6ec532f72596ce33a4b741db"
+        "sha256:16a7426110996a8f3939f96d279d2a2bd10b86946ae2e121225291d4f123d3f7"
     );
     assert!(
         root.path()
@@ -889,7 +889,7 @@ fn a_snapshot_a_process_route_cannot_receive_is_refused_before_a_restore() {
         _ => panic!("multi-route fixture must remain portable v3"),
     };
     fs::write(&capsule, attach_test_snapshot(source)).unwrap();
-    let process_ref = "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+    let process_ref = "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
 
     // A dynamic process route cannot receive browser state or Assets. The
     // switch is refused by name at import, before any Instance, Run or receipt
@@ -1033,7 +1033,7 @@ fn a_static_run_is_owned_by_its_run_until_stopped() {
 fn a_process_run_is_owned_by_its_run_until_stopped() {
     a_started_run_is_owned_until_stopped(
         &multi_fixture(),
-        Some("sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc"),
+        Some("sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967"),
         "/",
     );
 }

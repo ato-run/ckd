@@ -211,7 +211,7 @@ fn describe_refuses_redirects_and_mismatched_acknowledgements() {
 
 /// SHA-256 of the committed interop-static bundle bytes.
 const SAMPLE_DIGEST: &str =
-    "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813";
+    "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5";
 
 fn repo_sample() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/interop-static.capsule")

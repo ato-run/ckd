@@ -2129,7 +2129,7 @@ mod tests {
 
     /// The committed interop sample's bundle digest.
     const SAMPLE_DIGEST: &str =
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813";
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5";
 
     fn sample_bundle() -> Vec<u8> {
         fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/interop-static.capsule"))
@@ -2868,11 +2868,11 @@ mod tests {
 
     /// The canonical refs of the committed multi-derivation fixture.
     const MULTI_PROCESS_DERIVATION: &str =
-        "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+        "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
     const MULTI_STATIC_DERIVATION: &str =
-        "sha256:5db5b2ba96e84aef2ff2c0e0931e5014ea2e5fb7b400eed8b9b45c40b5755633";
+        "sha256:d7ec76b0ba4297ec5601af2b4d38d5e6b76f91387bc8fa4c2a2ab481b026b3b0";
     const MULTI_CONTRACT: &str =
-        "sha256:94d7bd2900fa01d8b000d1cf095b0f47bfcc279898c830f0542dd53ee99ffdaf";
+        "sha256:c3e779f5dd6be3dfa172054d8f7615dab17413b012d3f0b9f94c9c165068a4d1";
 
     fn capabilities_of(bytes: &[u8]) -> HubCapabilities {
         let formed = crate::hub::validate_formed_bundle_document(bytes)
