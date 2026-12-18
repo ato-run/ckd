@@ -860,11 +860,11 @@ impl Drop for NativeDesktopCandidate {
         drop(self.window_probe.take());
         if self.stopped {
             if let Err(error) = remove_owned(&self.owned) {
-                eprintln!("[ato run] {error:#}");
+                eprintln!("[ckd run] {error:#}");
             }
         } else if !self.owned.is_empty() {
             eprintln!(
-                "[ato run] native_process_stop_unconfirmed: retaining {} and pids {:?}",
+                "[ckd run] native_process_stop_unconfirmed: retaining {} and pids {:?}",
                 self.retained.display(),
                 self.pids
             );
@@ -1152,7 +1152,7 @@ fn start_inner(
     };
     let evidence = ato_formation::request::RealizationEvidence {
         port_operations: Vec::new(),
-        executor: "ato native desktop adapter (macOS Seatbelt)".to_owned(),
+        executor: "ckd native desktop adapter (macOS Seatbelt)".to_owned(),
         containment: "seatbelt: read-only artifact/workspace, Run-scoped state writes, \
                       declared loopback Ports only; window/display not enforced"
             .to_owned(),
@@ -1245,7 +1245,7 @@ fn start_terminal(
     };
     let evidence = ato_formation::request::RealizationEvidence {
         port_operations: Vec::new(),
-        executor: "ato native desktop adapter (macOS Seatbelt, PTY)".to_owned(),
+        executor: "ckd native desktop adapter (macOS Seatbelt, PTY)".to_owned(),
         containment: "seatbelt: read-only artifact/workspace, Run-scoped state writes; the terminal is a Run-owned PTY and the route opens no listening socket".to_owned(),
         workspace: format!(
             "artifact and workspace mounted read-only; {}",

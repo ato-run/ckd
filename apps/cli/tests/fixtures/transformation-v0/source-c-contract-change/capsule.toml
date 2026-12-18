@@ -2,9 +2,9 @@
 #
 # The implementation is source A, but the authored Contract observation is
 # different (status 201 instead of 200). The candidate therefore derives a
-# different ContractRef, and `ato reform` must refuse it BEFORE building or
+# different ContractRef, and `ckd reform` must refuse it BEFORE building or
 # executing anything: the frozen K is not rewritten to fit a new source.
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Transformation v0 fixture C (contract change)"
@@ -12,7 +12,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -21,7 +21,7 @@ identity = "behavioral"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -30,7 +30,7 @@ body_digest = "sha256:f345de2490fa7c64f7398b35c26b4591dfa662d3e7815c3a73e591f485
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000

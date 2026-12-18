@@ -260,7 +260,7 @@ class SupportDeskTest(unittest.IsolatedAsyncioTestCase):
             label_ids=frozenset({"SENT"}),
             headers={
                 "Delivered-To": "support@ato.run",
-                "X-Ato-Outbox-ID": outbox_id,
+                "X-Ckd-Outbox-ID": outbox_id,
             },
             direction=Direction.OUTGOING_IMPORTED,
         )

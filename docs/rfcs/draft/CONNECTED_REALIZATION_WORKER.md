@@ -5,7 +5,7 @@ Status: draft application-integration ADR (2026-08-24)
 ## Decision
 
 The hosted runtime consumer is a small application component, not a new Core
-primitive and not a revival of `ato runner serve`.
+primitive and not a revival of `ckd runner serve`.
 
 It consumes the current control-plane contracts:
 
@@ -23,7 +23,7 @@ verification.
 ## Runtime assembly
 
 The worker constructs a restore-only registry containing
-`ato.materialize.vm.snapshot@1`. It does not call the ordinary CLI registry and
+`ckd.materialize.vm.snapshot@1`. It does not call the ordinary CLI registry and
 does not register Source, Replay, or OCI fallback paths. After local graph
 validation it supplies live `RunnerCapabilities`, the VM Materializer,
 ActuatorProvider registry, ContractVerifier registry, port bindings, and a

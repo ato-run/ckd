@@ -91,7 +91,7 @@ def measure(app):
         [str(h.REQ), h.API, str(h.TOKEN), str(root), str(case / "request-work"), sid, "1",
          str(case / "created.json"), str(route)],
         stdout=open(case / "status.json", "w"), stderr=open(case / "request.log", "w"),
-        env=dict(h.ENV, ATO_ACCEPTANCE_SETTLE_SECS=str(settle)), start_new_session=True)
+        env=dict(h.ENV, CKD_ACCEPTANCE_SETTLE_SECS=str(settle)), start_new_session=True)
     try:
         rc = p.wait(timeout=settle + 900)
     except subprocess.TimeoutExpired:

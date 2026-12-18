@@ -2,7 +2,7 @@
 
 > Status: **U0 (probe + docs only)**, tracks #852 / #853. Ato truthfully reports
 > whether a host *could* drive a Firecracker `Uffd` snapshot `mem_backend`. There
-> is **no** restore-path change, **no** page-server, **no** `ato run` change, and
+> is **no** restore-path change, **no** page-server, **no** `ckd run` change, and
 > no `MemoryPageIndex` / hotset / `BindingLease` here. U1+ build on this anchor.
 
 ## Background
@@ -82,7 +82,7 @@ UffdRestoreReceipt {
 
 ## Scope guardrails (U0)
 
-No page-server, no `LoadSnapshot` with `Uffd`, no `ato run` change, no
+No page-server, no `LoadSnapshot` with `Uffd`, no `ckd run` change, no
 `MemoryPageIndex`, no hotset, no `BindingLease`. KVM-free unit tests cover every
 `false`/unsupported path; a single `#[ignore]`d KVM-gated test asserts the probe
 reports `true` on a conforming x86_64 host (mirrors `fc_kvm_probe_available`).
@@ -98,7 +98,7 @@ capability-probe spikes.
 All on GCP `n2-standard-4` (Cascade Lake) / Firecracker v1.16.0 / kernel 5.10.223,
 read-only-shared rootfs, `fulltest` (FastAPI `/health`) rootfs, 512 MB guest memory.
 Each phase is a `#[ignore]`d KVM smoke (`fc_kvm_uffd_*`, behind the test-only
-`ATO_FC_UFFD` gate). The default File restore path + `ato run` are unchanged.
+`CKD_FC_UFFD` gate). The default File restore path + `ckd run` are unchanged.
 
 | phase | what | receipt |
 |---|---|---|
@@ -132,5 +132,5 @@ Firecracker-bound). UFFD instead faults in only the **working set** (~12 MiB her
 
 **Net:** UFFD's value is **large or remote memory images on a cold cache**; the
 hotset profile is what makes it competitive even when File is warm. Wiring this into
-the product (replacing the `ATO_FC_UFFD` env gate with a placement-contract-driven
+the product (replacing the `CKD_FC_UFFD` env gate with a placement-contract-driven
 `mem_backend` selection, #816) is a separate phase beyond this spike.

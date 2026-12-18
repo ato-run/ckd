@@ -2,9 +2,9 @@
 //!
 //! One Identity K (`GET /proof.txt` with an exact body digest) is declared with
 //! three Derivations: a static web route, a native macOS route and a native
-//! Windows route. Every test below drives the **real** `ato` binary (or the
+//! Windows route. Every test below drives the **real** `ckd` binary (or the
 //! authoritative portable-application API) against a bundle built by the real
-//! `ato pack` path; nothing here stands in for acceptance.
+//! `ckd pack` path; nothing here stands in for acceptance.
 //!
 //! Documented environment limits (this suite reports them, it never turns them
 //! into a pass):
@@ -39,7 +39,7 @@
 //!
 //! ```text
 //! cargo build -p capsulehub --bin ato-capsulehub
-//! cargo test -p ato-cli --test native_d_e2e -- --nocapture --test-threads=1
+//! cargo test -p ckd --test native_d_e2e -- --nocapture --test-threads=1
 //! ```
 //!
 //! Tests that can launch a native D take a process-wide guard because the
@@ -80,7 +80,7 @@
 //! Not exercised here, with the reason: restoring saved data *into a native
 //! run*. A durable local Instance start carries no unsigned-native override, so
 //! an unsigned native D cannot be started there (it is refused, and the test
-//! asserts that), and `ato run` is ephemeral and restores no snapshot. The
+//! asserts that), and `ckd run` is ephemeral and restores no snapshot. The
 //! state row therefore proves save/restore/cross-D compatibility through the
 //! Instance APIs and proves live that the native route receives and writes its
 //! declared slot; the middle "a restored snapshot is consumed by the native
@@ -113,7 +113,7 @@ const PUT_TOKEN: &str = "pr8-e2e-put-token";
 const DELETE_TOKEN: &str = "pr8-e2e-delete-token";
 const MAX_OBJECT_BYTES: u64 = 64 * 1024 * 1024;
 /// The save format the cross-D state fixture declares for its shared slot.
-const SHARED_SAVE_FORMAT: &str = "ato.state.filesystem.save";
+const SHARED_SAVE_FORMAT: &str = "ckd.state.filesystem.save";
 const SHARED_SAVE_VERSION: u32 = 1;
 /// The contract every route of the multi-D fixture declares: one observation.
 const CONTRACT_OBSERVATION_ID: &str = "proof";
@@ -139,7 +139,7 @@ fn stateful_root() -> PathBuf {
 
 fn home(parent: &Path) -> PathBuf {
     let home = parent.join("home");
-    fs::create_dir_all(&home).expect("create the test ATO_HOME");
+    fs::create_dir_all(&home).expect("create the test CKD_HOME");
     home
 }
 
@@ -147,7 +147,7 @@ fn home(parent: &Path) -> PathBuf {
 /// carries a `docker` executable.
 ///
 /// This fixture declares no OCI route, so Docker facts never enter an
-/// assertion; but on a host where the Docker CLI wedges, every `ato`
+/// assertion; but on a host where the Docker CLI wedges, every `ckd`
 /// invocation that probes host facts stalls for the probe's timeout, and a CLI
 /// shim that leaves a child holding the probe pipes can stall it outright. The
 /// native app still needs `python3`, so only the Docker directory is dropped.
@@ -162,12 +162,12 @@ fn acceptance_path() -> std::ffi::OsString {
 
 fn ato(home: &Path) -> AtoCommand {
     let mut command =
-        AtoCommand::cargo_bin("ato").expect("the ato binary is built for integration tests");
-    command.env("ATO_HOME", home);
+        AtoCommand::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
+    command.env("CKD_HOME", home);
     command.env("PATH", acceptance_path());
     // A developer's own hub configuration must never reach an acceptance run.
-    command.env_remove("ATO_HUB_URL");
-    command.env_remove("ATO_HUB_TOKEN");
+    command.env_remove("CKD_HUB_URL");
+    command.env_remove("CKD_HUB_TOKEN");
     command.timeout(Duration::from_secs(180));
     command
 }
@@ -179,7 +179,7 @@ fn pack(home: &Path, source: &Path, bundle: &Path) -> Output {
         .arg("--output")
         .arg(bundle)
         .output()
-        .expect("ato pack runs")
+        .expect("ckd pack runs")
 }
 
 fn run_bundle(
@@ -200,7 +200,7 @@ fn run_bundle(
     if let Some(receipt) = receipt {
         command.arg("--verification-receipt").arg(receipt);
     }
-    command.output().expect("ato run runs")
+    command.output().expect("ckd run runs")
 }
 
 fn stdout(output: &Output) -> String {
@@ -219,7 +219,7 @@ fn assert_success(output: &Output, what: &str) {
     );
 }
 
-/// `derivation_ref=<ref>` lines `ato pack` prints, in bundle order.
+/// `derivation_ref=<ref>` lines `ckd pack` prints, in bundle order.
 fn packed_derivations(output: &Output) -> Vec<String> {
     stdout(output)
         .lines()
@@ -233,7 +233,7 @@ fn packed_value(output: &Output, key: &str) -> String {
     stdout(output)
         .lines()
         .find_map(|line| line.strip_prefix(&prefix))
-        .unwrap_or_else(|| panic!("`ato pack` must print {key}: {}", stdout(output)))
+        .unwrap_or_else(|| panic!("`ckd pack` must print {key}: {}", stdout(output)))
         .to_owned()
 }
 
@@ -246,7 +246,7 @@ fn packed_route(output: &Output, route: &str) -> String {
         .and_then(|line| line.strip_prefix("capability derivation_ref="))
         .and_then(|rest| rest.split_whitespace().next())
         .map(str::to_owned)
-        .unwrap_or_else(|| panic!("`ato pack` must report route {route}: {}", stdout(output)))
+        .unwrap_or_else(|| panic!("`ckd pack` must report route {route}: {}", stdout(output)))
 }
 
 fn read_receipt(path: &Path) -> serde_json::Value {
@@ -274,9 +274,9 @@ fn receipt_observations(receipt: &serde_json::Value) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The newest kept `ato run` scratch state file for `slot`.
+/// The newest kept `ckd run` scratch state file for `slot`.
 ///
-/// `ato run` keeps its runtime scratch under `ATO_HOME/cache/ato-portable-run-*`
+/// `ckd run` keeps its runtime scratch under `CKD_HOME/cache/ato-portable-run-*`
 /// and mounts a declared slot at `<scratch>/state/<slot>` for the Run.
 fn run_scratch_state_file(home: &Path, slot: &str) -> PathBuf {
     let mut candidates: Vec<(std::time::SystemTime, PathBuf)> = fs::read_dir(home.join("cache"))
@@ -316,14 +316,14 @@ fn expected_receipt_schema(receipt: &serde_json::Value) -> &'static str {
     let execution = receipt.get("execution");
     let field = |name: &str| execution.and_then(|execution| execution.get(name));
     if field("native").is_some() {
-        return "ato.contract-verification-receipt/5";
+        return "ckd.contract-verification-receipt/5";
     }
     if field("connector").is_some()
         || field("relay_image_digest").is_some()
         || field("relay_container_id").is_some()
         || field("platform_emulated").is_some()
     {
-        return "ato.contract-verification-receipt/4";
+        return "ckd.contract-verification-receipt/4";
     }
     let carries_tls = receipt["observations"]
         .as_array()
@@ -336,12 +336,12 @@ fn expected_receipt_schema(receipt: &serde_json::Value) -> &'static str {
             })
         });
     if carries_tls {
-        return "ato.contract-verification-receipt/3";
+        return "ckd.contract-verification-receipt/3";
     }
     if field("portability_profile").is_some() {
-        return "ato.contract-verification-receipt/2";
+        return "ckd.contract-verification-receipt/2";
     }
-    "ato.contract-verification-receipt/1"
+    "ckd.contract-verification-receipt/1"
 }
 
 fn assert_receipt_names_route(
@@ -777,7 +777,7 @@ fn hub_push(home: &Path, capsule: &Path, coordinator: &Coordinator, token: Optio
     if let Some(token) = token {
         command.args(["--token", token]);
     }
-    command.output().expect("ato hub push runs")
+    command.output().expect("ckd hub push runs")
 }
 
 fn hub_pull(home: &Path, link: &str, output: &Path, token: Option<&str>) -> Output {
@@ -787,7 +787,7 @@ fn hub_pull(home: &Path, link: &str, output: &Path, token: Option<&str>) -> Outp
         command.args(["--token", token]);
     }
     command.arg("--output").arg(output);
-    command.output().expect("ato hub pull runs")
+    command.output().expect("ckd hub pull runs")
 }
 
 fn shared_link(output: &Output) -> SharedLink {
@@ -818,7 +818,7 @@ fn one_source_declares_three_routes_over_one_contract() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
 
     let bytes = fs::read(&capsule).unwrap();
     let (bundle, routes) = validate_bytes_all(&bytes).expect("every declared Derivation validates");
@@ -903,7 +903,7 @@ fn one_source_declares_three_routes_over_one_contract() {
     //    declared state slot are not part of K.
     let stateful = scratch.path().join("stateful.capsule");
     let packed_stateful = pack(&home, &stateful_root(), &stateful);
-    assert_success(&packed_stateful, "ato pack of the state fixture");
+    assert_success(&packed_stateful, "ckd pack of the state fixture");
     assert_eq!(
         packed_value(&packed_stateful, "contract_ref"),
         packed_value(&packed, "contract_ref")
@@ -920,7 +920,7 @@ fn a_run_selects_exactly_the_declared_derivation() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let web_ref = packed_route(&packed, "Static Web");
     let contract_ref = packed_value(&packed, "contract_ref");
     // The validated route, not the printed label: both native routes share the
@@ -1131,7 +1131,7 @@ fn the_unsigned_native_override_is_scoped_to_the_selected_route() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) =
         validate_bytes_all(&bytes).expect("the bundle validates with every declared D");
@@ -1202,7 +1202,7 @@ fn the_same_requirement_set_is_verified_for_web_and_native() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let web = web_route(&routes);
@@ -1287,7 +1287,7 @@ fn the_same_requirement_set_is_verified_for_web_and_native() {
     fs::write(bad_source.join("proof.txt"), b"not-the-observed-body\n").unwrap();
     let bad_capsule = scratch.path().join("bad.capsule");
     let bad_packed = pack(&home, &bad_source, &bad_capsule);
-    assert_success(&bad_packed, "ato pack of the tampered source");
+    assert_success(&bad_packed, "ckd pack of the tampered source");
     let bad_web_ref = packed_route(&bad_packed, "Static Web");
     let bad_receipt_path = scratch.path().join("bad.json");
     let bad_run = run_bundle(
@@ -1324,7 +1324,7 @@ fn an_artifact_digest_mismatch_is_refused_before_admission() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos = native_route(&routes, "macos");
@@ -1375,7 +1375,7 @@ fn an_unsigned_artifact_needs_the_declared_local_override() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1396,7 +1396,7 @@ fn an_unsigned_artifact_needs_the_declared_local_override() {
     fs::write(strict_source.join("capsule.toml"), manifest).unwrap();
     let strict_capsule = scratch.path().join("strict.capsule");
     let strict_packed = pack(&home, &strict_source, &strict_capsule);
-    assert_success(&strict_packed, "ato pack of the strict-signature route");
+    assert_success(&strict_packed, "ckd pack of the strict-signature route");
     let strict_bytes = fs::read(&strict_capsule).unwrap();
     let (_, strict_routes) = validate_bytes_all(&strict_bytes)
         .expect("an unsigned artifact is format-valid: the policy is applied at admission");
@@ -1490,7 +1490,7 @@ fn a_host_that_cannot_enforce_the_native_policy_refuses_admission() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1598,7 +1598,7 @@ fn a_native_run_leaves_no_owned_process() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1634,7 +1634,7 @@ wait
         );
         let capsule = scratch.path().join("stop.capsule");
         let packed = pack(&home, &source, &capsule);
-        assert_success(&packed, "ato pack of the grandchild fixture");
+        assert_success(&packed, "ckd pack of the grandchild fixture");
         let bytes = fs::read(&capsule).unwrap();
         let (_, routes) = validate_bytes_all(&bytes).unwrap();
         let macos_ref = native_route(&routes, "macos")
@@ -1675,7 +1675,7 @@ fn a_crashed_native_leader_leaves_no_owned_process() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1713,7 +1713,7 @@ exit 1
         );
         let capsule = scratch.path().join("crash.capsule");
         let packed = pack(&home, &source, &capsule);
-        assert_success(&packed, "ato pack of the crashing fixture");
+        assert_success(&packed, "ckd pack of the crashing fixture");
         let bytes = fs::read(&capsule).unwrap();
         let (_, routes) = validate_bytes_all(&bytes).unwrap();
         let macos_ref = native_route(&routes, "macos")
@@ -1744,7 +1744,7 @@ fn a_native_run_that_never_serves_is_reaped_at_the_readiness_timeout() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1780,7 +1780,7 @@ wait
         );
         let capsule = scratch.path().join("timeout.capsule");
         let packed = pack(&home, &source, &capsule);
-        assert_success(&packed, "ato pack of the silent fixture");
+        assert_success(&packed, "ckd pack of the silent fixture");
         let bytes = fs::read(&capsule).unwrap();
         let (_, routes) = validate_bytes_all(&bytes).unwrap();
         let macos_ref = native_route(&routes, "macos")
@@ -1824,7 +1824,7 @@ fn a_windows_native_route_fails_closed_on_its_own_platform() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack on Windows");
+    assert_success(&packed, "ckd pack on Windows");
 
     // Rows 1-2: the same three routes over one K are format-valid here, and the
     // capability report names why each native route cannot run.
@@ -1936,7 +1936,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("stateful.capsule");
     let packed = pack(&home, &stateful_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).unwrap();
     let macos_ref = native_route(&routes, "macos")
@@ -1951,7 +1951,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
         let slots = &route.derivation.state;
         assert_eq!(slots.len(), 1, "both routes declare the shared slot");
         assert_eq!(slots[0].id, "save");
-        assert_eq!(slots[0].protocol, "ato.state.filesystem@1");
+        assert_eq!(slots[0].protocol, "ckd.state.filesystem@1");
         assert_eq!(
             slots[0].mount_required,
             Some(false),
@@ -1977,7 +1977,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
         .arg(&capsule)
         .args(["--derivation", &macos_ref])
         .output()
-        .expect("ato app import runs");
+        .expect("ckd app import runs");
     assert_success(&imported, "app import selecting the macOS Derivation");
     let instance: serde_json::Value = serde_json::from_slice(&imported.stdout).unwrap();
     let instance_id = instance["instance_id"].as_str().unwrap().to_owned();
@@ -1988,7 +1988,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
     let start = ato(&home)
         .args(["app", "start", &instance_id, "--no-open"])
         .output()
-        .expect("ato app start runs");
+        .expect("ckd app start runs");
     assert!(
         !start.status.success(),
         "the unsigned native route must not start through a durable Instance"
@@ -1996,7 +1996,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
     assert_no_owned_process(&home);
 
     // Live: the selected native Derivation really receives the declared slot at
-    // run time. `ato run` is ephemeral, so the wrapper's write lands in the
+    // run time. `ckd run` is ephemeral, so the wrapper's write lands in the
     // Run's own scratch state directory — that is the delivery this asserts,
     // and it is real runtime evidence, not an API-level claim.
     if host_can_execute_native() {
@@ -2072,7 +2072,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
         .expect("the Instance carries restored saved data");
     assert_eq!(restored.resources.len(), 1);
     assert_eq!(restored.resources[0].slot, "save");
-    assert_eq!(restored.resources[0].protocol, "ato.state.filesystem@1");
+    assert_eq!(restored.resources[0].protocol, "ckd.state.filesystem@1");
     assert_eq!(
         restored.resources[0].save,
         Some(InstanceSnapshotSaveV1 {
@@ -2157,7 +2157,7 @@ fn instance_state_survives_a_derivation_switch_when_both_declare_the_slot() {
         .arg(&exported_path)
         .args(["--derivation", &windows_ref])
         .output()
-        .expect("ato app import runs");
+        .expect("ckd app import runs");
     assert_success(&switched, "importing the saved Instance under the other D");
     let switched_instance: serde_json::Value = serde_json::from_slice(&switched.stdout).unwrap();
     let switched_id = switched_instance["instance_id"].as_str().unwrap();
@@ -2241,7 +2241,7 @@ fn an_undeclared_save_format_refuses_a_derivation_switch() {
 
     let capsule = scratch.path().join("undeclared.capsule");
     let packed = pack(&home, &source, &capsule);
-    assert_success(&packed, "ato pack of the undeclared-format fixture");
+    assert_success(&packed, "ckd pack of the undeclared-format fixture");
     let bytes = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&bytes).expect("the negative fixture is format-valid");
     for route in &routes {
@@ -2264,7 +2264,7 @@ fn an_undeclared_save_format_refuses_a_derivation_switch() {
         .arg(&capsule)
         .args(["--derivation", &macos_ref])
         .output()
-        .expect("ato app import runs");
+        .expect("ckd app import runs");
     assert_success(&imported, "app import selecting the macOS Derivation");
     let instance: serde_json::Value = serde_json::from_slice(&imported.stdout).unwrap();
     let instance_id = instance["instance_id"].as_str().unwrap().to_owned();
@@ -2326,7 +2326,7 @@ fn a_distributed_three_route_bundle_keeps_its_bytes_contract_and_routes() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let original = fs::read(&capsule).unwrap();
     let (_, routes) = validate_bytes_all(&original).unwrap();
     let web_ref = web_route(&routes).derivation_ref.as_str().to_owned();
@@ -2348,7 +2348,7 @@ fn a_distributed_three_route_bundle_keeps_its_bytes_contract_and_routes() {
     );
 
     let pushed = hub_push(&home, &capsule, &coordinator, Some(PUT_TOKEN));
-    assert_success(&pushed, "ato hub push");
+    assert_success(&pushed, "ckd hub push");
     let link = shared_link(&pushed);
     assert_eq!(link.cid, contract_ref, "the link claims the bundle's K");
 
@@ -2372,7 +2372,7 @@ fn a_distributed_three_route_bundle_keeps_its_bytes_contract_and_routes() {
         .unwrap()
         .to_owned();
     let pulled = hub_pull(&home, &link_text, &pulled_path, Some(PUT_TOKEN));
-    assert_success(&pulled, "ato hub pull");
+    assert_success(&pulled, "ckd hub pull");
     let pulled_bytes = fs::read(&pulled_path).unwrap();
     assert_eq!(pulled_bytes, original, "byte-identical transport equality");
     assert_eq!(
@@ -2465,11 +2465,11 @@ fn a_tampered_distribution_is_refused_at_each_boundary() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
 
     let coordinator = Coordinator::start();
     let pushed = hub_push(&home, &capsule, &coordinator, Some(PUT_TOKEN));
-    assert_success(&pushed, "ato hub push");
+    assert_success(&pushed, "ckd hub push");
     let link_text = stdout(&pushed)
         .lines()
         .map(str::trim)
@@ -2497,7 +2497,7 @@ fn a_tampered_distribution_is_refused_at_each_boundary() {
     // A fresh push (new link key, so a new ciphertext object) covers the other
     // boundaries; the corrupted object stays corrupted.
     let fresh = hub_push(&home, &capsule, &coordinator, Some(PUT_TOKEN));
-    assert_success(&fresh, "ato hub push");
+    assert_success(&fresh, "ckd hub push");
     let fresh_link = shared_link(&fresh);
 
     // 2. Wrong key: authentication fails and no plaintext is written.
@@ -2580,7 +2580,7 @@ fn only_the_declared_portable_profiles_are_distributed() {
     let home = home(scratch.path());
     let capsule = scratch.path().join("multi-d.capsule");
     let packed = pack(&home, &multi_d_root(), &capsule);
-    assert_success(&packed, "ato pack");
+    assert_success(&packed, "ckd pack");
     let coordinator = Coordinator::start();
 
     // v2 (computation-root) is rejected by name and stores nothing.
@@ -2605,7 +2605,7 @@ fn only_the_declared_portable_profiles_are_distributed() {
     let mut document: serde_json::Value =
         serde_json::from_slice(&fs::read(&capsule).unwrap()).unwrap();
     document["index"]["profile"] =
-        serde_json::Value::String("ato.portable-application/999".to_owned());
+        serde_json::Value::String("ckd.portable-application/999".to_owned());
     let unknown = scratch.path().join("unknown.capsule");
     fs::write(&unknown, serde_json::to_vec(&document).unwrap()).unwrap();
     let unknown_push = hub_push(&home, &unknown, &coordinator, Some(PUT_TOKEN));
@@ -2636,15 +2636,15 @@ fn only_the_declared_portable_profiles_are_distributed() {
         .args(["--portability", "cached", "--output"])
         .arg(&v4_path)
         .output()
-        .expect("ato export runs");
-    assert_success(&exported, "ato export to the v4 transport");
+        .expect("ckd export runs");
+    assert_success(&exported, "ckd export to the v4 transport");
     let v4_bytes = fs::read(&v4_path).unwrap();
     let (v4_bundle, v4_routes) =
         validate_bytes_all(&v4_bytes).expect("a v4 bundle validates every Derivation");
     assert_eq!(v4_bundle.index.version, 4);
     assert_eq!(
         v4_bundle.index.profile.as_str(),
-        "ato.portable-application/2"
+        "ckd.portable-application/2"
     );
     assert_eq!(v4_routes.len(), 3);
     assert_eq!(

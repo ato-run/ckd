@@ -6,7 +6,7 @@ use std::process::{Command, Output};
 use serde_json::Value;
 
 fn ato() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_ato"))
+    Command::new(env!("CARGO_BIN_EXE_ckd"))
 }
 
 fn assert_success(output: Output) -> String {
@@ -33,7 +33,7 @@ fn help_groups_expose_public_tasks_and_the_init_example_works() {
         .take_while(|line| !line.is_empty())
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert_eq!(names, ["run", "app", "form", "hub", "login"]);
+    assert_eq!(names, ["run", "app", "form", "share", "hub", "login"]);
     assert!(help.contains("--help-all"));
     assert!(!help.contains("form-session"));
 
@@ -43,14 +43,14 @@ fn help_groups_expose_public_tasks_and_the_init_example_works() {
     let tools = help.find("Formation and runtime tools:").unwrap();
     assert!(help[use_apps..authoring].contains("  run "));
     assert!(help[tools..].contains("  form-session "));
-    for namespace in ["formation", "project", "runtime"] {
+    for namespace in ["formation", "project", "runtime", "share"] {
         assert!(help.contains(&format!("  {namespace} ")), "{help}");
     }
     assert!(!help.contains("__worker"));
 
     let root = tempfile::tempdir().unwrap();
     let help = assert_success(ato().args(["init", "--help"]).output().unwrap());
-    let (_, example) = help.split_once("Example project/capsule.toml").unwrap();
+    let (_, example) = help.split_once("Example project/ckd.toml").unwrap();
     let (manifest, _) = example.split_once("Initialize:").unwrap();
     let manifest = manifest
         .lines()
@@ -61,7 +61,15 @@ fn help_groups_expose_public_tasks_and_the_init_example_works() {
     for (directory, command) in [("legacy", &["init"][..]), ("project", &["project", "init"])] {
         let project = root.path().join(directory);
         fs::create_dir(&project).unwrap();
-        fs::write(project.join("capsule.toml"), &manifest).unwrap();
+        fs::write(
+            project.join(if directory == "legacy" {
+                "capsule.toml"
+            } else {
+                "ckd.toml"
+            }),
+            &manifest,
+        )
+        .unwrap();
         assert_success(
             ato()
                 .args(command)
@@ -83,7 +91,7 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     fs::write(&capsule, bytes).unwrap();
     let declarations = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["run", "--list-bindings", "--json"])
             .arg(&capsule)
             .output()
@@ -91,13 +99,13 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     );
     let bindings: Vec<Value> = serde_json::from_str(&declarations).unwrap();
     assert!(bindings.iter().any(|binding| {
-        binding == &serde_json::json!({"id":"relay_auth","protocol":"ato.secret@1","required":true})
+        binding == &serde_json::json!({"id":"relay_auth","protocol":"ckd.secret@1","required":true})
     }));
     assert!(!root.path().join("cache").exists());
 
     let metadata = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["app", "import"])
             .arg(capsule)
             .output()
@@ -107,7 +115,7 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     let id = instance["instance_id"].as_str().unwrap();
     let installed = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["app", "start", id, "--list-bindings"])
             .output()
             .unwrap(),
@@ -137,17 +145,17 @@ fn run_refuses_an_incompatible_container_before_requesting_bindings() {
             "[contract]",
             r#"[[binding]]
 id = "admin_password"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "site_name"
-protocol = "ato.config@1"
+protocol = "ckd.config@1"
 required = true
 
 [contract]"#,
         );
-    fs::write(project.join("capsule.toml"), &manifest).unwrap();
+    fs::write(project.join("ckd.toml"), &manifest).unwrap();
     fs::write(project.join("fixture.txt"), "a non-empty workspace").unwrap();
     let bundle = root.path().join("test app.capsule");
     let (bytes, _) = ato_portable_application::build_authored_bundle_v2(&project).unwrap();
@@ -163,7 +171,7 @@ case "$1 $2" in
   "info --format")
     printf '%s\n' '{"OSType":"linux","Architecture":"x86_64","OperatingSystem":"Test Linux","SecurityOptions":["name=rootless"]}'
     ;;
-  *) printf '%s\n' "$1" >> "$ATO_TEST_DOCKER_MUTATIONS"; exit 1 ;;
+  *) printf '%s\n' "$1" >> "$CKD_TEST_DOCKER_MUTATIONS"; exit 1 ;;
 esac
 "#,
     )
@@ -175,8 +183,8 @@ esac
         let mut command = ato();
         command
             .env("PATH", root.path())
-            .env("ATO_HOME", &home)
-            .env("ATO_TEST_DOCKER_MUTATIONS", &mutations)
+            .env("CKD_HOME", &home)
+            .env("CKD_TEST_DOCKER_MUTATIONS", &mutations)
             .env_remove("DOCKER_HOST")
             .env_remove("DOCKER_CONTEXT")
             .arg("run")
@@ -216,7 +224,7 @@ fn hub_connection_failure_has_a_short_default_and_verbose_details() {
 
     for verbose in [false, true] {
         let mut command = ato();
-        command.env("ATO_HOME", root.path()).args([
+        command.env("CKD_HOME", root.path()).args([
             "run",
             "capsules/example/missing",
             "--api-url",
@@ -269,8 +277,8 @@ fn form_inspection_preserves_the_scriptable_json_document() {
 #[test]
 fn usage_errors_offer_relevant_public_commands() {
     for (args, expected) in [
-        (&["status"][..], "ato app list"),
-        (&["doctor"][..], "ato data health"),
+        (&["status"][..], "ckd app list"),
+        (&["doctor"][..], "ckd data health"),
         (&["hub", "search"][..], "https://ato.run/capsules"),
         (&["ap"][..], "subcommand exists: 'app'"),
     ] {
@@ -290,7 +298,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
     let file = root.path().join("test app.capsule");
     fs::copy(sample("interop-multi-derivation.capsule"), &file).unwrap();
     let output = ato()
-        .env("ATO_HOME", root.path())
+        .env("CKD_HOME", root.path())
         .args(["run", "--derivation", "help"])
         .arg(&file)
         .output()
@@ -299,7 +307,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
     let error = String::from_utf8_lossy(&output.stderr);
     let routes = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["run", "--list-derivations", "--json"])
             .arg(&file)
             .output()
@@ -313,7 +321,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
         );
     }
     assert!(
-        error.contains(&format!("ato run '{}' --list-derivations", file.display())),
+        error.contains(&format!("ckd run '{}' --list-derivations", file.display())),
         "{error}"
     );
 }
@@ -345,4 +353,36 @@ fn documented_specialist_entry_points_keep_their_existing_shape() {
         let help = assert_success(ato().args(args).output().unwrap());
         assert!(help.contains(required), "{help}");
     }
+}
+
+#[test]
+fn manifest_rename_preserves_the_bundle_and_ambiguous_sources_fail() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("source");
+    fs::create_dir(&root).unwrap();
+    let fixture = sample("portable-multi-process-authored");
+    for name in ["app.py", "capsule.toml"] {
+        fs::copy(fixture.join(name), root.join(name)).unwrap();
+    }
+    let pack = |out: &str| {
+        Command::new(env!("CARGO_BIN_EXE_ckd"))
+            .arg("pack")
+            .arg(&root)
+            .arg("-o")
+            .arg(tmp.path().join(out))
+            .output()
+            .unwrap()
+    };
+    assert_success(pack("legacy.capsule"));
+    fs::rename(root.join("capsule.toml"), root.join("ckd.toml")).unwrap();
+    assert_success(pack("new.capsule"));
+    assert_eq!(
+        fs::read(tmp.path().join("legacy.capsule")).unwrap(),
+        fs::read(tmp.path().join("new.capsule")).unwrap()
+    );
+    fs::write(root.join("capsule.toml"), "schema = 1").unwrap();
+    let output = pack("ambiguous.capsule");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("both ckd.toml and capsule.toml"));
+    assert!(!tmp.path().join("ambiguous.capsule").exists());
 }

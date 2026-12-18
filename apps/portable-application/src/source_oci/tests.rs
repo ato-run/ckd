@@ -442,7 +442,7 @@ fn materializes_a_verified_archive_and_an_authored_route_the_existing_packer_acc
         calls.lines().next().unwrap(),
         format!("load {}", base["config_digest"].as_str().unwrap())
     );
-    // The existing ato.capsule/2 packer + portable OCI profile accept the route.
+    // The existing ckd.capsule/2 packer + portable OCI profile accept the route.
     let src = dir.path().join("authored");
     std::fs::create_dir(&src).unwrap();
     std::fs::write(src.join("capsule.toml"), m.capsule_toml.as_deref().unwrap()).unwrap();

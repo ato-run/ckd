@@ -214,7 +214,7 @@ mod tests {
     fn inventory() -> Inventory {
         serde_json::from_str(
             r#"{
-                "schema": "ato.runtime-image-inventory/1",
+                "schema": "ckd.runtime-image-inventory/1",
                 "images": [
                     {
                         "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",

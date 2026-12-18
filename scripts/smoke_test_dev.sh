@@ -7,7 +7,7 @@
 #
 # Prerequisites:
 # 1. Store API running: cd apps/ato-store && pnpm dev
-# 2. ato CLI built: cd apps/ato-cli && cargo build --release
+# 2. ckd CLI built: cargo build --release -p ckd
 # 3. GitHub token set: export GITHUB_TOKEN=ghp_xxxxxxxxxxxx
 
 set -e  # Exit on error
@@ -25,7 +25,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 STORE_URL="http://localhost:8787"
-ATO_CLI="$REPO_ROOT/apps/ato-cli/target/release/ato"
+CKD_CLI="$REPO_ROOT/target/release/ckd"
 TEST_TOKEN="${GITHUB_TOKEN:-}"
 
 # Colors
@@ -72,7 +72,7 @@ check_prerequisites() {
     log_section "Checking Prerequisites"
 
     log_info "Repository root: $REPO_ROOT"
-    log_info "Ato CLI path: $ATO_CLI"
+    log_info "Ato CLI path: $CKD_CLI"
 
     # Check if Store API is running
     log_test "Store API reachability"
@@ -93,20 +93,20 @@ check_prerequisites() {
 
     # Check if ato CLI exists
     log_test "Ato CLI binary"
-    if [ -f "$ATO_CLI" ]; then
-        log_pass "Found ato CLI at $ATO_CLI"
+    if [ -f "$CKD_CLI" ]; then
+        log_pass "Found ato CLI at $CKD_CLI"
 
         # Test if it's executable
-        if [ -x "$ATO_CLI" ]; then
+        if [ -x "$CKD_CLI" ]; then
             log_pass "Binary is executable"
         else
             log_fail "Binary exists but is not executable"
-            log_info "Fix with: chmod +x $ATO_CLI"
+            log_info "Fix with: chmod +x $CKD_CLI"
             exit 1
         fi
     else
-        log_fail "Ato CLI not found at $ATO_CLI"
-        log_info "Build with: cd $REPO_ROOT/apps/ato-cli && cargo build --release"
+        log_fail "ckd CLI not found at $CKD_CLI"
+        log_info "Build with: cd $REPO_ROOT && cargo build --release -p ckd"
         exit 1
     fi
     
@@ -256,8 +256,8 @@ test_cli_auth() {
     rm -f ~/.capsule/credentials.json
     
     # Test 1: Auth status when not logged in
-    log_test "ato auth (not authenticated)"
-    output=$("$ATO_CLI" auth 2>&1) || {
+    log_test "ckd auth (not authenticated)"
+    output=$("$CKD_CLI" auth 2>&1) || {
         log_fail "Command failed"
         return
     }
@@ -276,8 +276,8 @@ test_cli_auth() {
     fi
     
     # Test 2: Login with GitHub token
-    log_test "ato login --token <github-token>"
-    output=$("$ATO_CLI" login --token "$TEST_TOKEN" 2>&1) || {
+    log_test "ckd login --token <github-token>"
+    output=$("$CKD_CLI" login --token "$TEST_TOKEN" 2>&1) || {
         log_fail "Login command failed"
         return
     }
@@ -323,8 +323,8 @@ test_cli_auth() {
     fi
     
     # Test 4: Auth status when logged in
-    log_test "ato auth (authenticated)"
-    output=$("$ATO_CLI" auth 2>&1)
+    log_test "ckd auth (authenticated)"
+    output=$("$CKD_CLI" auth 2>&1)
     
     if echo "$output" | grep -q "Authenticated"; then
         log_pass "Auth status shows 'Authenticated'"
@@ -334,8 +334,8 @@ test_cli_auth() {
     fi
     
     # Test 5: Logout
-    log_test "ato logout"
-    output=$("$ATO_CLI" logout 2>&1)
+    log_test "ckd logout"
+    output=$("$CKD_CLI" logout 2>&1)
     
     if echo "$output" | grep -q "Logged out successfully"; then
         log_pass "Logout successful"
@@ -353,8 +353,8 @@ test_cli_auth() {
     fi
     
     # Test 7: Auth status after logout
-    log_test "ato auth (after logout)"
-    output=$("$ATO_CLI" auth 2>&1)
+    log_test "ckd auth (after logout)"
+    output=$("$CKD_CLI" auth 2>&1)
     
     if echo "$output" | grep -q "Not authenticated"; then
         log_pass "Auth status correctly shows 'Not authenticated' after logout"
@@ -372,8 +372,8 @@ test_registry_discovery() {
     log_section "Registry Discovery Tests"
     
     # Test CLI registry resolver
-    log_test "ato registry resolve localhost"
-    output=$("$ATO_CLI" registry resolve localhost 2>&1)
+    log_test "ckd registry resolve localhost"
+    output=$("$CKD_CLI" registry resolve localhost 2>&1)
     
     if echo "$output" | grep -q "Registry for localhost"; then
         log_pass "Registry resolver works for localhost"
@@ -394,7 +394,7 @@ test_integration() {
     log_test "End-to-end registry discovery and list"
     
     # Resolve registry
-    registry_info=$("$ATO_CLI" registry resolve localhost --json 2>&1)
+    registry_info=$("$CKD_CLI" registry resolve localhost --json 2>&1)
     
     if echo "$registry_info" | jq . > /dev/null 2>&1; then
         log_pass "Registry resolved via CLI"

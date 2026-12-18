@@ -1404,7 +1404,7 @@ mod tests {
     use super::*;
 
     fn operation() -> SupportedOperation {
-        SupportedOperation::new("ato.pty@1", "input", 1, BTreeSet::new()).unwrap()
+        SupportedOperation::new("ckd.pty@1", "input", 1, BTreeSet::new()).unwrap()
     }
 
     fn schemas(
@@ -1417,13 +1417,13 @@ mod tests {
 
     fn candidate(stream: &str, local_seq: u64, payload: &[u8]) -> RecordCandidate {
         RecordCandidate {
-            protocol_id: ProtocolId::parse("ato.pty@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.pty@1").unwrap(),
             operation_id: OperationId::parse("input").unwrap(),
             port_id: ato_computation::PortId::parse("terminal.main").unwrap(),
             payload: payload.to_vec(),
             payload_version: 1,
             required_features: BTreeSet::new(),
-            recorded_by: Some("ato.pty.local@1".to_owned()),
+            recorded_by: Some("ckd.pty.local@1".to_owned()),
             stream: stream.to_owned(),
             local_seq,
             caused_by: Vec::new(),
@@ -1764,7 +1764,7 @@ mod tests {
         let objects = MemoryObjectStore::default();
         let payload_ref = objects.put(b"payload").unwrap();
         let record = RecordEnvelopeV2::seal(RecordBodyV2 {
-            protocol_id: ProtocolId::parse("ato.pty@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.pty@1").unwrap(),
             operation_id: OperationId::parse("input").unwrap(),
             port_id: ato_computation::PortId::parse("terminal.main").unwrap(),
             payload_ref,

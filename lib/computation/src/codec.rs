@@ -163,7 +163,7 @@ mod tests {
             boundary: BTreeMap::from([(
                 PortId::parse("terminal.main").unwrap(),
                 PortDef {
-                    protocol: ProtocolId::parse("ato.io.pty@1").unwrap(),
+                    protocol: ProtocolId::parse("ckd.io.pty@1").unwrap(),
                     role: RoleId::parse("legacy-peer").unwrap(),
                 },
             )]),

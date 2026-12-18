@@ -1,6 +1,6 @@
-# ato.native@1 Adapter audit (M2 / PR3)
+# ckd.native@1 Adapter audit (M2 / PR3)
 
-Status: Draft (2026-11-16, PR3b). Target: the native desktop D implementation of `ato run`.
+Status: Draft (2026-11-16, PR3b). Target: the native desktop D implementation of `ckd run`.
 Contract: workspace `docs/rfcs/draft/capsule-hub-m2-native.md` section 2.
 
 This document is an audit record. It separates what is *declared*, what is
@@ -24,17 +24,17 @@ reported as complete.
   them, a partial one, or none are refused with
   `native_artifact_source_ambiguous`, `native_remote_incomplete`,
   `native_source_incomplete` and `native_artifact_source_missing`.
-- D1: `ato.native.remote_url` / `remote_sha256` / `remote_bytes`. https only, no
+- D1: `ckd.native.remote_url` / `remote_sha256` / `remote_bytes`. https only, no
   fragment, 4 GiB bound. The fetch streams through a hashing, size-capped
   writer, writes a temporary file, verifies, then renames. A missing asset
   (`native_fetch_not_found`) is a different failure from changed bytes
   (`native_fetch_digest_mismatch`), and a wrong size is a third
   (`native_fetch_size_mismatch`).
-- D2: `ato.native.source_url` / `source_commit` / `source_sha256` /
+- D2: `ckd.native.source_url` / `source_commit` / `source_sha256` /
   `cargo_lock` / `toolchain` / `build_argv` / `build_cache`. `build_argv` is the
   fixed `cargo build --locked --release [-p <pkg>]` vocabulary; there is no
   shell and no arbitrary token.
-- D1 `zip`: a remote reference whose `ato.native.format` is `zip` is unpacked
+- D1 `zip`: a remote reference whose `ckd.native.format` is `zip` is unpacked
   by `native_desktop/zip.rs` (PR3b). The central directory is the record the
   plan is built from, so every name, size, CRC32 and method is checked before
   the first byte is placed:
@@ -60,7 +60,7 @@ reported as complete.
 - Managed toolchain: not installed and not approved stops with
   `native_toolchain_consent_required`; a non-interactive Run without approval
   stops with `native_toolchain_consent_unavailable`. Only after approval is it
-  installed under `$ATO_HOME/toolchains/rust/<version>-<target>`, with no
+  installed under `$CKD_HOME/toolchains/rust/<version>-<target>`, with no
   `sudo`, no PATH or shell-profile change (`--no-modify-path`), and child-scoped
   `CARGO_HOME` / `RUSTUP_HOME`.
 - Isolated build: the existing Seatbelt profile makes the source read-only and
@@ -70,7 +70,7 @@ reported as complete.
   and then set explicitly.
 - Output cache: `sha256(recipe version, source_sha256, commit, cargo_lock,
   toolchain, target, build_argv, entry)` under
-  `$ATO_HOME/cache/native-build/<hash>`. A second Run reuses it without
+  `$CKD_HOME/cache/native-build/<hash>`. A second Run reuses it without
   building; a cached file whose bytes no longer match its manifest digest is
   discarded and rebuilt.
 - Build success is not K satisfaction: the build is one realization stage, and
@@ -81,7 +81,7 @@ reported as complete.
 
 SolidCraft's D1/D2 CLI routes open no listening socket, so the HTTP-probe K
 could not observe them. PR3c (M2 RFC section 8, decision A) connects the
-existing `terminal_exchange` mechanism to a v2 `ato.native@1` route. No new
+existing `terminal_exchange` mechanism to a v2 `ckd.native@1` route. No new
 wire protocol and no new receipt schema version:
 
 - authoring: `[derivation.native_surface]` with `kind = "terminal"`, `port`,
@@ -91,10 +91,10 @@ wire protocol and no new receipt schema version:
   and a declaration that names one is an unknown field. Every bound is decided
   by `NativeSurfaceAdapter::validate_catalog`, the same function the v1 Adapter
   and the hosted gateway call.
-- logical transport: the route's one Port is `ato.pty@1` with no guest port,
+- logical transport: the route's one Port is `ckd.pty@1` with no guest port,
   and the Application surface names that Port. An HTTP native route is
   unchanged and still requires `guest_port`.
-- K: `[[contract.observation]] use = "ato.contract.terminal@1"` with `port`,
+- K: `[[contract.observation]] use = "ckd.contract.terminal@1"` with `port`,
   the operation `path` and an optional `body_digest`. Exactly one observation
   per declared operation, and no HTTP/TLS/scenario observation may target a
   terminal route. This adds one Contract verifier, not a Protocol: it observes
@@ -131,7 +131,7 @@ wire protocol and no new receipt schema version:
 ## 4. Exclusivity rule (fail closed)
 
 ```text
-bundled = ato.native.artifact is present
+bundled = ckd.native.artifact is present
 remote  = count of remote_url / remote_sha256 / remote_bytes   (complete at 3)
 source  = count of source_url / source_commit / source_sha256 /
           cargo_lock / toolchain / build_argv / build_cache    (complete at 7)
@@ -152,14 +152,14 @@ source  = count of source_url / source_commit / source_sha256 /
 Preconditions: a macOS host, a terminal where Seatbelt can be applied, network
 access.
 
-1. D1 (remote): build a bundle whose D declares `ato.native.remote_*`, then
-   `ato run <bundle> --derivation <D>`.
+1. D1 (remote): build a bundle whose D declares `ckd.native.remote_*`, then
+   `ckd run <bundle> --derivation <D>`.
    - expect fetch -> unpack -> `codesign`/`spctl` -> launch -> the declared
      HTTP or terminal observation;
    - swap the upstream asset: `native_fetch_digest_mismatch`;
    - remove the upstream asset: `native_fetch_not_found`;
    - unsigned/ad-hoc under `require-valid`: `native_signature_policy_unsatisfied`.
-2. D1 with `ato.native.format = "zip"` (the upstream `*-macos-universal.zip`
+2. D1 with `ckd.native.format = "zip"` (the upstream `*-macos-universal.zip`
    asset): the same stages, with the extractor reading the central directory.
    - the real upstream zip fetches under its pinned digest and the declared
      `SolidCraft.app/Contents/MacOS/solidcraft` (or the CLI binary) is
@@ -177,11 +177,11 @@ access.
    upstream zip's signature is a property of the unpacked bundle, so this is
    the stage the Lead must observe on the real artifact.
 4. D2 (source) without approval: `native_toolchain_consent_required`, and
-   nothing created under `$ATO_HOME/toolchains`.
+   nothing created under `$CKD_HOME/toolchains`.
 5. For a locally built unsigned/ad-hoc entry, declare
    `require-valid-or-local-override` and obtain explicit user approval for
    `--allow-native-source-build --allow-unsigned-native`: rustup-init checksum verification,
-   toolchain under `$ATO_HOME/toolchains/rust/<version>-<target>`, source
+   toolchain under `$CKD_HOME/toolchains/rust/<version>-<target>`, source
    tarball digest, Cargo.lock digest, sandboxed build, launch, K observations.
 6. Re-run the same D2: verify the cache manifest and staged artifact digest,
    and the absence of source extraction/build-profile creation in this attempt.
@@ -285,7 +285,7 @@ The full results, exact refs, limitations and staging outcome are recorded in
 ## 10. Published staging CLI acceptance (2026-11-17)
 
 The macOS arm64 prerelease `0.9.4-stg` was installed through the served staging
-installer into fresh HOME, ATO_HOME, Rust/Cargo and cache directories. Its
+installer into fresh HOME, CKD_HOME, Rust/Cargo and cache directories. Its
 archive digest matched the public release asset and the installed CLI bytes.
 D1, a cold D2 build and a second D2 Run all produced satisfied `/5` receipts
 for the same public bundle and Contract. The second D2 used the same verified

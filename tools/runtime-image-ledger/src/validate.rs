@@ -765,7 +765,7 @@ mod tests {
     #[test]
     fn rejects_unsupported_schema() {
         let mut inventory = inventory_of(vec![image(DIGEST)], vec![]);
-        inventory.schema = "ato.runtime-image-inventory/2".to_owned();
+        inventory.schema = "ckd.runtime-image-inventory/2".to_owned();
         let findings = findings_for(&inventory);
         assert_eq!(findings[0].code, "schema_unsupported");
         assert_eq!(findings[0].field, "schema");

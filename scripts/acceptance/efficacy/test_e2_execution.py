@@ -142,7 +142,7 @@ class Execution(unittest.TestCase):
     def test_oracle_rejects_model_keys_without_loading_helpers(self):
         with patch.object(execution, 'verify_registration'), \
              patch.object(execution, 'verify_fixtures'), \
-             patch.dict(execution.os.environ, {'ATO_GENERATION_JEV_API_KEY': 'test-placeholder'}), \
+             patch.dict(execution.os.environ, {'CKD_GENERATION_JEV_API_KEY': 'test-placeholder'}), \
              patch.object(execution, 'verify_environment') as environment:
             with self.assertRaisesRegex(RuntimeError, 'ambient model keys'):
                 execution.preflight(PLAN_DATA)

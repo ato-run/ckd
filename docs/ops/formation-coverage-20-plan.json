@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-cohort/1",
+  "schema": "ckd.formation-coverage-cohort/1",
   "cohort_size": 20,
   "frozen_at": "2026-09-29T02:13:48.300903+00:00",
   "ato_baseline": "857cb1ed4d71c99fde95a0302e0acf6952cdc7e8",

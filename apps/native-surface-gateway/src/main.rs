@@ -109,7 +109,7 @@ mod unix {
         if config.execution.is_some() {
             anyhow::ensure!(
                 config.assertion_keys.len() == 1
-                    && config.assertion_keys.contains_key("ato.runner-surface@1"),
+                    && config.assertion_keys.contains_key("ckd.runner-surface@1"),
                 "execution requires the scoped Runner key"
             );
         }

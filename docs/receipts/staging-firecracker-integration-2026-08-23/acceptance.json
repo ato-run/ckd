@@ -26,7 +26,7 @@
     "binary_sha256": "364c5e05b5b1cd50752826805276652d1ea21189aed5b915c2166b4b313e0cbc",
     "firecracker_version": "1.16.0",
     "architecture": "x86_64",
-    "materializer": "ato.materialize.vm.snapshot@1"
+    "materializer": "ckd.materialize.vm.snapshot@1"
   },
   "restores": [
     {

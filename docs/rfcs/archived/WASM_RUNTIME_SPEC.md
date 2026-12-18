@@ -240,7 +240,7 @@ fn host_log(level: &str, message: &str);  // level: "debug", "info", "warn", "er
 ```toml
 [sync]
 version = "1.3"
-content_type = "application/vnd.ato.chat+json"
+content_type = "application/vnd.ckd.chat+json"
 
 [permissions]
 # 既存

@@ -59,7 +59,7 @@ fn admitted(submission: &Submission) -> Value {
 
 fn admitted_entrypoint(submission: &Submission, entrypoint: &str) -> Value {
     let draft: GenerationDraft = serde_json::from_value(json!({
-        "schema": "ato.formation-derivation-draft/1",
+        "schema": "ckd.formation-derivation-draft/1",
         "operation": "python_script", "entrypoint_id": entrypoint,
     }))
     .unwrap();
@@ -743,9 +743,9 @@ fn receiver_cannot_supply_local_context_or_break_historical_v1_with_context_extr
         assert_eq!(
             points[0].schema,
             if enabled {
-                "ato.formation-generation-point/2"
+                "ckd.formation-generation-point/2"
             } else {
-                "ato.formation-generation-point/1"
+                "ckd.formation-generation-point/1"
             }
         );
         assert!(
@@ -795,7 +795,7 @@ fn c0_offline_context_reads_only_verified_snapshot_without_enabling_provider() {
     assert_eq!(result.failures.len(), 1);
     assert_eq!(result.inspections.len(), 1);
     // Point/2 cannot silently accept context/2; a future provider must use a new point/prompt.
-    let incompatible = json!({"schema":"ato.formation-generation-point/2", "revision":0,
+    let incompatible = json!({"schema":"ckd.formation-generation-point/2", "revision":0,
         "expires_at":"2099-01-01T00:00:00Z", "entrypoint_ids":["m2","q7"], "failures":[], "context":result});
     assert!(
         serde_json::from_value::<ato_formation_worker::generation_provider::GenerationPoint>(
@@ -1112,7 +1112,7 @@ fn context_opt_ins_are_exclusive_and_reauthorization_clears_v3() {
     .unwrap();
     assert_eq!(
         provider.points.lock().unwrap()[0].schema,
-        "ato.formation-generation-point/2"
+        "ckd.formation-generation-point/2"
     );
     submission.enable_generation_context_v2().unwrap();
     submission
@@ -1131,7 +1131,7 @@ fn context_opt_ins_are_exclusive_and_reauthorization_clears_v3() {
     .unwrap();
     assert_eq!(
         provider.points.lock().unwrap()[1].schema,
-        "ato.formation-generation-point/1"
+        "ckd.formation-generation-point/1"
     );
     server.finish();
 }

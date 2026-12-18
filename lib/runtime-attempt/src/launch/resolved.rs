@@ -491,6 +491,6 @@ mod tests {
             vec![],
         )
         .unwrap_err();
-        assert_eq!(error.code(), "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD");
+        assert_eq!(error.code(), "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD");
     }
 }

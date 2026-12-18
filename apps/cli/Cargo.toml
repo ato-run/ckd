@@ -1,38 +1,43 @@
 [package]
-name = "ato-cli"
-version = "0.9.6-stg"
+name = "ckd"
+version = "0.1.0-stg"
 edition = "2024"
-description = "Ato command line interface for addressable computations"
+description = "CKD command line interface for addressable computations"
 authors = ["ato-run"]
 homepage = "https://ato.run"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 build = "build.rs"
 
 [package.metadata.ato-architecture]
 layer = "app"
 
 [package.metadata.wix]
-upgrade-guid = "91E1EDBC-3923-4EB3-8AD9-02239A1537BA"
-path-guid = "6DBB2927-20CD-429F-BAD0-687E62082ED6"
+upgrade-guid = "54F5EDCC-CFAB-4AD5-85FF-DF797E0E6FFD"
+path-guid = "D0291D06-C40D-4822-9E58-EBB073BCB347"
 license = false
 eula = false
 
+# The library keeps its crate name; only the package and its artifacts are `ckd`.
+[lib]
+name = "ato_cli"
+path = "src/lib.rs"
+
 [[bin]]
-name = "ato"
+name = "ckd"
 path = "src/main.rs"
 
 [[bin]]
-name = "ato-object-graph-upload"
-path = "src/bin/ato-object-graph-upload.rs"
+name = "ckd-object-graph-upload"
+path = "src/bin/ckd-object-graph-upload.rs"
 
 [[bin]]
-name = "ato-activity-mcp"
-path = "src/bin/ato-activity-mcp.rs"
+name = "ckd-activity-mcp"
+path = "src/bin/ckd-activity-mcp.rs"
 
 [[bin]]
-name = "ato-formation-session-mcp"
-path = "src/bin/ato-formation-session-mcp.rs"
+name = "ckd-formation-session-mcp"
+path = "src/bin/ckd-formation-session-mcp.rs"
 
 [dependencies]
 anyhow = "1"

@@ -1,4 +1,4 @@
-//! `ato-netd` — session-scoped ato network broker.
+//! `ato-netd` — session-scoped ckd network broker.
 //!
 //! The library target exposes the daemon's internals so the integration
 //! tests (and the thin `main.rs` binary) can drive them. The control-plane

@@ -38,7 +38,7 @@ Notes:
 - **Blocker rendering policy:** if any substrate is available, the unavailable
   substrates' blockers do NOT appear in the placement failure path (a backend IS
   available, so placement succeeds with no blockers). They may appear in
-  `ato doctor desktop-runner` substrate details.
+  `ckd doctor desktop-runner` substrate details.
 - VM snapshot / Firecracker are **not supported locally** on macOS.
 - A macOS aarch64 host never restores a `linux`/`x86_64`/`firecracker`
   Ready-State artifact, and never silently uses QEMU TCG or Rosetta for

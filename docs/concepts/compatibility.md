@@ -13,7 +13,7 @@ The existing Rust verifier must verify the candidate's observations against K.
 If K captures source identity, changing the source cannot preserve that K by
 silently weakening or recapturing its requirement.
 
-The current CLI `ato reform` writes a local candidate, receipt and report. It
+The current CLI `ckd reform` writes a local candidate, receipt and report. It
 does not publish, activate or switch an Instance. See the
 [transformation guide](../guides/derivation-transformation.md).
 

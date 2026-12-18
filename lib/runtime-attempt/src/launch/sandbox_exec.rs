@@ -3,7 +3,7 @@
 //! Not a user-facing subcommand. `bwrap` execs the Runner's own binary as
 //!
 //! ```text
-//! /.ato/runner sandbox-exec --policy /.ato/sandbox-policy.json -- <workload argv...>
+//! /.ckd/runner sandbox-exec --policy /.ckd/sandbox-policy.json -- <workload argv...>
 //! ```
 //!
 //! after it has finished setting up the namespaces. The shim applies Landlock

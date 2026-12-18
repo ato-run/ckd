@@ -10,8 +10,8 @@
 
 ato-desktop は GPUI シェルの中で **Wry WebView をパネル化して capsule をホストする**アーキテクチャなので、capsule 候補の評価軸は通常の "self-hosted ランキング" と少しズレる。具体的には次の 3 点が決め手になる:
 
-1. **シングルバイナリで HTTP サーバを立てる Web アプリが最も capsule 化しやすい** — `ato run` から子プロセスとして起動し、`localhost:PORT` を Wry に流し込むだけで完結する。Electron デスクトップアプリ (Joplin / Logseq / AppFlowy) は既に "WebView シェル + ロジック" を内包しているので、ato-desktop と二重シェルになり Tier2 native でも嬉しさが薄い。
-2. **永続化が単一 SQLite ファイル or プレーンファイルに収まるもの**は `~/.ato/` 配下にマウントする capsule volume と相性が良く、バックアップ・移行が `cp` で済む。Postgres / Redis / MinIO を要求する分散構成 (AppFlowy Cloud / Plane) は capsule 1 個で完結せず、`ato compose` 的な複数 capsule オーケストレーションが必要になる。
+1. **シングルバイナリで HTTP サーバを立てる Web アプリが最も capsule 化しやすい** — `ckd run` から子プロセスとして起動し、`localhost:PORT` を Wry に流し込むだけで完結する。Electron デスクトップアプリ (Joplin / Logseq / AppFlowy) は既に "WebView シェル + ロジック" を内包しているので、ato-desktop と二重シェルになり Tier2 native でも嬉しさが薄い。
+2. **永続化が単一 SQLite ファイル or プレーンファイルに収まるもの**は `~/.ckd/` 配下にマウントする capsule volume と相性が良く、バックアップ・移行が `cp` で済む。Postgres / Redis / MinIO を要求する分散構成 (AppFlowy Cloud / Plane) は capsule 1 個で完結せず、`ckd compose` 的な複数 capsule オーケストレーションが必要になる。
 3. **JP↔EN 翻訳は明確な OSS の谷間** — ピュア OSS で品質が安定するのは LibreTranslate (Argos Translate) だが [JP-EN の BLEU スコアは 11.36 と低め](https://community.libretranslate.com/t/bleu-scores-with-argos-translate/340)。実用品質を取るなら Ollama + TranslateGemma などの **LLM 経由** が現実解で、これは容量 4–8GB のモデル配布をどう capsule 内に閉じるかが設計ポイント。
 
 結論として、推奨スタックは下記の 3 capsule 構成:
@@ -40,7 +40,7 @@ flowchart TD
     C --> H{永続化}
     D --> H
     E --> H
-    H -->|SQLite 1 ファイル| I[★★★ ~/.ato volume にバインド]
+    H -->|SQLite 1 ファイル| I[★★★ ~/.ckd volume にバインド]
     H -->|プレーンファイル| J[★★★ workspace 直マウント]
     H -->|Postgres/Redis/MinIO| K[★ サイドカー capsule 群が必要]
 
@@ -82,8 +82,8 @@ flowchart TD
 ### 3.2 推奨: Vikunja
 
 **根拠:**
-- **Go の単一バイナリにフロント (Vue) が埋め込まれて配布される** — `vikunja --config /path` を `ato run` の executor に渡すだけ。Wry に `localhost:3456` を流せば完成
-- SQLite ファイルが `~/.ato/capsules/vikunja/data.db` に落ちる構成にできる → workspace policy で読み書きを許可するだけ
+- **Go の単一バイナリにフロント (Vue) が埋め込まれて配布される** — `vikunja --config /path` を `ckd run` の executor に渡すだけ。Wry に `localhost:3456` を流せば完成
+- SQLite ファイルが `~/.ckd/capsules/vikunja/data.db` に落ちる構成にできる → workspace policy で読み書きを許可するだけ
 - v2.x で Gantt / Table / CalDAV / REST API まで揃い、Todoist + Linear + Trello を 1 つで代替できる
 - AGPL は個人 dogfood なら問題なし（再配布する瞬間に注意）
 
@@ -103,7 +103,7 @@ listen = ["127.0.0.1:3456"]
 egress = []              # 完全オフライン (sync 不要なら)
 
 [filesystem]
-read_write = ["~/.ato/capsules/vikunja"]
+read_write = ["~/.ckd/capsules/vikunja"]
 
 [surface]
 url = "http://127.0.0.1:3456"
@@ -144,7 +144,7 @@ GitHub Issues 連携が必須 (実 Issue を ato で扱いたい) なら、**For
 
 #### 4.2.2 SilverBullet (PKM)
 
-- データが **プレーン .md ファイル**そのもの → ato workspace に直マウント、git で履歴管理可
+- データが **プレーン .md ファイル**そのもの → ckd workspace に直マウント、git で履歴管理可
 - **service worker でオフライン動作 → ato-desktop の Wry でも快適**
 - SQL 風クエリ + Lua プラグインで「TODO 一覧を Memos と Vikunja から集約する」など後で拡張できる
 - 注意点: [SilverBullet 2.0 で offline+sync モードに移行](https://vpntierlists.com/blog/markdown-notes-war-silverbullet-alternatives-spark-self) — capsule 内では同期不要なので関係ないが、外部端末と共有する設計の場合は確認
@@ -165,7 +165,7 @@ args = ["--mode", "prod", "--port", "5230"]
 listen = ["127.0.0.1:5230"]
 
 [filesystem]
-read_write = ["~/.ato/capsules/memos"]
+read_write = ["~/.ckd/capsules/memos"]
 
 [surface]
 url = "http://127.0.0.1:5230"
@@ -197,7 +197,7 @@ title = "Memos"
 
 **段階 1 (今すぐ着手): LibreTranslate を capsule 化**
 
-- Python ランタイムは ato が `python_runtime` モジュールでサポート済 → capsule.toml で `runtime = "python"` を指定して `pip install libretranslate` を `ato build` 時に行えば良い
+- Python ランタイムは ato が `python_runtime` モジュールでサポート済 → capsule.toml で `runtime = "python"` を指定して `pip install libretranslate` を `ckd build` 時に行えば良い
 - Argos モデル (`translate-en_ja-1_X.argosmodel` / `translate-ja_en-1_X.argosmodel`) は数 100MB なので capsule 内に同梱可
 - Web UI が同梱されているので Wry に流すだけで OK
 - BLEU 11 は「定型文や技術ドキュメントの大意把握」には十分。**ニュアンスや会話翻訳には不足する**
@@ -205,7 +205,7 @@ title = "Memos"
 **段階 2 (品質が不足したら): Ollama + TranslateGemma capsule に置換**
 
 - Ollama 自体を別 capsule として常駐させ、翻訳 UI capsule から `localhost:11434` に投げる構成
-- モデルは初回 `ato run` 時に lazy ダウンロード (capsule artifact CAS にキャッシュ → 2 回目以降高速)
+- モデルは初回 `ckd run` 時に lazy ダウンロード (capsule artifact CAS にキャッシュ → 2 回目以降高速)
 - 8GB+ RAM が前提 — `capsule.toml` の `[resource]` で min RAM を宣言してドキュメント化
 
 **capsule.toml ドラフト (LibreTranslate):**
@@ -225,7 +225,7 @@ listen = ["127.0.0.1:5000"]
 egress = []              # オフラインモードで完結
 
 [filesystem]
-read_write = ["~/.ato/capsules/libretranslate/models"]
+read_write = ["~/.ckd/capsules/libretranslate/models"]
 
 [surface]
 url = "http://127.0.0.1:5000"

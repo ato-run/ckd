@@ -11,7 +11,7 @@ Two surfaces own different kinds of documentation:
 
 | Surface | Owns |
 |---|---|
-| [ato.run documentation](https://ato.run/docs/) | General user documentation: [Overview](https://ato.run/docs/), [What is Ato](https://ato.run/docs/what-is-ato/), [Using apps](https://ato.run/docs/using-apps/), [Library](https://ato.run/docs/library/), [CLI quickstart](https://ato.run/docs/cli-quickstart/), [Core concepts](https://ato.run/docs/core-concepts/), [Capsule](https://ato.run/docs/capsule/) and [Use with AI](https://ato.run/docs/use-with-ai/). |
+| [ato.run documentation](https://openexplore.app/docs/) | General user documentation: [Overview](https://openexplore.app/docs/), [What is Ato](https://openexplore.app/docs/what-is-ato/), [Using apps](https://openexplore.app/docs/using-apps/), [Library](https://openexplore.app/docs/library/), [CLI quickstart](https://openexplore.app/docs/cli-quickstart/), [Core concepts](https://openexplore.app/docs/core-concepts/), [Capsule](https://openexplore.app/docs/capsule/) and [Use with AI](https://openexplore.app/docs/use-with-ai/). |
 | This repository (GitHub) | Architecture, RFC/ADR, protocol and implementation specifications, technical design rationale, operations and the archive. |
 
 Pages that exist on both surfaces are split by purpose. [run.md](run.md),

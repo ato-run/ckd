@@ -25,7 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const SCHEMA = "ato.worker-binary-manifest/1";
+export const SCHEMA = "ckd.worker-binary-manifest/1";
 export const DEFAULT_BINARY = "ato-connected-realization-worker";
 
 /**

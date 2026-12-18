@@ -3,7 +3,7 @@
 Status: draft implementation contract
 Date: 2026-10-04
 
-Portable authoring v0 accepts up to two `ato.model-set@1` inputs beside the
+Portable authoring v0 accepts up to two `ckd.model-set@1` inputs beside the
 required workspace. Each independently pins a canonical manifest by digest;
 both use the existing BoundInput, closure validator, Data Grant, Runner cache,
 and read-only materialization. There is no new semantic kind for software.

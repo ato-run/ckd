@@ -485,7 +485,7 @@ impl Submission {
             })
         });
         Ok(json!({
-            "schema":"ato.formation-exploration-result/1", "search_id":state.search_id,
+            "schema":"ckd.formation-exploration-result/1", "search_id":state.search_id,
             "frozen_contract":state.frozen.base_contract,"contract_ref":state.frozen.base_contract_ref,
             "submission":submitted,"approval":"not_assessed","deployed":false,
             "final_requirements":submitted.map(|s| &s.derivation.requirements),

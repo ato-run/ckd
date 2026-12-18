@@ -5,7 +5,7 @@ edition = "2024"
 license = "MPL-2.0"
 description = "Loopback process boundary around Ato's local execution library"
 homepage = "https://ato.run"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 # A transport, not an engine. Everything about HOW a Computation executes lives
 # in ato-local-execution; this binary exists so a consumer can reach that

@@ -21,7 +21,7 @@ variable that does not populate its custom configuration in this build.
   Stalwart correctly rejects that method when the capability is absent.
 - The transport Adapter is not an SMTP implementation. It accepts plaintext
   SMTP only from Stalwart on the isolated service network, opens only the
-  numeric target embedded in `capsule.toml` through `ato.tcp-egress@1`, and
+  numeric target embedded in `capsule.toml` through `ckd.tcp-egress@1`, and
   verifies the configured external TLS identity.
 - The controlled relay sink requires AUTH and accepts recipients only in
   `relay.test`. It never delivers to the public Internet.

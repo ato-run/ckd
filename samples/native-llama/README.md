@@ -7,14 +7,14 @@ Ato-managed **host process** — no Docker, no container, no VM. Both the engine
 ## Run
 
 ```sh
-ato run samples/native-llama
+ckd run samples/native-llama
 ```
 
 Ato will:
 1. fetch the pinned llama.cpp release (`engine_version`, e.g. `b9754`) into
-   `~/.ato/toolchains/llamacpp-<tag>/` (macOS = Metal, Linux = CPU build),
+   `~/.ckd/toolchains/llamacpp-<tag>/` (macOS = Metal, Linux = CPU build),
 2. download the model (`model_url`), verify it against `model_sha256`, and
-   content-address it in `~/.ato/store/blobs/sha256-<hash>` (re-runs reuse it
+   content-address it in `~/.ckd/store/blobs/sha256-<hash>` (re-runs reuse it
    offline; a sha mismatch is a hard error — never a silently wrong model),
 3. launch `llama-server -m <cached model> --host 127.0.0.1 --port <N>` as a host
    process and wait for readiness,
@@ -27,7 +27,7 @@ curl -X POST http://127.0.0.1:<N>/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"hi"}],"max_tokens":16}'
 ```
 
-Stop it with `ato stop <session-id>` (it appears in `ato ps` as `runtime=host`).
+Stop it with `ckd stop <session-id>` (it appears in `ckd ps` as `runtime=host`).
 
 ## Resolution (both default to managed, with local overrides)
 

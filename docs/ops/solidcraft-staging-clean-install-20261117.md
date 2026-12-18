@@ -9,18 +9,18 @@ Status: Archived — v0.9.3 検証時点では **不合格**。以下は修正�
 
 ## 条件
 
-既存の M1/macOS arm64 ホスト上に、新しい HOME、ATO_HOME、XDG config/cache、Cargo/Rustup home、
+既存の M1/macOS arm64 ホスト上に、新しい HOME、CKD_HOME、XDG config/cache、Cargo/Rustup home、
 インストール先、TMPDIR を用意した。PATH は新規 bin と OS 標準のディレクトリに限定し、
 既存の CLI、認証情報、Rust toolchain、Cargo registry、native build cache は再利用していない。
 OS 自体を初期化した検証ではない。
 
-配信中の [staging install.sh](https://stg-app.ato.run/install.sh) を保存し、変更せず
+配信中の [staging install.sh](https://stg.openexplore.app/install.sh) を保存し、変更せず
 `sh install.sh --cli-only --no-modify-path` で実行した。release/version の上書きや
-`ATO_SKIP_NACELLE_INSTALL` は設定していない。
+`CKD_SKIP_NACELLE_INSTALL` は設定していない。
 この installer は staging branch の成果物ではなく、`ato-run/ato` の GitHub latest release を解決する。
 実際に取得されたのは [v0.9.3](https://github.com/ato-run/ato/releases/tag/v0.9.3)
 （source `8b058e52f1a4d93e541cb863691266736122c632`、公開 2026-11-16 08:09:59 UTC）。
-`ato --version` の実測も `ato 0.9.3`。
+`ckd --version` の実測も `ato 0.9.3`。
 
 ## 結果
 
@@ -28,7 +28,7 @@ OS 自体を初期化した検証ではない。
 | --- | --- |
 | インストール | CLI 本体の配置後、nacelle の取得で HTTP 404。archive と legacy 3 候補がすべて失敗し、135.9 秒で exit 1 |
 | 実行方法一覧 | `--list-derivations` が未対応、exit 2 |
-| D1 | staging の公開 bundle を取得・digest 一致後、`ato.derivation/1` の reference extraction で `missing field probe_port`、exit 1 |
+| D1 | staging の公開 bundle を取得・digest 一致後、`ckd.derivation/1` の reference extraction で `missing field probe_port`、exit 1 |
 | D2 | `--allow-native-source-build` が未対応、argument parse で exit 2 |
 | receipt | D1/D2 とも生成されず、native process 起動・source build には到達しない |
 
@@ -37,11 +37,11 @@ nacelle 取得中に、すでに配置された同じ配布版 CLI で D1/D2 を
 D2 は既承認の `--allow-native-source-build --allow-unsigned-native` を明示した。
 
 ```sh
-ato run capsules/ato/solidcraft --api-url https://staging.api.ato.run \
+ckd run capsules/ato/solidcraft --api-url https://stg-api.openexplore.app \
   --derivation sha256:f58cdca4697158f519a9a24d7bc36a7deb00a531b913fce3859deccbb46551e9 \
   --no-open --verification-receipt d1-receipt.json
 
-ato run capsules/ato/solidcraft --api-url https://staging.api.ato.run \
+ckd run capsules/ato/solidcraft --api-url https://stg-api.openexplore.app \
   --derivation sha256:382f1474eb77e0c18820f65a4d96edebfeddda6cc6b2b1cb5f4834bb9462406d \
   --no-open --allow-native-source-build --allow-unsigned-native \
   --verification-receipt d2-receipt.json

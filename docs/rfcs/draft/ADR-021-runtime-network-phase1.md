@@ -14,7 +14,7 @@ timeout and attestation rules below are superseded by that decision.
 
 ## The question
 
-`ato form --runtime local` realizes and verifies a candidate on the machine it
+`ckd form --runtime local` realizes and verifies a candidate on the machine it
 runs on. A person owns more than one machine — an x86_64 Linux box, an ARM64
 Linux VM, a Mac — and a route verified on one says nothing about another.
 Which of them can satisfy a given K with a given D, and can that be decided
@@ -88,7 +88,7 @@ SatisfyRequest { contract_ref, authorized_derivations[], runtime_constraint,
   attests.
 - **Strict browser Contract.** `browser_contract` is validated as
   `BrowserContractV0` exactly as the Runtime deserializes it
-  (`deny_unknown_fields`, `ato.browser-contract/0`, `browser.task` criteria,
+  (`deny_unknown_fields`, `ckd.browser-contract/0`, `browser.task` criteria,
   `v0.identity`, prompt ≤ 4096 bytes), so no ticket carries a Contract the
   Runtime cannot read. The effective-K recomputation (JCS) stays in Rust: the
   Runtime refuses a ticket whose effective ref its own planning does not
@@ -155,7 +155,7 @@ SatisfyRequest { contract_ref, authorized_derivations[], runtime_constraint,
   expires — counted as a non-pass, so the request moves on — when it was
   claimed and reported nothing for 30 min, or when it is still unclaimed and
   its Runtime went offline or 30 min have passed.
-- **Existing execution machinery.** The worker (`ato runtime-network serve`)
+- **Existing execution machinery.** The worker (`ckd runtime-network serve`)
   runs the ticket through the local Formation driver with an `Archive`
   Initial Condition: the same freeze, contained build, temporary realization,
   HTTP Contract and Browser Contract v0 as `--runtime local`, with
@@ -195,11 +195,11 @@ SatisfyRequest { contract_ref, authorized_derivations[], runtime_constraint,
 
 ### Surfaces
 
-- `ato form <dir> --runtime local` is unchanged.
-- `ato form <dir> --runtime-network --api … --token-file … [--route …]
+- `ckd form <dir> --runtime local` is unchanged.
+- `ckd form <dir> --runtime-network --api … --token-file … [--route …]
   [--exact-runtime …] [--mode first_pass|all] [--verify-browser --accept …]`
   submits a SatisfyRequest and prints the settled request.
-- `ato runtime-network serve --api … --token-file …` makes this machine a
+- `ckd runtime-network serve --api … --token-file …` makes this machine a
   Runtime: advertise, report availability (every 15 s and on each slot
   change), claim, re-establish, execute, attest, report.
 - `GET /v1/runtime-network/capability-profiles/:ref` resolves a profile.

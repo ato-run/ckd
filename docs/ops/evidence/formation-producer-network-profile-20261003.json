@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-producer-network-profile-review/1",
+  "schema": "ckd.formation-producer-network-profile-review/1",
   "date": "2026-10-03",
   "implementation_pin": "237bac3637688730dd98188bbc5ef2727ccc367b",
   "base_skill_pin": "2b0541b888898c758d50ef6e00bf108a1a5cf22f",
@@ -48,7 +48,7 @@
       "native_acceptance_ready": false,
       "reason": "macOS remote TCP grammar rejected numeric IP host; supported localhost host cannot be assumed loopback-only.",
       "original_failure": {
-        "schema": "ato.formation-producer-isolation-os-fixture-failure/1",
+        "schema": "ckd.formation-producer-isolation-os-fixture-failure/1",
         "measurement_id": "formation-producer-isolation-20261003-04",
         "execution_pin": "95d36192054129ad499ec14faab688eda59e2409",
         "public_package_sha256": "56729ccde312654e21929345e7e78f2995dd1cfd0ec67f6c3ab05034d3f0fead",
@@ -86,7 +86,7 @@
       "native_acceptance_ready": false,
       "reason": "Live same-host non-loopback interface connection succeeded at the localhost-allowed port; OS loopback boundary not enforced.",
       "original_failure": {
-        "schema": "ato.formation-producer-isolation-os-fixture-failure/1",
+        "schema": "ckd.formation-producer-isolation-os-fixture-failure/1",
         "measurement_id": "formation-producer-isolation-20261003-05",
         "execution_pin": "f3338d3966cee26384137e858ce2ca690acb8352",
         "public_package_sha256": "1db5f898c8e79a79625a89b1457532d9243bbd6c5cabf076ee24292d3be4a22e",

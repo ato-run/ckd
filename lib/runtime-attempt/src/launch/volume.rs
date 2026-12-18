@@ -37,7 +37,7 @@ pub const RUNNER_PERSISTENT_VOLUME_FEATURE: &str = "runtime_feature=runner_persi
 /// v1 volume attachment to a Runner that would reject the field.
 pub const RUNNER_SINGLE_OCI_VOLUME_FEATURE: &str = "runtime_feature=runner_volume_single_oci_v1";
 
-const METADATA_SCHEMA: &str = "ato.runner-volume/1";
+const METADATA_SCHEMA: &str = "ckd.runner-volume/1";
 const METADATA_FILE: &str = "metadata.json";
 const DATA_DIR: &str = "data";
 const REPLACE_PREFIX: &str = ".replace-";

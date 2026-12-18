@@ -1,6 +1,6 @@
 # Describing a Capsule Hub run method
 
-`ato hub describe` reads publisher-authored information for one declared
+`ckd hub describe` reads publisher-authored information for one declared
 Derivation of one published bundle. Estimates and dependencies are advice;
 they never change the bundle, Contract, Derivation, runtime admission or the
 verification receipt.
@@ -8,10 +8,10 @@ verification receipt.
 Read the current revision (public; no login required):
 
 ```sh
-ato hub describe capsules/OWNER/NAME --derivation sha256:DERIVATION
+ckd hub describe capsules/OWNER/NAME --derivation sha256:DERIVATION
 ```
 
-To update, sign in as the namespace owner with `ato login`, then write a JSON
+To update, sign in as the namespace owner with `ckd login`, then write a JSON
 file containing the revision returned by the read and the desired fields:
 
 ```json
@@ -32,11 +32,11 @@ file containing the revision returned by the read and the desired fields:
 ```
 
 ```sh
-ato hub describe capsules/OWNER/NAME@sha256:BUNDLE --derivation sha256:DERIVATION --file info.json
+ckd hub describe capsules/OWNER/NAME@sha256:BUNDLE --derivation sha256:DERIVATION --file info.json
 ```
 
 Use a pinned bundle digest when editing an earlier read. A tag is resolved
-once on each invocation. `--api-url https://staging.api.ato.run` selects the
+once on each invocation. `--api-url https://stg-api.openexplore.app` selects the
 staging API and its separately stored login. API support must be deployed;
 older deployments return an error without modifying anything.
 

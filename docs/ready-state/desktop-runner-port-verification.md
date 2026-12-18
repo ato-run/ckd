@@ -1,13 +1,13 @@
 # Desktop Runner — Apple `container` port-publish verification (M3.5 Step 1)
 
 > Status: **verification harness only**. Nothing here changes the product. The
-> live `ato run` Desktop Runner path (M3) still only checks the container's
+> live `ckd run` Desktop Runner path (M3) still only checks the container's
 > running state and tears down — it does **not** publish a port. Local serving
 > (M3.5 Step 2) will be implemented **after** this verification confirms the real
 > Apple `container` CLI shape on macOS 26.
 
 Local serving means publishing a capsule's port so the user can reach it from
-the host. We refuse to wire a *guessed* publish flag into `ato run`: the publish
+the host. We refuse to wire a *guessed* publish flag into `ckd run`: the publish
 / port-forward command shape must be confirmed against the real Apple
 [`container`](https://github.com/apple/container) CLI first (it requires
 macOS 26 + Apple silicon, which CI and most dev machines do not have).
@@ -26,7 +26,7 @@ macOS 26 + Apple silicon, which CI and most dev machines do not have).
    (idempotent cleanup);
 5. prints a `PortVerificationReceipt` with the working flag and command shapes.
 
-It never leaves a container running, and it is never part of `ato run`.
+It never leaves a container running, and it is never part of `ckd run`.
 
 ## Running it
 
@@ -34,12 +34,12 @@ On a macOS 26 Apple-silicon host with Apple `container` installed:
 
 ```sh
 # Ensure the container system service is running, or opt in to starting it:
-ATO_DESKTOP_SMOKE_START_SERVICE=1 \
+CKD_DESKTOP_SMOKE_START_SERVICE=1 \
   cargo test -p cli desktop_runner::port_verify::port_serving_verification \
   -- --ignored --nocapture
 ```
 
-Override the image with `ATO_DESKTOP_SMOKE_IMAGE` if you need an offline mirror
+Override the image with `CKD_DESKTOP_SMOKE_IMAGE` if you need an offline mirror
 or a different tiny HTTP server (the default expects `python3 -m http.server`).
 
 ## What to report back
@@ -49,7 +49,7 @@ The fields Step 2 depends on:
 
 | field | why |
 |---|---|
-| `working_publish_flag` | the flag `ato run` should use (`--publish` / `-p` / other) |
+| `working_publish_flag` | the flag `ckd run` should use (`--publish` / `-p` / other) |
 | `publish_command_shape` | exact `<flag> host:guest` form that worked |
 | `run_command_shape` | the full `container run` argv that started a reachable service |
 | `reachable` | whether **any** candidate produced a host-reachable port |
@@ -67,8 +67,8 @@ subcommand) and re-run.
 Once the receipt confirms a working publish flag and stop sequence, M3.5 Step 2
 implements local serving: allocate a host port, run with the verified publish
 command, wait for a host healthcheck, and keep the container alive **only** once
-an explicit Desktop Runner stop path exists (so `ato run` never leaves
+an explicit Desktop Runner stop path exists (so `ckd run` never leaves
 containers running). All M3 safety gates remain — explicit selection only,
 no-binding capsules only, `runtime="oci"` only, no Ready-State restore, no CRIU,
-no binding injection, no default `ato run` change. See
+no binding injection, no default `ckd run` change. See
 [`desktop-runner.md`](./desktop-runner.md).

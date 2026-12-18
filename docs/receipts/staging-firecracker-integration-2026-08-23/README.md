@@ -2,7 +2,7 @@
 
 Status: **complete**.
 
-2048 was captured as a new `ato.materialize.vm.snapshot@1`
+2048 was captured as a new `ckd.materialize.vm.snapshot@1`
 Materialization of its existing ComputationRef, uploaded as a content-addressed
 object graph, independently validated, published as a staging Post, and
 restored from the staging Feed / Detail / Continue flow three times. Source,
@@ -33,7 +33,7 @@ within `SUN_LEN`, and refresh the generated Windows installer manifest.
 - API deployment/version: `a6a3f53b-9e98-41bc-95a7-59dcdd9b17c3`
 - deployment created: `2026-08-24T01:53:11.284Z`
 - Worker: `ato-store-staging`
-- PWA: existing `https://stg-app.ato.run` build; not redeployed
+- PWA: existing `https://stg.openexplore.app` build; not redeployed
 - production deployment: false
 
 Cloudflare authentication was provided through Wrangler OAuth. No Cloudflare
@@ -71,7 +71,7 @@ Client-provided `references` were not the semantic traversal authority.
 - actual netns, TAP, vsock override, Surface relay, and slot lifecycle: PASS
 - advertised execution ABI: `process`
 - advertised isolation: `untrusted-v1`
-- advertised materializer: `ato.materialize.vm.snapshot@1`
+- advertised materializer: `ckd.materialize.vm.snapshot@1`
 - supported lease kind: `portable_capsule_v2`
 - public slot 0: `https://s0-rstg002.ato.run` -> `127.0.0.1:8420`
 - hidden Contract Surface: `127.0.0.1:18420`
@@ -127,7 +127,7 @@ objects.
 - Detail: PASS; title, thumbnail, original link, Continue, and root identity
   rendered without an error state
 - lease source: `portable_capsule_v2` for all three runs
-- Planner selection: `ato.materialize.vm.snapshot@1` for all three runs
+- Planner selection: `ckd.materialize.vm.snapshot@1` for all three runs
 - Firecracker `snapshot/load`: PASS in a fresh process for all three runs
 - hidden Contract: PASS before each Surface publication
 - public Surface before publication: unreachable

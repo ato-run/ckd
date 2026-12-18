@@ -1,4 +1,4 @@
-//! The `ato.native@1` step protocol: an Adapter-level realization of one
+//! The `ckd.native@1` step protocol: an Adapter-level realization of one
 //! Digestion as a digest-pinned desktop executable.
 //!
 //! A native route is not a new semantic noun. Its facts live in the serving
@@ -20,7 +20,7 @@
 //! ```text
 //! [[derivation]]
 //! id = "prebuilt-bundle"
-//! use = "ato.native@1"
+//! use = "ckd.native@1"
 //! os = "macos"
 //! arch = "aarch64"
 //! entry = "app/run.sh"
@@ -31,72 +31,72 @@
 //!
 //! ```text
 //! BoundStep {
-//!     protocol: "ato.native@1",
+//!     protocol: "ckd.native@1",
 //!     op: "serve",
 //!     runtimes: {
-//!         "ato.native.os": "macos",
-//!         "ato.native.arch": "aarch64",
-//!         "ato.native.artifact": "sha256:<blob>",
-//!         "ato.native.entry": "app/run.sh",
-//!         "ato.native.format": "tar.gz",            // optional, default
-//!         "ato.native.signature": "require-valid",  // optional, default
-//!         "ato.native.signature_target": "bundle",  // optional, default executable
+//!         "ckd.native.os": "macos",
+//!         "ckd.native.arch": "aarch64",
+//!         "ckd.native.artifact": "sha256:<blob>",
+//!         "ckd.native.entry": "app/run.sh",
+//!         "ckd.native.format": "tar.gz",            // optional, default
+//!         "ckd.native.signature": "require-valid",  // optional, default
+//!         "ckd.native.signature_target": "bundle",  // optional, default executable
 //!     },
 //! }
 //! ```
 //!
-//! A remote artifact replaces `ato.native.artifact` with the three
-//! `ato.native.remote_*` facts; a source build replaces it with the seven
-//! `ato.native.source_*`, `cargo_lock`, `toolchain`, `build_argv` and
+//! A remote artifact replaces `ckd.native.artifact` with the three
+//! `ckd.native.remote_*` facts; a source build replaces it with the seven
+//! `ckd.native.source_*`, `cargo_lock`, `toolchain`, `build_argv` and
 //! `build_cache` facts. Declaring two sources, or only part of one, is
 //! refused: there is no precedence to infer and no default to complete.
 
 use crate::authoring::BoundStep;
 
 /// The step protocol a native desktop route's one serving step declares.
-pub const NATIVE_PROTOCOL: &str = "ato.native@1";
+pub const NATIVE_PROTOCOL: &str = "ckd.native@1";
 /// Every native fact is a `runtimes` entry with this prefix. A native step's
 /// map is closed: a key this build does not define fails the route.
-pub const NATIVE_RUNTIME_PREFIX: &str = "ato.native.";
-pub const NATIVE_OS_RUNTIME: &str = "ato.native.os";
-pub const NATIVE_ARCH_RUNTIME: &str = "ato.native.arch";
-pub const NATIVE_ARTIFACT_RUNTIME: &str = "ato.native.artifact";
-pub const NATIVE_ENTRY_RUNTIME: &str = "ato.native.entry";
-pub const NATIVE_FORMAT_RUNTIME: &str = "ato.native.format";
-pub const NATIVE_SIGNATURE_RUNTIME: &str = "ato.native.signature";
+pub const NATIVE_RUNTIME_PREFIX: &str = "ckd.native.";
+pub const NATIVE_OS_RUNTIME: &str = "ckd.native.os";
+pub const NATIVE_ARCH_RUNTIME: &str = "ckd.native.arch";
+pub const NATIVE_ARTIFACT_RUNTIME: &str = "ckd.native.artifact";
+pub const NATIVE_ENTRY_RUNTIME: &str = "ckd.native.entry";
+pub const NATIVE_FORMAT_RUNTIME: &str = "ckd.native.format";
+pub const NATIVE_SIGNATURE_RUNTIME: &str = "ckd.native.signature";
 /// Which filesystem object the signature policy is verified against.
-pub const NATIVE_SIGNATURE_TARGET_RUNTIME: &str = "ato.native.signature_target";
+pub const NATIVE_SIGNATURE_TARGET_RUNTIME: &str = "ckd.native.signature_target";
 /// The fixed argument vector a Terminal route launches its executable with.
 ///
 /// A Terminal route is the one route whose program must be addressed (a CLI
 /// answers on stdin only in the mode its arguments select). The vector is a
 /// bounded, declared fact — the Adapter executes it directly, never through a
 /// shell — and only a route that declares a terminal Surface may state it.
-pub const NATIVE_ARGV_RUNTIME: &str = "ato.native.argv";
+pub const NATIVE_ARGV_RUNTIME: &str = "ckd.native.argv";
 /// A macOS window observed by its owning Adapter, with no app HTTP listener.
-pub const NATIVE_PRESENTATION_RUNTIME: &str = "ato.native.presentation";
+pub const NATIVE_PRESENTATION_RUNTIME: &str = "ckd.native.presentation";
 /// Largest number of arguments a Terminal route may declare.
 pub const MAX_NATIVE_ARGV: usize = 16;
 /// Largest single argument a Terminal route may declare, in bytes.
 pub const MAX_NATIVE_ARGV_BYTES: usize = 256;
 /// An upstream URL the Run fetches instead of a bundle-carried archive.
-pub const NATIVE_REMOTE_URL_RUNTIME: &str = "ato.native.remote_url";
+pub const NATIVE_REMOTE_URL_RUNTIME: &str = "ckd.native.remote_url";
 /// The `sha256:` digest the fetched bytes must equal.
-pub const NATIVE_REMOTE_SHA256_RUNTIME: &str = "ato.native.remote_sha256";
+pub const NATIVE_REMOTE_SHA256_RUNTIME: &str = "ckd.native.remote_sha256";
 /// The exact byte count the fetched body must have.
-pub const NATIVE_REMOTE_BYTES_RUNTIME: &str = "ato.native.remote_bytes";
+pub const NATIVE_REMOTE_BYTES_RUNTIME: &str = "ckd.native.remote_bytes";
 /// The commit-pinned source tarball a source build starts from.
-pub const NATIVE_SOURCE_URL_RUNTIME: &str = "ato.native.source_url";
-pub const NATIVE_SOURCE_COMMIT_RUNTIME: &str = "ato.native.source_commit";
-pub const NATIVE_SOURCE_SHA256_RUNTIME: &str = "ato.native.source_sha256";
+pub const NATIVE_SOURCE_URL_RUNTIME: &str = "ckd.native.source_url";
+pub const NATIVE_SOURCE_COMMIT_RUNTIME: &str = "ckd.native.source_commit";
+pub const NATIVE_SOURCE_SHA256_RUNTIME: &str = "ckd.native.source_sha256";
 /// The `sha256:` digest of the `Cargo.lock` the build must consume.
-pub const NATIVE_CARGO_LOCK_RUNTIME: &str = "ato.native.cargo_lock";
+pub const NATIVE_CARGO_LOCK_RUNTIME: &str = "ckd.native.cargo_lock";
 /// The managed Rust toolchain the build requires (`rust:<version>`).
-pub const NATIVE_TOOLCHAIN_RUNTIME: &str = "ato.native.toolchain";
+pub const NATIVE_TOOLCHAIN_RUNTIME: &str = "ckd.native.toolchain";
 /// The fixed-vocabulary build command. Never a general shell command.
-pub const NATIVE_BUILD_ARGV_RUNTIME: &str = "ato.native.build_argv";
+pub const NATIVE_BUILD_ARGV_RUNTIME: &str = "ckd.native.build_argv";
 /// How build outputs are cached.
-pub const NATIVE_BUILD_CACHE_RUNTIME: &str = "ato.native.build_cache";
+pub const NATIVE_BUILD_CACHE_RUNTIME: &str = "ckd.native.build_cache";
 
 /// The packed-archive format a bundle-carried or source artifact uses.
 pub const NATIVE_FORMAT_TAR_GZ: &str = "tar.gz";
@@ -1184,7 +1184,7 @@ mod tests {
             (NATIVE_BUILD_CACHE_RUNTIME, "content-hash".to_owned()),
             (
                 NATIVE_ENTRY_RUNTIME,
-                ".ato-build/target/release/app".to_owned(),
+                ".ckd-build/target/release/app".to_owned(),
             ),
         ]
     }
@@ -1246,7 +1246,7 @@ mod tests {
         let mut unknown = valid_step();
         unknown
             .runtimes
-            .insert("ato.native.smuggle".to_owned(), "x".to_owned());
+            .insert("ckd.native.smuggle".to_owned(), "x".to_owned());
         assert_eq!(
             NativeDescriptor::from_step(&unknown).unwrap_err().0,
             "native_descriptor_unknown_key"
@@ -1309,7 +1309,7 @@ mod tests {
     #[test]
     fn a_non_native_step_is_refused() {
         let mut candidate = valid_step();
-        candidate.protocol = "ato.process@1".to_owned();
+        candidate.protocol = "ckd.process@1".to_owned();
         assert_eq!(
             NativeDescriptor::from_step(&candidate).unwrap_err().0,
             "native_protocol_required"

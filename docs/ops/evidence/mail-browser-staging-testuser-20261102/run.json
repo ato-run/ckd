@@ -9,7 +9,7 @@
     "run_id": "run_01M6DGBH1YDTTDZ7TM9MMYYAXB",
     "lease_id": "01M6DGBH1Y4MVXTYNNSPP61ASJ"
   },
-  "app_url": "https://cinst-wo72rnxegmz7yxqu.stg-app.ato.run/",
+  "app_url": "https://cinst-wo72rnxegmz7yxqu.stg.openexplore.app/",
   "contract_ref": "sha256:409253a3748bcce210e9f38f084b7aae7e12004b21b28dfbb3b518fdc90972d4",
   "derivation_ref": "sha256:18da95ee0444279d47b08d78b2edbf1da20a2566603017507dc9186a12675021",
   "verification_receipt": {
@@ -65,7 +65,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "ato-run-hosted"
     }

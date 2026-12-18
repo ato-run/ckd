@@ -7,8 +7,8 @@
 //! shared with the daemon, and whether a requested platform can run there.
 //!
 //! Nothing in this module pulls an image, creates a container, or touches the
-//! workload. That is what makes it usable in a preflight: `ato pack` and
-//! `ato run` must be able to say "this host cannot run that route, here is
+//! workload. That is what makes it usable in a preflight: `ckd pack` and
+//! `ckd run` must be able to say "this host cannot run that route, here is
 //! why" before any of it happens.
 
 use std::collections::BTreeMap;
@@ -563,7 +563,7 @@ fn platform_support(
 }
 
 /// Read this host once. Bounded: a daemon that hangs is not allowed to hang
-/// `ato pack`.
+/// `ckd pack`.
 pub fn probe(requested_platforms: &[String]) -> DockerFacts {
     const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
     let cli_path = find_on_path("docker");
@@ -909,7 +909,7 @@ mod tests {
         let recovery = &missing.bridge_reasons()[0].message;
         assert!(recovery.contains("`docker info`"));
         assert!(recovery.contains("retry the original command"));
-        assert!(!recovery.contains("ato pack"));
+        assert!(!recovery.contains("ckd pack"));
 
         let unreachable = fixture(
             Err(

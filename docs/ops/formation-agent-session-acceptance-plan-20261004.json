@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-agent-session-acceptance-plan/1",
+  "schema": "ckd.formation-agent-session-acceptance-plan/1",
   "measurement_id": "formation-agent-session-20261004-a2",
   "status": "both_native_Source_PASS_aggregate_round_overrun_recorded",
   "purpose": "Actual explicit Skill invocation by Codex and Claude Code, same frozen Source/K and no seeded D. Session acceptance is not independent API success.",

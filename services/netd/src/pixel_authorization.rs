@@ -257,6 +257,7 @@ impl HmacSurfaceAccessAuthorizer {
             framebuffer_resize_until: claims.framebuffer_resize.then_some(claims.exp),
             principal: claims.principal.id,
             grant_id: claims.jti,
+            grant_expires_at: claims.exp,
         })
     }
 }
@@ -578,7 +579,7 @@ mod tests {
         let token = fixture["token"].as_str().unwrap();
         assert_eq!(
             hex::encode(Sha256::digest(token.as_bytes())),
-            "a57eb0809b251ebd3fd571301d1020fa20f42f83bac3c2cf9458ad7afc6f49f4"
+            "744d6235f47de5e41155416bbd7ba5cfe4ef8658a683e449827f7752cb200e01"
         );
         let secret = fixture["secret"].as_str().unwrap();
         let keys = Arc::new(

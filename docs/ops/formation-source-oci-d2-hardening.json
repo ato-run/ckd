@@ -347,7 +347,7 @@
       "run": 2
     }
   ],
-  "schema": "ato.formation-source-oci-d2-hardening/1",
+  "schema": "ckd.formation-source-oci-d2-hardening/1",
   "state": {
     "deployed": false,
     "implemented": true,

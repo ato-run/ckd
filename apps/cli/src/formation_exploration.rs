@@ -67,7 +67,7 @@ pub(super) fn run(args: FormArgs) -> Result<()> {
     ensure!(
         matches!(
             config.schema.as_str(),
-            "ato.formation-exploration-config/1" | "ato.formation-exploration-config/2"
+            "ckd.formation-exploration-config/1" | "ckd.formation-exploration-config/2"
         ),
         "unsupported exploration config"
     );
@@ -81,7 +81,7 @@ pub(super) fn run(args: FormArgs) -> Result<()> {
             .is_none_or(|p| p == "jev" && config.decision.is_some()),
         "exploration uses the pinned metered decision configuration"
     );
-    let shared = config.schema == "ato.formation-exploration-config/2";
+    let shared = config.schema == "ckd.formation-exploration-config/2";
     ensure!(
         shared == config.exploration.reasoning.is_some(),
         "shared reasoning requires frozen limits and config/2"
@@ -229,7 +229,7 @@ pub(super) fn run(args: FormArgs) -> Result<()> {
     // Owner-side restart metadata, separate from reusable K/D. Never replace
     // an existing checkpoint or allocate another search against its journal.
     let checkpoint = journal.with_extension("search.json");
-    let identity = serde_json::json!({"schema":"ato.formation-exploration-checkpoint/1",
+    let identity = serde_json::json!({"schema":"ckd.formation-exploration-checkpoint/1",
         "search_id":search_id,"contract_ref":submission.request.contract_ref,
         "source_closure_ref":submission.request.source.closure_ref,
         "exploration":submission.request.policy.exploration});
@@ -470,7 +470,7 @@ pub(super) fn run(args: FormArgs) -> Result<()> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(
-                    &serde_json::json!({"status":"needs_input","search_id":search_id,"contract_ref":submission.request.contract_ref,"input_requirements":status["input_requirements"],"input_command":format!("ato form-input --search-id {search_id} --api <same API> --token-file <same owner token file>"),"input_path":format!("/formations/{search_id}/input"),"search_budget":status["search_budget"],"approval":"not_assessed","deployed":false,"submission":null,"reasoning_accounting":reasoning.as_ref().map(|p|p.accounting()).transpose()?})
+                    &serde_json::json!({"status":"needs_input","search_id":search_id,"contract_ref":submission.request.contract_ref,"input_requirements":status["input_requirements"],"input_command":format!("ckd form-input --search-id {search_id} --api <same API> --token-file <same owner token file>"),"input_path":format!("/formations/{search_id}/input"),"search_budget":status["search_budget"],"approval":"not_assessed","deployed":false,"submission":null,"reasoning_accounting":reasoning.as_ref().map(|p|p.accounting()).transpose()?})
                 )?
             );
             return Ok(());

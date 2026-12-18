@@ -2,7 +2,7 @@
 
 The exact bytes the Static Web **State lane** carries end to end.
 
-`canonical.json` is `ato.materialize.browser@1`'s `BrowserStateV1`, JCS-encoded
+`canonical.json` is `ckd.materialize.browser@1`'s `BrowserStateV1`, JCS-encoded
 by `ato-materializer-browser::encode_state`. The same document is what the
 delivery edge writes into the entry HTML's `__ato_instance_state_v1` element
 and what `assets/instance-state-bridge-v1.js` hydrates `localStorage` from.

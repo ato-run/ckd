@@ -10,13 +10,13 @@ Desky is the first app that should demonstrate Ato's environment materialization
 The user-facing command is:
 
 ```bash
-ato install desky
+ckd install desky
 ```
 
 The desired behavior is:
 
 - Ato resolves `desky` to a canonical scoped package id.
-- `ato-cli` resolves an install graph from `ato.lock.json`.
+- `ato-cli` resolves an install graph from `ckd.lock.json`.
 - `ato-cli` materializes the complex local environment before first useful launch.
 - The Desky Tauri app stays thin and acts as setup/chat/diagnostics UI on top of the Ato-managed environment.
 
@@ -30,7 +30,7 @@ Ato is the control plane and lifecycle manager.
 
 - Resolve `desky` alias to canonical scoped id.
 - Fetch manifest and lock data.
-- Resolve runtime/tool/service artifacts from `ato.lock.json`.
+- Resolve runtime/tool/service artifacts from `ckd.lock.json`.
 - Materialize the local environment.
 - Project the Desky shell as a native desktop app.
 - Manage update, repair, reinstall, and uninstall.
@@ -61,8 +61,8 @@ Specifically, the Desky app should not directly own:
 
 This design is aligned with the current CLI and lock model.
 
-- `ato install` already materializes an installable object and optionally projects a launcher.
-- `ato init` is already described as producing a durable `ato.lock.json` baseline.
+- `ckd install` already materializes an installable object and optionally projects a launcher.
+- `ckd init` is already described as producing a durable `ckd.lock.json` baseline.
 - workspace state already distinguishes immutable lock data from mutable local adaptation.
 - native projection already exists as a separate concern from install.
 
@@ -73,13 +73,13 @@ Therefore Desky should extend the current install pipeline rather than bypass it
 ### 4.1 Install
 
 ```bash
-ato install desky
+ckd install desky
 ```
 
 Expected high-level flow:
 
 1. Resolve `desky` alias to `publisher/desky`.
-2. Download `capsule.toml` and `ato.lock.json` for the selected release.
+2. Download `capsule.toml` and `ckd.lock.json` for the selected release.
 3. Resolve and materialize required artifacts.
 4. Register the Desky native app projection.
 5. Save bootstrap state for first launch.
@@ -115,7 +115,7 @@ publisher/desky
 
 ### 5.2 Alias behavior
 
-`ato install desky` should be supported only as a curated alias resolution path.
+`ckd install desky` should be supported only as a curated alias resolution path.
 
 Rules:
 
@@ -132,7 +132,7 @@ This keeps the existing supply-chain posture while allowing a polished hero-app 
 The install flow should be modeled as:
 
 ```text
-ato install desky
+ckd install desky
   -> alias resolution
   -> manifest fetch
   -> lock fetch
@@ -177,11 +177,11 @@ Layer D must not be persisted as immutable lock truth.
 
 ### 7.1 Principle
 
-For Desky, `ato.lock.json` must represent the reproducible install graph, not every machine-specific observation.
+For Desky, `ckd.lock.json` must represent the reproducible install graph, not every machine-specific observation.
 
 Use this split:
 
-- `ato.lock.json` = immutable install graph.
+- `ckd.lock.json` = immutable install graph.
 - first-run/bootstrap state = local machine adaptation.
 
 ### 7.2 Lock content required for Desky
@@ -274,7 +274,7 @@ provider = "external"
 
 The current lock format already understands tools, runtimes, targets, artifacts, and dependencies. Desky needs a narrow extension rather than a parallel lock system.
 
-### 9.1 Draft `ato.lock.json`
+### 9.1 Draft `ckd.lock.json`
 
 ```json
 {
@@ -383,7 +383,7 @@ Add a curated alias resolution path before the existing scoped-id rejection path
 
 Behavior:
 
-- If the user runs `ato install desky`, the CLI resolves it to a configured canonical scoped id.
+- If the user runs `ckd install desky`, the CLI resolves it to a configured canonical scoped id.
 - If no curated alias exists, current slug-only rejection behavior remains unchanged.
 
 ### 11.2 Install execution
@@ -401,9 +401,9 @@ That branch should:
 
 Desky needs a narrow CLI or local control-plane interface such as:
 
-- `ato app status publisher/desky`
-- `ato app repair publisher/desky`
-- `ato app bootstrap publisher/desky --finalize`
+- `ckd app status publisher/desky`
+- `ckd app repair publisher/desky`
+- `ckd app bootstrap publisher/desky --finalize`
 
 The exact command shape can vary, but the control plane must stay in `ato-cli`, not in the Tauri shell.
 
@@ -455,7 +455,7 @@ The app should talk to Ato-managed state rather than install runtimes directly.
 
 Desky is considered implemented at MVP level when all of the following are true.
 
-- `ato install desky` resolves to a canonical scoped package id.
+- `ckd install desky` resolves to a canonical scoped package id.
 - install materializes Desky shell plus at least one supporting runtime dependency through lock resolution.
 - projection registers Desky as a native app.
 - first launch reads Ato bootstrap state rather than re-installing dependencies itself.

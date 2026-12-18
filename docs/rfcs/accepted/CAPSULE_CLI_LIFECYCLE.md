@@ -5,12 +5,18 @@ Status: Accepted
 The normal public CLI is:
 
 ```text
-ato init <capsule> [--initial-only]
-ato resume <capsule-selector> [--branch <name>]
-ato stop <capsule>
-ato encap <capsule-selector> --materialize <id>... -o <file.capsule>
-ato run <file.capsule>
+ckd init <capsule> [--initial-only]
+ckd resume <capsule-selector> [--branch <name>]
+ckd stop <capsule>
+ckd encap <capsule-selector> --materialize <id>... -o <file.capsule>
+ckd run <file.capsule>
 ```
+
+CKD is the runtime's name. Every command is available as both `ckd` and the
+compatible `ckd`; the two executables share one implementation, wire format, and
+build identity, and only the executable name shown in usage, help, and the
+human-readable version line follows the invocation. This document writes
+`ckd`; `ckd` remains valid everywhere.
 
 `init` parses explicit authoring configuration, preflights Adapters, seals C0,
 sets `main`, and optionally starts a durable Run. A worker publishes `ACTIVE`

@@ -31,7 +31,7 @@ function request(overrides: Partial<VerificationRequest["budget"]> = {}): Verifi
   return RequestSchema.parse({
     protocol: PROTOCOL,
     contract: {
-      schema: "ato.browser-contract/0",
+      schema: "ckd.browser-contract/0",
       original_prompt: PROMPT,
       criteria: [{ id: "primary", kind: "browser.task", instruction: PROMPT, required: true }],
       normalization: "v0.identity",

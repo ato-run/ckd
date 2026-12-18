@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-deepseek-d3-execution-driver-review/1",
+  "schema": "ckd.formation-deepseek-d3-execution-driver-review/1",
   "preregistration_merge": "c3f44c6e548cc4f73acaf37966621d21bad0097a",
   "controller_base": "c3f44c6e548cc4f73acaf37966621d21bad0097a",
   "controller_tested_head": "dcbf9ac5203cb39a632ad93d0c46aea045dd83c2",

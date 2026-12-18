@@ -25,12 +25,12 @@ use protocol::Event;
 
 /// Where Capsule projects live. Supplied by the caller; never guessed, and
 /// never the process's current directory.
-const WORK_ROOT_ENV: &str = "ATO_LOCAL_RUNTIME_WORK_ROOT";
+const WORK_ROOT_ENV: &str = "CKD_LOCAL_RUNTIME_WORK_ROOT";
 /// Path to a mode-0600 file holding this launch's machine credential.
 ///
 /// A file rather than an environment variable or an argument, so the secret is
 /// never present in any process's environment block or in `ps` output.
-const CREDENTIAL_FILE_ENV: &str = "ATO_LOCAL_RUNTIME_CREDENTIAL_FILE";
+const CREDENTIAL_FILE_ENV: &str = "CKD_LOCAL_RUNTIME_CREDENTIAL_FILE";
 
 fn main() {
     // `start_durable` supervises a run by spawning `current_exe __worker …`,

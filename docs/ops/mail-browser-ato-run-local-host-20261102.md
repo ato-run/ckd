@@ -1,7 +1,7 @@
 # Host browser against the local Ato Run (2026-11-02)
 
 Status: local PASS. A normal desktop browser (the host macOS Chrome, not the
-container's Chromium) opened the webmail client served by an `ato run` and
+container's Chromium) opened the webmail client served by an `ckd run` and
 signed in. This is still a local Run, not staging, but it is the first time the
 client was used from a browser outside the machine that realized the Run.
 

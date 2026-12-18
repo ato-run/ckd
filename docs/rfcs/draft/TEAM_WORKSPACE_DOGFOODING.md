@@ -80,7 +80,7 @@ UI requirements:
 | Other OSS data | the OSS app and its organization | the app's own persistence | reference/launch first; a Port only once an Adapter exists |
 
 - Ports: `personal_tasks` (user scope) and `team_tasks` (shared Instance scope)
-  reuse `ato.data-ports/2` and `ato.operations/v2`. Resource IDs never appear in
+  reuse `ckd.data-ports/2` and `ckd.operations/v2`. Resource IDs never appear in
   app code or distributed Schemas.
 - Organization ownership and organization Grants are prerequisites for the team
   Resource. The P1 migration question is recorded in

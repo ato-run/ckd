@@ -3,7 +3,7 @@
 use crate::generation::is_sha256;
 use serde::{Deserialize, Serialize};
 
-pub const OCI_PROTOCOL: &str = "ato.oci@1";
+pub const OCI_PROTOCOL: &str = "ckd.oci@1";
 
 /// Scheduler and Runtime derive admission facts from the same canonical OCI D.
 pub fn runtime_requirements(
@@ -79,7 +79,7 @@ impl SourceOciRecipe {
                 && (1..=64_000).contains(&l.cpu_limit_millis)
                 && (64..=4096).contains(&l.pids_limit)
         };
-        if self.schema != "ato.source-oci-recipe/1"
+        if self.schema != "ckd.source-oci-recipe/1"
             || !crate::proposal::source_file_allowed(&self.dockerfile)
             || !matches!(self.platform.as_str(), "linux/amd64" | "linux/arm64")
             || self.base_images.len() > 8

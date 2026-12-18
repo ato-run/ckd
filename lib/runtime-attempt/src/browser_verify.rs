@@ -31,7 +31,7 @@ use crate::browser_sandbox::{
 
 /// Non-secret settings the helper may see: model names and, for an
 /// uncontained run, which browser to start.
-const FORWARDED_SETTINGS: &[&str] = &["ATO_JEV_MODEL", "ATO_BROWSER_AGENT_MODEL"];
+const FORWARDED_SETTINGS: &[&str] = &["CKD_JEV_MODEL", "CKD_BROWSER_AGENT_MODEL"];
 
 /// The helper's model keys. Never placed in any process environment: they
 /// are written to a pipe the helper inherits as file descriptor 3, so neither
@@ -108,9 +108,9 @@ impl OllamaJudgeConfig {
 
     fn settings(&self) -> [(String, String); 3] {
         [
-            ("ATO_OLLAMA_JUDGE_URL".into(), self.endpoint.clone()),
-            ("ATO_OLLAMA_JUDGE_MODEL".into(), self.model.clone()),
-            ("ATO_OLLAMA_JUDGE_DIGEST".into(), self.digest.clone()),
+            ("CKD_OLLAMA_JUDGE_URL".into(), self.endpoint.clone()),
+            ("CKD_OLLAMA_JUDGE_MODEL".into(), self.model.clone()),
+            ("CKD_OLLAMA_JUDGE_DIGEST".into(), self.digest.clone()),
         ]
     }
 }
@@ -451,7 +451,7 @@ fn run_helper(
             let mut process = Command::new(program);
             // Only what a helper needs; nothing ambient crosses, and no key.
             process.args(arguments).env_clear();
-            for name in ["PATH", "LANG", "LC_ALL", "ATO_BROWSER_CHROME_PATH"] {
+            for name in ["PATH", "LANG", "LC_ALL", "CKD_BROWSER_CHROME_PATH"] {
                 if let Some(value) = std::env::var_os(name) {
                     process.env(name, value);
                 }
@@ -462,7 +462,7 @@ fn run_helper(
             process
                 .env("HOME", scratch.join("home"))
                 .env("TMPDIR", scratch.join("tmp"))
-                .env("ATO_VERIFIER_SECRETS_FD", SECRETS_FD.to_string());
+                .env("CKD_VERIFIER_SECRETS_FD", SECRETS_FD.to_string());
             if let Some(cwd) = cwd {
                 process.current_dir(cwd);
             }

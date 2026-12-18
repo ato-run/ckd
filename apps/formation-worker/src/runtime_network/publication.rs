@@ -64,7 +64,7 @@ fn confirmed(config: &ServeConfig, ticket: &AttemptTicket) -> Result<()> {
 fn validate(config: &ServeConfig, ticket: &AttemptTicket, checkpoint: &Checkpoint) -> Result<()> {
     confirmed(config, ticket)?;
     ensure!(
-        checkpoint.schema == "ato.runtime-publication-checkpoint/1"
+        checkpoint.schema == "ckd.runtime-publication-checkpoint/1"
             && checkpoint.ticket_ref == content_ref(&serde_jcs::to_vec(ticket)?)
             && checkpoint.provenance.contract_ref()? == ticket.contract_ref
             && checkpoint.provenance.derivation_ref()? == ticket.derivation_ref
@@ -82,7 +82,7 @@ fn validate(config: &ServeConfig, ticket: &AttemptTicket, checkpoint: &Checkpoin
         .derivation
         .inputs
         .iter()
-        .find(|i| i.protocol == "ato.workspace@1")
+        .find(|i| i.protocol == "ckd.workspace@1")
         .context("publication_source_missing")?;
     checkpoint.manifest.match_assignment(
         &ticket.contract_ref,
@@ -155,7 +155,7 @@ pub(super) fn begin(
             .context("publication_workspace_invalid")?
             .to_owned();
         let checkpoint = Checkpoint {
-            schema: "ato.runtime-publication-checkpoint/1".into(),
+            schema: "ckd.runtime-publication-checkpoint/1".into(),
             ticket_ref: content_ref(&serde_jcs::to_vec(ticket)?),
             workspace: relative,
             provenance: crate::retained::RetentionProvenance::process(
@@ -275,7 +275,7 @@ fn complete(
         let _ = save(
             &directory.join("publication-error.json"),
             &serde_jcs::to_vec(&serde_json::json!({
-                "schema":"ato.runtime-publication-error/1", "error":crate::api::bounded_reason(&format!("{error:#}"))
+                "schema":"ckd.runtime-publication-error/1", "error":crate::api::bounded_reason(&format!("{error:#}"))
             }))?,
         );
         report = failure(report, Some(&error));
@@ -335,7 +335,7 @@ impl Client {
                     self.send(
                         self.http
                             .put(self.url(&format!("{path}/{reference}/chunks/{chunk_ref}")))
-                            .header("x-ato-attempt-fence", ticket.fence)
+                            .header("x-ckd-attempt-fence", ticket.fence)
                             .body(chunk.clone()),
                     )?
                     .context("missing evidence upload acknowledgement")
@@ -346,7 +346,7 @@ impl Client {
                 self.send(
                     self.http
                         .post(self.url(&format!("{path}/{reference}/finalize")))
-                        .header("x-ato-attempt-fence", ticket.fence),
+                        .header("x-ckd-attempt-fence", ticket.fence),
                 )?
                 .context("missing evidence finalization")
             })?;

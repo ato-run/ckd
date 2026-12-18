@@ -56,10 +56,10 @@ Start order: `db` → `init-permissions` (run to exit 0) → `app`.
 | Exit code 0 | — | Dependents start. Container is removed immediately. |
 | Exit code ≠ 0 | `oci_run_once_failed` | Dependents are **not** started. Previously-started long-running services are stopped + removed by the existing reverse-order cleanup. |
 | Wait error (provider) | `oci_run_once_failed` | Same as above. |
-| Timeout | `oci_run_once_timeout` | Same as above. Default timeout is **300 s**, overridable via `ATO_OCI_RUN_ONCE_TIMEOUT_SECS`. |
+| Timeout | `oci_run_once_timeout` | Same as above. Default timeout is **300 s**, overridable via `CKD_OCI_RUN_ONCE_TIMEOUT_SECS`. |
 
 `run_once` containers are never added to the long-running session record, so
-they do not appear in `ato ps`, and `ato stop --all` does not try to stop
+they do not appear in `ckd ps`, and `ckd stop --all` does not try to stop
 them after they have exited.
 
 ## Validation rules
@@ -102,7 +102,7 @@ hit Ato's shared-state policy.
 
 ## Non-goals (explicitly out of scope for this feature)
 
-- **Cron / scheduled jobs** — `run_once` runs once per `ato run` invocation,
+- **Cron / scheduled jobs** — `run_once` runs once per `ckd run` invocation,
   not on a recurring schedule.
 - **Restarting / retrying jobs** — failure is terminal. Use the recipe's
   `cmd` to wrap retry logic if needed.

@@ -25,7 +25,7 @@ RFC `CAPSULE_DEPENDENCY_CONTRACTS.md` (accepted v1.5) を実装に落とすた�
 
 **Source of truth**: `docs/rfcs/accepted/CAPSULE_DEPENDENCY_CONTRACTS.md` (accepted v1.5)。draft 版ではなく accepted RFC を実装対象にする。
 
-**目標 (Definition of Done)**: WasedaP2P を新 grammar に書き換え、`ato run` で Postgres dependency が自動起動・接続して FastAPI が serving に入るまでを E2E で通す。Identity invariant 9 項目 (RFC §3 末尾) は CI で動く mock-service E2E / unit / property tests で守り、実 Postgres/WasedaP2P は host-bound manual E2E として別 gate にする。
+**目標 (Definition of Done)**: WasedaP2P を新 grammar に書き換え、`ckd run` で Postgres dependency が自動起動・接続して FastAPI が serving に入るまでを E2E で通す。Identity invariant 9 項目 (RFC §3 末尾) は CI で動く mock-service E2E / unit / property tests で守り、実 Postgres/WasedaP2P は host-bound manual E2E として別 gate にする。
 
 ## 0. Scope と非Scope
 
@@ -195,7 +195,7 @@ P0 + 7 phase、依存順。各 phase は単独でビルド可能・テスト可�
   - `port = "auto"` の TCP allocation を `EndpointAllocator::allocate_tcp(addr) -> u16`
   - ready probe runtime: `tcp` と `probe` を実装、`http` / `unix_socket` は P3 で lock fail なので runtime 到達不可
   - teardown: reverse-topological order
-  - orphan detection: `<state.dir>/.ato-session` を読み、4-state (RFC §10.4) 表に従う
+  - orphan detection: `<state.dir>/.ckd-session` を読み、4-state (RFC §10.4) 表に従う
 - 新規 `crates/ato-cli/src/application/dependency_runtime.rs`
   - 起動シーケンス (RFC §10.2): materialize → state.dir → credential resolve → orphan check → provision → target start → ready → runtime_exports resolve
 - `crates/ato-cli/src/application/managed_service_receipt.rs`
@@ -238,9 +238,9 @@ P0 + 7 phase、依存順。各 phase は単独でビルド可能・テスト可�
 - WasedaP2P fork に PR: `capsule.toml` を新 grammar に移行
 
 **Acceptance**:
-- CI: mock-service provider で `ato run` → dependency 起動 → consumer ready → teardown 成功
-- CI: `PG_PASSWORD` 相当の credential を rotate して再 `ato run` → lock / instance_hash / state.dir / `dependency_derivation_hash` が **変化しない** ことを assert
-- Manual/host-bound: `ato run` で WasedaP2P が Postgres dep 経由で起動 → uvicorn が ready → `curl http://127.0.0.1:8000/health` 成功
+- CI: mock-service provider で `ckd run` → dependency 起動 → consumer ready → teardown 成功
+- CI: `PG_PASSWORD` 相当の credential を rotate して再 `ckd run` → lock / instance_hash / state.dir / `dependency_derivation_hash` が **変化しない** ことを assert
+- Manual/host-bound: `ckd run` で WasedaP2P が Postgres dep 経由で起動 → uvicorn が ready → `curl http://127.0.0.1:8000/health` 成功
 - Manual/host-bound: 実 Postgres の password rotation 後に新 password で接続成功することは **v1 generic contract の DoD ではない**。provider fixture が明示的に rotation hook 相当を持つ場合のみ追加検証する
 
 ## 3. リスク・未確定事項
@@ -300,7 +300,7 @@ CI gate: A + B + C1 が緑。C2 は手動 trigger。
 1. RFC §3 の v1 scope 11 項目が全て実装済 (PR 0–7)
 2. RFC §3 末尾の invariant 9 項目が CI で守られる (Property/Unit test 緑)
 3. mock-service dependency E2E が CI で緑
-4. WasedaP2P が新 grammar で `ato run` から立ち上がる (manual host-bound E2E 成功)
+4. WasedaP2P が新 grammar で `ckd run` から立ち上がる (manual host-bound E2E 成功)
 5. Credential rotation identity invariant test が緑 (RFC §14 step 14)。新 password で実 DB に接続できることは v1 generic DoD に含めない
 6. 外部公開 API / docs / error message に `managed_service` 語彙が残っていない (lint check)
 7. `docs/rfcs/draft/` 配下の関連 RFC (transitive identity, credential rotation, defaults 等) が 0 件先行実装されていない (scope creep 防止)

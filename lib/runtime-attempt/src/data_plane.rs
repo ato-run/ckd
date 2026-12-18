@@ -155,7 +155,7 @@ pub fn parse_manifest(bytes: &[u8], granted_digest: &str) -> Result<ModelSetMani
     let manifest: ModelSetManifest =
         serde_json::from_slice(bytes).context("Model Set manifest is malformed")?;
     ensure!(
-        manifest.schema == "ato.model-set/1",
+        manifest.schema == "ckd.model-set/1",
         "unsupported Model Set schema"
     );
     ensure!(!manifest.objects.is_empty(), "empty Model Set");
@@ -268,13 +268,13 @@ impl LeaseData<'_> {
         );
         let expected = response
             .headers()
-            .get("x-ato-asset-sha256")
+            .get("x-ckd-asset-sha256")
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned)
             .context("input Asset carries no digest")?;
         let filename = response
             .headers()
-            .get("x-ato-asset-filename")
+            .get("x-ckd-asset-filename")
             .and_then(|v| v.to_str().ok())
             .and_then(percent_decode)
             .filter(|name| safe_relative(name) && !name.contains('/'))
@@ -1028,7 +1028,7 @@ fn save_one(data: &LeaseData<'_>, key: &str, path: &Path, max_bytes: u64) -> Out
                 .client
                 .put(data.url(&format!("/outputs/{output_id}/parts/{number}")))
                 .bearer_auth(data.token)
-                .header("x-ato-part-sha256", sha256_ref(&chunk))
+                .header("x-ckd-part-sha256", sha256_ref(&chunk))
                 .body(chunk)
                 .timeout(Duration::from_secs(1800))
                 .send()?;
@@ -1543,7 +1543,7 @@ mod tests {
             .ensure(&e, serve(data.clone(), &fetched), || Ok(()))
             .unwrap();
         let manifest = ModelSetManifest {
-            schema: "ato.model-set/1".into(),
+            schema: "ckd.model-set/1".into(),
             objects: vec![e.clone()],
         };
         let dest = root.path().join("leases/L1/inputs/models");
@@ -1566,10 +1566,10 @@ mod portable_tests {
         assert_eq!(env_name("models"), "ATO_INPUT_PATH_MODELS");
         assert_eq!(env_name("wan-2.2"), "ATO_INPUT_PATH_WAN_2_2");
 
-        let bytes = br#"{"objects":[{"bytes":3,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","path":"a"}],"schema":"ato.model-set/1"}"#;
+        let bytes = br#"{"objects":[{"bytes":3,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","path":"a"}],"schema":"ckd.model-set/1"}"#;
         assert!(parse_manifest(bytes, &sha256_ref(bytes)).is_ok());
         assert!(parse_manifest(bytes, &sha256_ref(b"other")).is_err());
-        let escape = br#"{"objects":[{"bytes":3,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","path":"../a"}],"schema":"ato.model-set/1"}"#;
+        let escape = br#"{"objects":[{"bytes":3,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","path":"../a"}],"schema":"ckd.model-set/1"}"#;
         assert!(parse_manifest(escape, &sha256_ref(escape)).is_err());
     }
 

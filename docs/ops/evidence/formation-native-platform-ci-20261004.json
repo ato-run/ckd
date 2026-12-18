@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-native-platform-CI-evidence/1",
+  "schema": "ckd.formation-native-platform-CI-evidence/1",
   "measurement_id": "formation-native-CI-20261004",
   "exact_head": "8bd2525046ed925eff862198d22fcf398f0ab8e3",
   "dependency_base": "2043a9fdd",

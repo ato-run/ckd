@@ -25,10 +25,10 @@ class OwnerAdmissionTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT / '.tmp')
         self.root = Path(self.tmp.name)
         self.ledger = self.root / 'ledger.json'
-        self.plan = {'schema': 'ato.native-acceptance-campaign/1', 'measurement_id': 'fixture',
+        self.plan = {'schema': 'ckd.native-acceptance-campaign/1', 'measurement_id': 'fixture',
                      'initial_campaign': True, 'aggregate_ceiling': {k: 10 for k in OWNER.KEYS}}
         OWNER.initialize(self.plan, self.ledger)
-        self.config = {'schema': 'ato.formation-exploration-config/2', 'provider': {'provider': 'agent_session'},
+        self.config = {'schema': 'ckd.formation-exploration-config/2', 'provider': {'provider': 'agent_session'},
                        'provider_budget': {'max_calls': 6}, 'exploration': {
                            'formation': {'max_rounds': 3}, 'max_provider_calls': 6, 'max_inspections': 4}}
         self.config_path = self.root / 'config.json'
@@ -65,7 +65,7 @@ class OwnerAdmissionTests(unittest.TestCase):
         self.assertTrue(OWNER.guarded_start(self.plan, self.ledger, self.args, spawn)['admitted'])
     def test_expired_unknown_observation_is_covered_only_by_campaign_time(self):
         self.plan['aggregate_ceiling']['sequential_elapsed_seconds'] = 2400
-        ledger = OWNER.read_ledger({'schema': 'ato.native-acceptance-campaign/1', 'measurement_id': 'fixture',
+        ledger = OWNER.read_ledger({'schema': 'ckd.native-acceptance-campaign/1', 'measurement_id': 'fixture',
             'initial_campaign': True, 'aggregate_ceiling': {k: 10 for k in OWNER.KEYS}}, self.ledger)
         entry = self.entry();entry['reservation']['sequential_elapsed_seconds'] = 2400
         ledger['entries'] = [entry]

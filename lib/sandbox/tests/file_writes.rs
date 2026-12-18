@@ -5,8 +5,8 @@ use std::process::Command;
 
 use ato_sandbox::{SandboxPolicy, apply_sandbox, set_no_new_privs};
 
-const CHILD: &str = "ATO_FILE_WRITE_TEST_CHILD";
-const ROOT: &str = "ATO_FILE_WRITE_TEST_ROOT";
+const CHILD: &str = "CKD_FILE_WRITE_TEST_CHILD";
+const ROOT: &str = "CKD_FILE_WRITE_TEST_ROOT";
 
 fn child_command(root: &Path, mode: &str) -> Command {
     let mut command = Command::new(std::env::current_exe().unwrap());

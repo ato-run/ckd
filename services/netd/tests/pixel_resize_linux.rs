@@ -135,7 +135,7 @@ async fn connect(
         .headers_mut()
         .insert("sec-websocket-protocol", "binary".parse().unwrap());
     request.headers_mut().insert(
-        "x-ato-surface-assertion",
+        "x-ckd-surface-assertion",
         signed(permission, jti).parse().unwrap(),
     );
     let (mut ws, _) = connect_async(request).await.unwrap();
@@ -258,7 +258,7 @@ async fn resize_ack(ws: &mut Ws, pending: &mut VecDeque<u8>, width: u16, height:
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "requires existing pinned TigerVNC image and explicit owned fixture root"]
 async fn owned_unix_tigervnc_resize_has_real_ack_frame_reconnect_and_denied_zero_bytes() {
-    let image = std::env::var("ATO_RESIZE_TEST_IMAGE").expect("explicit existing pinned image");
+    let image = std::env::var("CKD_RESIZE_TEST_IMAGE").expect("explicit existing pinned image");
     let digest = image.split_once("@sha256:").unwrap().1;
     assert!(
         digest.len() == 64
@@ -270,7 +270,7 @@ async fn owned_unix_tigervnc_resize_has_real_ack_frame_reconnect_and_denied_zero
     let gid = command("id", &["-g"]);
     assert_ne!(uid, "0");
     let user = format!("{uid}:{gid}");
-    let root = std::env::var("ATO_EXPLORATION_TEST_ROOT").expect("own workplace .tmp");
+    let root = std::env::var("CKD_EXPLORATION_TEST_ROOT").expect("own workplace .tmp");
     let temp = tempfile::Builder::new()
         .prefix("resize-")
         .tempdir_in(root)
@@ -278,7 +278,7 @@ async fn owned_unix_tigervnc_resize_has_real_ack_frame_reconnect_and_denied_zero
     std::fs::set_permissions(temp.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
     let mount = format!("type=bind,src={},dst=/rfb", temp.path().display());
     let label = format!(
-        "ato.test.native-resize={}",
+        "ckd.test.native-resize={}",
         temp.path().file_name().unwrap().to_str().unwrap()
     );
     eprintln!("resize_fixture_label={label}");

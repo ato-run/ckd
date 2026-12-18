@@ -7,7 +7,7 @@ or advertised by the existing application worker.
 
 ## Request and authority
 
-`ato.formation-job.v1` may exclusively request `source_archive` with policy
+`ckd.formation-job.v1` may exclusively request `source_archive` with policy
 `formation-source-archive-v1`, a pinned public GitHub source, `network = denied`,
 `publish_enabled = false` and no authoring. Network denial applies to application
 effects; this profile explicitly permits bounded pinned-source transport and
@@ -36,15 +36,15 @@ Metrics describe the verified full archive tree. Files include empty regular
 files and contained symlinks; directories and tar metadata are excluded. Expanded
 bytes count regular content only. Subdirectory selection is checked by the same
 verifier but does not redefine the full-tree digest or counters. Only actual
-`ato.source-resolver.v1` / `.v2` are admitted. No historical projection alias is
+`ckd.source-resolver.v1` / `.v2` are admitted. No historical projection alias is
 introduced.
 
 ## Transport and terminal output
 
 The verified original bytes are streamed without an archive-sized allocation.
-Their transport labels are `ato.source-archive.raw-tar/1`,
-`ato.source-archive.raw-tar-gzip/1` or `ato.source-archive.raw-tar-zstd/1`. These
-labels do not claim the historical canonical `ato.source-archive/v1` encoding.
+Their transport labels are `ckd.source-archive.raw-tar/1`,
+`ckd.source-archive.raw-tar-gzip/1` or `ckd.source-archive.raw-tar-zstd/1`. These
+labels do not claim the historical canonical `ckd.source-archive/v1` encoding.
 The original SHA-256 and all verifier measurements remain unchanged.
 
 Attempt-scoped upload authorization returns an upload ID, the exact binding

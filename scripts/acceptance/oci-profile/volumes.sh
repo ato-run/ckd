@@ -6,7 +6,7 @@
 # the private daemon's containers are inspected; afterwards its volumes are
 # listed. Refused cases must stop before a container is created.
 #
-# usage: sudo volumes.sh ATO_BIN OUT_ROOT CASES_FILE RUN_USER
+# usage: sudo volumes.sh CKD_BIN OUT_ROOT CASES_FILE RUN_USER
 #   CASES_FILE lines: NAME IMAGE_ARCHIVE IMAGE_REF STATE_MOUNT|- EXPECT(pass|refuse)
 set -euo pipefail
 ATO="$1"; OUT="$2"; CASES="$3"; RUN_USER="$4"
@@ -24,13 +24,13 @@ while read -r NAME ARCHIVE IMAGE STATE EXPECT; do
     STATE_BLOCK="
 [[state]]
 id = \"data\"
-use = \"ato.state.filesystem@1\"
+use = \"ckd.state.filesystem@1\"
 mount = \"$STATE\"
 access = \"read-write\"
 "
   fi
   cat > "$C/src/capsule.toml" <<TOML
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "VOLUME coverage $NAME"
@@ -38,7 +38,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 $STATE_BLOCK
 [contract]
@@ -46,18 +46,18 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "oci"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["python3", "-m", "http.server", "8080", "--directory", "/usr"]
 cwd = "."
 guest_port = 8080
-runtimes = { "oci.image" = "$IMAGE", "oci.platform" = "linux/amd64", "oci.memory_bytes" = "268435456", "oci.cpu_limit_millis" = "500", "oci.pids_limit" = "128", "oci.workspace_mount" = "/.ato-workspace" }
+runtimes = { "oci.image" = "$IMAGE", "oci.platform" = "linux/amd64", "oci.memory_bytes" = "268435456", "oci.cpu_limit_millis" = "500", "oci.pids_limit" = "128", "oci.workspace_mount" = "/.ckd-workspace" }
 
 [effects]
 default = "pure"

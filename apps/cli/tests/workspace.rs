@@ -1,4 +1,4 @@
-//! `ato workspace inspect` / `checkpoint` validation, on a real v3 capsule.
+//! `ckd workspace inspect` / `checkpoint` validation, on a real v3 capsule.
 
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,7 @@ fn write_workspace(dir: &Path, manifest: &str) -> PathBuf {
 
 fn manifest(split: &str, panes: &str) -> String {
     format!(
-        "schema = \"ato.workspace/1\"\n\n[layout]\ndirection = \"horizontal\"\nsplit = [{split}]\n{panes}"
+        "schema = \"ckd.workspace/1\"\n\n[layout]\ndirection = \"horizontal\"\nsplit = [{split}]\n{panes}"
     )
 }
 
@@ -38,7 +38,7 @@ fn inspect_reports_one_contract_for_two_panes_of_the_same_capsule() {
     );
     let file = write_workspace(directory.path(), &manifest("0.65, 0.35", &panes));
 
-    let output = Command::cargo_bin("ato")
+    let output = Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "inspect", "--json", file.to_str().unwrap()])
         .assert()
@@ -71,7 +71,7 @@ fn inspect_refuses_a_declared_digest_that_does_not_match() {
     let panes =
         format!("\n[[pane]]\nid = \"board\"\ncapsule = \"app.capsule\"\ndigest = \"{wrong}\"\n");
     let file = write_workspace(directory.path(), &manifest("1.0", &panes));
-    Command::cargo_bin("ato")
+    Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "inspect", file.to_str().unwrap()])
         .assert()
@@ -89,7 +89,7 @@ fn inspect_refuses_computation_root_v2_panes() {
     std::fs::write(directory.path().join("v2.capsule"), v2).unwrap();
     let panes = "\n[[pane]]\nid = \"legacy\"\ncapsule = \"v2.capsule\"\n";
     let file = write_workspace(directory.path(), &manifest("1.0", panes));
-    Command::cargo_bin("ato")
+    Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "inspect", file.to_str().unwrap()])
         .assert()
@@ -100,9 +100,9 @@ fn inspect_refuses_computation_root_v2_panes() {
 #[test]
 fn inspect_refuses_an_unknown_workspace_schema_before_reading_capsules() {
     let directory = tempfile::tempdir().unwrap();
-    let text = "schema = \"ato.workspace/999\"\n\n[layout]\ndirection = \"horizontal\"\nsplit = [1.0]\n\n[[pane]]\nid = \"a\"\ncapsule = \"missing.capsule\"\n";
+    let text = "schema = \"ckd.workspace/999\"\n\n[layout]\ndirection = \"horizontal\"\nsplit = [1.0]\n\n[[pane]]\nid = \"a\"\ncapsule = \"missing.capsule\"\n";
     let file = write_workspace(directory.path(), text);
-    Command::cargo_bin("ato")
+    Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "inspect", file.to_str().unwrap()])
         .assert()
@@ -131,7 +131,7 @@ fn browser_checkpoint(
         })
         .collect();
     WorkspaceCheckpointV1 {
-        schema: "ato.workspace-checkpoint/1".to_owned(),
+        schema: "ckd.workspace-checkpoint/1".to_owned(),
         workspace_digest: format!("sha256:{}", "a".repeat(64)),
         view: WorkspaceViewStateV1 {
             direction: Direction::Horizontal,
@@ -152,7 +152,7 @@ fn checkpoint_subcommand_validates_a_checkpoint_file() {
     let path = directory.path().join("checkpoint.toml");
     std::fs::write(&path, toml::to_string(&checkpoint).unwrap()).unwrap();
     let verify = |command| {
-        let output = Command::cargo_bin("ato")
+        let output = Command::cargo_bin("ckd")
             .unwrap()
             .args(["workspace", command, "--json", path.to_str().unwrap()])
             .output()
@@ -175,7 +175,7 @@ fn checkpoint_subcommand_refuses_unsorted_panes() {
     let checkpoint = browser_checkpoint("todo", &["todo", "board"]);
     let path = directory.path().join("checkpoint.toml");
     std::fs::write(&path, toml::to_string(&checkpoint).unwrap()).unwrap();
-    Command::cargo_bin("ato")
+    Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "checkpoint", path.to_str().unwrap()])
         .assert()
@@ -272,10 +272,10 @@ fn checkpoint_capture_resume_round_trips_local_state() {
         .iter()
         .find(|pane| pane.pane_id == "board")
         .unwrap();
-    assert_eq!(board.snapshot["schema"], "ato.portable-instance-snapshot/1");
+    assert_eq!(board.snapshot["schema"], "ckd.portable-instance-snapshot/1");
     assert_eq!(
         board.snapshot["resources"][0]["protocol"],
-        "ato.browser-instance-state@1"
+        "ckd.browser-instance-state@1"
     );
     let path = directory.path().join("checkpoint.toml");
     ato_cli::workspace::save_workspace_checkpoint(&path, &running, None, None).unwrap();
@@ -314,7 +314,7 @@ fn capture_reads_the_shell_view_state_from_its_state_bridge() {
         "active_pane": "calendar"
     });
     let body = serde_json::json!({
-        "local_storage": { "ato.workspace.view": view.to_string() }
+        "local_storage": { "ckd.workspace.view": view.to_string() }
     });
     let response = client
         .post(format!(
@@ -369,17 +369,17 @@ fn inspect_reports_the_panes_declared_data_ports() {
     .unwrap();
     std::fs::write(
         source.path().join("capsule.toml"),
-        "schema = \"ato.capsule/1\"\n\n[[input]]\nid = \"workspace\"\nuse = \"ato.workspace@1\"\npath = \".\"\n\n[[derive.step]]\nid = \"site\"\nuse = \"ato.browser@1\"\nop = \"serve\"\nsource = \"workspace\"\nentry = \"index.html\"\nspa_fallback = false\n\n[[port]]\nid = \"app.http\"\nuse = \"ato.http@1\"\nfrom = \"site\"\n\n[[contract.require]]\nid = \"root\"\nuse = \"ato.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = \"/\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\nuse = \"ato.contract.workspace@1\"\ninput = \"workspace\"\n\n[contract.require.expect]\ndigest = \"capture\"\n",
+        "schema = \"ckd.capsule/1\"\n\n[[input]]\nid = \"workspace\"\nuse = \"ckd.workspace@1\"\npath = \".\"\n\n[[derive.step]]\nid = \"site\"\nuse = \"ckd.browser@1\"\nop = \"serve\"\nsource = \"workspace\"\nentry = \"index.html\"\nspa_fallback = false\n\n[[port]]\nid = \"app.http\"\nuse = \"ckd.http@1\"\nfrom = \"site\"\n\n[[contract.require]]\nid = \"root\"\nuse = \"ckd.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = \"/\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\nuse = \"ckd.contract.workspace@1\"\ninput = \"workspace\"\n\n[contract.require.expect]\ndigest = \"capture\"\n",
     )
     .unwrap();
     std::fs::write(
-        source.path().join("ato.data.toml"),
-        "schema = \"ato.data-ports/2\"\n\n[[port]]\nname = \"tasks\"\nprotocol = \"todo.board@1\"\nscope = \"user\"\naccess = \"operations\"\noperations = [\"todo_list_due_dates\"]\nrequired = true\n",
+        source.path().join("ckd.data.toml"),
+        "schema = \"ckd.data-ports/2\"\n\n[[port]]\nname = \"tasks\"\nprotocol = \"todo.board@1\"\nscope = \"user\"\naccess = \"operations\"\noperations = [\"todo_list_due_dates\"]\nrequired = true\n",
     )
     .unwrap();
     std::fs::write(
-        source.path().join("ato.operations.yaml"),
-        "schema: ato.operations/v2\noperations: []\n",
+        source.path().join("ckd.operations.yaml"),
+        "schema: ckd.operations/v2\noperations: []\n",
     )
     .unwrap();
     let (bytes, _) = ato_portable_application::build_static_bundle_with_schema(
@@ -395,7 +395,7 @@ fn inspect_reports_the_panes_declared_data_ports() {
         sha256(&bytes)
     );
     let file = write_workspace(directory.path(), &manifest("1.0", &panes));
-    let output = Command::cargo_bin("ato")
+    let output = Command::cargo_bin("ckd")
         .unwrap()
         .args(["workspace", "inspect", "--json", file.to_str().unwrap()])
         .assert()

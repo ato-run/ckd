@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-measurement-policy/1",
+  "schema": "ckd.formation-coverage-measurement-policy/1",
   "cohort_plan_sha256": "09dd673a79b73e561dc872e75268008c4703615097a1019495ed652e51e7f556",
   "semantic_implementation_pin": "857cb1ed4d71c99fde95a0302e0acf6952cdc7e8",
   "entrypoint": "ato_formation_worker::local::run",

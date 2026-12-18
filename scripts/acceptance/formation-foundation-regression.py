@@ -50,7 +50,7 @@ def form(name):
         [str(h.REQ), h.API, str(h.TOKEN), str(src), str(case / "request-work"), sid, "2",
          str(case / "created.json"), str(src / "capsule.toml")],
         stdout=open(case / "status.json", "w"), stderr=open(case / "request.log", "w"),
-        env=dict(h.ENV, ATO_ACCEPTANCE_SETTLE_SECS="900"), start_new_session=True)
+        env=dict(h.ENV, CKD_ACCEPTANCE_SETTLE_SECS="900"), start_new_session=True)
     rc = p.wait(timeout=1200)
     h.stop(rt)
     status = json.loads((case / "status.json").read_text())

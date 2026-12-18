@@ -1,6 +1,9 @@
-//! `ato hub push` / `ato hub pull`: client-side capsulehub distribution.
+//! `ckd share push` / `ckd share pull`: client-side capsulehub distribution.
 //!
-//! `ato hub publish` is the public Capsule Hub registry and lives in
+//! `ckd hub push` / `ckd hub pull` remain as deprecated aliases: they print one
+//! deprecation line and then run the same implementations below.
+//!
+//! `ckd hub publish` is the public Capsule Hub registry and lives in
 //! `hub_public`; it shares only the local formed-bundle validator below.
 //!
 //! The hub is a blind ciphertext store (see `services/capsulehub` and the
@@ -20,7 +23,7 @@
 //! Pull order is fixed: parse the link strictly, download the ciphertext with
 //! redirects disabled, check the ciphertext digest, decrypt/authenticate,
 //! validate the bundle, recompute the `ContractRef` from canonical
-//! `ato.contract/1` bytes and compare it to `cid`, then fsync and atomically
+//! `ckd.contract/1` bytes and compare it to `cid`, then fsync and atomically
 //! rename into `--output`. Pull never runs or imports the capsule.
 //!
 //! The link key lives only in the URL fragment, which is never part of an HTTP
@@ -29,7 +32,7 @@
 //! ## Credentials
 //!
 //! Both directions accept an optional bearer credential (`--token` or
-//! `ATO_HUB_TOKEN`). Reads are anonymous by default; a pull credential is sent
+//! `CKD_HUB_TOKEN`). Reads are anonymous by default; a pull credential is sent
 //! so a coordinator started with `--allow-anonymous-read false` remains
 //! pull-able. Uploads go to the hub named by `--hub-url`, so the upload token
 //! belongs to that explicit target.
@@ -38,8 +41,8 @@
 //!
 //! - an explicit `--token` is always sent to the link's hub (the user chose
 //!   that credential for that link);
-//! - `ATO_HUB_TOKEN` is sent **only** when the link's hub matches the
-//!   configured hub (`--hub-url` or `ATO_HUB_URL`), compared as scheme, host,
+//! - `CKD_HUB_TOKEN` is sent **only** when the link's hub matches the
+//!   configured hub (`--hub-url` or `CKD_HUB_URL`), compared as scheme, host,
 //!   explicit non-default port, and base path after normalization (casefolded
 //!   host, trailing slashes removed). A different path on the same origin is a
 //!   different hub. If no hub is configured or it differs, the environment
@@ -66,16 +69,17 @@ use reqwest::header::{AUTHORIZATION, CONTENT_TYPE};
 
 /// Environment fallback for the hub base URL. There is deliberately no
 /// built-in production default.
-pub const HUB_URL_ENV: &str = "ATO_HUB_URL";
+pub const HUB_URL_ENV: &str = "CKD_HUB_URL";
 /// Environment fallback for the upload bearer token.
-pub const HUB_TOKEN_ENV: &str = "ATO_HUB_TOKEN";
+pub const HUB_TOKEN_ENV: &str = "CKD_HUB_TOKEN";
 
 const HUB_OBJECTS_PATH: &str = "/v1/capsulehub/objects/";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(600);
 
+/// The encrypted private share: `ckd share push` / `ckd share pull`.
 #[derive(Subcommand)]
-pub enum HubCommands {
+pub enum ShareCommands {
     /// Validate a formed `.capsule`, encrypt it, upload it, and print the link.
     ///
     /// No Capsule identity is registered anywhere: the coordinator only stores
@@ -85,11 +89,25 @@ pub enum HubCommands {
     ///
     /// The capsule is never run or imported by this command.
     Pull(PullArgs),
+}
+
+#[derive(Subcommand)]
+pub enum HubCommands {
+    /// Deprecated alias of `ckd share push`.
+    ///
+    /// Validate a formed `.capsule`, encrypt it, upload it, and print the link.
+    /// Prints one deprecation line to stderr before doing the same work.
+    Push(PushArgs),
+    /// Deprecated alias of `ckd share pull`.
+    ///
+    /// Download, verify, decrypt, and validate a shared link into a file.
+    /// Prints one deprecation line to stderr before doing the same work.
+    Pull(PullArgs),
     /// Publish a formed `.capsule` to the public Capsule Hub registry.
     ///
     /// This is not the encrypted capsulehub: the bundle and its metadata are
     /// stored publicly under `capsules/<owner>/<name>`, and the local
-    /// validator admits exactly what `ato run` would accept.
+    /// validator admits exactly what `ckd run` would accept.
     Publish(Box<crate::hub_public::PublishArgs>),
     /// Read or update publisher-authored time estimates and dependencies for one Derivation.
     Describe(crate::hub_public::DescribeArgs),
@@ -97,13 +115,13 @@ pub enum HubCommands {
 
 #[derive(Args)]
 pub struct PushArgs {
-    /// `.capsule` bundle to publish through the hub.
+    /// `.capsule` bundle to validate, encrypt, and share.
     pub capsule: PathBuf,
     /// Hub base URL (origin plus optional path base). Falls back to
-    /// `ATO_HUB_URL`; there is no default hub.
+    /// `CKD_HUB_URL`; there is no default hub.
     #[arg(long)]
     pub hub_url: Option<String>,
-    /// Upload bearer token. Falls back to `ATO_HUB_TOKEN`.
+    /// Upload bearer token. Falls back to `CKD_HUB_TOKEN`.
     #[arg(long)]
     pub token: Option<String>,
     /// Permit plain HTTP to a literal loopback host (self-hosted coordinator).
@@ -122,12 +140,12 @@ pub struct PullArgs {
     #[arg(long)]
     pub force: bool,
     /// Configured hub base URL (origin plus optional path base). Falls back to
-    /// `ATO_HUB_URL`. Used only to decide whether `ATO_HUB_TOKEN` may be sent
+    /// `CKD_HUB_URL`. Used only to decide whether `CKD_HUB_TOKEN` may be sent
     /// to the link's hub; the link itself names the download target.
     #[arg(long)]
     pub hub_url: Option<String>,
     /// Bearer token for coordinators that require authenticated reads. Sent
-    /// only when given explicitly; otherwise `ATO_HUB_TOKEN` is sent only to
+    /// only when given explicitly; otherwise `CKD_HUB_TOKEN` is sent only to
     /// the configured hub. Omitted means an anonymous download.
     #[arg(long)]
     pub token: Option<String>,
@@ -138,11 +156,30 @@ pub struct PullArgs {
 
 pub fn run(command: HubCommands) -> Result<()> {
     match command {
-        HubCommands::Push(args) => push(args),
-        HubCommands::Pull(args) => pull(args),
+        HubCommands::Push(args) => {
+            deprecated_alias("push");
+            push(args)
+        }
+        HubCommands::Pull(args) => {
+            deprecated_alias("pull");
+            pull(args)
+        }
         HubCommands::Publish(args) => crate::hub_public::publish(*args),
         HubCommands::Describe(args) => crate::hub_public::describe(args),
     }
+}
+
+pub fn run_share(command: ShareCommands) -> Result<()> {
+    match command {
+        ShareCommands::Push(args) => push(args),
+        ShareCommands::Pull(args) => pull(args),
+    }
+}
+
+/// The one stderr line `ckd hub push` / `ckd hub pull` keep emitting while
+/// they remain as aliases of the canonical `ckd share` commands.
+fn deprecated_alias(subcommand: &str) {
+    eprintln!("warning: ckd hub {subcommand} is deprecated; use ckd share {subcommand} instead");
 }
 
 fn push(args: PushArgs) -> Result<()> {
@@ -259,7 +296,7 @@ fn push_bytes(
 
 fn pull(args: PullArgs) -> Result<()> {
     let link = SharedLink::parse(&args.link).context(
-        "Use the complete share URL printed by `ato hub push`, including its # fragment",
+        "Use the complete share URL printed by `ckd share push`, including its # fragment",
     )?;
     let base = link.base_url().context("invalid capsulehub link base")?;
     ensure_transport_allowed(&base, args.allow_loopback_http)?;
@@ -340,7 +377,7 @@ fn pull(args: PullArgs) -> Result<()> {
     // Download to a bounded temporary file next to the destination so the
     // final step can be an atomic rename on the same filesystem.
     let ciphertext = tempfile::Builder::new()
-        .prefix(".ato-hub-pull-ciphertext-")
+        .prefix(".ckd-hub-pull-ciphertext-")
         .tempfile_in(parent)
         .with_context(|| {
             format!(
@@ -367,7 +404,7 @@ fn pull(args: PullArgs) -> Result<()> {
     }
 
     let plaintext = tempfile::Builder::new()
-        .prefix(".ato-hub-pull-capsule-")
+        .prefix(".ckd-hub-pull-capsule-")
         .tempfile_in(parent)
         .with_context(|| {
             format!(
@@ -422,7 +459,7 @@ fn pull(args: PullArgs) -> Result<()> {
 /// A formed hub object: the decoded bundle, its canonical `ContractRef` and
 /// every declared Derivation validated by the same path the local Run uses.
 ///
-/// `ato hub publish` needs the whole value so it can derive per-Derivation
+/// `ckd hub publish` needs the whole value so it can derive per-Derivation
 /// execution capabilities from validated routes; push and pull only need the
 /// `ContractRef` and call [`validate_formed_bundle`].
 pub(crate) struct ValidatedFormedBundle {
@@ -437,7 +474,7 @@ pub(crate) struct ValidatedFormedBundle {
 /// objects: their identity is a `ContractRef`. Computation-root wire v2 is a
 /// different reference domain and must never be relabelled as a capsule
 /// identity. The returned `ContractRef` is recomputed by the
-/// portable-application validator from canonical `ato.contract/1` bytes.
+/// portable-application validator from canonical `ckd.contract/1` bytes.
 pub(crate) fn validate_formed_bundle_document(bytes: &[u8]) -> Result<ValidatedFormedBundle> {
     let document = decode_capsule_bundle_document(bytes)
         .context("the file is not a supported portable application bundle (wire v3/v4)")?;
@@ -597,7 +634,7 @@ pub(crate) fn sync_directory_best_effort(path: &Path) {
     }
 }
 
-/// Identity of a hub base used to decide whether `ATO_HUB_TOKEN` may be sent.
+/// Identity of a hub base used to decide whether `CKD_HUB_TOKEN` may be sent.
 ///
 /// Compares scheme, host, an explicit non-default port, and base path after
 /// normalization: scheme/host casefolded, default ports elided, trailing

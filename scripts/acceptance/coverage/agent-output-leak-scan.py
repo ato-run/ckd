@@ -28,7 +28,7 @@ def scan(transcripts, canaries):
         records.append({"transcript": path.name, "bytes": len(data),
                         "sha256": hashlib.sha256(data).hexdigest(),
                         "private_value_detected": any(n in data for n in needles)})
-    return {"schema": "ato.formation-agent-output-leak-scan/1",
+    return {"schema": "ckd.formation-agent-output-leak-scan/1",
             "canary_count": len(canaries), "records": records,
             "leak_detected": any(r["private_value_detected"] for r in records),
             "scope": "supplied private canaries; not proof of every possible secret",

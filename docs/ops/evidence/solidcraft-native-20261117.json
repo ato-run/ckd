@@ -5,7 +5,7 @@
     "status": "passed",
     "runs": [
       {
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "bundle_sha256": "sha256:35f940038bc66cec78eb53485738bf029d4ce68d619993a024f8a3a10c10c7e3",
         "contract_ref": "sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98",
         "derivation_ref": "sha256:f58cdca4697158f519a9a24d7bc36a7deb00a531b913fce3859deccbb46551e9",
@@ -40,7 +40,7 @@
         "process_group_reaped": true
       },
       {
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "bundle_sha256": "sha256:35f940038bc66cec78eb53485738bf029d4ce68d619993a024f8a3a10c10c7e3",
         "contract_ref": "sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98",
         "derivation_ref": "sha256:382f1474eb77e0c18820f65a4d96edebfeddda6cc6b2b1cb5f4834bb9462406d",
@@ -70,7 +70,7 @@
           "gatekeeper": "rejected",
           "local_override": true,
           "sandbox": "seatbelt",
-          "entry": ".ato-build/target/release/solidcraft-cli"
+          "entry": ".ckd-build/target/release/solidcraft-cli"
         },
         "process_group_reaped": true,
         "artifact_bytes": 191193936,
@@ -78,7 +78,7 @@
         "build_profile_created": true
       },
       {
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "bundle_sha256": "sha256:35f940038bc66cec78eb53485738bf029d4ce68d619993a024f8a3a10c10c7e3",
         "contract_ref": "sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98",
         "derivation_ref": "sha256:382f1474eb77e0c18820f65a4d96edebfeddda6cc6b2b1cb5f4834bb9462406d",
@@ -108,7 +108,7 @@
           "gatekeeper": "rejected",
           "local_override": true,
           "sandbox": "seatbelt",
-          "entry": ".ato-build/target/release/solidcraft-cli"
+          "entry": ".ckd-build/target/release/solidcraft-cli"
         },
         "process_group_reaped": true,
         "artifact_bytes": 191193936,
@@ -117,7 +117,7 @@
       }
     ],
     "cache": {
-      "schema": "ato.solidcraft-cache-acceptance/1",
+      "schema": "ckd.solidcraft-cache-acceptance/1",
       "receipt_sha256": "sha256:cae745db3081a68d63efbbb96208915611b23337806612122479793fbb5fdb8d",
       "attempt_id": "run-87170-1794898685073560000",
       "contract_ref": "sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98",
@@ -187,7 +187,7 @@
     }
   },
   "browser": {
-    "url": "https://stg-app.ato.run/capsules/ato/solidcraft",
+    "url": "https://stg.openexplore.app/capsules/ato/solidcraft",
     "observed_at": "2026-11-17T07:09:47.490063+00:00",
     "surface": "IAB native accessibility tree",
     "verification_text": "確認済み 3 件の成功した実行",

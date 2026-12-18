@@ -1,12 +1,12 @@
 {
-  "schema": "ato.formation-shared-reasoning-preregistration/1",
+  "schema": "ckd.formation-shared-reasoning-preregistration/1",
   "source_selection": "docs/ops/formation-codex-prototype-selection.json",
   "code_pin": "fb140026bb555d01f5446cd1a92f04affac4f9b6",
   "api_pin": "4ff88c038e095951e2277b759ac7ae012148e02e",
   "status": "preregistered; no source program or live provider executed in this arm yet",
   "plans": {
     "codex": {
-      "schema": "ato.formation-shared-reasoning-pilot-plan/1",
+      "schema": "ckd.formation-shared-reasoning-pilot-plan/1",
       "wave": "Codex session first then same-initial-information API; not 100 remeasurement",
       "frozen_at": "2026-10-01T02:57:25.082868+00:00",
       "ato_pin": "fb140026bb555d01f5446cd1a92f04affac4f9b6",
@@ -76,61 +76,61 @@
             "authority": [
               {
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http",
                 "operation": "bind"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "create"
               }
@@ -216,61 +216,61 @@
           "authority": [
             {
               "phase": "runtime",
-              "protocol": "ato.http@1",
+              "protocol": "ckd.http@1",
               "resource": "app.http",
               "operation": "bind"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "create"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "create"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "create"
             }
@@ -289,7 +289,7 @@
       "producer_config": {
         "provider": "codex_session",
         "model": "codex-session",
-        "prompt_version": "ato.formation-candidate-producer-prompt/5"
+        "prompt_version": "ckd.formation-candidate-producer-prompt/5"
       },
       "decision_config": null,
       "prompt_sha256": "2c1b8d901e30d60218b82192f74fae2e1a9751da719656622015baa050999f70",
@@ -423,7 +423,7 @@
       "session_exchange_limit": 6
     },
     "api": {
-      "schema": "ato.formation-shared-reasoning-pilot-plan/1",
+      "schema": "ckd.formation-shared-reasoning-pilot-plan/1",
       "wave": "Codex session first then same-initial-information API; not 100 remeasurement",
       "frozen_at": "2026-10-01T02:57:25.082868+00:00",
       "ato_pin": "fb140026bb555d01f5446cd1a92f04affac4f9b6",
@@ -493,61 +493,61 @@
             "authority": [
               {
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http",
                 "operation": "bind"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "create"
               }
@@ -633,61 +633,61 @@
           "authority": [
             {
               "phase": "runtime",
-              "protocol": "ato.http@1",
+              "protocol": "ckd.http@1",
               "resource": "app.http",
               "operation": "bind"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.data",
               "operation": "create"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.state",
               "operation": "create"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "read"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "write"
             },
             {
               "phase": "runtime",
-              "protocol": "ato.state.filesystem@1",
+              "protocol": "ckd.state.filesystem@1",
               "resource": "app.cache",
               "operation": "create"
             }
@@ -707,7 +707,7 @@
         "provider": "deepseek",
         "model": "deepseek-flash",
         "endpoint": "https://api.deepseek.com",
-        "prompt_version": "ato.formation-candidate-producer-prompt/5",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/5",
         "max_output_tokens": 2048,
         "timeout_ms": 30000,
         "thinking": {
@@ -885,7 +885,7 @@
     "API_fresh_initial_information": "same initial acquired files/roles, with corrected common projection; not byte-identical to the pre-fix truncated session input",
     "fixed_plans": {
       "codex": {
-        "schema": "ato.formation-shared-reasoning-pilot-plan/1",
+        "schema": "ckd.formation-shared-reasoning-pilot-plan/1",
         "wave": "Codex session first then same-initial-information API; not 100 remeasurement",
         "frozen_at": "2026-10-01T02:57:25.082868+00:00",
         "ato_pin": "688eb4a6484bf8e0237c6265a64aa0d590b16488",
@@ -955,61 +955,61 @@
               "authority": [
                 {
                   "phase": "runtime",
-                  "protocol": "ato.http@1",
+                  "protocol": "ckd.http@1",
                   "resource": "app.http",
                   "operation": "bind"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "create"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "create"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "create"
                 }
@@ -1095,61 +1095,61 @@
             "authority": [
               {
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http",
                 "operation": "bind"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "create"
               }
@@ -1168,7 +1168,7 @@
         "producer_config": {
           "provider": "codex_session",
           "model": "codex-session",
-          "prompt_version": "ato.formation-candidate-producer-prompt/5"
+          "prompt_version": "ckd.formation-candidate-producer-prompt/5"
         },
         "decision_config": null,
         "prompt_sha256": "2c1b8d901e30d60218b82192f74fae2e1a9751da719656622015baa050999f70",
@@ -1310,7 +1310,7 @@
         }
       },
       "api": {
-        "schema": "ato.formation-shared-reasoning-pilot-plan/1",
+        "schema": "ckd.formation-shared-reasoning-pilot-plan/1",
         "wave": "Codex session first then same-initial-information API; not 100 remeasurement",
         "frozen_at": "2026-10-01T02:57:25.082868+00:00",
         "ato_pin": "688eb4a6484bf8e0237c6265a64aa0d590b16488",
@@ -1380,61 +1380,61 @@
               "authority": [
                 {
                   "phase": "runtime",
-                  "protocol": "ato.http@1",
+                  "protocol": "ckd.http@1",
                   "resource": "app.http",
                   "operation": "bind"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.data",
                   "operation": "create"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.state",
                   "operation": "create"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "read"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "write"
                 },
                 {
                   "phase": "runtime",
-                  "protocol": "ato.state.filesystem@1",
+                  "protocol": "ckd.state.filesystem@1",
                   "resource": "app.cache",
                   "operation": "create"
                 }
@@ -1520,61 +1520,61 @@
             "authority": [
               {
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http",
                 "operation": "bind"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.data",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.state",
                 "operation": "create"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "read"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "write"
               },
               {
                 "phase": "runtime",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
                 "resource": "app.cache",
                 "operation": "create"
               }
@@ -1594,7 +1594,7 @@
           "provider": "deepseek",
           "model": "deepseek-flash",
           "endpoint": "https://api.deepseek.com",
-          "prompt_version": "ato.formation-candidate-producer-prompt/5",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/5",
           "max_output_tokens": 2048,
           "timeout_ms": 30000,
           "thinking": {

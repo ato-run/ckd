@@ -5,8 +5,8 @@
 > [`uffd-mem-backend.md`](./uffd-mem-backend.md), merged as #871). This document
 > fixes the **spike ↔ product boundary** *before* any product path selects UFFD, so
 > the spike can flow `nightly → dev → main` without its test-only knobs leaking into
-> the default restore path. It does **not** remove `ATO_FC_UFFD`, wire placement
-> selection, or change `ato run`.
+> the default restore path. It does **not** remove `CKD_FC_UFFD`, wire placement
+> selection, or change `ckd run`.
 
 ## 1. Why this exists
 
@@ -29,19 +29,19 @@ draws the line: what stays test-only, what is a product candidate, and what must
 | U6 | #870 | remote CAS read-through; reaches `/health` from remote, 50/256 chunks fetched on demand |
 | — | #871 | results + when-UFFD-beats-File conditions written down (#852 acceptance) |
 
-All are `#[ignore]`d KVM smokes behind the test-only `ATO_FC_UFFD` gate. Receipts:
+All are `#[ignore]`d KVM smokes behind the test-only `CKD_FC_UFFD` gate. Receipts:
 see #871. **Caveat:** the combined `fc_kvm_uffd` suite flakes under `--test-threads=1`
 from host pressure (6 back-to-back 512 MB-mmap boots); each test passes individually.
 
 ## 3. The productization boundary
 
 ### Current (must hold until each phase below explicitly changes it)
-- UFFD modes are **test/spike-only**, gated behind `ATO_FC_UFFD` /
-  `ATO_FC_UFFD_HOTSET` / `ATO_FC_UFFD_REMOTE`.
+- UFFD modes are **test/spike-only**, gated behind `CKD_FC_UFFD` /
+  `CKD_FC_UFFD_HOTSET` / `CKD_FC_UFFD_REMOTE`.
 - The **default File backend restore path is unchanged** — with all UFFD env unset,
   `restore()` is byte-for-byte the pre-spike File path.
-- The **`ato run` product path never selects UFFD**. Nothing in the CLI reads the
-  `ATO_FC_UFFD*` vars; only the engine-level KVM smokes set them.
+- The **`ckd run` product path never selects UFFD**. Nothing in the CLI reads the
+  `CKD_FC_UFFD*` vars; only the engine-level KVM smokes set them.
 
 ### Product future (the target — not yet built)
 - UFFD selection must be **placement-contract-driven**, not ad-hoc env vars.
@@ -86,8 +86,8 @@ capability as inputs.
   contract (#816): `RunnerClass` / `BackendCapabilities` carry UFFD readiness;
   selection becomes a pure function of contract + capsule facts. **Still no default
   product selection** — P1 only makes the decision expressible.
-- **P2 — opt-in product preview.** `ATO_READY_STATE_UFFD_PREVIEW=1` (or equivalent)
-  enables UFFD in the *product* `ato run` path, **only** for: no-binding capsules,
+- **P2 — opt-in product preview.** `CKD_READY_STATE_UFFD_PREVIEW=1` (or equivalent)
+  enables UFFD in the *product* `ckd run` path, **only** for: no-binding capsules,
   **local CAS only**, and **fail-closed on an unsupported host**. Default off.
 - **P3 — hotset profile persistence policy.** Persist / invalidate profiles keyed by
   `capsule_manifest_hash` + `runner_class_id` + **memory image hash** (a profile from
@@ -95,7 +95,7 @@ capability as inputs.
 - **P4 — remote read-through policy.** Only after the local product preview (P2) is
   stable: define when remote read-through is allowed (network trust, cache locality,
   failure/timeout budgets).
-- **P5 — retire the spike knobs.** Remove `ATO_FC_UFFD*` env names or convert them
+- **P5 — retire the spike knobs.** Remove `CKD_FC_UFFD*` env names or convert them
   into internal test-only knobs once product selection is the real path.
 
 ## 6. Hard blockers before *any* product UFFD
@@ -113,7 +113,7 @@ capability as inputs.
 
 ## 7. Required tests before any implementation PR
 
-- Default `ato run` remains the **File path** unless preview is explicitly enabled.
+- Default `ckd run` remains the **File path** unless preview is explicitly enabled.
 - An **unsupported host** reports a reason and cold-paths **only when cold-path is
   allowed** (never in validation mode with a required sealed artifact).
 - **Validation mode never silently cold-paths** when a sealed artifact is required
@@ -135,7 +135,7 @@ capability as inputs.
 5. only then: product preview (P2)
 ```
 
-Product UFFD does **not** begin by replacing `ATO_FC_UFFD` with a live selector. It
+Product UFFD does **not** begin by replacing `CKD_FC_UFFD` with a live selector. It
 begins by **printing what a selector would decide** (P0), leaving `nightly` behavior
 untouched, and connecting naturally to the #816 placement contract.
 

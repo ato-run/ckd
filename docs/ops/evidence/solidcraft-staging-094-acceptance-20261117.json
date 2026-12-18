@@ -1,5 +1,5 @@
 {
-  "schema": "ato.ops.solidcraft-staging-cli-acceptance/1",
+  "schema": "ckd.ops.solidcraft-staging-cli-acceptance/1",
   "recorded_at": "2026-11-17T08:56:50.316725+00:00",
   "summary": {
     "status": "passed",
@@ -22,7 +22,7 @@
       "sha256:915a8cd83f6e3ba3ff45b2240dcd65d5771c64b5f5af2d89fc81b2badd8c1ba6"
     ],
     "cache": {
-      "schema": "ato.solidcraft-cache-acceptance/1",
+      "schema": "ckd.solidcraft-cache-acceptance/1",
       "receipt_sha256": "sha256:915a8cd83f6e3ba3ff45b2240dcd65d5771c64b5f5af2d89fc81b2badd8c1ba6",
       "attempt_id": "run-62684-1794905509338983000",
       "contract_ref": "sha256:34d52388678111292fa890603110c23b47ce51220f452a28c233a2259e174c98",
@@ -33,7 +33,7 @@
       "toolchain": "rust:1.95.0",
       "build_argv": "cargo build --locked --release -p solidcraft-cli",
       "cache_manifest": "<isolated-root>/ato-home/cache/native-build/b728ed78e125495d60c85b56e938cf9933a506bf5b2e02ae52002dcc3cce1212/manifest.txt",
-      "staged_entry": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ato-build/target/release/solidcraft-cli",
+      "staged_entry": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ckd-build/target/release/solidcraft-cli",
       "source_tree_created": false,
       "build_profile_created": false
     },
@@ -70,13 +70,13 @@
     "api_source_note": "API unchanged; prior code deployment followed by Secret Change deployments, as recorded in capsule-hub-m2-acceptance-20261116.md",
     "migrations_applied": [],
     "feature_flags_changed": [],
-    "capsule_profile": "ato.portable-application/1",
-    "receipt_schema": "ato.contract-verification-receipt/5"
+    "capsule_profile": "ckd.portable-application/1",
+    "receipt_schema": "ckd.contract-verification-receipt/5"
   },
   "fresh_environment": {
     "environment": {
       "HOME": "<isolated-root>/home",
-      "ATO_HOME": "<isolated-root>/ato-home",
+      "CKD_HOME": "<isolated-root>/ato-home",
       "XDG_CONFIG_HOME": "<isolated-root>/config",
       "XDG_CACHE_HOME": "<isolated-root>/cache",
       "CARGO_HOME": "<isolated-root>/cargo",
@@ -86,7 +86,7 @@
       "SHELL": "/bin/zsh",
       "LANG": "en_US.UTF-8",
       "TERM": "dumb",
-      "ATO_API_URL": "https://staging.api.ato.run"
+      "CKD_API_URL": "https://stg-api.openexplore.app"
     },
     "empty_directories": {
       "home": true,
@@ -184,7 +184,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -237,9 +237,9 @@
             "enforced_read_write": [
               "<isolated-root>/ato-home/cache/ato-portable-run-ntxeVD/native/runtime"
             ],
-            "entry": ".ato-build/target/release/solidcraft-cli",
+            "entry": ".ckd-build/target/release/solidcraft-cli",
             "gatekeeper": "rejected",
-            "gatekeeper_detail": "<isolated-root>/ato-home/cache/ato-portable-run-ntxeVD/native-build/staging/.ato-build/target/release/solidcraft-cli: rejected",
+            "gatekeeper_detail": "<isolated-root>/ato-home/cache/ato-portable-run-ntxeVD/native-build/staging/.ckd-build/target/release/solidcraft-cli: rejected",
             "local_override": true,
             "materialized_tree_digest": "sha256:9a5c36c094be68c6d614548b7c528a93220fc72e8cc3ec271d9230fbfd634b13",
             "process_group": 62634,
@@ -247,13 +247,13 @@
             "signature_kind": "adhoc",
             "signature_policy": "require-valid-or-local-override",
             "signature_target": "executable",
-            "verified_target": ".ato-build/target/release/solidcraft-cli",
+            "verified_target": ".ckd-build/target/release/solidcraft-cli",
             "window_containment": "not enforced in this increment"
           },
           "pid": 62634,
           "realization": "native_desktop",
           "request_id": "run-8375-1794902882266642000",
-          "runtime_executable": "<isolated-root>/ato-home/cache/ato-portable-run-ntxeVD/native-build/staging/.ato-build/target/release/solidcraft-cli"
+          "runtime_executable": "<isolated-root>/ato-home/cache/ato-portable-run-ntxeVD/native-build/staging/.ckd-build/target/release/solidcraft-cli"
         },
         "fully_satisfied": true,
         "observations": [
@@ -267,7 +267,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -320,9 +320,9 @@
             "enforced_read_write": [
               "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native/runtime"
             ],
-            "entry": ".ato-build/target/release/solidcraft-cli",
+            "entry": ".ckd-build/target/release/solidcraft-cli",
             "gatekeeper": "rejected",
-            "gatekeeper_detail": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ato-build/target/release/solidcraft-cli: rejected",
+            "gatekeeper_detail": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ckd-build/target/release/solidcraft-cli: rejected",
             "local_override": true,
             "materialized_tree_digest": "sha256:9a5c36c094be68c6d614548b7c528a93220fc72e8cc3ec271d9230fbfd634b13",
             "process_group": 64109,
@@ -330,13 +330,13 @@
             "signature_kind": "adhoc",
             "signature_policy": "require-valid-or-local-override",
             "signature_target": "executable",
-            "verified_target": ".ato-build/target/release/solidcraft-cli",
+            "verified_target": ".ckd-build/target/release/solidcraft-cli",
             "window_containment": "not enforced in this increment"
           },
           "pid": 64109,
           "realization": "native_desktop",
           "request_id": "run-62684-1794905509338983000",
-          "runtime_executable": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ato-build/target/release/solidcraft-cli"
+          "runtime_executable": "<isolated-root>/ato-home/cache/ato-portable-run-o0aAu9/native-build/staging/.ckd-build/target/release/solidcraft-cli"
         },
         "fully_satisfied": true,
         "observations": [
@@ -350,7 +350,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -363,7 +363,7 @@
       "/assets/main-BtpxyUp0.js",
       "/assets/main-BOtYRxC8.css"
     ],
-    "api_origin": "https://staging.api.ato.run"
+    "api_origin": "https://stg-api.openexplore.app"
   },
   "staging_hub_after": {
     "run_count": 6,

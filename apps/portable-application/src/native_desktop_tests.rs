@@ -1,4 +1,4 @@
-//! `ato.native@1` validation and selected-D admission.
+//! `ckd.native@1` validation and selected-D admission.
 //!
 //! These tests build real bundles from the committed sample and from in-memory
 //! sources, then reseal signed derivations to prove the validator fails closed.
@@ -135,7 +135,7 @@ fn source_native_step(derivation: &BoundDerivation) -> BoundStep {
         .remove(ato_formation::native_desktop::NATIVE_ARTIFACT_RUNTIME);
     step.runtimes.insert(
         ato_formation::native_desktop::NATIVE_ENTRY_RUNTIME.to_owned(),
-        ".ato-build/target/release/app".to_owned(),
+        ".ckd-build/target/release/app".to_owned(),
     );
     for (key, value) in [
         (
@@ -562,7 +562,7 @@ fn a_descriptor_the_validator_cannot_honour_fails_closed() {
     let mut candidate = step.clone();
     candidate
         .runtimes
-        .insert("ato.native.smuggle".to_owned(), "x".to_owned());
+        .insert("ckd.native.smuggle".to_owned(), "x".to_owned());
     let mut derivation = original.clone();
     derivation.steps = vec![candidate];
     cases.push(("unknown descriptor key", derivation, Vec::new(), "native"));
@@ -679,7 +679,7 @@ fn a_descriptor_the_validator_cannot_honour_fails_closed() {
             |derivation: &mut BoundDerivation| {
                 derivation.state = vec![BoundState {
                     id: "data".to_owned(),
-                    protocol: "ato.state.filesystem@1".to_owned(),
+                    protocol: "ckd.state.filesystem@1".to_owned(),
                     mount: "/state/data".to_owned(),
                     access: StateAccess::ReadWrite,
                     save: None,
@@ -933,7 +933,7 @@ fn write_bundle_source(root: &Path, signature_target: Option<&str>) {
     std::fs::write(
         root.join("capsule.toml"),
         format!(
-            r#"schema = "ato.capsule/2"
+            r#"schema = "ckd.capsule/2"
 
 [application]
 title = "Native bundle target"
@@ -941,7 +941,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -949,14 +949,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "proof"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/proof.txt"
 status = 200
 
 [[derivation]]
 id = "native"
-use = "ato.native@1"
+use = "ckd.native@1"
 runtimes = {{}}
 guest_port = 18080
 artifact = "artifacts/App.tar.gz"

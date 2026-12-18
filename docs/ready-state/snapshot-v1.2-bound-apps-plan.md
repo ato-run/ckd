@@ -35,7 +35,7 @@ Verified on nightly `7a807a0b`:
 |---|---|
 | Lease delivery: vsock guest-agent → tmpfs `/run/ato/bindings/<name>` 0600, atomic write, zero-wipe scrub | **DONE** (#913–#915, guest-agent crate) |
 | Bound-ready gate before expose; fail-closed on missing/failed binding | **DONE** (`binding_host.rs::establish_bindings`, N-lease loop) |
-| Run-gate wiring behind `ATO_READY_STATE_BINDINGS_PREVIEW=1`; #837 guard otherwise | **DONE** (D1–D3 #916–#918, `run.rs:3759-3795`) |
+| Run-gate wiring behind `CKD_READY_STATE_BINDINGS_PREVIEW=1`; #837 guard otherwise | **DONE** (D1–D3 #916–#918, `run.rs:3759-3795`) |
 | Stop-scrub over vsock; never re-seal post-bind | **DONE** (#918, L5 #923) |
 | `SecretResolver` trait; `SecretValue` Debug-redacted; receipts carry names only | **DONE** (L3 #922, PR1 #895) |
 | Hard invariants: no secret in snapshot; post-bind state dirty (no re-capture) | **PINNED** (binding-lease.md:23-32) |
@@ -251,7 +251,7 @@ per the resource-namespace RFC.
   declared name triggers the guard (stricter than Gate A — fix the asymmetry);
   v1.2 routes the four supported kinds through the launch-binding path and
   keeps fail-closed for everything else.
-- The `ATO_READY_STATE_BINDINGS_PREVIEW` flag graduates for the four supported
+- The `CKD_READY_STATE_BINDINGS_PREVIEW` flag graduates for the four supported
   kinds once PR 7's fixtures are green.
 
 ### Out of scope for v1.2 (explicit)
@@ -278,7 +278,7 @@ watching).
 
 Managed-runner note: PR 2's resolver must be **runner-local** for the cloud
 path (secret values never transit the control API) — this closes L9 and is a
-precondition for v1.2 on managed runners; local `ato run` uses the user
+precondition for v1.2 on managed runners; local `ckd run` uses the user
 SecretStore directly.
 
 ## 5. v1.2 Compatibility fixtures

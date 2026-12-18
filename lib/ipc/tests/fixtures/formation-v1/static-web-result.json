@@ -1,5 +1,5 @@
 {
-  "protocol": "ato.formation-result.v1",
+  "protocol": "ckd.formation-result.v1",
   "job_id": "fjob_01M1K2STATICFIXTURE00000",
   "attempt_id": "fatt_01M1K2STATICATTEMPT0001",
   "attempt_fence": 1,
@@ -14,7 +14,7 @@
     {
       "kind": "static_web",
       "content_ref": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "media_type": "application/vnd.ato.static-web-bundle.v1",
+      "media_type": "application/vnd.ckd.static-web-bundle.v1",
       "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "size_bytes": 184320,
       "target": {
@@ -43,7 +43,7 @@
       "state_key": "browser_state",
       "mount_target": "/state",
       "access": "read_write",
-      "protocol": "ato.materialize.browser@1"
+      "protocol": "ckd.materialize.browser@1"
     }
   ],
   "binding_requirements": [],

@@ -8,7 +8,7 @@
   if (
     globalThis.top !== globalThis ||
     !isObject(bootstrap) ||
-    bootstrap.protocol !== "ato.browser@1" ||
+    bootstrap.protocol !== "ckd.browser@1" ||
     bootstrap.expected_origin !== globalThis.location.origin ||
     typeof bootstrap.control_url !== "string" ||
     typeof bootstrap.channel_credential !== "string" ||
@@ -37,7 +37,7 @@
   socket.addEventListener("open", () => {
     send({
       type: "hello",
-      protocol: "ato.browser@1",
+      protocol: "ckd.browser@1",
       channel_credential: bootstrap.channel_credential,
       browser_session: bootstrap.browser_session,
       top_level_origin: globalThis.location.origin,
@@ -56,7 +56,7 @@
     if (!isObject(value)) return;
     if (
       value.type === "hello_ack" &&
-      value.protocol === "ato.browser@1" &&
+      value.protocol === "ckd.browser@1" &&
       value.browser_session === bootstrap.browser_session &&
       Number.isSafeInteger(value.last_sequence) &&
       value.last_sequence >= 0 &&

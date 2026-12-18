@@ -53,14 +53,14 @@ fn fixture() -> Result<(Arc<MemoryObjectStore>, ObjectGraphIndexV1)> {
     let state = objects.put(&serde_jcs::to_vec(&serde_json::json!({
         "version": 1,
         "config": {
-            "binding": [{"id": "display", "protocol": "ato.binding@1"}]
+            "binding": [{"id": "display", "protocol": "ckd.binding@1"}]
         },
         "workspace_snapshot": snapshot.to_string()
     }))?)?;
     let boundary = Boundary::from([(
         PortId::parse("web")?,
         PortDef {
-            protocol: ProtocolId::parse("ato.http@1")?,
+            protocol: ProtocolId::parse("ckd.http@1")?,
             role: RoleId::parse("server")?,
         },
     )]);
@@ -81,12 +81,12 @@ fn fixture() -> Result<(Arc<MemoryObjectStore>, ObjectGraphIndexV1)> {
         closure,
         vec![ExportedPort {
             port_id: "web".to_owned(),
-            protocol: "ato.http@1".to_owned(),
+            protocol: "ckd.http@1".to_owned(),
             role: "server".to_owned(),
         }],
         vec![RequiredBinding {
             id: "display".to_owned(),
-            schema: "ato.binding@1".to_owned(),
+            schema: "ckd.binding@1".to_owned(),
         }],
         VisibilityPolicy::Private,
     );

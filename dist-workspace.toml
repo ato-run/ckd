@@ -1,11 +1,14 @@
-# cargo-dist configuration for the `ato-run/ato` monorepo.
+# cargo-dist configuration for the `ato-run/ckd` repository.
 #
 # **Scope**: CLI-only. The Desktop is released from `ato-run/ato-desktop`.
 #
-# The `packages = ["ato-cli"]` line is the load-bearing scope filter:
+# The `packages = ["ckd"]` line is the load-bearing scope filter:
 # without it, cargo-dist would pick up every workspace member and try
 # to publish artifacts for them.
-# Only the `ato-cli` binary feeds the Homebrew Formula and CLI MSI installer.
+# The `ckd` package ships the `ckd` CLI executable into the `ckd-<target>`
+# archives, the `ckd` Homebrew Formula, the shell installer and the CLI MSI
+# installer. It is versioned on its own from 0.1.0; the old `ato-cli` releases
+# (v0.9.x and earlier) in the same repository are a different product.
 #
 # `v*` tags trigger cargo-dist's release.yml.
 
@@ -21,7 +24,7 @@ ci = "github"
 # Restrict cargo-dist to the Capsule lifecycle CLI. Physical adapters and
 # materializers are linked into that product assembly; no Provider binary is
 # part of the default lifecycle.
-packages = ["ato-cli"]
+packages = ["ckd"]
 # Build only the required packages, and individually
 precise-builds = true
 # The installers to generate for each app

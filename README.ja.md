@@ -48,8 +48,12 @@ curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-insta
 **Windows x86_64:** [v0.9.4のMSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi)をインストールします。
 
 ```sh
-ato --version # 0.9.4
+ckd --version # 0.9.4
 ```
+
+CKDはComputation、Contract、Derivationの略です。このソースからは `ckd` CLI をビルドできます。
+
+新しいプロジェクトの設定ファイルは `ckd.toml` です。既存の `capsule.toml` も使用できます。プロジェクト直下にはどちらか一方だけを置いてください。配布ファイルの拡張子は `.capsule` のままです。
 
 ### 2. 誰かが作ったWorkspaceを取ってくる
 
@@ -66,7 +70,7 @@ cd ato-oss-quick-start-v0.9.1
 ### 3. 自分のものにする
 
 ```sh
-ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
+ckd workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
 CKDがローカルCoordinatorを起動し、ブラウザでWorkspaceを開きます。**タスクボード＋カレンダー＋ホワイトボード**が横に並びます。
@@ -78,7 +82,7 @@ CKDがローカルCoordinatorを起動し、ブラウザでWorkspaceを開きま
 ### 4. 続きから再開する
 
 ```sh
-ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
+ckd workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
   --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
@@ -100,7 +104,7 @@ ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
 
 ```sh
 # 構想中の体験 — v0.9.1ではまだ使えないコマンド
-ato run capsules/game-sample
+ckd run capsules/game-sample
 ```
 
 正しいアーカイブを探し回る必要も、10ステップのセットアップ手順もありません。ただ、**これ何をするんだろう。動かしてみよう。**
@@ -148,7 +152,7 @@ ato run capsules/game-sample
 - live writerの引き継ぎには共有Coordinatorが必要です。checkpointのコピーはオフラインでの継続です。
 - ローカルのウォークスルーに本番サービスは不要で、GitHubからのリリース資産のダウンロード以外に外部接続はありません。
 
-**このリリースにまだ含まれないもの:** Capsule Hubでの公開・発見、構想中の`ato run capsules/...`ショートカット、非対応ホストでの自動的な再Formation、Workspace shellのnative/processペイン。
+**このリリースにまだ含まれないもの:** Capsule Hubでの公開・発見、構想中の`ckd run capsules/...`ショートカット、非対応ホストでの自動的な再Formation、Workspace shellのnative/processペイン。
 
 ## 面白いところを一緒に作ろう
 

@@ -8,9 +8,9 @@
 #     → ato-api mints a run_capsule lease, runtime="native-inference" (ato-api #149)
 #     → dispatch is gated on the runner advertising `native-inference`
 #       (a 409 runner_capability_required here = the runner does NOT advertise it)
-#   → runner claims the lease, dispatches `ato run <run_ref> -y` WITHOUT --sandbox (ato #763)
+#   → runner claims the lease, dispatches `ckd run <run_ref> -y` WITHOUT --sandbox (ato #763)
 #   → run reaches ready  →  /health 200  →  /v1/chat/completions works
-#   → ato stop / cleanup succeeds
+#   → ckd stop / cleanup succeeds
 #
 # Two evidence tiers:
 #   • API tier (always): dispatch + lifecycle + ready + completion + stop.
@@ -18,8 +18,8 @@
 #       into --sandbox would FAIL, so a GREEN ready+completion means the host
 #       dispatch path ran. Dispatch SUCCESS is also the only operator-API signal
 #       that the runner advertises `native-inference` (it is NOT on GET /v1/runners).
-#   • Runner-SSH tier (optional, recommended): the DIRECT proof — `ato ps --json`
-#       runtime=host, /proc/<pid>/cmdline shows `ato run <ref> -y` with NO
+#   • Runner-SSH tier (optional, recommended): the DIRECT proof — `ckd ps --json`
+#       runtime=host, /proc/<pid>/cmdline shows `ckd run <ref> -y` with NO
 #       `--sandbox`, and the engine log shows llama-server / Vulkan. lease.command.
 #       runtime is NOT exposed by the operator API (runner-fetched only), so the
 #       direct argv/runtime proof requires runner-host access.
@@ -30,16 +30,16 @@
 set -uo pipefail
 
 # ── Inputs (env) ─────────────────────────────────────────────────────────────
-API_BASE="${ATO_API_BASE:-https://staging.api.ato.run}"   # prod: https://api.ato.run
-SESSION="${ATO_SESSION:-}"                                 # operator better-auth session token (REQUIRED)
-RUNNER_ID="${ATO_RUNNER_ID:-}"                             # target Connected Runner id (REQUIRED)
-CAPSULE_REF="${ATO_CAPSULE_REF:-community/local-llm-chat}" # native-inference capsule (must be registered — #754)
-RUNNER_SSH="${ATO_RUNNER_SSH:-}"                           # optional "user@host" for the direct argv/log proof
-RUNNER_SSH_KEY="${ATO_RUNNER_SSH_KEY:-}"                   # optional ssh -i key path
-PROMPT="${ATO_PROMPT:-Reply with the single word: ready}"
-READY_TIMEOUT="${ATO_READY_TIMEOUT:-300}"                  # seconds to wait for status=ready
-STOP_TIMEOUT="${ATO_STOP_TIMEOUT:-120}"
-EVIDENCE_DIR="${ATO_EVIDENCE_DIR:-./smoke-evidence}"
+API_BASE="${CKD_API_BASE:-https://stg-api.openexplore.app}"   # prod: https://api.openexplore.app
+SESSION="${CKD_SESSION:-}"                                 # operator better-auth session token (REQUIRED)
+RUNNER_ID="${CKD_RUNNER_ID:-}"                             # target Connected Runner id (REQUIRED)
+CAPSULE_REF="${CKD_CAPSULE_REF:-community/local-llm-chat}" # native-inference capsule (must be registered — #754)
+RUNNER_SSH="${CKD_RUNNER_SSH:-}"                           # optional "user@host" for the direct argv/log proof
+RUNNER_SSH_KEY="${CKD_RUNNER_SSH_KEY:-}"                   # optional ssh -i key path
+PROMPT="${CKD_PROMPT:-Reply with the single word: ready}"
+READY_TIMEOUT="${CKD_READY_TIMEOUT:-300}"                  # seconds to wait for status=ready
+STOP_TIMEOUT="${CKD_STOP_TIMEOUT:-120}"
+EVIDENCE_DIR="${CKD_EVIDENCE_DIR:-./smoke-evidence}"
 
 # ── Colours + counters ───────────────────────────────────────────────────────
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; BLUE=$'\033[0;34m'; NC=$'\033[0m'
@@ -54,8 +54,8 @@ warn() { echo "${YELLOW}!${NC} $*"; WARN=$((WARN+1)); }
 # +, /, . that occur in real better-auth tokens and would silently fail to redact.
 # The token is passed via env (never interpolated into the perl source).
 redact() {
-  ATO_SESSION_REDACT="$SESSION" perl -pe '
-    BEGIN { $s = $ENV{ATO_SESSION_REDACT} // ""; }
+  CKD_SESSION_REDACT="$SESSION" perl -pe '
+    BEGIN { $s = $ENV{CKD_SESSION_REDACT} // ""; }
     s/\Q$s\E/[REDACTED_SESSION]/g if length $s;
     s/(ato_rnr_)[\w.\-]+/${1}[REDACTED]/g;
     s/(ghp_|github_pat_)[\w.\-]+/${1}[REDACTED]/g;
@@ -97,8 +97,8 @@ note "runner_ssh: $([ -n "$RUNNER_SSH" ] && echo yes || echo 'no (API-tier only)
 section "0. Preflight"
 for c in curl jq perl; do command -v "$c" >/dev/null || { bad "missing required command: $c"; exit 2; }; done
 ok "curl + jq + perl present"
-[ -n "$SESSION" ]   || { bad "ATO_SESSION (operator session token) is required"; exit 2; }
-[ -n "$RUNNER_ID" ] || { bad "ATO_RUNNER_ID (target Connected Runner) is required"; exit 2; }
+[ -n "$SESSION" ]   || { bad "CKD_SESSION (operator session token) is required"; exit 2; }
+[ -n "$RUNNER_ID" ] || { bad "CKD_RUNNER_ID (target Connected Runner) is required"; exit 2; }
 hc=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${API_BASE}/health")
 [ "$hc" = "200" ] && ok "API /health = 200" || { bad "API /health = ${hc}"; exit 2; }
 sess=$(api GET /api/auth/session)
@@ -126,7 +126,7 @@ disp=$(api POST /v1/runs "$(jq -nc --arg r "$RUNNER_ID" --arg a "$CAPSULE_REF" \
 code=$(http_code "$disp"); body=$(http_body "$disp")
 err=$(jq -r '.error // empty' <<<"$body" 2>/dev/null)
 if [ "$code" = "409" ] && [ "$err" = "runner_capability_required" ]; then
-  bad "dispatch → 409 runner_capability_required: runner ${RUNNER_ID} does NOT advertise native-inference (needs a #763 runner that passes \`ato doctor native-inference\`)"
+  bad "dispatch → 409 runner_capability_required: runner ${RUNNER_ID} does NOT advertise native-inference (needs a #763 runner that passes \`ckd doctor native-inference\`)"
   http_body "$disp" | redact | tee -a "$SUMMARY"; exit 4
 fi
 if [ "$code" != "201" ]; then
@@ -142,13 +142,13 @@ echo "$body" | redact > "$EVIDENCE_DIR/dispatch.json"
 # ── 3. Runner-side DIRECT proof (optional, requires SSH) ──────────────────────
 section "3. Runner-side proof (--sandbox absent / runtime=host / engine log)"
 if [ -z "$RUNNER_SSH" ]; then
-  warn "ATO_RUNNER_SSH not set — skipping the direct argv proof (API tier still proves the functional path). Set ATO_RUNNER_SSH=user@host for the --sandbox-absent evidence."
+  warn "CKD_RUNNER_SSH not set — skipping the direct argv proof (API tier still proves the functional path). Set CKD_RUNNER_SSH=user@host for the --sandbox-absent evidence."
 else
   ok "ssh target: ${RUNNER_SSH}"
   # Wait for the runner to claim + spawn the workload.
   cmdline=""; runtime_label=""; logp=""; wpid=""
   for _ in $(seq 1 30); do
-    psj=$(rssh 'ato ps --json 2>/dev/null || $HOME/.cargo/bin/ato ps --json 2>/dev/null')
+    psj=$(rssh 'ckd ps --json 2>/dev/null || $HOME/.cargo/bin/ato ps --json 2>/dev/null')
     row=$(jq -c --arg ref "$CAPSULE_REF" '.[]? | select((.name//"")|test($ref)) // empty' <<<"$psj" 2>/dev/null | head -1)
     [ -z "$row" ] && row=$(jq -c '.[]? | select(.runtime=="host")' <<<"$psj" 2>/dev/null | tail -1)
     if [ -n "$row" ]; then
@@ -168,14 +168,14 @@ else
     else
       ok "argv has NO --sandbox (native-inference dispatched host): ${cmdline}"
     fi
-    [ "$runtime_label" = "host" ] && ok "ato ps runtime=host" || warn "ato ps runtime=${runtime_label:-?} (expected host)"
+    [ "$runtime_label" = "host" ] && ok "ckd ps runtime=host" || warn "ckd ps runtime=${runtime_label:-?} (expected host)"
     if [ -n "$logp" ]; then
       eng=$(rssh "grep -iE 'vulkan|ggml|llama|server is listening|RTX|listening on' '${logp}' 2>/dev/null | head -3")
       [ -n "$eng" ] && { ok "engine log shows llama.cpp/Vulkan"; echo "$eng" | redact | sed 's/^/    /'; echo "$eng" | redact > "$EVIDENCE_DIR/engine-log.txt"; } \
                     || warn "no llama/Vulkan line found in ${logp} yet"
     fi
   else
-    warn "could not capture runner argv via SSH (workload not visible in \`ato ps\` yet, or ATO_HOME differs)"
+    warn "could not capture runner argv via SSH (workload not visible in \`ckd ps\` yet, or CKD_HOME differs)"
   fi
 fi
 

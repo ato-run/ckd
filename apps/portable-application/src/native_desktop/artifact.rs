@@ -764,7 +764,7 @@ mod tests {
     fn a_built_tree_is_adopted_with_its_own_digest_and_nothing_else() {
         let scratch = temp_root();
         let root = scratch.path().join("staging");
-        let release = root.join(".ato-build/target/release");
+        let release = root.join(".ckd-build/target/release");
         fs::create_dir_all(&release).unwrap();
         fs::write(release.join("app"), b"built binary").unwrap();
         let adopted = adopt_tree(&root).unwrap();

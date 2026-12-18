@@ -1,6 +1,6 @@
 // Saved-state round trip on a real SQLite Coordinator (G5).
 //
-//   COORDINATOR_BIN=.../ato-coordinator ATO_BIN=.../ato \
+//   COORDINATOR_BIN=.../ato-coordinator CKD_BIN=.../ato \
 //   SAMPLE_HANDLER=.../shared-json-todo/src/operations/todo.js \
 //   node e2e/saved-state-roundtrip.mjs
 //
@@ -13,10 +13,10 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const coordinator = process.env.COORDINATOR_BIN;
-const ato = process.env.ATO_BIN;
+const ato = process.env.CKD_BIN;
 const handler = process.env.SAMPLE_HANDLER;
 if (!coordinator || !ato || !handler) {
-  console.error("COORDINATOR_BIN, ATO_BIN and SAMPLE_HANDLER are required");
+  console.error("COORDINATOR_BIN, CKD_BIN and SAMPLE_HANDLER are required");
   process.exit(2);
 }
 const source = await readFile(handler, "utf8");

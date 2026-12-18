@@ -33,7 +33,7 @@ be established separately.
 | Contract | Draft / implementation reference |
 |---|---|
 | contract-root wire v3 | [Portable Application Bundle](../rfcs/draft/PORTABLE_APPLICATION_BUNDLE_V3.md), [portable bundle reader](../../lib/objects/src/portable_bundle.rs) |
-| authoring schema `ato.capsule/2` | [Authoring v2](../rfcs/draft/PORTABLE_APPLICATION_AUTHORING_V2.md), [Formation library](../../lib/formation/src/lib.rs) |
+| authoring schema `ckd.capsule/2` | [Authoring v2](../rfcs/draft/PORTABLE_APPLICATION_AUTHORING_V2.md), [Formation library](../../lib/formation/src/lib.rs) |
 | multi-D and dynamic process/OCI routes | [Dynamic Derivations](../rfcs/draft/PORTABLE_DYNAMIC_DERIVATIONS.md) |
 | wire v4 and saved state | [Instance Snapshot](../rfcs/draft/PORTABLE_INSTANCE_SNAPSHOT.md), [Local Instance](../rfcs/draft/PORTABLE_LOCAL_INSTANCE.md) |
 | Contract K and Derivation D objects | [canonical authoring types](../../lib/formation/src/authoring.rs) |

@@ -10,7 +10,7 @@
 //!   sharing, platform support).
 //! * [`capability`] — the decision, over those facts, for one declared route.
 //!
-//! The CLI and the adapters both use it: `ato pack` reports it, `ato run`
+//! The CLI and the adapters both use it: `ckd pack` reports it, `ckd run`
 //! admits on it, and the OCI adapter picks its Port connector from it. The
 //! control plane's lease-kind advertisement stays in the worker (it is a
 //! Runner concern), but it re-exports this vocabulary so there is one set of

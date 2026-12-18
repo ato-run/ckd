@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-producer-isolation-os-fixture/1",
+  "schema": "ckd.formation-producer-isolation-os-fixture/1",
   "measurement_id": "session-private-capability-os-20261004-final",
   "execution_pin": "45926a272d0cd5686afd28fe900f8253fe749d9b",
   "public_package_sha256": "04084e172cfc100a0b781280baadd0fb7f53af76c002ab2ed1244c402f434d88",

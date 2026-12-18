@@ -6,10 +6,10 @@ set -euo pipefail
 # 2) verify localhost allow entry exists in IPV4_ALLOW map
 # 3) verify localhost HTTP reachability
 
-ATO_BIN="${ATO_BIN:-/tmp/ato}"
+CKD_BIN="${CKD_BIN:-/tmp/ato}"
 APP_DIR="${APP_DIR:-/tmp/ato-linux-web-test-HUsr5W/web-python}"
 SCOPED_ID="${SCOPED_ID:-}"
-REGISTRY_URL="${REGISTRY_URL:-https://staging.api.ato.run}"
+REGISTRY_URL="${REGISTRY_URL:-https://stg-api.openexplore.app}"
 PORT="${PORT:-38282}"
 BPFT="${BPFT:-/usr/local/sbin/bpftool}"
 TIMEOUT_SEC="${TIMEOUT_SEC:-20}"
@@ -23,7 +23,7 @@ pass() { printf '[PASS] %s\n' "$*"; }
 fail() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 
 cleanup() {
-  sudo pkill -f "${ATO_BIN} run --sandbox" >/dev/null 2>&1 || true
+  sudo pkill -f "${CKD_BIN} run --sandbox" >/dev/null 2>&1 || true
   sudo pkill -f "uv run --offline python3 main.py" >/dev/null 2>&1 || true
   sudo pkill -f "python3 main.py" >/dev/null 2>&1 || true
   for pid in $(sudo ss -ltnp 2>/dev/null | grep "127.0.0.1:${PORT}" | sed -n 's/.*pid=\([0-9]\+\).*/\1/p' | sort -u); do
@@ -32,7 +32,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-command -v "${ATO_BIN}" >/dev/null 2>&1 || fail "ato binary not found: ${ATO_BIN}"
+command -v "${CKD_BIN}" >/dev/null 2>&1 || fail "ckd binary not found: ${CKD_BIN}"
 if ! command -v "${BPFT}" >/dev/null 2>&1; then
   BPFT="$(command -v bpftool || true)"
 fi
@@ -52,12 +52,12 @@ info "Starting Tier2 sandbox app via ato..."
 cleanup
 if [ -n "${SCOPED_ID}" ]; then
   sudo env PATH="$HOME/.deno/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH" \
-    "${ATO_BIN}" run --sandbox "${SCOPED_ID}" --registry "${REGISTRY_URL}" -y >"${RUN_LOG}" 2>&1 &
+    "${CKD_BIN}" run --sandbox "${SCOPED_ID}" --registry "${REGISTRY_URL}" -y >"${RUN_LOG}" 2>&1 &
 else
   (
     cd "${APP_DIR}"
     sudo env PATH="$HOME/.deno/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH" \
-      "${ATO_BIN}" run --sandbox . -y >"${RUN_LOG}" 2>&1 &
+      "${CKD_BIN}" run --sandbox . -y >"${RUN_LOG}" 2>&1 &
   )
 fi
 
@@ -77,7 +77,7 @@ TARGET_PID="$(
   sudo ss -ltnp | grep "127.0.0.1:${PORT}" | sed -n 's/.*pid=\([0-9]\+\).*/\1/p' | head -n 1
 )"
 [ -n "${TARGET_PID}" ] || {
-  ps -eo pid,ppid,stat,comm,args | egrep "ato run --sandbox|capsule-dev-|uv run --offline python3 main.py|python3 main.py|deno|node" || true
+  ps -eo pid,ppid,stat,comm,args | egrep "ckd run --sandbox|capsule-dev-|uv run --offline python3 main.py|python3 main.py|deno|node" || true
   fail "listener pid not found"
 }
 info "listener pid: ${TARGET_PID}"

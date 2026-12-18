@@ -1,5 +1,5 @@
 const BROWSER_RUNNER_BRIDGE_VERSION = "0.1.2";
-const BROWSER_RUNNER_DATA_CHANNEL_LABEL = "ato.browser.control.v1";
+const BROWSER_RUNNER_DATA_CHANNEL_LABEL = "ckd.browser.control.v1";
 const BROWSER_RUNNER_INPUT_PROFILE = "browser_dom";
 const ID$1 = /^[A-Za-z0-9_-]{8,160}$/;
 const MAX_MESSAGE_BYTES = 64 * 1024;
@@ -21,8 +21,8 @@ class BrowserRunnerBridge {
   stateProvider;
   get capabilities() {
     return Object.freeze({
-      protocol: "ato.activity-experience@1",
-      interaction_protocol: "ato.browser@1",
+      protocol: "ckd.activity-experience@1",
+      interaction_protocol: "ckd.browser@1",
       bridge_version: BROWSER_RUNNER_BRIDGE_VERSION,
       input_profile: BROWSER_RUNNER_INPUT_PROFILE,
       trusted_input: false,
@@ -132,8 +132,8 @@ class BrowserRunnerBridge {
         markBrowserRunner("bridge_hello_at", this.identity());
         transport.send({
           type: "BRIDGE_HELLO",
-          protocol: "ato.activity-experience@1",
-          interaction_protocol: "ato.browser@1",
+          protocol: "ckd.activity-experience@1",
+          interaction_protocol: "ckd.browser@1",
           runtime: "browser_document",
           bridge_version: BROWSER_RUNNER_BRIDGE_VERSION,
           capabilities: this.capabilities,
@@ -357,7 +357,7 @@ function parseOperation(value) {
     throw new Error("invalid_message");
   }
   const operation = value;
-  if (operation.type !== "OPERATION" || typeof operation.operation_id !== "string" || !ID$1.test(operation.operation_id) || !Number.isSafeInteger(operation.client_seq) || operation.client_seq <= 0 || operation.logical_action_id !== void 0 && (typeof operation.logical_action_id !== "string" || !ID$1.test(operation.logical_action_id)) || operation.sent_at !== void 0 && (typeof operation.sent_at !== "number" || !Number.isFinite(operation.sent_at) || operation.sent_at <= 0) || operation.protocol_id !== "ato.browser@1" || typeof operation.kind !== "string" || operation.kind !== operation.payload?.type || operation.actor_id !== void 0 && typeof operation.actor_id !== "string" || new TextEncoder().encode(JSON.stringify(value)).byteLength > MAX_MESSAGE_BYTES) {
+  if (operation.type !== "OPERATION" || typeof operation.operation_id !== "string" || !ID$1.test(operation.operation_id) || !Number.isSafeInteger(operation.client_seq) || operation.client_seq <= 0 || operation.logical_action_id !== void 0 && (typeof operation.logical_action_id !== "string" || !ID$1.test(operation.logical_action_id)) || operation.sent_at !== void 0 && (typeof operation.sent_at !== "number" || !Number.isFinite(operation.sent_at) || operation.sent_at <= 0) || operation.protocol_id !== "ckd.browser@1" || typeof operation.kind !== "string" || operation.kind !== operation.payload?.type || operation.actor_id !== void 0 && typeof operation.actor_id !== "string" || new TextEncoder().encode(JSON.stringify(value)).byteLength > MAX_MESSAGE_BYTES) {
     throw new Error("invalid_message");
   }
   validateBrowserEvent(operation.payload);
@@ -454,7 +454,7 @@ function rejectCode(error, fallback) {
     "capability_rejected"
   ].includes(value) ? value : fallback;
 }
-const EXPERIENCE_PROTOCOL = "ato.activity-experience@1";
+const EXPERIENCE_PROTOCOL = "ckd.activity-experience@1";
 const ID = /^[A-Za-z0-9_-]{8,160}$/;
 const CHANNEL_TOKEN = /^[A-Za-z0-9_-]{32,128}$/;
 function createAtoBrowserBridge(options) {
@@ -483,7 +483,7 @@ class AtoBrowserDocumentBridge {
     this.post("experience.hello", {
       capabilities: [
         EXPERIENCE_PROTOCOL,
-        "ato.browser@1",
+        "ckd.browser@1",
         "browser_dom",
         "remote_multi_actor"
       ],

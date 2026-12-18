@@ -266,7 +266,9 @@ impl Server {
             let path = entry.path();
             // A directory is a Computation only if it holds a repository. Any
             // other directory in the work root is somebody else's business.
-            if !path.join("capsule.toml").is_file() {
+            if !ato_local_execution::authoring::manifest_path(&path)
+                .is_ok_and(|file| file.is_file())
+            {
                 continue;
             }
             let Ok(repository) = LocalCapsuleRepository::open(&path) else {

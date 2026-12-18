@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 fn registered_operation(step: &crate::authoring::BoundStep) -> Option<(&str, &str, &str)> {
-    if step.protocol != "ato.process@1" || step.op != "exec" {
+    if step.protocol != "ckd.process@1" || step.op != "exec" {
         return None;
     }
     match step.argv.as_slice() {
@@ -64,11 +64,11 @@ pub fn python_build_outputs(
             serde_json::from_str(bytes).map_err(|_| ProposalError("build_record_plan_invalid"))?;
         let typed: RegisteredPythonPlan = serde_json::from_value(plan.clone())
             .map_err(|_| ProposalError("build_record_plan_invalid"))?;
-        let expected = format!("/app/.ato-dependencies/python-build-{index}");
+        let expected = format!("/app/.ckd-dependencies/python-build-{index}");
         let Some(requirements_ref) = plan["requirements_sha256"].as_str() else {
             return Err(ProposalError("build_record_plan_invalid"));
         };
-        if typed.schema != "ato.python-build-plan/1"
+        if typed.schema != "ckd.python-build-plan/1"
             || typed.root != expected
             || semver::Version::parse(&typed.python_version).is_err()
             || !typed
@@ -137,9 +137,9 @@ pub fn runtime_requirements(
         let schema = if operation == include_str!("python-native-operation.py")
             || operation == include_str!("python-native-dependencies.py")
         {
-            "ato.python-build-plan/1"
+            "ckd.python-build-plan/1"
         } else if operation == include_str!("node-native-dependencies.cjs") {
-            "ato.npm-native-plan/1"
+            "ckd.npm-native-plan/1"
         } else {
             continue;
         };
@@ -168,7 +168,7 @@ pub fn runtime_requirements(
 
 fn step(steps: &mut Vec<Value>, argv: Vec<String>, cwd: &str, network: &str) {
     steps.push(
-        json!({"id":format!("native-{}",steps.len()),"use":"ato.process@1",
+        json!({"id":format!("native-{}",steps.len()),"use":"ckd.process@1",
         "op":"exec","argv":argv,"cwd":cwd,"network":network}),
     );
 }
@@ -260,8 +260,8 @@ pub(super) fn compile_operation(
             {
                 return Err(ProposalError("python_build_dependencies_invalid"));
             }
-            let root = format!("/app/.ato-dependencies/python-build-{}", steps.len());
-            let plan = json!({"schema":"ato.python-build-plan/1","python_version":proposal.runtime.version,"requirements":format!("/app/{path}"),
+            let root = format!("/app/.ckd-dependencies/python-build-{}", steps.len());
+            let plan = json!({"schema":"ckd.python-build-plan/1","python_version":proposal.runtime.version,"requirements":format!("/app/{path}"),
                 "requirements_sha256":requirements.digest,"root":root,"build_dependencies":build_dependencies,
                 "toolchains":tools(toolchains,authorization)?,"build_network":build_network(*network),
                 "lock_operation":include_str!("python-lock-operation.py")});
@@ -448,9 +448,9 @@ fn npm_plan(
         return Err(ProposalError("runtime_toolchain_unavailable"));
     }
     Ok(
-        json!({"schema":"ato.npm-native-plan/1","manifest":format!("/app/{manifest_path}"),"lockfile":format!("/app/{lock_path}"),
+        json!({"schema":"ckd.npm-native-plan/1","manifest":format!("/app/{manifest_path}"),"lockfile":format!("/app/{lock_path}"),
         "manifest_sha256":manifest.digest,"lockfile_sha256":lockfile.digest,"npm":format!("/opt/ato/toolchains/node/{}/bin/npm",proposal.runtime.version),"npm_version":authorization.toolchains["npm"],
-        "node_root":format!("/opt/ato/toolchains/node/{}",proposal.runtime.version),"node_version":proposal.runtime.version,"receipt_directory":format!("/app/{}/.ato-npm-native",proposal.cwd),"packages":packages,"root_lifecycle":root_lifecycle,
+        "node_root":format!("/opt/ato/toolchains/node/{}",proposal.runtime.version),"node_version":proposal.runtime.version,"receipt_directory":format!("/app/{}/.ckd-npm-native",proposal.cwd),"packages":packages,"root_lifecycle":root_lifecycle,
         "toolchains":tools(toolchains,authorization)?,"build_network":build_network(network),"production_only":production_only}),
     )
 }

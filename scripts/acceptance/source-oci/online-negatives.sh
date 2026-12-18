@@ -5,7 +5,7 @@
 # (root). Every case first runs the builder's preflight from the build
 # network (direct dials blocked, unlisted CONNECT 403, listed CONNECT 200).
 #
-# usage: sudo online-negatives.sh ATO_BIN OUT_ROOT BASE_ARCHIVE RUN_USER
+# usage: sudo online-negatives.sh CKD_BIN OUT_ROOT BASE_ARCHIVE RUN_USER
 set -euo pipefail
 ATO="$1"; OUT="$2"; BASE="$3"; RUN_USER="$4"
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -27,7 +27,7 @@ open(p, "w").write(s.replace("COPY index.html", extra + "\nCOPY index.html", 1))
 PY
   ( cd "$W/src" && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$W/source.tar.gz" app )
   cat > "$W/request.json" <<JSON
-{"schema":"ato.source-oci-request/1","title":"egress $1","source_archive":"$W/source.tar.gz",
+{"schema":"ckd.source-oci-request/1","title":"egress $1","source_archive":"$W/source.tar.gz",
  "source_archive_sha256":"sha256:$(sha256sum "$W/source.tar.gz" | cut -d' ' -f1)","dockerfile":"Dockerfile","platform":"linux/amd64",
  "base_images":[{"reference":"python:3.12-alpine@$ROOT","pinned_digest":"$ROOT","archive":"$BASE","archive_sha256":"$BASE_SHA"}],
  "declared_transport_port":8080,

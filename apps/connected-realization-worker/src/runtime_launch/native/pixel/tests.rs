@@ -26,7 +26,7 @@ pub(crate) fn fixture(
     d.runtimes
         .insert("oci.entrypoint".into(), "/usr/local/bin/gui".into());
     d.steps[0].argv = vec!["run".into()];
-    d.ports[0].protocol = "ato.tcp@1".into();
+    d.ports[0].protocol = "ckd.tcp@1".into();
     let adapter = d.native_surface.as_mut().unwrap();
     adapter.surface = NativePresentation::PixelStream {
         port: "app.native".into(),
@@ -83,7 +83,7 @@ fn limits() -> OciResourceLimits {
     }
 }
 fn helper() -> PixelHelper {
-    let path = std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE")
+    let path = std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE")
         .expect("explicit verified helper JSON archive path");
     PixelHelper::from_archive(
         serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap(),
@@ -92,7 +92,7 @@ fn helper() -> PixelHelper {
     .unwrap()
 }
 fn app_archive() -> PortableOciArchive {
-    let path = std::env::var_os("ATO_NATIVE_PIXEL_APP_ARCHIVE")
+    let path = std::env::var_os("CKD_NATIVE_PIXEL_APP_ARCHIVE")
         .expect("explicit immutable GUI app archive");
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
@@ -141,7 +141,7 @@ fn application_archive_for_terminal_is_refused_before_startup() {
 #[ignore = "requires Linux Docker, the frozen Geany bundle, app and verified display helper"]
 fn actual_geany_owned_lease_uses_verified_application_archive() {
     use std::io::{Read, Write};
-    let path = std::env::var_os("ATO_NATIVE_PIXEL_TEST_BUNDLE").expect("frozen bundle");
+    let path = std::env::var_os("CKD_NATIVE_PIXEL_TEST_BUNDLE").expect("frozen bundle");
     let (bundle, routes) =
         ato_portable_application::validate_bytes_all(&std::fs::read(path).unwrap()).unwrap();
     let [route] = routes.as_slice() else {
@@ -176,13 +176,13 @@ fn actual_geany_owned_lease_uses_verified_application_archive() {
     let mut trusted = crate::native_pixel_config::NativePixelConfig::default();
     trusted.enabled = true;
     trusted.helper_archive = Some(
-        std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE")
+        std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE")
             .unwrap()
             .into(),
     );
     trusted.helper_image = Some("ato-source/96366216222f@sha256:b30c92090d1c1fac7209cfe77beb32d0c8631627e47f283848d9ad03a58e9037".into());
     trusted.cgroup_parent = Some(
-        std::env::var("ATO_NATIVE_PIXEL_TEST_CGROUP_PARENT")
+        std::env::var("CKD_NATIVE_PIXEL_TEST_CGROUP_PARENT")
             .unwrap_or_else(|_| "system.slice".into()),
     );
     trusted.prepare(root.path(), 1).unwrap();
@@ -239,7 +239,7 @@ fn actual_geany_common_formation_attempt_verifies_original_contract_and_cleans_u
         journal::{AttemptJournal, AttemptLedger, AttemptRecordState},
         realize::StopClass,
     };
-    let path = std::env::var_os("ATO_NATIVE_PIXEL_TEST_BUNDLE").expect("frozen bundle");
+    let path = std::env::var_os("CKD_NATIVE_PIXEL_TEST_BUNDLE").expect("frozen bundle");
     let bytes = std::fs::read(path).unwrap();
     let (bundle, routes) = ato_portable_application::validate_bytes_all(&bytes).unwrap();
     let [route] = routes.as_slice() else {
@@ -255,13 +255,13 @@ fn actual_geany_common_formation_attempt_verifies_original_contract_and_cleans_u
     let mut trusted = crate::NativePixelConfig::default();
     trusted.enabled = true;
     trusted.helper_archive = Some(
-        std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE")
+        std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE")
             .unwrap()
             .into(),
     );
     trusted.helper_image = Some("ato-source/96366216222f@sha256:b30c92090d1c1fac7209cfe77beb32d0c8631627e47f283848d9ad03a58e9037".into());
     trusted.cgroup_parent = Some(
-        std::env::var("ATO_NATIVE_PIXEL_TEST_CGROUP_PARENT")
+        std::env::var("CKD_NATIVE_PIXEL_TEST_CGROUP_PARENT")
             .unwrap_or_else(|_| "system.slice".into()),
     );
     trusted.prepare(root.path(), 1).unwrap();
@@ -360,7 +360,7 @@ async fn actual_geany_pixel_frame_changes_after_keyboard_input() {
         image(),
         "ato-source/afd3c22b6d2e@sha256:b4ff17ab8c8c58f36644c35826b09396724c765994eba1eaa8a2837322e575ce"
     );
-    let path = std::env::var_os("ATO_NATIVE_PIXEL_TEST_BUNDLE")
+    let path = std::env::var_os("CKD_NATIVE_PIXEL_TEST_BUNDLE")
         .expect("explicit frozen Geany portable bundle");
     let bytes = std::fs::read(path).unwrap();
     let (bundle, routes) = ato_portable_application::validate_bytes_all(&bytes).unwrap();
@@ -374,7 +374,7 @@ async fn actual_geany_pixel_frame_changes_after_keyboard_input() {
         original_k,
         "sha256:0118d5aab2d8e3bb86e87a627a3a0405ff675e006862b6cd0c337efecf4df442"
     );
-    let expected_d = std::env::var("ATO_NATIVE_PIXEL_TEST_DERIVATION").unwrap_or_else(|_| {
+    let expected_d = std::env::var("CKD_NATIVE_PIXEL_TEST_DERIVATION").unwrap_or_else(|_| {
         "sha256:0dc98f01b28bdc159adcb0b0223d80ea23c5a9314ae62a6741c48a3ab9723aa7".into()
     });
     assert_eq!(d.derivation_ref().unwrap(), expected_d);
@@ -410,7 +410,7 @@ async fn actual_geany_pixel_frame_changes_after_keyboard_input() {
         helper.image,
         "ato-source/96366216222f@sha256:b30c92090d1c1fac7209cfe77beb32d0c8631627e47f283848d9ad03a58e9037"
     );
-    let no_network = std::env::var("ATO_NATIVE_PIXEL_TEST_NO_NETWORK").as_deref() == Ok("1");
+    let no_network = std::env::var("CKD_NATIVE_PIXEL_TEST_NO_NETWORK").as_deref() == Ok("1");
     let run = start_pixel_with_network(
         &spec,
         &d.derivation_ref().unwrap(),
@@ -427,7 +427,7 @@ async fn actual_geany_pixel_frame_changes_after_keyboard_input() {
     .unwrap();
     let observation: anyhow::Result<(Vec<u8>, Vec<u8>)> = async {
         if no_network {
-            let host: std::net::IpAddr = std::env::var("ATO_NATIVE_PIXEL_TEST_HOST_IP")?.parse()?;
+            let host: std::net::IpAddr = std::env::var("CKD_NATIVE_PIXEL_TEST_HOST_IP")?.parse()?;
             anyhow::ensure!(
                 !host.is_loopback() && !host.is_unspecified(),
                 "host probe needs a non-loopback address"
@@ -500,7 +500,7 @@ async fn actual_geany_pixel_frame_changes_after_keyboard_input() {
         let stopped = relay.stop().await;
         let frame = frame?;
         stopped?;
-        if let Some(path) = std::env::var_os("ATO_NATIVE_GEANY_FRAME") {
+        if let Some(path) = std::env::var_os("CKD_NATIVE_GEANY_FRAME") {
             let mut ppm = b"P6\n640 480\n255\n".to_vec();
             for pixel in frame.chunks_exact(4) {
                 ppm.extend_from_slice(&[pixel[2], pixel[1], pixel[0]]);
@@ -742,13 +742,13 @@ async fn actual_gui_helper_app_probe_original_k_and_owned_cleanup() {
     let origin = config.origin.clone();
     let (_alive, rx) = watch::channel(true);
     let setup = Instant::now();
-    let controls = std::env::var("ATO_NATIVE_PIXEL_TEST_CONTROLS").as_deref() == Ok("1");
+    let controls = std::env::var("CKD_NATIVE_PIXEL_TEST_CONTROLS").as_deref() == Ok("1");
     config.controls = PixelGatewayControls {
         text_paste: controls,
         framebuffer_resize: controls,
     };
     let helper = if controls {
-        let path = std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE").unwrap();
+        let path = std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE").unwrap();
         PixelHelper::from_archive_with_controls(
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap(),
             limits(),
@@ -943,7 +943,7 @@ async fn actual_gui_helper_app_probe_original_k_and_owned_cleanup() {
     // Authenticated reconnect runs real subsequent input against this display;
     // frozen GET remains the first operation. Wrong-Origin cannot connect.
     let keys = SurfaceAssertionKeyring::new(BTreeMap::from([(
-        "ato.runner-surface@1".into(),
+        "ckd.runner-surface@1".into(),
         key.clone(),
     )]))
     .unwrap();
@@ -1118,7 +1118,7 @@ async fn actual_offline_archive_mismatch_closure_and_partial_helper_start_fail_c
         let context = terminal::context(root.path(), "");
         let owner = terminal::owner(&spec);
         match invalid {
-            "image" => archive.image = format!("ato.local/native-app@sha256:{}", "12".repeat(32)),
+            "image" => archive.image = format!("ckd.local/native-app@sha256:{}", "12".repeat(32)),
             "platform" => archive.platform = "linux/arm64".into(),
             "closure" => {
                 let mut bytes = base64::engine::general_purpose::STANDARD
@@ -1216,12 +1216,12 @@ fn recovery_never_follows_a_credential_parent_symlink_or_preserves_a_cookie() {
 #[test]
 #[ignore = "private subprocess harness, invoked only by the SIGKILL recovery test"]
 fn owned_gui_crash_child() {
-    let Some(root) = std::env::var_os("ATO_NATIVE_GUI_CRASH_ROOT") else {
+    let Some(root) = std::env::var_os("CKD_NATIVE_GUI_CRASH_ROOT") else {
         return;
     };
     let root = PathBuf::from(root);
     let v: serde_json::Value =
-        serde_json::from_str(&std::env::var("ATO_NATIVE_GUI_CRASH_OWNER").unwrap()).unwrap();
+        serde_json::from_str(&std::env::var("CKD_NATIVE_GUI_CRASH_OWNER").unwrap()).unwrap();
     let field = |name: &str| v[name].as_str().unwrap().to_owned();
     let owner = OciOwner {
         runner_id: field("runner_id"),
@@ -1281,8 +1281,8 @@ fn actual_runner_sigkill_recovers_both_gui_containers_and_does_not_preserve_cook
             "runtime_launch::native::pixel::tests::owned_gui_crash_child",
             "--nocapture",
         ])
-        .env("ATO_NATIVE_GUI_CRASH_ROOT", &lease)
-        .env("ATO_NATIVE_GUI_CRASH_OWNER", owner_wire.to_string())
+        .env("CKD_NATIVE_GUI_CRASH_ROOT", &lease)
+        .env("CKD_NATIVE_GUI_CRASH_OWNER", owner_wire.to_string())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()

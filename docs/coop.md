@@ -90,7 +90,7 @@ Ato Semantic Core
 ```
 
 A COOP Workspace is therefore a collaboration scope, not a new Ato semantic
-primitive and not the same thing as the `ato.workspace` Adapter protocol.
+primitive and not the same thing as the `ckd.workspace` Adapter protocol.
 
 ## Mapping COOP onto Ato
 

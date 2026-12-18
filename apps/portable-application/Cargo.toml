@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Shared validator and local realization for portable application capsule bundles"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 [package.metadata.dist]
 dist = false
@@ -13,8 +13,8 @@ dist = false
 layer = "app"
 
 [[bin]]
-name = "ato-portable-validator"
-path = "src/bin/ato-portable-validator.rs"
+name = "ckd-portable-validator"
+path = "src/bin/ckd-portable-validator.rs"
 
 [dependencies]
 ato-adapter-oci = { path = "../../extensions/adapters/oci", version = "0.1.0" }

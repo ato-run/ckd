@@ -19,7 +19,7 @@ check_ato
 # Automated: capsule with network.enabled=false cannot reach the internet
 # ---------------------------------------------------------------------------
 test_deny_by_default_dns() {
-    local tmp_dir="$ATO_TEST_TMP/net-deny-dns"
+    local tmp_dir="$CKD_TEST_TMP/net-deny-dns"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -45,9 +45,9 @@ except Exception as e:
     print(f"BLOCKED: {e}")
     sys.exit(0)
 EOF
-    local out="$ATO_TEST_TMP/deny_dns.txt"
+    local out="$CKD_TEST_TMP/deny_dns.txt"
     provision_python_capsule "$tmp_dir"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "deny-by-default DNS (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -66,7 +66,7 @@ EOF
 # Automated: egress_allow listed host is reachable
 # ---------------------------------------------------------------------------
 test_egress_allow_works() {
-    local tmp_dir="$ATO_TEST_TMP/net-egress-allow"
+    local tmp_dir="$CKD_TEST_TMP/net-egress-allow"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -96,9 +96,9 @@ except Exception as e:
     print(f"BLOCKED: {e}")
     sys.exit(1)
 EOF
-    local out="$ATO_TEST_TMP/egress_allow.txt"
+    local out="$CKD_TEST_TMP/egress_allow.txt"
     provision_python_capsule "$tmp_dir"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "egress_allow (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -117,7 +117,7 @@ EOF
 # Automated: unlisted host is blocked when egress_allow is set
 # ---------------------------------------------------------------------------
 test_egress_unlisted_blocked() {
-    local tmp_dir="$ATO_TEST_TMP/net-egress-unlisted"
+    local tmp_dir="$CKD_TEST_TMP/net-egress-unlisted"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -145,9 +145,9 @@ except Exception as e:
     print(f"BLOCKED: {e}")
     sys.exit(0)
 EOF
-    local out="$ATO_TEST_TMP/egress_unlisted.txt"
+    local out="$CKD_TEST_TMP/egress_unlisted.txt"
     provision_python_capsule "$tmp_dir"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "egress unlisted blocked (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -166,7 +166,7 @@ EOF
 # Automated: blocked connection error is actionable (names the host)
 # ---------------------------------------------------------------------------
 test_blocked_error_message_actionable() {
-    local tmp_dir="$ATO_TEST_TMP/net-blocked-msg"
+    local tmp_dir="$CKD_TEST_TMP/net-blocked-msg"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -181,9 +181,9 @@ sandbox = true
 [isolation.network]
 enabled = false
 EOF
-    local out="$ATO_TEST_TMP/blocked_msg.txt"
+    local out="$CKD_TEST_TMP/blocked_msg.txt"
     provision_python_capsule "$tmp_dir"
-    run_cmd 30 "$out" ato run --sandbox "$tmp_dir" || true
+    run_cmd 30 "$out" ckd run --sandbox "$tmp_dir" || true
     if grep -qi "E301" "$out"; then
         rm -rf "$tmp_dir"; skip "Blocked error actionable (E301: --sandbox not yet supported for source/python)"; return
     fi
@@ -207,7 +207,7 @@ test_packet_level_verification() {
         "Confirm tcpdump captures NO packets to/from denied hosts" \
         "Run a capsule with egress_allow = [\"httpbin.org\"]" \
         "Confirm tcpdump shows packets ONLY to httpbin.org (no leakage to other hosts)" \
-        "On macOS, configure Little Snitch rule to block capsule process — verify ato reports clean error"
+        "On macOS, configure Little Snitch rule to block capsule process — verify ckd reports clean error"
 }
 
 # ---------------------------------------------------------------------------
@@ -228,9 +228,9 @@ test_tailnet_sidecar() {
 test_corporate_proxy() {
     checklist "Corporate proxy / VPN environment" \
         "Connect to a corporate network with an HTTPS inspection proxy (MITM)" \
-        "Run: ato run <any-capsule> — capsule launch succeeds (proxy trusted)" \
+        "Run: ckd run <any-capsule> — capsule launch succeeds (proxy trusted)" \
         "Confirm ato.run TLS certificate validation works through the proxy" \
-        "Test with Pi-hole / NextDNS blocking ato.run — ato gives clear DNS error" \
+        "Test with Pi-hole / NextDNS blocking ato.run — ckd gives clear DNS error" \
         "Test with split-tunnel VPN: ato.run traffic stays on VPN as expected"
 }
 
@@ -240,9 +240,9 @@ test_corporate_proxy() {
 test_captive_portal() {
     checklist "Captive portal (hotel / conference Wi-Fi)" \
         "Connect to a Wi-Fi network with a captive portal (redirect all HTTP)" \
-        "Run: ato run <any-capsule> — ato should detect no internet and give clear error" \
+        "Run: ckd run <any-capsule> — ckd should detect no internet and give clear error" \
         "Error message instructs user to open browser to complete portal login" \
-        "After portal auth, ato run retried successfully"
+        "After portal auth, ckd run retried successfully"
 }
 
 # ---------------------------------------------------------------------------
@@ -250,8 +250,8 @@ test_captive_portal() {
 # ---------------------------------------------------------------------------
 test_ipv6() {
     checklist "IPv6-only and dual-stack networks" \
-        "On a dual-stack network (IPv4 + IPv6), run ato run <capsule> — confirm it works" \
-        "On an IPv6-only network, run ato run — confirm it works (or fails gracefully)" \
+        "On a dual-stack network (IPv4 + IPv6), run ckd run <capsule> — confirm it works" \
+        "On an IPv6-only network, run ckd run — confirm it works (or fails gracefully)" \
         "egress_allow with an IPv6 address ([2001:db8::1]) is respected"
 }
 

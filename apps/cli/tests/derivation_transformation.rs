@@ -4,9 +4,9 @@
 //! frozen Contract K and records the machine-readable evidence the PR cites:
 //!
 //! ```text
-//! source A ──ato pack──▶ bundle A ──ato run──▶ receipt A (fully satisfied)
+//! source A ──ckd pack──▶ bundle A ──ckd run──▶ receipt A (fully satisfied)
 //!                                     │
-//! source B ──ato reform bundle A──────▶┘ candidate D_B, same K, receipt B
+//! source B ──ckd reform bundle A──────▶┘ candidate D_B, same K, receipt B
 //! ```
 //!
 //! and the negative matrix:
@@ -22,7 +22,7 @@
 //! 3.12 toolchain), so the whole crate is Linux-only. On other hosts it
 //! compiles to an empty test binary and filters zero tests.
 //!
-//! The suite never publishes, activates or switches anything: `ato reform`
+//! The suite never publishes, activates or switches anything: `ckd reform`
 //! writes a local candidate directory and the old bundle and receipt are
 //! asserted byte-identical afterwards.
 
@@ -36,9 +36,9 @@ use assert_cmd::Command;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const EVIDENCE_SCHEMA: &str = "ato.derivation-transformation-evidence/1";
-const REPORT_SCHEMA: &str = "ato.transformation-candidate/1";
-const WORKSPACE_PROTOCOL: &str = "ato.workspace@1";
+const EVIDENCE_SCHEMA: &str = "ckd.derivation-transformation-evidence/1";
+const REPORT_SCHEMA: &str = "ckd.transformation-candidate/1";
+const WORKSPACE_PROTOCOL: &str = "ckd.workspace@1";
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/transformation-v0")
@@ -70,9 +70,9 @@ fn evidence_root() -> PathBuf {
 
 fn ato(home: &Path) -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command
-        .env("ATO_HOME", home)
+        .env("CKD_HOME", home)
         .timeout(Duration::from_secs(180));
     command
 }
@@ -162,8 +162,8 @@ fn pack_and_run(home: &Path, work: &Path) -> Baseline {
         .arg("-o")
         .arg(&bundle_path)
         .output()
-        .expect("run ato pack");
-    assert_success(&pack, "ato pack source-a");
+        .expect("run ckd pack");
+    assert_success(&pack, "ckd pack source-a");
 
     let bundle_bytes = fs::read(&bundle_path).expect("bundle-a");
     let bundle = decode_portable(&bundle_bytes);
@@ -224,7 +224,7 @@ fn reform(home: &Path, bundle: &Path, source: &Path, out: &Path) -> std::process
         .arg("--out")
         .arg(out)
         .output()
-        .expect("run ato reform")
+        .expect("run ckd reform")
 }
 
 #[test]

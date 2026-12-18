@@ -311,8 +311,8 @@ mod tests {
 
     fn fixture() -> (BoundDerivation, ExecutionPlan) {
         let derivation = serde_json::from_value(serde_json::json!({
-            "schema":"ato.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
-            "steps":[{"id":"site","protocol":"ato.browser@1","op":"serve","root":"","entry":"index.html","spa_fallback":true}]
+            "schema":"ckd.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
+            "steps":[{"id":"site","protocol":"ckd.browser@1","op":"serve","root":"","entry":"index.html","spa_fallback":true}]
         })).unwrap();
         let plan = ExecutionPlan {
             lane: Lane::StaticWeb,

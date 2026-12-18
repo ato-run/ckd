@@ -34,7 +34,7 @@ for label, pin, archive_hash, count in SPECS:
     for number in range(1, count + 1):
         fresh = ROOT / '.tmp' / f'{label}-{number}'
         fresh.mkdir(parents=True)
-        run_env = dict(env, TMPDIR=str(fresh), ATO_HOME=str(fresh / 'ato-home'))
+        run_env = dict(env, TMPDIR=str(fresh), CKD_HOME=str(fresh / 'ato-home'))
         command = [cargo, '+stable', 'test', '--offline', '--locked', '-p',
                    'ato-portable-application', '--lib', TEST, '--', '--exact',
                    '--nocapture', '--test-threads=1']
@@ -57,7 +57,7 @@ for label, pin, archive_hash, count in SPECS:
             print(text[-3000:], flush=True)
             raise RuntimeError('build/infrastructure failure is not a measured test result')
 
-result = {'schema': 'ato.formation-ci-static-recheck/1', 'test': TEST,
+result = {'schema': 'ckd.formation-ci-static-recheck/1', 'test': TEST,
           'host': {'machine': platform.machine(), 'kernel': platform.release(),
                    'os_release': Path('/etc/os-release').read_text(),
                    'rustc': subprocess.check_output([str(Path.home()/'.cargo/bin/rustc'), '+stable', '--version'], text=True).strip(),

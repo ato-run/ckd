@@ -1,4 +1,4 @@
-//! Realize an `ato.runtime-launch-spec.v2` OCI service group on this Runner.
+//! Realize an `ckd.runtime-launch-spec.v2` OCI service group on this Runner.
 //!
 //! The group itself — one `--internal` network per Run, one container per
 //! service in authored order, each after its own readiness, reverse-order

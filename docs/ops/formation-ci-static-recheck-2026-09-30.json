@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-ci-static-recheck/1",
+  "schema": "ckd.formation-ci-static-recheck/1",
   "test": "tests::local_static_server_rejects_browser_state_without_the_run_token",
   "host": {
     "machine": "x86_64",

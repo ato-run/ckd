@@ -4,7 +4,7 @@
 # the same shape and pins the same response body digest, while app.py takes a
 # different stdlib path (socketserver + raw request parsing). The source is a
 # different tree, so the DerivationRef moves; the ContractRef does not.
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Transformation v0 fixture B"
@@ -12,7 +12,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -21,7 +21,7 @@ identity = "behavioral"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -30,7 +30,7 @@ body_digest = "sha256:f345de2490fa7c64f7398b35c26b4591dfa662d3e7815c3a73e591f485
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000

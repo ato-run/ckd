@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 
-export const PROTOCOL = "ato.browser-verifier/0";
+export const PROTOCOL = "ckd.browser-verifier/0";
 export const VERIFIER_NAME = "formation-browser-verifier/0";
 
 // Bounds (bytes / counts), identical to the Rust validator.
@@ -26,7 +26,7 @@ const Criterion = z.strictObject({
 export const RequestSchema = z.strictObject({
   protocol: z.literal(PROTOCOL),
   contract: z.strictObject({
-    schema: z.literal("ato.browser-contract/0"),
+    schema: z.literal("ckd.browser-contract/0"),
     original_prompt: z.string().min(1),
     criteria: z.array(Criterion).min(1),
     normalization: z.string(),

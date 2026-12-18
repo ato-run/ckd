@@ -1,7 +1,7 @@
 //! `ProcessSupervisor` — generic over [`RunnerHost`].
 //!
 //! Consolidates the spawn + process-group-kill + reap logic a host needs to
-//! safely drive the `ato` CLI as a supervised child process.
+//! safely drive the `ckd` CLI as a supervised child process.
 
 use crate::backend::{ChildId, HostError, ManagedChild, RunnerHost, SpawnSpec};
 

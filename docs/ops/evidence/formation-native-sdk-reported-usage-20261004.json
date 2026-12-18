@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-SDK-reported-usage/1",
+  "schema": "ckd.native-SDK-reported-usage/1",
   "SDK_usage_is_not_Coordinator_budget_or_account_billing": true,
   "exchange_counts_are_not_LLM_call_counts": true,
   "Codex_Source": {

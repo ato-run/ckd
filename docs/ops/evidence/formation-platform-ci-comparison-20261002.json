@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-platform-ci-comparison/1",
+  "schema": "ckd.formation-platform-ci-comparison/1",
   "Ato_head": "3bb28192419f4a12cf2566cab57a8f641cf88018",
   "HTTP_base": "785adb7c35b26702708c280a0b432cfe554bbe96",
   "state_input_base": "f362c894",

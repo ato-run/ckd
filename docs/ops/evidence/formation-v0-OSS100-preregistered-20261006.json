@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-acceptance-campaign/1",
+  "schema": "ckd.native-acceptance-campaign/1",
   "measurement_id": "formation-v0-OSS100-native-20261006-01",
   "initial_campaign": true,
   "authorization": "Human authorized new 100 OSS waves and automatic additional bounded Native campaigns; historic 13/12 and API ledgers immutable",
@@ -144,16 +144,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:50d99706c2e690d4d5c0d4353d46a8666b25f74e148ff51def1181ab70943dfc",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:3bace44e436305e279fd23a5bfd8d25054d4a7c142e9c5f0a2f70394e5c28131",
       "source_closure_ref": "sha256:50d99706c2e690d4d5c0d4353d46a8666b25f74e148ff51def1181ab70943dfc",
@@ -181,16 +181,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:eec4d71131aea1812c4e2b7bf4a7a3d27ac88ef809d90849d457673f99249f19",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:b9426d38cc7aacd6d99dd8987b31326b652404c733bb6e61c1d6b58ab312fc20",
       "source_closure_ref": "sha256:eec4d71131aea1812c4e2b7bf4a7a3d27ac88ef809d90849d457673f99249f19",
@@ -218,16 +218,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ede8a1c9d2b2b5d90c6f11b7ccbe32329d4e391b1089d8709a1eb9628371d297",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:c6d3a140b92484e956e6f43f5774acccd986d2ec8d119373f266849eb75777f3",
       "source_closure_ref": "sha256:ede8a1c9d2b2b5d90c6f11b7ccbe32329d4e391b1089d8709a1eb9628371d297",
@@ -255,16 +255,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:900434242c9914592cdb0b0bce0151164e7143593e955185d3eb1f4d6521d8fa",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1306d610254dc3f538c93008662c571eb4d25d424856e54eb5a7217ba4d81ee3",
       "source_closure_ref": "sha256:900434242c9914592cdb0b0bce0151164e7143593e955185d3eb1f4d6521d8fa",
@@ -292,16 +292,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:01a686c9948eacb3e32a31f53206548a2331364cdfa887632d3e46dca4a69045",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a8f859925fba9ad0fce1b175ba9cd1289243da0604b9e2bb20cea2c4466f5f5c",
       "source_closure_ref": "sha256:01a686c9948eacb3e32a31f53206548a2331364cdfa887632d3e46dca4a69045",
@@ -329,16 +329,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:1ea9cff5e90db4c4009907e15a599b835f1e21f7b45d1ec0a58ea72d1d2a970e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:b81c03dbc6b6b66ffae6a445983bc2d74cc48d5f29361f0de3688f7dfdc0223a",
       "source_closure_ref": "sha256:1ea9cff5e90db4c4009907e15a599b835f1e21f7b45d1ec0a58ea72d1d2a970e",
@@ -366,16 +366,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:5dcc9e34548a7c53e369ef5f0911f46ce3414a93aa1404d32e5e04955de11431",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ba864ae817c507b0b277c2d657390ba25fb7f78ecc9566150fd0a7040be36fb6",
       "source_closure_ref": "sha256:5dcc9e34548a7c53e369ef5f0911f46ce3414a93aa1404d32e5e04955de11431",
@@ -403,16 +403,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:62f56749d57dad9110be08c4795107fb1b1f1aa0b6b002db142234b7b7bff3e8",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:e6bdfe7aba7958db748bf149f77a6b4ede56e68fbf809fa32b81043f43832bb4",
       "source_closure_ref": "sha256:62f56749d57dad9110be08c4795107fb1b1f1aa0b6b002db142234b7b7bff3e8",
@@ -440,16 +440,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:e7370fa96db30ccf20ac44b67a437c437d9398aa046cfff57067a3a0c8dda35c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:49778f7ac874a369430be8017c1bd4e5bdfa98845f75aa6b950a9a684a9874a6",
       "source_closure_ref": "sha256:e7370fa96db30ccf20ac44b67a437c437d9398aa046cfff57067a3a0c8dda35c",
@@ -477,16 +477,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:2d219534d9ed1f6393e7dadd29fcead9a632dfac7aacf7fdfc0451ebd24fbc65",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f5e486c2240e869b5e3b6bf3e2f4c18fbd90210ad9ee14a30ddfb9bac4c32524",
       "source_closure_ref": "sha256:2d219534d9ed1f6393e7dadd29fcead9a632dfac7aacf7fdfc0451ebd24fbc65",
@@ -514,16 +514,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:0ba66d445c174439022f43308a34f4d51687435761380a31dd838434fab136cc",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1f7a339876f45588bc373629b25861baa4a8ae411ba47e2263c80ede6b5305cb",
       "source_closure_ref": "sha256:0ba66d445c174439022f43308a34f4d51687435761380a31dd838434fab136cc",
@@ -551,16 +551,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:bae82cb462658e23ac818ebf4cef57e71ceabbe2ab4cbbd8585f9be22fda85d7",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a9304c1e177ba0e9bc1b5efc7e64a12f68e8381d681387e096629707c2716e9b",
       "source_closure_ref": "sha256:bae82cb462658e23ac818ebf4cef57e71ceabbe2ab4cbbd8585f9be22fda85d7",
@@ -588,16 +588,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:7cb185be80155db3d337a2236bf8c4e0b873cdda93f21a4b5d2b0eff900615cf",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:108cddf8f23291e222378ad0c18fa3e31ece9559ff49fe92ea7f4d8a85c15226",
       "source_closure_ref": "sha256:7cb185be80155db3d337a2236bf8c4e0b873cdda93f21a4b5d2b0eff900615cf",
@@ -625,16 +625,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:e081415c7c7c365695e9d8ce27faf052cc93d495232686cc5934c4a396689e46",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:67188d19d873b1c683758755e7c59e230435addd45d36dd36778bfe8e78ae467",
       "source_closure_ref": "sha256:e081415c7c7c365695e9d8ce27faf052cc93d495232686cc5934c4a396689e46",
@@ -662,16 +662,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:158e2763cc30d29340eafa229a031bb0f9f52c3204914bdf1909f95f34621f87",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:6bc754d7035b21b6d71e0420af2dd52383fc1d7079c1f502870219aa9a1f0496",
       "source_closure_ref": "sha256:158e2763cc30d29340eafa229a031bb0f9f52c3204914bdf1909f95f34621f87",
@@ -699,16 +699,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f5c0eddb4d016b0cf0dae590836bbe9fb832fbf5d74d203c423a74a849d7d76d",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:cf51a8d3c02b035d0bc22b2d7274a2ac3e2ad3ac73a0184e8a18076f458af69e",
       "source_closure_ref": "sha256:f5c0eddb4d016b0cf0dae590836bbe9fb832fbf5d74d203c423a74a849d7d76d",
@@ -736,16 +736,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:d484bb2c4847369c0ae7e7fca1a43daaaed957f43748c92b76888507efe6f295",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:9a699fbe9c2f690eb67192123b41ca3409e6c29e05edb2eea390f8deeae6b2a0",
       "source_closure_ref": "sha256:d484bb2c4847369c0ae7e7fca1a43daaaed957f43748c92b76888507efe6f295",
@@ -773,16 +773,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:34126bf4849b510fceec90005d75fcf8664c72cf99dd63b7a42fd2bcc7894402",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:4a3d6d67f50bfabaaf5594814c4c83a531e3630953e2c2e0be94834e21851f29",
       "source_closure_ref": "sha256:34126bf4849b510fceec90005d75fcf8664c72cf99dd63b7a42fd2bcc7894402",
@@ -810,16 +810,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:55bdb95f16bdc9e31118eb785b0b67dfa2f85eaa07deab5b8ac72a609e8c884e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:5226168e409045a9ea3be946de2e9161cc30c2e54b372dfa017098aa472f25c2",
       "source_closure_ref": "sha256:55bdb95f16bdc9e31118eb785b0b67dfa2f85eaa07deab5b8ac72a609e8c884e",
@@ -847,16 +847,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:40f41f37f9ef1f7fbfb8dff9ead3ca57767e9e16c507be4e6db952d1894f0267",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:be0d2405d65cf6e85b3f8cac0c00c4aa8dc53a5c8933549090634053f62ec017",
       "source_closure_ref": "sha256:40f41f37f9ef1f7fbfb8dff9ead3ca57767e9e16c507be4e6db952d1894f0267",
@@ -884,16 +884,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:1b92a5799e48141d70e3f0246626833c985e51885f2a037e5ebdfefc1c5f1aa4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:13c013fe68ab460c3d3a360574f5a9fb53969860fb457ca3aef4ee0ae38abfa0",
       "source_closure_ref": "sha256:1b92a5799e48141d70e3f0246626833c985e51885f2a037e5ebdfefc1c5f1aa4",
@@ -921,16 +921,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:8cb73cfaf666bcc045d70b9f9ab4dcd63e6a32605bea3d6ff8170dee1b1694c0",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:fd914e5b069707d5c6c0723cfbbd2cfe8733f6f06554f6d8e40a77b7bf08eb24",
       "source_closure_ref": "sha256:8cb73cfaf666bcc045d70b9f9ab4dcd63e6a32605bea3d6ff8170dee1b1694c0",
@@ -958,16 +958,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f72b3ed8632df6a31e11935033986d6bcde4b73384d75a19ff6485d794ada51e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:53b3ca69e54a3e0554590ac4340ba95c04698eacd54061a2191d3987800ef65d",
       "source_closure_ref": "sha256:f72b3ed8632df6a31e11935033986d6bcde4b73384d75a19ff6485d794ada51e",
@@ -995,16 +995,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:6e0885c6bc0d17eb373e36b3defcd8c49ea7bbe1d94da2e356315aadd0e20be3",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:9104fc737a4a1763d642587ca3ec13612402b7894ded58670f2d3aea5bfe3edc",
       "source_closure_ref": "sha256:6e0885c6bc0d17eb373e36b3defcd8c49ea7bbe1d94da2e356315aadd0e20be3",
@@ -1032,16 +1032,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:caf6cdcc40876a2a2c6653c2f64de9efcc1b4c62d955f242cb59585d9b8ab7a4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:3a2edba7530f539b5314ed145523d9e9020ef325f2a9ade28bf44a00f525694b",
       "source_closure_ref": "sha256:caf6cdcc40876a2a2c6653c2f64de9efcc1b4c62d955f242cb59585d9b8ab7a4",
@@ -1069,16 +1069,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:97cad76dfa6abfdc2bcd176889e2f54ee9d8efdeeab72d9759c7f37c1d9289ee",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:02ea2b68b87582ff8f11ba2b4d487a4efa305d7defbfdc1e94ea249693ebfaa9",
       "source_closure_ref": "sha256:97cad76dfa6abfdc2bcd176889e2f54ee9d8efdeeab72d9759c7f37c1d9289ee",
@@ -1106,16 +1106,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:4bd1d0730bfdd2a996e68bea8fb5ebece5f30291f77f300b87bd1c569ff1d1a8",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:cf5a5d384303ae7e5771c2759a377cdb8bbd87ac7742c4c8804b9965d950b238",
       "source_closure_ref": "sha256:4bd1d0730bfdd2a996e68bea8fb5ebece5f30291f77f300b87bd1c569ff1d1a8",
@@ -1143,16 +1143,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:dfaadb8c7df176e72ef6900df8d33b752c2afdafb4b2317752ec647e1a0e5145",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:2940ae2d3538206497a9cf7fcaf66521556d009b38524679f0643df63a7fc73d",
       "source_closure_ref": "sha256:dfaadb8c7df176e72ef6900df8d33b752c2afdafb4b2317752ec647e1a0e5145",
@@ -1180,16 +1180,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:09b31b23ad973ba81e7a68e61035fb2131a562b8bd0cf0decba0834e42228ffc",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:0b287fd1c2c06bf666f75ac153b986248719168c81a15be68866a026332ca48e",
       "source_closure_ref": "sha256:09b31b23ad973ba81e7a68e61035fb2131a562b8bd0cf0decba0834e42228ffc",
@@ -1217,16 +1217,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:1bcbdd3ed9d3f6a3b8f1b8e695c21913f0c2c0abde0c6f17a285ae9af44461b9",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:77af6293b86b3f7ff0717019cf5b5588b6701c2a7cf8e366df69b4de8545e442",
       "source_closure_ref": "sha256:1bcbdd3ed9d3f6a3b8f1b8e695c21913f0c2c0abde0c6f17a285ae9af44461b9",
@@ -1254,16 +1254,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:95eb82d54dde271a3a2f46471707d995227c98bddf95b68597ac7d3a40d3b27c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:c3205bfab378e7e9e66d5dc5babe3d5e7c300423b520fbd971a0ee9b679ee8c9",
       "source_closure_ref": "sha256:95eb82d54dde271a3a2f46471707d995227c98bddf95b68597ac7d3a40d3b27c",
@@ -1291,16 +1291,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:d13d898c7c880d1d6b87f9e5d765afc719ca371c9a6f6a2e018bdcb787551ef4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:7da382d5b48fe2a18ed62cec9b8d62fb82923722fd310cd521051b0fd94c6a73",
       "source_closure_ref": "sha256:d13d898c7c880d1d6b87f9e5d765afc719ca371c9a6f6a2e018bdcb787551ef4",
@@ -1328,16 +1328,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:eab37af06920c8b580f959512107cf397cda659b9a964144cb075c77186614aa",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:997615e255573ec9f81f6de036c5a89123264e115533a24eeaad2ce0ab4e9905",
       "source_closure_ref": "sha256:eab37af06920c8b580f959512107cf397cda659b9a964144cb075c77186614aa",
@@ -1365,16 +1365,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:12880a21e4486f75630ea69bfc91cff64235080d26587c153cc77eba367b487e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:2c9f7aa4001c614e7509386fdc2e34f27625432cc2389de9bb00210fb3da5048",
       "source_closure_ref": "sha256:12880a21e4486f75630ea69bfc91cff64235080d26587c153cc77eba367b487e",
@@ -1402,16 +1402,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:a74fe9c807ade50b80a5b4df5bc7e20ecd618db486eb25c8c65538b895cf4288",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f0c204de435654804874af495e184920e092d9f897842c16d991a61f3ac90c3c",
       "source_closure_ref": "sha256:a74fe9c807ade50b80a5b4df5bc7e20ecd618db486eb25c8c65538b895cf4288",
@@ -1439,16 +1439,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:1f8f22e744b3605de385f7ebbb663ad79d3f04319a574da230329db9a241a952",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:771bdb759ca6cba0077d6ba016ec267053dce5f2276bb6a7d57be620c64fdd4a",
       "source_closure_ref": "sha256:1f8f22e744b3605de385f7ebbb663ad79d3f04319a574da230329db9a241a952",
@@ -1476,16 +1476,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:81878788e0a7c2f36a08ee5e1e5c0da4684fa8f1629034319d74c7ed5575c8f1",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f771521f03d92c669831f87bc08949c2e58854a21296978d2f3dbb826020fa72",
       "source_closure_ref": "sha256:81878788e0a7c2f36a08ee5e1e5c0da4684fa8f1629034319d74c7ed5575c8f1",
@@ -1513,16 +1513,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:34e7f8b8c7125fc11592e88fde0f7d19625434a45a0c2831085ce7bc16d76a59",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:dfc7aa5a8c468be4746a7a2a0f2eeeff6ff302ce7a9a41983b6ffb9ae3894059",
       "source_closure_ref": "sha256:34e7f8b8c7125fc11592e88fde0f7d19625434a45a0c2831085ce7bc16d76a59",
@@ -1550,16 +1550,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:9f1238d6bc95dfb4a5b26c474ee4c2326fbf61eb8b15176e40d71619bf15e038",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:b612b0358432f7c1b2c219a449999769afce0d57daad5c5e12fbf5b288e860db",
       "source_closure_ref": "sha256:9f1238d6bc95dfb4a5b26c474ee4c2326fbf61eb8b15176e40d71619bf15e038",
@@ -1587,16 +1587,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:58319ecb5d81f2e4419f00ff2a6acac0403822d21b584b750b66e700b1b9475d",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:7e4e348afc981e67acff794bf78a1c069497a8a1f4654d7e52a81f5e98a6fea9",
       "source_closure_ref": "sha256:58319ecb5d81f2e4419f00ff2a6acac0403822d21b584b750b66e700b1b9475d",
@@ -1624,16 +1624,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ba825c1c0c306c13ee9c1138e32c905a19480e0926a4584d73c705d22d9d5153",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:83ed2c78f348203967c091febf4b4e4b94669c3d4a911b4750bf7c6f380b5f10",
       "source_closure_ref": "sha256:ba825c1c0c306c13ee9c1138e32c905a19480e0926a4584d73c705d22d9d5153",
@@ -1661,16 +1661,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:2185c8ab9e4b5b6f9201f34496859fba384453d745ebe2675fe3ce80a28f9fce",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:22bc35b935a4d01f3737e83caafcfa739d0fd070fc562a66c6ae1b2342fdf328",
       "source_closure_ref": "sha256:2185c8ab9e4b5b6f9201f34496859fba384453d745ebe2675fe3ce80a28f9fce",
@@ -1698,16 +1698,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:4a651e970fc2a4d7c2742ee136072a134dc1c63c4235b27c4115d449108fbc63",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f739337c32d17e78ddb6a854c37de5e568311948e251d1148054619e4763ca53",
       "source_closure_ref": "sha256:4a651e970fc2a4d7c2742ee136072a134dc1c63c4235b27c4115d449108fbc63",
@@ -1735,16 +1735,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1445750f6ff2241c6b4b4af068bfea89008f85351f4dac93f76ae6c5fe31bb0d",
       "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -1772,16 +1772,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:3a9d58e3126cf6cd8f45c2e5dbec2358eb34615f04565cd791b49eee3fb19e75",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:4b554c65420f9db06717d880a5a4bc87fef8b7bc145cb81afab5d81ed471dad0",
       "source_closure_ref": "sha256:3a9d58e3126cf6cd8f45c2e5dbec2358eb34615f04565cd791b49eee3fb19e75",
@@ -1809,16 +1809,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:55b52543c8755a6d44757d95235e7c56336e4a5ab357506cfe7c646c562ae512",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:66f7d432bdef7af306dab490db6555e90bad56d9d53d477e2027a28331c56a51",
       "source_closure_ref": "sha256:55b52543c8755a6d44757d95235e7c56336e4a5ab357506cfe7c646c562ae512",
@@ -1846,16 +1846,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:5c1c20733798be4fb759eb089c0b59306a2e0be0beaf34c2a7659ae55dd5fe3f",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f491e3e4a6e390000c80591852e6c83545ca7ecf1a589c8ba07326d9e5aeac71",
       "source_closure_ref": "sha256:5c1c20733798be4fb759eb089c0b59306a2e0be0beaf34c2a7659ae55dd5fe3f",
@@ -1883,16 +1883,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:808ac3fdcfa758d6e4a20cc34e0555fe0a9c67495f3011e2326b1e58f5d75602",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:df812e3a009aa0d3e1ea2ad5f688b42de144718e8d20867013512a60555a3363",
       "source_closure_ref": "sha256:808ac3fdcfa758d6e4a20cc34e0555fe0a9c67495f3011e2326b1e58f5d75602",
@@ -1920,16 +1920,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f1b682a2a73584d215ea778fbf1a33da3b88a04ef8c989020e7a5ced66afe4be",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1d0aae0b5bd0e3926d0572c49f0ba3a3dcf36112fa0215fadb45074ddd3676ca",
       "source_closure_ref": "sha256:f1b682a2a73584d215ea778fbf1a33da3b88a04ef8c989020e7a5ced66afe4be",
@@ -1957,16 +1957,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f89c5fd5c0b0e09322bc4140171e006c46d7970bd25c1b2d49123e5a7aceb207",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:07acb2cd84b42bc3cb838b8845d6d131058c4ab2035ac0bd7515b827a53797be",
       "source_closure_ref": "sha256:f89c5fd5c0b0e09322bc4140171e006c46d7970bd25c1b2d49123e5a7aceb207",
@@ -1994,16 +1994,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:8c646af3033dba309cf26319da48de8b57c73dd3a8a484cf4f8503a90ec1557e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:2196c81d4ec54e28ae6538073eadb11e9915e013f87731af9c591d3fbfd50078",
       "source_closure_ref": "sha256:8c646af3033dba309cf26319da48de8b57c73dd3a8a484cf4f8503a90ec1557e",
@@ -2031,16 +2031,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:bfadf064d016e168c8cf880d5a3b2354f5137de16f74268be776dc52eb6aa10e",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:7e4bddf44a3edc33cc10bad17d2a1437a9984231582421e0fbabda37b77f9c31",
       "source_closure_ref": "sha256:bfadf064d016e168c8cf880d5a3b2354f5137de16f74268be776dc52eb6aa10e",
@@ -2068,16 +2068,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:5f476bddef33ca04729d4ef789acf3c57aec4a86cb3b56464da71f9044752b0c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:35372e623b3b66a885cf50510a79e021752a3a07625503028d0eebebcdc8f8a1",
       "source_closure_ref": "sha256:5f476bddef33ca04729d4ef789acf3c57aec4a86cb3b56464da71f9044752b0c",
@@ -2105,16 +2105,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:aa91343568149762ada081f312fd5a70973dbe402ab6c8cfda5f1dc15d60da0f",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a2beb4c1ee623f27aea307e1e31e6bb1a98262cfce31346fb0e16640ce1c6e8a",
       "source_closure_ref": "sha256:aa91343568149762ada081f312fd5a70973dbe402ab6c8cfda5f1dc15d60da0f",
@@ -2142,16 +2142,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:9c9eb2420a054a805407ff6b283bfeede5f6e90df76de09f6eaf3253eea41723",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:e22a831acbc9dd03a96b5b09af48c7dc7657343e61549f4e362b7429b2ce9e9e",
       "source_closure_ref": "sha256:9c9eb2420a054a805407ff6b283bfeede5f6e90df76de09f6eaf3253eea41723",
@@ -2179,16 +2179,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ac42887a0092537d0bbdeba4ac4264f1c1dc1cdca63f4a10a60697f4e427272b",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:756c12ef36abed9b72e0e1d2957bd266f54f3ba924df46a201b37aad7ae380bb",
       "source_closure_ref": "sha256:ac42887a0092537d0bbdeba4ac4264f1c1dc1cdca63f4a10a60697f4e427272b",
@@ -2216,16 +2216,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
       "source_closure_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
@@ -2253,16 +2253,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:a934d3aac006bbf35aeda2fa6e3aa1e617e0740fc712c8df832ad7eab9bd031b",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:4c10efddf1f43de5a07cdd8a1e807517c1ab3b5db6df0e00cd0db523593a7c42",
       "source_closure_ref": "sha256:a934d3aac006bbf35aeda2fa6e3aa1e617e0740fc712c8df832ad7eab9bd031b",
@@ -2290,16 +2290,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:6be1908c5605005fccc6567a3f674a584e3e03377bdd339360e886ff5a47e1b4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:37e24d98120dff83b08d7084ce1417d4092ee7feb889aab88cad1d0146b2554a",
       "source_closure_ref": "sha256:6be1908c5605005fccc6567a3f674a584e3e03377bdd339360e886ff5a47e1b4",
@@ -2327,16 +2327,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:6bff08d6da2878641173049c2294bd4ae60a143983a079c21fffbf1a5e4e2d97",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:0f9222a1b3a5713b575b7f4c8cd2f8ddb38392a7212b05fa514d825fdf97fbd0",
       "source_closure_ref": "sha256:6bff08d6da2878641173049c2294bd4ae60a143983a079c21fffbf1a5e4e2d97",
@@ -2364,16 +2364,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:d2c17f89c770a27252450063d4c1dca775196e0668ee317a1f5428db897fcbc3",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1eae35cf7fd1ad3c36aefbd6064f7cba1550d4bb9e005ddc4b02425deffca643",
       "source_closure_ref": "sha256:d2c17f89c770a27252450063d4c1dca775196e0668ee317a1f5428db897fcbc3",
@@ -2401,16 +2401,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:b5a6152ad8216654aedff8e15330f5fd94048d4e1c1600e0a381ad3b02f307f9",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:551c14516406660ced80cfa399c5c854e788df990745bb5396849c178586333e",
       "source_closure_ref": "sha256:b5a6152ad8216654aedff8e15330f5fd94048d4e1c1600e0a381ad3b02f307f9",
@@ -2438,16 +2438,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:52fa1b6d7d57edc191acff5f4dd40408fd240bc4239135ec95986f1b7f7c70a4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:c035383c97230304b81cd5fcb4363ee61e2d2e5eef017936a29655ff038e31c0",
       "source_closure_ref": "sha256:52fa1b6d7d57edc191acff5f4dd40408fd240bc4239135ec95986f1b7f7c70a4",
@@ -2475,16 +2475,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:631a7637db9f57bd3ee0466ca8a6d36242d933bc9481d02ff00574f2596d4548",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:763475ff8d5b2be8af3a71ca8a8258e121eefc7e5951fc52affb2d5b7cb15fad",
       "source_closure_ref": "sha256:631a7637db9f57bd3ee0466ca8a6d36242d933bc9481d02ff00574f2596d4548",
@@ -2512,16 +2512,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:b1f042bf5162ca9ee1aff9eccdda833fb3d17f805ad0823e6db0065a99a7a2a2",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:c6d4e30da6881cbab49a183ef0da514cc343e5d9ba9f5eb19e7664f07720c00a",
       "source_closure_ref": "sha256:b1f042bf5162ca9ee1aff9eccdda833fb3d17f805ad0823e6db0065a99a7a2a2",
@@ -2549,16 +2549,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:6df6d1cd6a11600ec5b720c319b1114bc5ca470cdca32c3ef673279714365cb4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:0fc628c8ea68ab2fc15015b1b81903278fc2584e000e896c075b0dbf0dc9101b",
       "source_closure_ref": "sha256:6df6d1cd6a11600ec5b720c319b1114bc5ca470cdca32c3ef673279714365cb4",
@@ -2586,16 +2586,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ac58e1051e5fd14171fc2787c391e5052f1046e3e6b7cf02ca757e6786421c2d",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:01c47fe5362f4d09fe9d7b63503668fbe4342507d66240f0ac0d9de67d71171e",
       "source_closure_ref": "sha256:ac58e1051e5fd14171fc2787c391e5052f1046e3e6b7cf02ca757e6786421c2d",
@@ -2623,16 +2623,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:e4cd2e032cae28380e524cbe06d08410f478677cfa8d73a1de9e1b4eaef02962",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:b916a3f940c0a9499d92fc53c3fd5b41496fe5f750f059f50aa7c67b7f05375f",
       "source_closure_ref": "sha256:e4cd2e032cae28380e524cbe06d08410f478677cfa8d73a1de9e1b4eaef02962",
@@ -2660,16 +2660,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:072ef8bfb21c42d336c89d85dfd064fbe4d73755465b0bf06e21c49114134f2c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:d3a888357b07a9a556a11311bbc9f797c0926b88450da4b047245ff964c4d96c",
       "source_closure_ref": "sha256:072ef8bfb21c42d336c89d85dfd064fbe4d73755465b0bf06e21c49114134f2c",
@@ -2697,16 +2697,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:9fba27db7134ec464c7553f1ef6087baa3dc8611280f6fd7c70e4d7fac742706",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:5dc17168a5a54fe557790e13a32ae4dd6b1d3dfde176a05c819a6ce0a2fbc1b9",
       "source_closure_ref": "sha256:9fba27db7134ec464c7553f1ef6087baa3dc8611280f6fd7c70e4d7fac742706",
@@ -2734,16 +2734,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ba2553ff4a2a6ec46aed20afdd7e84bfdf1654ff42c6061ae9898b04b8d62e73",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:c3998034dd3d001a149f3361659de0585445ad39ed58f33c2e5fac98dc5026f0",
       "source_closure_ref": "sha256:ba2553ff4a2a6ec46aed20afdd7e84bfdf1654ff42c6061ae9898b04b8d62e73",
@@ -2771,16 +2771,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:fbe1d96492eae51dbe67667b9ba3f3245fff81ea641ad9cd48c246e77fa466a4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1e389fea4791dc2f0935bfeb2760ad3d4768ea98b12133e1380384c287cd8985",
       "source_closure_ref": "sha256:fbe1d96492eae51dbe67667b9ba3f3245fff81ea641ad9cd48c246e77fa466a4",
@@ -2801,11 +2801,11 @@
       "license_file": "LICENSE.txt",
       "license_sha256": "ff254eb676d6ed2b36f26a74e7c50411cd57e11823f3e91004ffe48fcfd273cf",
       "contract": {
-        "schema": "ato.contract/1",
+        "schema": "ckd.contract/1",
         "requirements": [
           {
             "id": "root",
-            "verifier": "ato.contract.http@1",
+            "verifier": "ckd.contract.http@1",
             "port": "app.http",
             "method": "GET",
             "path": "/",
@@ -2813,7 +2813,7 @@
           },
           {
             "id": "source-identity",
-            "verifier": "ato.contract.workspace@1",
+            "verifier": "ckd.contract.workspace@1",
             "input": "workspace",
             "digest": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338"
           }
@@ -2846,16 +2846,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:335cf00c344edd5098f9fcf8d5c898867e9a8b4574945c947e48dbbc8ebae58c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ac0008f9e5f518fa67c6289bf962f8cad0151db1e8017d4f7737f62cb2201572",
       "source_closure_ref": "sha256:335cf00c344edd5098f9fcf8d5c898867e9a8b4574945c947e48dbbc8ebae58c",
@@ -2883,16 +2883,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:85d2b3ba87ca5a25f970797141e88fd1e4a5d57c4861155b64fdb7267d7c6d23",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:fd11ebf47a213ad803489c33c039d5bf3f6b5a4a1dc41a7d49a24abec21781f0",
       "source_closure_ref": "sha256:85d2b3ba87ca5a25f970797141e88fd1e4a5d57c4861155b64fdb7267d7c6d23",
@@ -2920,16 +2920,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:871c99f98fd0d89d76e0773d24bf76fd89b652bb08ba57e5f167e5f728088383",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a970675547890aa258b6b04371b3741c167dcc659774bd1803800c02c085c4a1",
       "source_closure_ref": "sha256:871c99f98fd0d89d76e0773d24bf76fd89b652bb08ba57e5f167e5f728088383",
@@ -2957,16 +2957,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:d78cfc2fcabb5bb9c80d249871387f8c54bbee2bd96912145cbd4d27d9463987",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:f789bc2459ebd22be4c222b562e237514e54131a27a9edf9d231f6872decf6d7",
       "source_closure_ref": "sha256:d78cfc2fcabb5bb9c80d249871387f8c54bbee2bd96912145cbd4d27d9463987",
@@ -2994,16 +2994,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:88be519b848e2a4e35e90c3a22eb2a10b26c7986e500943734e7998f25945376",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:085f168b780cbefeafe9f6221fd30f474a7d2f4257b3dece39a9d2ceeaeac46a",
       "source_closure_ref": "sha256:88be519b848e2a4e35e90c3a22eb2a10b26c7986e500943734e7998f25945376",
@@ -3031,16 +3031,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:55731d47df2dc740bc9e6d5945cbdbe24723837027230355057b821391d3a55d",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a40756c8811d957330c936c0e808f201aa919c118209b3c022cac3af6c793a0c",
       "source_closure_ref": "sha256:55731d47df2dc740bc9e6d5945cbdbe24723837027230355057b821391d3a55d",
@@ -3068,16 +3068,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:add5ed95ed3dea72aa08fb3c72b96592f0d0e4654bd64a3e2c4c66558e5a340b",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:77d70ae700a71f717911897100150481ea892d7cc4adb6f264f01b2587655e65",
       "source_closure_ref": "sha256:add5ed95ed3dea72aa08fb3c72b96592f0d0e4654bd64a3e2c4c66558e5a340b",
@@ -3105,16 +3105,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:16d746bfaefceb04dd5f814a1d10e08dabca225c01bacb66445e3bb223c9481a",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ea3cfeb74baf6581cc0318791890719571efee4247db33c6bf10106aadf18889",
       "source_closure_ref": "sha256:16d746bfaefceb04dd5f814a1d10e08dabca225c01bacb66445e3bb223c9481a",
@@ -3142,16 +3142,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:36d28de509a189bcf5f04dcbca42787f69c6963c3e3a6585ded216c3f3b9cfc9",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:0fdaaa44c458d8f16dc916e4dfa7d9a9b4ff2b1600c3d62dba2ef78489183386",
       "source_closure_ref": "sha256:36d28de509a189bcf5f04dcbca42787f69c6963c3e3a6585ded216c3f3b9cfc9",
@@ -3179,16 +3179,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:f89ff41bd4f6da7db4bd3eca61382b75adb23912f0761e0005a71b8b14f4aeec",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:93bc034e6aaa12ee9efbf1274fc722c4cb41a4f1df3779b7d4aa6882ff8bd2a8",
       "source_closure_ref": "sha256:f89ff41bd4f6da7db4bd3eca61382b75adb23912f0761e0005a71b8b14f4aeec",
@@ -3216,16 +3216,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:86baca576214a5b94b4341dd733a0009fc8cd47866ca16147cecb676f912d9e4",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:208641138d7d2c69c876258fb3d58003a58cb7fdbf04a24fe682919897e68610",
       "source_closure_ref": "sha256:86baca576214a5b94b4341dd733a0009fc8cd47866ca16147cecb676f912d9e4",
@@ -3253,16 +3253,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:849558423077897974783e2fedda5f188684d81d12af5ec610c61ad8a464e815",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:1ef557740ce39909666b7764ec101ef6bff07e53282d7ebf0aa17f1b71820c10",
       "source_closure_ref": "sha256:849558423077897974783e2fedda5f188684d81d12af5ec610c61ad8a464e815",
@@ -3290,16 +3290,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:58bd1cd4d81c8ab3fe160521be355cf6bcc3ba83dc0545d70f3d32c96c9417cb",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:6dab3b856691374bc206df8d39d5082d4cf63f005256bc1bdf0f7150481e46b8",
       "source_closure_ref": "sha256:58bd1cd4d81c8ab3fe160521be355cf6bcc3ba83dc0545d70f3d32c96c9417cb",
@@ -3327,16 +3327,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:307edcd497ec122eabc30bb5fba27a10fb4f50f456b0e745aa235eef7171845f",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:79bb1f921d97d85b962d760c4078f79f48fdbc6690597b13ae5b7a462e13f297",
       "source_closure_ref": "sha256:307edcd497ec122eabc30bb5fba27a10fb4f50f456b0e745aa235eef7171845f",
@@ -3364,16 +3364,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:333f12c9c4d746cecce4f90c72f522efb7b753005a86ae3e7ed0cf79281948e8",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:854ff30d3d3b70c20eb73695ec2413c6dea99903984e38981d8695ea74ab58f1",
       "source_closure_ref": "sha256:333f12c9c4d746cecce4f90c72f522efb7b753005a86ae3e7ed0cf79281948e8",
@@ -3401,16 +3401,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:690d4c4bed077cb753cf5f095211a9e68f2f26112a187807a172202bbfc59b43",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ecafcc25a385b941429c004873f1eb1c8abd0a57e85cde4b2363f6cdbcb37bb9",
       "source_closure_ref": "sha256:690d4c4bed077cb753cf5f095211a9e68f2f26112a187807a172202bbfc59b43",
@@ -3438,16 +3438,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:2de91160102437546da39bba7c3848170f3db7d72cdb0fa613c8365d8661a134",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:2a5e4df8d0117cac93a0590f50312618218b8694fb6dc30f908467807314c62d",
       "source_closure_ref": "sha256:2de91160102437546da39bba7c3848170f3db7d72cdb0fa613c8365d8661a134",
@@ -3475,16 +3475,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:234a19971c23c95c5fd3f39c52769f4d9f0f059d18bd51081bb154273086a42c",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:58bb5157233d4cf924443931907d0ec16684ecb17bfc18696484971db9f2705a",
       "source_closure_ref": "sha256:234a19971c23c95c5fd3f39c52769f4d9f0f059d18bd51081bb154273086a42c",
@@ -3512,16 +3512,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:39f0f8c0e457a2261265afbf57af430f1b8071eac320845900d21c2decfdcd36",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:dee3d63409e9c7b1ed61630575418d111d166f6349bc99ca39794093da671486",
       "source_closure_ref": "sha256:39f0f8c0e457a2261265afbf57af430f1b8071eac320845900d21c2decfdcd36",
@@ -3549,16 +3549,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:104d50f3e82a457bcfa0fbfdd53fb62f3a9867c1a0473cef4f7f2f89913a51d6",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ec20d935262557a228a757f26fb5489492fa9fc1e1d08bf9a80f01c609e9642b",
       "source_closure_ref": "sha256:104d50f3e82a457bcfa0fbfdd53fb62f3a9867c1a0473cef4f7f2f89913a51d6",
@@ -3586,16 +3586,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:ae0af95c7d6f416800195c1463bcbd646d9c570a0541130dc324df9c2b728b9f",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:a1e9e8fe99bec7d5ffe7f563056aae4109331d8b8dfd48e943b1e0dd85809679",
       "source_closure_ref": "sha256:ae0af95c7d6f416800195c1463bcbd646d9c570a0541130dc324df9c2b728b9f",
@@ -3623,16 +3623,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:940988881df4562c8e634f133fa4e3542c2303accf7d3ca5b7ea6ed5273de084",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:dd2da93736c5fa5a483192c807b890e469ef805cd623884b593ad3fefa3357a4",
       "source_closure_ref": "sha256:940988881df4562c8e634f133fa4e3542c2303accf7d3ca5b7ea6ed5273de084",
@@ -3660,16 +3660,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:6511eedd842124bf31a2e2dbf1d801ff610e0acdf486644b2b5155ac3e059fc6",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:ed7c8ab0aed5ebe279838adc48e1df09ced06d01fc0d9a67666813cd981746d9",
       "source_closure_ref": "sha256:6511eedd842124bf31a2e2dbf1d801ff610e0acdf486644b2b5155ac3e059fc6",
@@ -3697,16 +3697,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:82a54f1d43f5d407c1ce8cf43a55312fee8644ba4609176fb4daa16dabfb820f",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:5ad3a23f2d86d747a6ad450019a025bf7f50f5b650d93db3335a48ab4407b26f",
       "source_closure_ref": "sha256:82a54f1d43f5d407c1ce8cf43a55312fee8644ba4609176fb4daa16dabfb820f",
@@ -3734,16 +3734,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:25cd4e573590ebc24b1d5fb098375ef53a0848bec57dd77f101d24bde7fdee65",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:8524a14495bb7fe842af8fc5024454f5e663590cc95f24c9d73b636f23dad368",
       "source_closure_ref": "sha256:25cd4e573590ebc24b1d5fb098375ef53a0848bec57dd77f101d24bde7fdee65",
@@ -3771,16 +3771,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:389fc9b4657fac6ee04c0b572ead533bf6bf45198eb35db838e45f6fa7bdcda5",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:03adac4ab0c1745182ad3f4bb794209a70992069ff16e4f9e93acc84a3fa3e56",
       "source_closure_ref": "sha256:389fc9b4657fac6ee04c0b572ead533bf6bf45198eb35db838e45f6fa7bdcda5",
@@ -3808,16 +3808,16 @@
             "path": "/",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           },
           {
             "digest": "sha256:969e05d8ebdfb4dc5bfdb51b46c1550daa278efb14506bd84f00dd6455f8621b",
             "id": "source-identity",
             "input": "workspace",
-            "verifier": "ato.contract.workspace@1"
+            "verifier": "ckd.contract.workspace@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "contract_ref": "sha256:5f5b95842b033ba2f9ed63efc27fdc826cc4b143f7563681d9f31fa71fcadbc4",
       "source_closure_ref": "sha256:969e05d8ebdfb4dc5bfdb51b46c1550daa278efb14506bd84f00dd6455f8621b",

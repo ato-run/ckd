@@ -5,7 +5,7 @@
 
 Status: operating note / acceptance record
 Date: 2026-10-25
-Scope: `ato run` and `ato reform` on a **Linux CLI host** with a process
+Scope: `ckd run` and `ckd reform` on a **Linux CLI host** with a process
 candidate. Formation, hosted validation and Runtime Network do **not** execute
 scenarios in v1 and fail closed when K requires one.
 
@@ -16,13 +16,13 @@ A Scenario is one more Contract requirement, not a new semantic root:
 ```toml
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 ```
 
-`ato pack` reads the source-relative file, canonicalises it into an
-`ato.scenario/1` object, and the requirement carries only the object's
+`ckd pack` reads the source-relative file, canonicalises it into an
+`ckd.scenario/1` object, and the requirement carries only the object's
 `sha256:` reference in the existing `digest` field. `BoundContract` keeps its
 `{schema, requirements}` shape, so `K` bytes for Contracts without a scenario
 do not move. The steps live in the object; the implementation and runtime stay
@@ -41,7 +41,7 @@ The Scenario object (canonical JCS) states:
 
 ## What the runtime does
 
-`ato run` starts a fresh candidate, performs the Contract's existing read-only
+`ckd run` starts a fresh candidate, performs the Contract's existing read-only
 GET observations, and then executes each Scenario against the candidate's own
 endpoints:
 
@@ -55,8 +55,8 @@ endpoints:
 - the raw transcript (resolved paths/bodies, bounded response bodies,
   captures, failures) is written next to the Run as
   `scenario-transcripts/<requirement-id>.json`, and kept beside the receipt as
-  `<receipt>.scenarios/<requirement-id>.json` for `ato run`, or under
-  `<out>/scenario-transcripts/` for `ato reform`;
+  `<receipt>.scenarios/<requirement-id>.json` for `ckd run`, or under
+  `<out>/scenario-transcripts/` for `ckd reform`;
 - **v1 only executes on a fresh instance.** A candidate whose Derivation
   declares a state slot, or which restores a portable Instance snapshot, is
   refused with `scenario_isolation_unavailable` instead of executing a
@@ -64,14 +64,14 @@ endpoints:
 
 ## K, transcript and receipt mapping
 
-The receipt schema is unchanged (`ato.contract-verification-receipt/1`), and
+The receipt schema is unchanged (`ckd.contract-verification-receipt/1`), and
 nothing is added to `K`:
 
 | receipt evidence | scenario value |
 |---|---|
 | `path` | `scenario:<requirement id>` |
-| `body_sha256` | digest of the canonical transcript (`ato.scenario-transcript/1`, JCS) |
-| `digest` | the `ato.scenario/1` object reference K pins |
+| `body_sha256` | digest of the canonical transcript (`ckd.scenario-transcript/1`, JCS) |
+| `digest` | the `ckd.scenario/1` object reference K pins |
 | `method` / `status` / `input` | absent |
 
 `fully_satisfied` keeps its existing meaning: the defined Contract `K` was
@@ -97,14 +97,14 @@ seal-admissible but is never fully satisfied by a deferred scenario.
 ## Reproduction (Linux)
 
 ```sh
-cargo test -p ato-cli --test scenario_verification -- --nocapture
+cargo test -p ckd --test scenario_verification -- --nocapture
 ```
 
 The suite packs `apps/cli/tests/fixtures/scenario-v1/{good,bad,isolation}` and
-runs `ato pack` → `ato run --no-open --verification-receipt`, then `ato reform`
+runs `ckd pack` → `ckd run --no-open --verification-receipt`, then `ckd reform`
 with the `candidate` source under the frozen K. Evidence is written to
 `target/scenario-verifier-v1-evidence/evidence.json` (schema
-`ato.scenario-verifier-evidence/1`) with the receipt and transcript copies; CI
+`ckd.scenario-verifier-evidence/1`) with the receipt and transcript copies; CI
 uploads that directory from the Linux job.
 
 The fixture app is a Python stdlib server with an in-memory item list and a

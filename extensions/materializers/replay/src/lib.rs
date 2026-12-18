@@ -17,8 +17,8 @@ use ato_objects::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const REPLAY_MATERIALIZER_ID: &str = "ato.replay@1";
-pub const REPLAY_MATERIALIZER_V2_ID: &str = "ato.replay@2";
+pub const REPLAY_MATERIALIZER_ID: &str = "ckd.replay@1";
+pub const REPLAY_MATERIALIZER_V2_ID: &str = "ckd.replay@2";
 const REPLAY_VERSION: u32 = 1;
 const REPLAY_V2_VERSION: u32 = 2;
 const MAX_REPLAY_DESCRIPTOR_BYTES: u64 = 64 * 1024 * 1024;
@@ -120,7 +120,7 @@ impl Materializer for ReplayMaterializerV2 {
         } else {
             context.replay_anchor.ok_or_else(|| {
                 MaterializerError::Operation(
-                    "ato.replay@2 requires an explicit anchor for a non-empty Record closure"
+                    "ckd.replay@2 requires an explicit anchor for a non-empty Record closure"
                         .to_owned(),
                 )
             })?
@@ -133,7 +133,7 @@ impl Materializer for ReplayMaterializerV2 {
                     .record_frontier_ref
                     .ok_or_else(|| {
                         MaterializerError::Operation(
-                            "ato.replay@2 requires a sealed RecordFrontier for a non-empty Record closure"
+                            "ckd.replay@2 requires a sealed RecordFrontier for a non-empty Record closure"
                                 .to_owned(),
                         )
                     })?
@@ -479,7 +479,7 @@ fn load_descriptor_v2(
         || serde_jcs::to_vec(&descriptor).map_err(BundleError::Json)? != bytes
     {
         return Err(invalid_descriptor(
-            "ato.replay@2 descriptor is non-canonical or unsupported",
+            "ckd.replay@2 descriptor is non-canonical or unsupported",
         ));
     }
     let records = descriptor
@@ -494,12 +494,12 @@ fn load_descriptor_v2(
         .any(|pair| pair[0].writer_order >= pair[1].writer_order)
     {
         return Err(invalid_descriptor(
-            "ato.replay@2 Record writer order must be strictly increasing",
+            "ckd.replay@2 Record writer order must be strictly increasing",
         ));
     }
     if descriptor.required_operations != derive_required_operations(&records) {
         return Err(invalid_descriptor(
-            "ato.replay@2 required_operations does not match the Record closure",
+            "ckd.replay@2 required_operations does not match the Record closure",
         ));
     }
     for contract in &descriptor.contracts {
@@ -677,7 +677,7 @@ mod tests {
     fn record(objects: &MemoryObjectStore, writer_order: u64) -> RecordEnvelopeV2 {
         let payload_ref = objects.put(br#"{"button":"ArrowLeft"}"#).unwrap();
         RecordEnvelopeV2::seal(RecordBodyV2 {
-            protocol_id: ProtocolId::parse("ato.browser@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.browser@1").unwrap(),
             operation_id: OperationId::parse("key").unwrap(),
             port_id: PortId::parse("ui.main").unwrap(),
             payload_ref,
@@ -695,8 +695,8 @@ mod tests {
 
     #[test]
     fn v1_and_v2_keep_distinct_public_ids() {
-        assert_eq!(ReplayMaterializer.id(), "ato.replay@1");
-        assert_eq!(ReplayMaterializerV2.id(), "ato.replay@2");
+        assert_eq!(ReplayMaterializer.id(), "ckd.replay@1");
+        assert_eq!(ReplayMaterializerV2.id(), "ckd.replay@2");
     }
 
     #[test]

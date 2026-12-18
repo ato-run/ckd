@@ -42,7 +42,7 @@ class WebSocketSocket:
         request = (f"GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\n"
             f"Connection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {key}\r\n"
             f"Sec-WebSocket-Protocol: {subprotocol}\r\nOrigin: http://localhost:5173\r\n"
-            f"x-ato-surface-assertion: {assertion}\r\n\r\n")
+            f"x-ckd-surface-assertion: {assertion}\r\n\r\n")
         self.socket.sendall(request.encode())
         header = bytearray()
         while not header.endswith(b"\r\n\r\n"):
@@ -112,7 +112,7 @@ class WebSocketSocket:
 
 def assertion(key, session="native-acceptance", expired=False, execution=None,
               surface="native-pixel", kid="acceptance"):
-    claims = {"aud": "ato.runner.surface-gateway", "session_id": session,
+    claims = {"aud": "ckd.runner.surface-gateway", "session_id": session,
         "surface_id": surface, "principal": {"kind": "user", "id": "acceptance"},
         "exp": int(time.time()) + (-1 if expired else 60), "jti": os.urandom(16).hex(), "kid": kid}
     if execution is not None:
@@ -124,7 +124,7 @@ def assertion(key, session="native-acceptance", expired=False, execution=None,
 class Client:
     def __init__(self, port, key=None, execution=None):
         signed = assertion(key, execution=execution,
-            kid="ato.runner-surface@1" if execution else "acceptance") if key else None
+            kid="ckd.runner-surface@1" if execution else "acceptance") if key else None
         self.stream = WebSocketSocket(port, signed) if key else socket.create_connection(("127.0.0.1", port), timeout=4)
         self.stream.settimeout(4)
         assert exact(self.stream, 12) == b"RFB 003.008\n"
@@ -211,7 +211,7 @@ def main():
     assert not args.application_probe or (args.gateway and args.execution_scope), "application probe requires scoped gateway"
     execution = {"run_id": "run-native-acceptance", "lease_id": "lease-native-acceptance",
                  "runner_id": "runner-native-acceptance"} if args.execution_scope else None
-    kid = "ato.runner-surface@1" if execution else "acceptance"
+    kid = "ckd.runner-surface@1" if execution else "acceptance"
     root = args.work_root.resolve()
     root.mkdir(parents=True, exist_ok=False)
     environment = dict(os.environ, TMPDIR=str(root), LC_ALL="C", LANG="C")
@@ -313,7 +313,7 @@ def main():
             reconnect, _ = client.frame()
             assert (client.width, client.height) == (1024, 768)
             assert client.clipboard_messages == 0
-            report = {"schema": "ato.native-pixel-producer-acceptance/1", "real_tigervnc": True, "transport": "authenticated_gateway" if key else "private_rfb",
+            report = {"schema": "ckd.native-pixel-producer-acceptance/1", "real_tigervnc": True, "transport": "authenticated_gateway" if key else "private_rfb",
                 "expired_assertion_rejected": bool(key), "wrong_session_rejected": bool(key),
                 "execution_scope_verified": bool(execution),
                 "application_probe_result": application_result,

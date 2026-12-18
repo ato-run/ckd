@@ -7,7 +7,7 @@
 //! from day one so follow-up slices can add verbs without re-shaping
 //! the consumer surface.
 //!
-//! Each test gets its own `ATO_HOME` tempdir so they cannot collide on
+//! Each test gets its own `CKD_HOME` tempdir so they cannot collide on
 //! the canonical control socket path.
 //!
 //! Unix-only in slice A. The whole file is gated behind `#[cfg(unix)]`
@@ -32,7 +32,7 @@ fn netd_binary() -> &'static str {
     env!("CARGO_BIN_EXE_ato-netd")
 }
 
-/// Per-test isolation: a fresh `ATO_HOME` tempdir + the canonical
+/// Per-test isolation: a fresh `CKD_HOME` tempdir + the canonical
 /// socket path inside it (`<tempdir>/run/netd.sock`).
 struct TestEnv {
     _home: TempDir,
@@ -41,7 +41,7 @@ struct TestEnv {
 
 impl TestEnv {
     fn new() -> Self {
-        let home = TempDir::new().expect("create ATO_HOME tempdir");
+        let home = TempDir::new().expect("create CKD_HOME tempdir");
         let home_path = home.path().to_path_buf();
         Self {
             _home: home,
@@ -58,7 +58,7 @@ impl TestEnv {
     /// `DaemonGuard` below.
     async fn spawn_daemon(&self) -> DaemonGuard {
         let mut cmd = Command::new(netd_binary());
-        cmd.env("ATO_HOME", &self.home_path);
+        cmd.env("CKD_HOME", &self.home_path);
         cmd.stdout(Stdio::null());
         cmd.stderr(Stdio::piped());
         cmd.kill_on_drop(true);
@@ -77,7 +77,7 @@ impl TestEnv {
     async fn run_status_client(&self) -> (Option<i32>, String, String) {
         let output = Command::new(netd_binary())
             .arg("--status")
-            .env("ATO_HOME", &self.home_path)
+            .env("CKD_HOME", &self.home_path)
             .output()
             .await
             .expect("spawn --status client");
@@ -170,7 +170,7 @@ async fn double_start_surfaces_typed_already_running_error() {
     // socket-bind probe and exit 4. We want a typed signal that a
     // wrapper (or a future `ensure_running` helper) can branch on.
     let output = Command::new(netd_binary())
-        .env("ATO_HOME", &env.home_path)
+        .env("CKD_HOME", &env.home_path)
         .stderr(Stdio::piped())
         .stdout(Stdio::null())
         .output()

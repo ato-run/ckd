@@ -1,7 +1,7 @@
 # ADR-019 — Formation verifies by running the candidate, briefly
 
 **Status**: proposed
-**Context**: Phase 1 of local Formation (`ato form <dir> --runtime local`)
+**Context**: Phase 1 of local Formation (`ckd form <dir> --runtime local`)
 
 ## The question
 

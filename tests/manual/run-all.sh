@@ -6,15 +6,15 @@
 #   --only N   run only suite N
 # =============================================================================
 set -uo pipefail
-export ATO_TEST_AUTO=1
+export CKD_TEST_AUTO=1
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
-# Wipe previous run artifacts so RESULTS_DIR / ATO_TEST_TMP only contain
-# the current run's output. Set ATO_TEST_KEEP_RESULTS=1 to preserve them.
-if [ "${ATO_TEST_KEEP_RESULTS:-0}" != "1" ]; then
-    rm -rf "$RESULTS_DIR" "$ATO_TEST_TMP"
-    mkdir -p "$RESULTS_DIR" "$ATO_TEST_TMP"
+# Wipe previous run artifacts so RESULTS_DIR / CKD_TEST_TMP only contain
+# the current run's output. Set CKD_TEST_KEEP_RESULTS=1 to preserve them.
+if [ "${CKD_TEST_KEEP_RESULTS:-0}" != "1" ]; then
+    rm -rf "$RESULTS_DIR" "$CKD_TEST_TMP"
+    mkdir -p "$RESULTS_DIR" "$CKD_TEST_TMP"
 fi
 
 SUITES=(

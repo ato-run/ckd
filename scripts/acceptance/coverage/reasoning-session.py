@@ -3,7 +3,7 @@
 
 This script never starts a source process, grants authority, or fabricates a
 provider API call. The product driver validates/compiles inspection, proposal
-and decline. New agents use `ato form-session` without owner filesystem access.
+and decline. New agents use `ckd form-session` without owner filesystem access.
 """
 import argparse
 import hashlib
@@ -55,15 +55,15 @@ def main():
     if len(raw) > 65536:
         raise ValueError('input bound exceeded')
     context = strict_json(raw)
-    if context['schema'] != 'ato.formation-reasoning-input/1':
+    if context['schema'] != 'ckd.formation-reasoning-input/1':
         raise ValueError('unsupported input schema')
     proposal_raw = args.proposal.read_bytes()
     if len(proposal_raw) > 16384:
         raise ValueError('proposal bound exceeded')
     proposal = strict_json(proposal_raw)
-    if proposal['schema'] != 'ato.formation-proposal/1' or len(proposal['proposals']) != 1:
+    if proposal['schema'] != 'ckd.formation-proposal/1' or len(proposal['proposals']) != 1:
         raise ValueError('one typed proposal required')
-    response = {'schema': 'ato.formation-session-response/1',
+    response = {'schema': 'ckd.formation-session-response/1',
                 'input_sha256': 'sha256:' + hashlib.sha256(raw).hexdigest(),
                 'exchange_id': context['call_id'],
                 'output': proposal}

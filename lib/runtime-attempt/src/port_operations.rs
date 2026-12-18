@@ -526,7 +526,7 @@ mod tests {
 
     fn functional_chain() -> ato_formation::functional_acceptance::FunctionalAcceptanceV1 {
         serde_json::from_value(json!({
-            "schema":"ato.functional-http-acceptance/1", "variables":[], "operations":[
+            "schema":"ckd.functional-http-acceptance/1", "variables":[], "operations":[
                 {"port":"app.http", "request":{"method":"POST","path":"/login","json_bindings":{"password":"OWNER_INPUT"}}, "accepted_statuses":[200], "response_bindings":[{"binding":"TOKEN","json_pointer":"/token","scalar":"string","max_bytes":128}]},
                 {"port":"app.http", "request":{"method":"POST","path":"/entities","json_bindings":{"target":"OWNER_INPUT"},"cookies":true,"cookie_bindings":{"token":"TOKEN"}}, "accepted_statuses":[201], "response_bindings":[{"binding":"ENTITY_ID","json_pointer":"/id","scalar":"string","max_bytes":128},{"binding":"ENABLED","json_pointer":"/enabled","scalar":"boolean","max_bytes":8}], "response_checks":[{"json_pointer":"/target","binding":"OWNER_INPUT"}]},
                 {"port":"app.http", "request":{"method":"PUT","path":"/entities/{id}","path_bindings":{"id":"ENTITY_ID"},"json_bindings":{"paused":"ENABLED"},"header_bindings":{"x-api-key":{"binding":"TOKEN","encoding":"direct"}},"cookies":true}, "accepted_statuses":[200], "response_checks":[{"json_pointer":"/paused","binding":"ENABLED"}]},

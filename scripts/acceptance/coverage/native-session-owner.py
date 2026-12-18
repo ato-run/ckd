@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Owner campaign admission at Search creation and Native launch boundaries.
 
-This is a thin wrapper over ato form/form-session and the common Native launcher.
+This is a thin wrapper over ckd form/form-session and the common Native launcher.
 It is not a Coordinator budget policy. A lost start retains its full reservation.
 """
 import argparse
@@ -80,7 +80,7 @@ def native_completion_evidence(entry):
 def load_plan(path):
     plan = json.loads(path.read_text())
     BUDGET.audit(plan, [])  # Strict ceiling/request types, including empty plans.
-    if plan.get("schema") != "ato.native-acceptance-campaign/1":
+    if plan.get("schema") != "ckd.native-acceptance-campaign/1":
         raise ValueError("campaign_plan_required")
     return plan
 
@@ -122,7 +122,7 @@ def initialize(plan, ledger):
             raise ValueError("campaign_history_changed")
         report = json.loads(body)
         floor = report["totals"]
-        if report.get("schema") != "ato.native-acceptance-budget-audit/1":
+        if report.get("schema") != "ckd.native-acceptance-budget-audit/1":
             raise ValueError("campaign_history_required")
     elif plan.get("initial_campaign") is True:
         floor = {k: 0 for k in KEYS}
@@ -130,7 +130,7 @@ def initialize(plan, ledger):
         raise ValueError("campaign_history_required")
     if any(type(floor.get(k)) is not int or floor[k] < 0 for k in KEYS):
         raise ValueError("campaign_history_incomplete")
-    value = {"schema": "ato.native-acceptance-campaign-ledger/1", "measurement_id": plan["measurement_id"],
+    value = {"schema": "ckd.native-acceptance-campaign-ledger/1", "measurement_id": plan["measurement_id"],
              "plan_sha256": fingerprint(plan), "historical_floor": floor, "entries": []}
     publish(ledger, value)
     return value
@@ -140,7 +140,7 @@ def read_ledger(plan, path):
     if path.is_symlink():
         raise ValueError("campaign_ledger_invalid")
     value = json.loads(path.read_text())
-    if (value.get("schema") != "ato.native-acceptance-campaign-ledger/1"
+    if (value.get("schema") != "ckd.native-acceptance-campaign-ledger/1"
             or value.get("plan_sha256") != fingerprint(plan)
             or value.get("measurement_id") != plan["measurement_id"]):
         raise ValueError("campaign_binding_changed")
@@ -149,7 +149,7 @@ def read_ledger(plan, path):
 
 def scope(config, attempts, seconds):
     exploration = config["exploration"]
-    if (config.get("schema") != "ato.formation-exploration-config/2"
+    if (config.get("schema") != "ckd.formation-exploration-config/2"
             or config["provider"]["provider"] != "agent_session"):
         raise ValueError("native_session_config_required")
     values = {"searches": 1, "D_rounds": exploration["formation"]["max_rounds"],
@@ -177,7 +177,7 @@ def refresh(plan, ledger, ato, requested=None, reader=None):
         connection = Path(entry["connection"])
         seal = entry.get("terminal_retirement")
         if seal is not None:
-            if (seal.get("schema") != "ato.native-terminal-retirement/1"
+            if (seal.get("schema") != "ckd.native-terminal-retirement/1"
                     or len(entry["snapshots"]) != 1
                     or seal.get("snapshot_sha256") != fingerprint(entry["snapshots"][0])
                     or seal.get("descriptor_sha256") != fingerprint(json.loads(connection.read_text()))
@@ -220,7 +220,7 @@ def refresh(plan, ledger, ato, requested=None, reader=None):
         raise ValueError("campaign_scope_invalid")
     exceeded = {k: {"used": totals[k], "held": held[k], "requested": requested.get(k, 0), "max": ceilings[k]}
                 for k in KEYS if totals[k] + held[k] + requested.get(k, 0) > ceilings[k]}
-    return {"schema": "ato.native-acceptance-start-admission/1", "measurement_id": plan["measurement_id"],
+    return {"schema": "ckd.native-acceptance-start-admission/1", "measurement_id": plan["measurement_id"],
             "used": totals, "held": held, "requested": requested, "exceeded": exceeded,
             "admitted": not exceeded, "direct_API_ledger_modified": False}
 
@@ -369,7 +369,7 @@ def retire_search(plan, ledger_path, args, reader=None):
         if not native_completion_evidence(entry):
             raise ValueError("campaign_Native_completion_required")
         entry["terminal_retirement"] = {
-            "schema": "ato.native-terminal-retirement/1",
+            "schema": "ckd.native-terminal-retirement/1",
             "snapshot_sha256": fingerprint(entry["snapshots"][0]),
             "descriptor_sha256": fingerprint(json.loads(args.connection.read_text())),
             "retired_at_ms": int(time.time() * 1000),

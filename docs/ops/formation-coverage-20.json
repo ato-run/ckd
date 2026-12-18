@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-results/1",
+  "schema": "ckd.formation-coverage-results/1",
   "cohort_plan_sha256": "09dd673a79b73e561dc872e75268008c4703615097a1019495ed652e51e7f556",
   "preregistration_commit": "91ae0145",
   "execution_helper_sha": "84ef8ae009cfd778d1195b10a3812292a98de427",
@@ -322,7 +322,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -386,7 +386,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }

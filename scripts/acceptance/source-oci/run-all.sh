@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 6b-D2 offline acceptance driver (run as root on a native Linux Docker host).
-# usage: sudo run-all.sh ATO_BIN OUT_ROOT BASE_ARCHIVE RUN_USER
+# usage: sudo run-all.sh CKD_BIN OUT_ROOT BASE_ARCHIVE RUN_USER
 set -euo pipefail
 ATO="$1"; OUT="$2"; BASE="$3"; RUN_USER="$4"
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../../.." && pwd)"

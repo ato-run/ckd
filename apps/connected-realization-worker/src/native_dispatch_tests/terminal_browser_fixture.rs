@@ -120,7 +120,7 @@ pub(super) struct TerminalBrowserFixture {
 impl TerminalBrowserFixture {
     pub fn create() -> Self {
         let root = PathBuf::from(
-            std::env::var_os("ATO_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR")
+            std::env::var_os("CKD_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR")
                 .expect("explicit own new fixture directory"),
         );
         assert!(root.is_absolute());
@@ -129,7 +129,7 @@ impl TerminalBrowserFixture {
             .create(&root)
             .unwrap();
         let origin = origin(
-            &std::env::var("ATO_NATIVE_TERMINAL_BROWSER_ORIGIN")
+            &std::env::var("CKD_NATIVE_TERMINAL_BROWSER_ORIGIN")
                 .unwrap_or_else(|_| "https://127.0.0.1:4181".into()),
         )
         .unwrap();
@@ -428,7 +428,7 @@ pub(super) fn ready_probe(address: SocketAddr, token: &str, origin: &str) -> any
     request.headers_mut().insert("origin", origin.parse()?);
     request
         .headers_mut()
-        .insert("sec-websocket-protocol", "ato.terminal.v1".parse()?);
+        .insert("sec-websocket-protocol", "ckd.terminal.v1".parse()?);
     request.headers_mut().insert(
         netd::pixel_gateway::SURFACE_ASSERTION_HEADER,
         token.parse()?,
@@ -438,7 +438,7 @@ pub(super) fn ready_probe(address: SocketAddr, token: &str, origin: &str) -> any
         response
             .headers()
             .get("sec-websocket-protocol")
-            .is_some_and(|value| value == "ato.terminal.v1"),
+            .is_some_and(|value| value == "ckd.terminal.v1"),
         "exact Terminal subprotocol required"
     );
     let Message::Text(text) = ws.read()? else {

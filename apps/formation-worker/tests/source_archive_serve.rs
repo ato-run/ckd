@@ -116,7 +116,7 @@ fn check_supervised_queues(source_only: bool) {
         command.args(["--queue", "source-only"]);
     }
     let mut worker = command
-        .env("ATO_FORMATION_TOKEN", "fixture-token")
+        .env("CKD_FORMATION_TOKEN", "fixture-token")
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()

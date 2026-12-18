@@ -22,11 +22,11 @@ Portable bundle v4 may name one saved-state object from
 
 ```json
 {
-  "schema": "ato.portable-instance-snapshot/1",
+  "schema": "ckd.portable-instance-snapshot/1",
   "resources": [
     {
       "slot": "main",
-      "protocol": "ato.data.json@1",
+      "protocol": "ckd.data.json@1",
       "content_ref": "sha256:..."
     }
   ],
@@ -44,8 +44,8 @@ Portable bundle v4 may name one saved-state object from
 
 The v0 resource protocols are:
 
-- `ato.browser-instance-state@1`
-- `ato.data.json@1`
+- `ckd.browser-instance-state@1`
+- `ckd.data.json@1`
 
 Slots and aliases are sorted and unique. Asset filenames are metadata, not
 paths. Every content reference is canonical SHA-256 and every referenced byte
@@ -59,7 +59,7 @@ Snapshot export adds exactly one requirement to the existing Contract:
 ```json
 {
   "id": "instance-snapshot",
-  "verifier": "ato.contract.instance-snapshot@1",
+  "verifier": "ckd.contract.instance-snapshot@1",
   "digest": "sha256:<portable-instance-snapshot>"
 }
 ```
@@ -83,7 +83,7 @@ canonical bytes, object digests, exact closure, supported resource protocols,
 Asset sizes, and embedded content. It does not claim that a runtime restored
 the data.
 
-`ato.contract.instance-snapshot@1` is satisfied only when the runtime launch
+`ckd.contract.instance-snapshot@1` is satisfied only when the runtime launch
 path reports the exact snapshot digest it installed into the receiving
 Instance for the current Run. Merely validating or unpacking the bundle is not
 runtime evidence. A runtime without a successful snapshot restore must fail
@@ -122,7 +122,7 @@ replaced. An active Run fences snapshot updates: the Instance must be stopped
 before new saved data can be sealed. Old immutable snapshot directories may be
 garbage-collected later; they are not selected after metadata commit.
 
-`ato app export <instance-id>` writes the bundle currently selected by the
+`ckd app export <instance-id>` writes the bundle currently selected by the
 Instance. Library callers may seal a new `InstanceSnapshotV1` first; this
 upgrades v3 transport to cached v4, stores the new immutable bundle, and updates
 Instance metadata only after snapshot materialization succeeds.

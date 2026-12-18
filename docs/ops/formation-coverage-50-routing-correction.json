@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-50-routing-correction/1",
+  "schema": "ckd.formation-coverage-50-routing-correction/1",
   "claim": "restored npm v1 compatibility lost in #1440 (regression correction, not a coverage improvement or new capability)",
   "observed_under": "c4c285f3e9a751975286ccd78ba49e76e483fa83 (docs/ops/formation-coverage-50.json, unchanged)",
   "fix_commit": "ff44ba7559a316696213dd595b0126c3715313d0",
@@ -118,7 +118,7 @@
           "platform.os": "linux"
         },
         "runtime_id": "local",
-        "schema": "ato.formation-coverage-observation/1"
+        "schema": "ckd.formation-coverage-observation/1"
       }
     },
     "restored_exactly": true

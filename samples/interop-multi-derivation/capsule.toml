@@ -1,8 +1,8 @@
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -11,21 +11,21 @@ version = "3.12"
 
 [[derive.step]]
 id = "process-site"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["python3", "-m", "http.server", "8000", "--bind", "0.0.0.0", "--directory", "."]
 cwd = "."
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "process-site"
 guest_port = 8000
 bind = "0.0.0.0"
 
 [[contract.require]]
 id = "app-root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -35,7 +35,7 @@ status = 200
 
 [[contract.require]]
 id = "app-proof"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/proof.txt"
@@ -46,7 +46,7 @@ body_digest = "sha256:0facb416176b5bebf18f709cef9fbc062b1378fdde7675a8bca946e93c
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]

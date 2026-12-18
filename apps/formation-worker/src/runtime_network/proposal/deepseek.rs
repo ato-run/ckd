@@ -17,33 +17,33 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-pub const PROMPT_VERSION: &str = "ato.formation-candidate-producer-prompt/1";
+pub const PROMPT_VERSION: &str = "ckd.formation-candidate-producer-prompt/1";
 pub const PROMPT: &str = include_str!("prompt.txt");
 /// Adds `node_static_workspace@1`. Version 1 bytes stay pinned for its
 /// preregistered evidence; a configuration selects exactly one version.
-pub const PROMPT_VERSION_V2: &str = "ato.formation-candidate-producer-prompt/2";
+pub const PROMPT_VERSION_V2: &str = "ckd.formation-candidate-producer-prompt/2";
 pub const PROMPT_V2: &str = include_str!("prompt-v2.txt");
-pub const PROMPT_VERSION_V3: &str = "ato.formation-candidate-producer-prompt/3";
+pub const PROMPT_VERSION_V3: &str = "ckd.formation-candidate-producer-prompt/3";
 pub const PROMPT_V3: &str = include_str!("prompt-v3.txt");
-pub const PROMPT_VERSION_V4: &str = "ato.formation-candidate-producer-prompt/4";
+pub const PROMPT_VERSION_V4: &str = "ckd.formation-candidate-producer-prompt/4";
 pub const PROMPT_V4: &str = include_str!("prompt-v4.txt");
-pub const PROMPT_VERSION_V5: &str = "ato.formation-candidate-producer-prompt/5";
+pub const PROMPT_VERSION_V5: &str = "ckd.formation-candidate-producer-prompt/5";
 pub const PROMPT_V5: &str = include_str!("prompt-v5.txt");
-pub const PROMPT_VERSION_V6: &str = "ato.formation-candidate-producer-prompt/6";
+pub const PROMPT_VERSION_V6: &str = "ckd.formation-candidate-producer-prompt/6";
 pub const PROMPT_V6: &str = include_str!("prompt-v6.txt");
-pub const PROMPT_VERSION_V7: &str = "ato.formation-candidate-producer-prompt/7";
+pub const PROMPT_VERSION_V7: &str = "ckd.formation-candidate-producer-prompt/7";
 pub const PROMPT_V7: &str = include_str!("prompt-v7.txt");
-pub const PROMPT_VERSION_V8: &str = "ato.formation-candidate-producer-prompt/8";
+pub const PROMPT_VERSION_V8: &str = "ckd.formation-candidate-producer-prompt/8";
 pub const PROMPT_V8: &str = include_str!("prompt-v8.txt");
-pub const PROMPT_VERSION_V9: &str = "ato.formation-candidate-producer-prompt/9";
+pub const PROMPT_VERSION_V9: &str = "ckd.formation-candidate-producer-prompt/9";
 pub const PROMPT_V9: &str = include_str!("prompt-v9.txt");
-pub const PROMPT_VERSION_V10: &str = "ato.formation-candidate-producer-prompt/10";
+pub const PROMPT_VERSION_V10: &str = "ckd.formation-candidate-producer-prompt/10";
 pub const PROMPT_V10: &str = include_str!("prompt-v10.txt");
-pub const PROMPT_VERSION_V11: &str = "ato.formation-candidate-producer-prompt/11";
+pub const PROMPT_VERSION_V11: &str = "ckd.formation-candidate-producer-prompt/11";
 pub const PROMPT_V11: &str = include_str!("prompt-v11.txt");
-pub const PROMPT_VERSION_V12: &str = "ato.formation-candidate-producer-prompt/12";
+pub const PROMPT_VERSION_V12: &str = "ckd.formation-candidate-producer-prompt/12";
 pub const PROMPT_V12: &str = include_str!("prompt-v12.txt");
-pub const PROMPT_VERSION_V13: &str = "ato.formation-candidate-producer-prompt/13";
+pub const PROMPT_VERSION_V13: &str = "ckd.formation-candidate-producer-prompt/13";
 pub const PROMPT_V13: &str = include_str!("prompt-v13.txt");
 pub fn is_autonomous_prompt(version: &str) -> bool {
     matches!(

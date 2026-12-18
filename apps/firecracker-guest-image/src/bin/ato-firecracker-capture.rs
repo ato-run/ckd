@@ -474,8 +474,8 @@ mod linux {
             ),
             ("authorization-bearer", b"Authorization: Bearer "),
             ("cloudflare-token", b"CLOUDFLARE_API_TOKEN="),
-            ("runner-token", b"ATO_RUNNER_TOKEN="),
-            ("ato-api-token", b"ATO_API_TOKEN="),
+            ("runner-token", b"CKD_RUNNER_TOKEN="),
+            ("ato-api-token", b"CKD_API_TOKEN="),
             ("aws-access-key", b"AKIA"),
         ];
         let maximum = PATTERNS

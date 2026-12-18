@@ -191,7 +191,7 @@ pub fn wait_for_readiness(
         .checked_add(timeout)
         .ok_or_else(|| anyhow::anyhow!("startup_timeout_invalid"))?;
     let mut progress = StartupProgress {
-        schema: "ato.process-startup/1",
+        schema: "ckd.process-startup/1",
         phase: StartupPhase::ProcessStarted,
         http_responding: false,
         last_http_status: None,

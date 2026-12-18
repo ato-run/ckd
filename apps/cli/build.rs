@@ -1,6 +1,6 @@
 //! Embeds the build's git identity into the binary.
 //!
-//! `ato --version` alone reports the crate version (`0.7.9`), which every build
+//! `ckd --version` alone reports the crate version (`0.7.9`), which every build
 //! of a release line shares. That makes "which commit is this binary" —
 //! the question the Desktop assembly's SHA-coherence invariant is built on —
 //! unanswerable from the artifact. This resolves the commit at BUILD time and
@@ -8,7 +8,7 @@
 //!
 //! Resolution order:
 //!
-//! 1. `ATO_BUILD_GIT_SHA` — an explicit override. This is the path that works
+//! 1. `CKD_BUILD_GIT_SHA` — an explicit override. This is the path that works
 //!    where no `.git` exists: a published crate, a vendored source tree, a CI
 //!    job that checked out with `--depth 1` into a detached worktree, or a
 //!    packaging step that already knows the SHA it asked for.
@@ -16,15 +16,15 @@
 //! 3. `unknown`.
 //!
 //! Reaching (3) is legal for a developer's `cargo build` and MUST NOT be legal
-//! for a release or a Desktop assembly. Set `ATO_BUILD_REQUIRE_GIT_SHA=1` and
+//! for a release or a Desktop assembly. Set `CKD_BUILD_REQUIRE_GIT_SHA=1` and
 //! the build fails instead of silently producing an unidentifiable binary —
 //! "fail closed" belongs at the build, not at the consumer that later cannot
 //! tell what it got.
 
 use std::process::Command;
 
-const SHA_ENV: &str = "ATO_BUILD_GIT_SHA";
-const REQUIRE_ENV: &str = "ATO_BUILD_REQUIRE_GIT_SHA";
+const SHA_ENV: &str = "CKD_BUILD_GIT_SHA";
+const REQUIRE_ENV: &str = "CKD_BUILD_REQUIRE_GIT_SHA";
 const UNKNOWN: &str = "unknown";
 
 fn main() {
@@ -62,8 +62,8 @@ fn main() {
         );
     }
 
-    println!("cargo:rustc-env=ATO_BUILD_GIT_SHA={sha}");
-    println!("cargo:rustc-env=ATO_BUILD_GIT_DIRTY={dirty}");
+    println!("cargo:rustc-env=CKD_BUILD_GIT_SHA={sha}");
+    println!("cargo:rustc-env=CKD_BUILD_GIT_DIRTY={dirty}");
 }
 
 /// `(sha, dirty)`. `dirty` is "true"/"false"/"unknown" — a tri-state on

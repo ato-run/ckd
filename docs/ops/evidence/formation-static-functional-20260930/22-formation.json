@@ -97,7 +97,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -142,5 +142,5 @@
     "platform.os": "linux"
   },
   "runtime_id": "local",
-  "schema": "ato.formation-coverage-observation/1"
+  "schema": "ckd.formation-coverage-observation/1"
 }

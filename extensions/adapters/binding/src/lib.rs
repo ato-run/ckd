@@ -11,8 +11,8 @@ use ato_adapter_api::{
 use ato_objects::{RecordCandidate, RecordEnvelope, read_exact_object};
 use serde::{Deserialize, Serialize};
 
-pub const BINDING_ADAPTER_ID: &str = "ato.binding@1";
-pub const BINDING_PROTOCOL_ID: &str = "ato.binding@1";
+pub const BINDING_ADAPTER_ID: &str = "ckd.binding@1";
+pub const BINDING_PROTOCOL_ID: &str = "ckd.binding@1";
 pub const BINDING_ATTACH_OPERATION: &str = "attach";
 pub const BINDING_REPLACE_OPERATION: &str = "replace";
 pub const BINDING_DETACH_OPERATION: &str = "detach";

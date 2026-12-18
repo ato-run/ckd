@@ -43,7 +43,7 @@ feat/* (feature flag only) ──PR──▶ nightly
 ### Release promotion
 
 1. `dev → stg` PR; verify on shared Staging.
-2. Bump the `ato-cli` version, refresh Cargo.lock, commit on `dev`, promote.
+2. Bump the `ckd` package version (apps/cli), refresh Cargo.lock, commit on `dev`, promote.
 3. `stg → main` release PR. After merge, tag `vX.Y.Z` on `main` and push the tag
    (`release.yml` publishes artifacts).
 
@@ -70,7 +70,7 @@ this and is gitignored (see `.gitignore`).
 - **One issue per worktree**: name the directory after the issue number when
   there is one (`.worktrees/issue-NNN`); otherwise after the branch slug.
 - **Never put a worktree inside another worktree** — `target/`, `node_modules/`,
-  and `.ato/` are large and host-local; sharing them across worktrees via
+  and `.ckd/` are large and host-local; sharing them across worktrees via
   symlinks is fine but nesting is not.
 
 ### Lifecycle
@@ -101,8 +101,8 @@ git push --delete origin fix/issue-NNN-slug        # remote
   `target/`). That's expensive but safe; do not symlink `target/` across
   worktrees — it causes incremental-cache corruption.
 - `node_modules/` similarly stays per-worktree.
-- `.ato/` (runtime state) is *always* per-worktree — different worktrees may
-  pin different ato versions; sharing leaks state.
+- `.ckd/` (runtime state) is *always* per-worktree — different worktrees may
+  pin different ckd versions; sharing leaks state.
 
 ### When NOT to use a worktree
 
@@ -114,7 +114,7 @@ git push --delete origin fix/issue-NNN-slug        # remote
 
 ## Release artifacts
 
-`v*` tags fire `release.yml` (cargo-dist), which builds `ato-cli` and publishes
+`v*` tags fire `release.yml` (cargo-dist), which builds the `ckd` package and publishes
 the GitHub release, Homebrew formula and installers. The Desktop is released
 from the separate `ato-run/ato-desktop` repository.
 

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-session-producer-relay-evidence/1",
+  "schema": "ckd.formation-session-producer-relay-evidence/1",
   "date": "2026-10-03",
   "kind": "synthetic_session_mcp_fixture",
   "acceptance_complete": false,
@@ -69,7 +69,7 @@
     "optional_shorter_expiry": "--relay-expiry-ms UNIX_MS",
     "producer": "--relay PRODUCER_DESCRIPTOR",
     "legacy_stdio": "--connection OWNER_CONNECTION",
-    "descriptor_schema": "ato.formation-session-relay/1",
+    "descriptor_schema": "ckd.formation-session-relay/1",
     "tools": ["status", "next", "submit", "cancel"],
     "capability_entropy_bits": 256,
     "capability_transmitted_on_tcp": false,

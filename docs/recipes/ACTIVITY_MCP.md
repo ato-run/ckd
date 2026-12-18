@@ -15,7 +15,7 @@ chmod 600 ./actor-connection.json
 The file contains `api_url`, `activity_id`, `actor_id`, and `controller_key`.
 Never put `controller_key` in a command-line argument, URL, prompt, or checked-in
 configuration. The server accepts the file through `--connection-file` or
-`ATO_ACTIVITY_CONNECTION_FILE`; it rejects group/world-readable files on Unix.
+`CKD_ACTIVITY_CONNECTION_FILE`; it rejects group/world-readable files on Unix.
 
 For Codex, use project-scoped `.codex/config.toml` in a trusted project:
 

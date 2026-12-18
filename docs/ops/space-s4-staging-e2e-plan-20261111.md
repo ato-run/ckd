@@ -9,7 +9,7 @@ Status: prepared, **not executed**. Staging deploy is blocked on Cloudflare auth
 2. Promote `dev → stg` for ato-api and ato-pwa; apply migration
    `0413_space_invitation_reads.sql` to staging D1.
 3. Deploy API and PWA; confirm:
-   - `GET https://staging.api.ato.run/health` → 200.
+   - `GET https://stg-api.openexplore.app/health` → 200.
    - `GET /v1/spaces/invitations` with a session → 200 (flag on).
    - `POST /v1/workspaces` with a non-entitled account → 403
      `workspace_entitlement_required`.

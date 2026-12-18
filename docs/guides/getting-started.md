@@ -3,32 +3,33 @@
 Status: Current technical reference.
 
 General installation and the user-facing CLI quickstart are owned by
-[ato.run CLI quickstart](https://ato.run/docs/cli-quickstart/); this page is the
+[OpenExplore CLI quickstart](https://openexplore.app/docs/cli-quickstart/); this page is the
 repository build and verification guide.
 
 ## Install the CLI
 
-There are two supported ways to get `ato` today. Both produce the same
-binary; the release artifacts are built by cargo-dist from a tagged commit.
+This checkout provides `ckd` and the compatible `ckd` command. For earlier releases that ship only `ckd`, use that name in the examples below.
+
+Place `ckd.toml` at the project root. To migrate, rename `capsule.toml` to `ckd.toml` without changing its contents. Both commands accept either name and reject a directory containing both. Older releases require `capsule.toml`. The output remains a `.capsule` bundle.
 
 From a checkout of this repository (works before a release is published):
 
 ```sh
-cargo install --locked --git https://github.com/ato-run/ato.git \
-  --rev <reviewed-commit> --bin ato ato-cli
-ato version --json
+cargo install --locked --git https://github.com/ato-run/ckd.git \
+  --rev <reviewed-commit> --bin ckd --bin ckd ato-cli
+ckd version --json
 ```
 
 From a published release (Homebrew on macOS/Linux, MSI on Windows, and the
 shell installer attached to the release):
 
 ```sh
-brew install ato-run/ato/ato        # or: brew upgrade ato
+brew install ato-run/ato/ato    # or: brew upgrade ato
 # Windows: run the .msi from the release page
 # Linux/macOS without Homebrew: sh ato-cli-installer.sh
 ```
 
-The version reported by `ato version` must match the release tag; cargo-dist
+The version reported by `ckd version` must match the release tag; cargo-dist
 refuses a tag whose crate version is behind an already-published one. There is
 no in-binary self-update: update by reinstalling through the same channel.
 
@@ -40,26 +41,26 @@ commands build and use that checkout's CLI; deployment of matching services is
 not implied.
 
 ```sh
-cargo build -p ato-cli --bin ato --locked
+cargo build -p ckd --bin ckd --bin ato --locked
 ```
 
 ## Verify a supplied bundle
 
 ```sh
 mkdir -p .tmp/getting-started
-target/debug/ato run samples/interop-static.capsule --no-open \
+target/debug/ckd run samples/interop-static.capsule --no-open \
   --verification-receipt .tmp/getting-started/receipt.json
 ```
 
-## Sign in to ato.run
+## Sign in to OpenExplore
 
-`ato login` opens a browser-approved device-code flow (PKCE) and stores the
-credential per API origin in `$ATO_HOME/credentials.json` (0600 on Unix).
-`ato upload` then uses that credential when `--auth-token` is not given.
+`ckd login` opens a browser-approved device-code flow (PKCE) and stores the
+credential per API origin in `$CKD_HOME/credentials.json` (0600 on Unix).
+`ckd upload` then uses that credential when `--auth-token` is not given.
 
 ```sh
-ato login --api-url https://api.ato.run          # or --api-url https://staging.api.ato.run
-ato upload <capsule-project> --api-url https://api.ato.run \
+ckd login --api-url https://api.openexplore.app          # or --api-url https://stg-api.openexplore.app
+ckd upload <capsule-project> --api-url https://api.openexplore.app \
   --receipt object-upload-receipt.json
 ```
 
@@ -75,9 +76,9 @@ commands build and use that checkout's CLI; deployment of matching services is
 not implied.
 
 ```sh
-cargo build -p ato-cli --bin ato --locked
+cargo build -p ckd --bin ckd --bin ato --locked
 mkdir -p .tmp/getting-started
-target/debug/ato run samples/interop-static.capsule --no-open \
+target/debug/ckd run samples/interop-static.capsule --no-open \
   --verification-receipt .tmp/getting-started/receipt.json
 ```
 
@@ -94,11 +95,11 @@ route. Preserve failure output rather than recapturing K from a failed Run.
 
 ## Package a new application
 
-The current `pack` command consumes `schema = "ato.capsule/2"`. Use the
+The current `pack` command consumes `schema = "ckd.capsule/2"`. Use the
 [authored process example](../../samples/portable-multi-process-authored/capsule.toml):
 
 ```sh
-target/debug/ato pack samples/portable-multi-process-authored \
+target/debug/ckd pack samples/portable-multi-process-authored \
   -o .tmp/getting-started/application.capsule
 ```
 
@@ -106,7 +107,7 @@ Packaging this example was also verified during review. Executing it requires
 the declared Python runtime and a supported process sandbox; it declares two
 Ds, so `run` additionally needs an explicit `--derivation <declared-ref>`.
 Continue with the [Formation guide](formation.md) before that execution.
-The older `interop-static-k` source uses `ato.capsule/1` and is not accepted
+The older `interop-static-k` source uses `ckd.capsule/1` and is not accepted
 by the current `pack` frontend; use its supplied bundle for the first example.
 
 For an application requiring Python, OCI, GPU, state or external Bindings,

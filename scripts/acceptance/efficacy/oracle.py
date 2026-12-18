@@ -35,11 +35,11 @@ def main():
                 run.runtime=h.runtime(case,'runtime',2)
                 rid=h.sql('SELECT id FROM runner_devices WHERE user_id=?',d.OWNER)[0]['id']
                 h.wait_for(lambda:h.sql('SELECT environment_id FROM runtime_environments WHERE runtime_id=?',rid),'runtime',timeout=120)
-                env={k:v for k,v in h.ENV.items() if not k.startswith('ATO_ACCEPTANCE_') and 'JEV' not in k and 'TYPESAFE' not in k}
-                env.update(ATO_ACCEPTANCE_SETTLE_SECS='180',ATO_ACCEPTANCE_EXACT_RUNTIME=rid,
-                    ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),ATO_ACCEPTANCE_GENERATION_CONTEXT='v2',
-                    ATO_ACCEPTANCE_GENERATION_PROVIDER='fixed:q7',ATO_ACCEPTANCE_GENERATION_LOG=str(root/'generation-calls.jsonl'),
-                    ATO_ACCEPTANCE_GENERATION_INPUT=str(root/'provider-request.json'))
+                env={k:v for k,v in h.ENV.items() if not k.startswith('CKD_ACCEPTANCE_') and 'JEV' not in k and 'TYPESAFE' not in k}
+                env.update(CKD_ACCEPTANCE_SETTLE_SECS='180',CKD_ACCEPTANCE_EXACT_RUNTIME=rid,
+                    CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),CKD_ACCEPTANCE_GENERATION_CONTEXT='v2',
+                    CKD_ACCEPTANCE_GENERATION_PROVIDER='fixed:q7',CKD_ACCEPTANCE_GENERATION_LOG=str(root/'generation-calls.jsonl'),
+                    CKD_ACCEPTANCE_GENERATION_INPUT=str(root/'provider-request.json'))
                 with (root/'status.json').open('w') as stdout,(root/'request.log').open('w') as stderr:
                     run.requester=subprocess.Popen([str(h.REQ),h.API,str(d.TOKEN),str(root/'source'),str(root/'work'),run.sid,'2',str(root/'created.json'),str(route)],env=env,stdout=stdout,stderr=stderr,start_new_session=True)
                 h.wait_for(lambda:(root/'created.json').exists() and (root/'created.json').read_text(),'created',timeout=120)

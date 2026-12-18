@@ -222,7 +222,7 @@ class OraclePreflight(unittest.TestCase):
             self.validate()
 
     def test_result_schema_must_be_current(self):
-        self.output['schema'] = 'ato.formation-efficacy-e2-oracle/1'
+        self.output['schema'] = 'ckd.formation-efficacy-e2-oracle/1'
         with self.assertRaisesRegex(RuntimeError, 'schema'):
             self.validate()
 

@@ -5,7 +5,7 @@ Date: 2026-09-17
 
 ## Context
 
-`ato run file.capsule` validates one transport, creates a temporary realization,
+`ckd run file.capsule` validates one transport, creates a temporary realization,
 verifies K, and leaves author and Instance state unchanged. The foreground
 [Run data lifecycle](PORTABLE_RUN_DATA.md) can retain its supported data in a
 separate local store. A user can also import a portable Application once, stop
@@ -36,11 +36,11 @@ Run 1, Run 2, ... ---------- PID/process group, endpoint, receipt, logs
 The first CLI surface is:
 
 ```text
-ato app import <file.capsule> [--derivation <sha256:...>]
-ato app start <instance-id> [--no-open] [--verification-receipt <path>]
-ato app inspect <instance-id>
-ato app stop <instance-id>
-ato app export <instance-id> [--output <file.capsule>]
+ckd app import <file.capsule> [--derivation <sha256:...>]
+ckd app start <instance-id> [--no-open] [--verification-receipt <path>]
+ckd app inspect <instance-id>
+ckd app stop <instance-id>
+ckd app export <instance-id> [--output <file.capsule>]
 ```
 
 The foreground Run remains temporary. Import never starts a Run.
@@ -50,7 +50,7 @@ the Instance, its immutable bundle, or prior Run evidence.
 
 ## Storage and transaction boundaries
 
-The local root is `$ATO_HOME`, or the existing platform default when that
+The local root is `$CKD_HOME`, or the existing platform default when that
 variable is absent:
 
 ```text
@@ -94,7 +94,7 @@ worker drops the Static/Process/OCI runtime and acknowledges cleanup before the
 CLI terminates the supervisor and clears the token-fenced active record.
 
 Portable v4 snapshot bundles are materialized into Instance-owned resource and
-Asset namespaces, and `ato app export` writes the bundle currently selected by
+Asset namespaces, and `ckd app export` writes the bundle currently selected by
 the Instance. Library callers can seal JSON/browser-state resources and Assets
 into a new K while preserving D. The exact object and verification rules are in
 `PORTABLE_INSTANCE_SNAPSHOT.md`.

@@ -18,14 +18,14 @@ check_ato
 DOCS_SITE="https://docs.ato.run"
 
 # ---------------------------------------------------------------------------
-# Automated: ato --help runs without error
+# Automated: ckd --help runs without error
 # ---------------------------------------------------------------------------
 test_help_toplevel() {
-    local out="$ATO_TEST_TMP/help_toplevel.txt"
-    if run_cmd 10 "$out" ato --help; then
-        pass "ato --help exits 0"
+    local out="$CKD_TEST_TMP/help_toplevel.txt"
+    if run_cmd 10 "$out" ckd --help; then
+        pass "ckd --help exits 0"
     else
-        fail "ato --help" "Exited non-zero: $(tail -3 "$out")"
+        fail "ckd --help" "Exited non-zero: $(tail -3 "$out")"
     fi
 }
 
@@ -35,7 +35,7 @@ test_help_toplevel() {
 test_subcommand_help() {
     local subcmds=("run" "publish" "pack" "open" "ipc" "login" "logout" "trust" "version")
     for cmd in "${subcmds[@]}"; do
-        local out="$ATO_TEST_TMP/help_${cmd}.txt"
+        local out="$CKD_TEST_TMP/help_${cmd}.txt"
         if run_cmd 5 "$out" ato "$cmd" --help 2>/dev/null; then
             pass "ato $cmd --help exits 0"
         elif grep -qi "unknown command\|not found\|error" "$out"; then
@@ -79,11 +79,11 @@ test_getting_started_page() {
 # ---------------------------------------------------------------------------
 test_error_message_urls() {
     # Trigger a known error and capture any URLs mentioned in the output
-    local dir="$ATO_TEST_TMP/err-url-check"
+    local dir="$CKD_TEST_TMP/err-url-check"
     mkdir -p "$dir"
     printf 'schema_version = "0.3"\nname = [broken\n' > "$dir/capsule.toml"
-    local err_out="$ATO_TEST_TMP/err_url_output.txt"
-    run_cmd 10 "$err_out" ato run "$dir" || true
+    local err_out="$CKD_TEST_TMP/err_url_output.txt"
+    run_cmd 10 "$err_out" ckd run "$dir" || true
 
     # Extract URLs from error output
     local urls
@@ -112,10 +112,7 @@ test_error_message_urls() {
 # Automated: capsule.toml schema fields documented in README
 # ---------------------------------------------------------------------------
 test_manifest_fields_documented() {
-    local readme="$SCRIPT_DIR/../../../apps/ato-cli/README.md"
-    if [ ! -f "$readme" ]; then
-        readme="$SCRIPT_DIR/../../../README.md"
-    fi
+    local readme="$SCRIPT_DIR/../../../README.md"
     if [ ! -f "$readme" ]; then
         skip "README.md not found — cannot validate manifest field documentation"
         return
@@ -137,16 +134,16 @@ test_manifest_fields_documented() {
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ato --version output matches release tag
+# Automated: ckd --version output matches release tag
 # ---------------------------------------------------------------------------
 test_version_matches_release() {
     local ver
-    ver=$(ato --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+    ver=$(ckd --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
     if [ -n "$ver" ]; then
-        pass "ato --version reports semver: $ver"
+        pass "ckd --version reports semver: $ver"
         info "Manually verify this matches the current GitHub release tag"
     else
-        fail "ato --version semver format" "Could not extract semver from: $(ato --version 2>&1 | head -1)"
+        fail "ckd --version semver format" "Could not extract semver from: $(ckd --version 2>&1 | head -1)"
     fi
 }
 
@@ -167,7 +164,7 @@ test_getting_started_commands() {
 # ---------------------------------------------------------------------------
 test_blog_llama_5min() {
     checklist "Blog: Llama 3.1 8B local chat in 5 minutes (from zero)" \
-        "On a clean machine with ato installed, follow the blog post instructions exactly" \
+        "On a clean machine with ckd installed, follow the blog post instructions exactly" \
         "Record elapsed time from first command to model responding" \
         "Goal: ≤5 minutes on a modern Mac/Linux with good internet" \
         "Every command in the blog post works as written (no undocumented steps)" \
@@ -181,21 +178,21 @@ test_manifest_examples_work() {
     checklist "capsule.toml field documentation examples are valid" \
         "Open the capsule.toml field reference in docs" \
         "For each documented field example, create a minimal capsule.toml containing it" \
-        "Run: ato validate <dir> (or ato run) — no parse errors" \
+        "Run: ckd validate <dir> (or ckd run) — no parse errors" \
         "Pay special attention to enum values (runtime, isolation.*) — all listed values are accepted" \
-        "Default values documented match what ato actually uses when the field is omitted"
+        "Default values documented match what ckd actually uses when the field is omitted"
 }
 
 # ---------------------------------------------------------------------------
-# Human: ato --help examples match behavior
+# Human: ckd --help examples match behavior
 # ---------------------------------------------------------------------------
 test_help_examples_behavior() {
-    checklist "ato --help examples match actual behavior" \
-        "Run: ato --help and note the usage examples" \
+    checklist "ckd --help examples match actual behavior" \
+        "Run: ckd --help and note the usage examples" \
         "Run each example command exactly as shown" \
         "Output or behavior matches what --help describes" \
         "All flags described in --help are accepted by ato (no 'unknown flag' errors)" \
-        "No flags accepted by ato are missing from --help (check ato --help vs. release notes)"
+        "No flags accepted by ckd are missing from --help (check ckd --help vs. release notes)"
 }
 
 test_help_toplevel

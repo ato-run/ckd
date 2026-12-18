@@ -26,8 +26,8 @@ use super::{FormationSessionMcpServer, MAX_REQUEST_BYTES};
 #[cfg(unix)]
 mod unix;
 
-const DESCRIPTOR_SCHEMA: &str = "ato.formation-session-relay/2";
-const REQUEST_SCHEMA: &str = "ato.formation-session-relay-request/1";
+const DESCRIPTOR_SCHEMA: &str = "ckd.formation-session-relay/2";
+const REQUEST_SCHEMA: &str = "ckd.formation-session-relay-request/1";
 const DESCRIPTOR_CAP: usize = 8 * 1024;
 const REQUEST_CAP: usize = MAX_REQUEST_BYTES + DESCRIPTOR_CAP;
 const RESPONSE_CAP: usize = 512 * 1024;
@@ -704,7 +704,7 @@ fn request_message(request: &Request) -> Result<Vec<u8>> {
 
 fn reply_message(request: &Request, reply: &Reply) -> Result<Vec<u8>> {
     Ok(serde_json::to_vec(&(
-        "ato.formation-session-relay-reply/1",
+        "ckd.formation-session-relay-reply/1",
         &request.nonce,
         &request.proof,
         reply.ok,
@@ -723,7 +723,7 @@ mod tests {
     use super::*;
     use crate::formation_session_mcp::tests::fixture;
 
-    const OUTPUT: &str = r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
+    const OUTPUT: &str = r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
 
     fn call(name: &str, arguments: Value) -> Value {
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":arguments}})
@@ -900,7 +900,7 @@ mod tests {
             "connection_file",
             "ticket",
             "private_grant",
-            "ATO_API_TOKEN",
+            "CKD_API_TOKEN",
         ] {
             assert!(!published.contains(forbidden));
         }

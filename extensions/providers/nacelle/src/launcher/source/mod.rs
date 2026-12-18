@@ -84,7 +84,7 @@ pub struct SidecarConfig {
 impl Default for SourceRuntimeConfig {
     fn default() -> Self {
         Self {
-            dev_mode: std::env::var("ATO_DEV_MODE")
+            dev_mode: std::env::var("CKD_DEV_MODE")
                 .map(|v| v == "true" || v == "1")
                 .unwrap_or(false),
             log_dir: PathBuf::from("/tmp/nacelle/logs"),
@@ -365,7 +365,7 @@ impl SourceRuntime {
                         ),
                         cloud_upsell: Some(
                             "💡 This app requires a runtime that needs cloud environment. \
-                             Run with 'ato run --mode=cloud' (Pro plan) to execute in a managed Linux VM."
+                             Run with 'ckd run --mode=cloud' (Pro plan) to execute in a managed Linux VM."
                                 .to_string(),
                         ),
                     });
@@ -894,7 +894,7 @@ mod tests {
     fn test_default_config() {
         let config = SourceRuntimeConfig::default();
         // dev_mode should be false by default (unless env var set)
-        assert!(!config.dev_mode || std::env::var("ATO_DEV_MODE").is_ok());
+        assert!(!config.dev_mode || std::env::var("CKD_DEV_MODE").is_ok());
     }
 
     #[test]

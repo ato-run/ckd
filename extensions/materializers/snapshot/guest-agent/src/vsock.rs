@@ -5,7 +5,7 @@
 //! control protocol as stdio mode — the host connects through Firecracker's vsock UDS
 //! (`CONNECT <port>`). Only the transport differs; the message handling is identical.
 
-/// Stable guest-agent vsock port (`ATO_GUEST_AGENT_VSOCK_PORT` overrides).
+/// Stable guest-agent vsock port (`CKD_GUEST_AGENT_VSOCK_PORT` overrides).
 pub const DEFAULT_VSOCK_PORT: u32 = 1025;
 
 #[cfg(target_os = "linux")]

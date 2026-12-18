@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-known-vs-exploration/1",
+  "schema": "ckd.formation-known-vs-exploration/1",
   "totals": {
     "actual_terminals": 100,
     "baseline_typed_K_PASS": 7,

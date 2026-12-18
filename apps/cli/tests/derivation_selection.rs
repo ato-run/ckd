@@ -1,7 +1,7 @@
-//! Multi-Derivation selection for "ato run" (M2 §1).
+//! Multi-Derivation selection for "ckd run" (M2 §1).
 //!
 //! Each test runs the real binary. The interactive screen is exercised through
-//! ATO_TEST_ASSUME_TTY=1, which opts a piped stdin into the prompt path; nothing
+//! CKD_TEST_ASSUME_TTY=1, which opts a piped stdin into the prompt path; nothing
 //! else about a non-interactive Run changes.
 
 use std::fs;
@@ -20,16 +20,16 @@ fn repo(relative: &str) -> PathBuf {
 
 fn ato() -> AssertCommand {
     let mut command =
-        AssertCommand::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        AssertCommand::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(180));
-    command.env_remove("ATO_API_URL");
-    command.env_remove("ATO_API_TOKEN");
+    command.env_remove("CKD_API_URL");
+    command.env_remove("CKD_API_TOKEN");
     command
 }
 
 fn ato_with_home(home: &Path) -> AssertCommand {
     let mut command = ato();
-    command.env("ATO_HOME", home);
+    command.env("CKD_HOME", home);
     command
 }
 
@@ -56,7 +56,7 @@ fn declared_derivations(bytes: &[u8]) -> (String, Vec<String>) {
     }
 }
 
-/// "ato run --list-derivations" as a parsed document.
+/// "ckd run --list-derivations" as a parsed document.
 fn list_derivations(home: &Path, capsule: &Path) -> Value {
     let output = ato_with_home(home)
         .arg("run")
@@ -159,7 +159,7 @@ fn list_derivations_prints_the_candidates_as_json_in_a_stable_order() {
     let (contract_ref, declared) = declared_derivations(&bytes);
 
     let candidates = list_derivations(home.path(), &capsule);
-    assert_eq!(candidates["schema"], "ato.derivation-candidates/1");
+    assert_eq!(candidates["schema"], "ckd.derivation-candidates/1");
     assert_eq!(candidates["bundle_sha256"], artifact_digest(&capsule));
     assert_eq!(candidates["contract_ref"], contract_ref);
     assert!(candidates["host"]["os"].is_string(), "{candidates}");
@@ -346,7 +346,7 @@ fn a_menu_choice_runs_exactly_the_chosen_derivation() {
         .to_owned();
     let receipt_path = evidence.path().join("receipt.json");
     let output = ato_with_home(home.path())
-        .env("ATO_TEST_ASSUME_TTY", "1")
+        .env("CKD_TEST_ASSUME_TTY", "1")
         .arg("run")
         .arg(&capsule)
         .arg("--no-open")
@@ -382,7 +382,7 @@ fn quitting_the_menu_starts_nothing() {
     let evidence = tempfile::tempdir().unwrap();
     let receipt_path = evidence.path().join("receipt.json");
     let output = ato_with_home(home.path())
-        .env("ATO_TEST_ASSUME_TTY", "1")
+        .env("CKD_TEST_ASSUME_TTY", "1")
         .arg("run")
         .arg(repo("samples/interop-multi-derivation.capsule"))
         .arg("--no-open")
@@ -428,7 +428,7 @@ fn a_permission_bearing_route_asks_before_it_runs() {
     }
     let receipt_path = evidence.path().join("receipt.json");
     let output = ato_with_home(home.path())
-        .env("ATO_TEST_ASSUME_TTY", "1")
+        .env("CKD_TEST_ASSUME_TTY", "1")
         .arg("run")
         .arg(&bundle_path)
         .arg("--no-open")

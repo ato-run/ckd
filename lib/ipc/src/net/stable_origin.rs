@@ -92,7 +92,7 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
 /// Construct the stable logical key for a capsule identified by its handle.
 ///
 /// The returned key is the canonical form used in
-/// `${ATO_HOME}/state/netd/stable_origin_ports.json`. Changing this
+/// `${CKD_HOME}/state/netd/stable_origin_ports.json`. Changing this
 /// function invalidates all persisted port assignments.
 pub fn logical_key_for_handle(handle: &str) -> String {
     format!("handle:{handle}")

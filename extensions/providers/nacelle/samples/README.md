@@ -29,7 +29,7 @@ A minimal yet functional TODO application showcasing Capsule deployment with a R
 
 - Node.js 18+ and pnpm
 - Python 3.9+
-- ato CLI tools (`cargo build -p ato-cli`)
+- ato CLI tools (`cargo build -p ckd`)
 
 ### Quick Start
 
@@ -40,7 +40,7 @@ cd samples/simple-todo
 ./build.sh
 
 # Package as a Capsule
-ato pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
+ckd pack --bundle --manifest ./capsule.toml --output simple-todo.capsule
 ```
 
 ### Project Structure
@@ -92,7 +92,7 @@ bun install
 bun run dev
 
 # Build Capsule
-ato pack --bundle --manifest ./capsule.toml --output my-app.capsule
+ckd pack --bundle --manifest ./capsule.toml --output my-app.capsule
 ```
 
 ### Project Structure
@@ -139,7 +139,7 @@ cargo test
 
 For production key generation, use:
 ```bash
-ato keygen --name my-production-key
+ckd keygen --name my-production-key
 ```
 
 See [keys/README.md](./keys/README.md) for details.
@@ -154,7 +154,7 @@ Ensure you have the ato CLI built:
 
 ```bash
 cd ../..  # Navigate to repo root
-cargo build -p ato-cli
+cargo build -p ckd
 ```
 
 ### 2. Choose a Sample

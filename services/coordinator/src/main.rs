@@ -45,7 +45,7 @@ enum Command {
         db: PathBuf,
         #[arg(long, default_value = "127.0.0.1:8788")]
         addr: String,
-        #[arg(long, env = "ATO_COORDINATOR_TOKEN")]
+        #[arg(long, env = "CKD_COORDINATOR_TOKEN")]
         token: String,
         /// Serve this static app directory at / together with the Data Ports
         /// bridge.
@@ -78,14 +78,14 @@ enum Command {
         db: PathBuf,
         #[arg(long, default_value = "127.0.0.1:8788")]
         addr: String,
-        #[arg(long, env = "ATO_COORDINATOR_TOKEN")]
+        #[arg(long, env = "CKD_COORDINATOR_TOKEN")]
         token: String,
         #[arg(long)]
         state_dir: Option<PathBuf>,
     },
     /// Stop the background service.
     Stop {
-        #[arg(long, env = "ATO_COORDINATOR_TOKEN")]
+        #[arg(long, env = "CKD_COORDINATOR_TOKEN")]
         token: Option<String>,
         #[arg(long)]
         state_dir: Option<PathBuf>,
@@ -106,10 +106,10 @@ enum Command {
         /// Relay-only data capability. Every envelope must present it as
         /// `authorization: Bearer <data-token>`. The Coordinator admin
         /// bearer is not accepted through the relay.
-        #[arg(long, env = "ATO_RELAY_DATA_TOKEN")]
+        #[arg(long, env = "CKD_RELAY_DATA_TOKEN")]
         data_token: String,
         /// Origin token issued by the relay registration.
-        #[arg(long, env = "ATO_RELAY_TOKEN")]
+        #[arg(long, env = "CKD_RELAY_TOKEN")]
         relay_token: String,
         /// Handle at most one step and exit (tests/one-shot use).
         #[arg(long)]
@@ -126,7 +126,7 @@ enum Command {
         db: Option<PathBuf>,
         #[arg(long)]
         addr: Option<String>,
-        #[arg(long, env = "ATO_COORDINATOR_TOKEN")]
+        #[arg(long, env = "CKD_COORDINATOR_TOKEN")]
         token: String,
         #[arg(long)]
         state_dir: Option<PathBuf>,

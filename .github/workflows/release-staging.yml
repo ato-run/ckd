@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 60
     env:
       CARGO_TERM_COLOR: always
-      ATO_BUILD_REQUIRE_GIT_SHA: '1'
+      CKD_BUILD_REQUIRE_GIT_SHA: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -48,8 +48,8 @@ jobs:
         with:
           name: staging-cli-macos-arm64
           path: |
-            target/distrib/ato-cli-aarch64-apple-darwin.tar.xz
-            target/distrib/ato-cli-aarch64-apple-darwin.tar.xz.sha256
+            target/distrib/ckd-aarch64-apple-darwin.tar.xz
+            target/distrib/ckd-aarch64-apple-darwin.tar.xz.sha256
             staging-dist-manifest.json
       - name: Publish prerelease without updating latest
         env:
@@ -65,8 +65,8 @@ jobs:
           Other platforms are not included in this staging candidate.
           EOF
           gh release create "$RELEASE_TAG" --verify-tag --prerelease --latest=false \
-            --title "ato-cli ${RELEASE_TAG#v} (staging, macOS arm64)" \
+            --title "ckd ${RELEASE_TAG#v} (staging, macOS arm64)" \
             --notes-file .tmp/staging-release-notes.md \
-            target/distrib/ato-cli-aarch64-apple-darwin.tar.xz \
-            target/distrib/ato-cli-aarch64-apple-darwin.tar.xz.sha256 \
+            target/distrib/ckd-aarch64-apple-darwin.tar.xz \
+            target/distrib/ckd-aarch64-apple-darwin.tar.xz.sha256 \
             staging-dist-manifest.json

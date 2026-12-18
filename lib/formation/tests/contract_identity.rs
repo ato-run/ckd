@@ -23,11 +23,11 @@ const CLOSURE_B: &str = "sha256:222222222222222222222222222222222222222222222222
 /// The preset Contract for `CLOSURE_A`, pinned as bytes. If this changes, an
 /// existing Capsule's identity changed with it.
 const PINNED_CONTRACT_REF: &str =
-    "sha256:88a92b99913677c12355e3633c1c35a9db75492c0c1b516ab6c9a2627ac2c4d8";
+    "sha256:20e9600d73a4e8a46689bd5206d2f20c0367acb17aa97f80033458d9ccc5f753";
 /// The same document rendered before the identity key existed. It must stay
 /// byte-identical.
-const PINNED_RENDERED_AUTHORED: &str = "platform = []\nruntime = []\nschema = \"ato.capsule/1\"\nstate = []\n\n[[contract.require]]\nid = \"page\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[derive.step]]\ncwd = \"\"\nentry = \"index.html\"\nid = \"web\"\nop = \"serve\"\nsource = \"workspace\"\nuse = \"ato.browser@1\"\n\n[derive.step.env]\n\n[effects]\ndefault = \"pure\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"web\"\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[requirements]\n";
-const PINNED_CONTRACT_JSON: &str = "{\"requirements\":[{\"id\":\"root\",\"method\":\"GET\",\"path\":\"/\",\"port\":\"app.http\",\"status\":200,\"verifier\":\"ato.contract.http@1\"},{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"id\":\"source-identity\",\"input\":\"workspace\",\"verifier\":\"ato.contract.workspace@1\"}],\"schema\":\"ato.contract/1\"}";
+const PINNED_RENDERED_AUTHORED: &str = "platform = []\nruntime = []\nschema = \"ckd.capsule/1\"\nstate = []\n\n[[contract.require]]\nid = \"page\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[derive.step]]\ncwd = \"\"\nentry = \"index.html\"\nid = \"web\"\nop = \"serve\"\nsource = \"workspace\"\nuse = \"ckd.browser@1\"\n\n[derive.step.env]\n\n[effects]\ndefault = \"pure\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"web\"\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[requirements]\n";
+const PINNED_CONTRACT_JSON: &str = "{\"requirements\":[{\"id\":\"root\",\"method\":\"GET\",\"path\":\"/\",\"port\":\"app.http\",\"status\":200,\"verifier\":\"ckd.contract.http@1\"},{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"id\":\"source-identity\",\"input\":\"workspace\",\"verifier\":\"ckd.contract.workspace@1\"}],\"schema\":\"ckd.contract/1\"}";
 
 fn ctx(closure: &'static str) -> BindingContext<'static> {
     BindingContext {
@@ -44,28 +44,28 @@ fn bound_contract(
 
 /// A minimal authored v1 route that observes the HTTP surface only.
 const AUTHORED_NO_IDENTITY: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "web"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "web"
 
 [[contract.require]]
 id = "page"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 method = "GET"
@@ -93,7 +93,7 @@ fn todays_preset_contract_bytes_are_pinned() {
     assert_eq!(draft.contract.identity, ContractIdentity::SourceBound);
 
     let contract = bound_contract(&draft, CLOSURE_A);
-    assert_eq!(contract.schema, "ato.contract/1");
+    assert_eq!(contract.schema, "ckd.contract/1");
     assert_eq!(contract.requirements.len(), 2);
     assert_eq!(contract.requirements[0].id, "root");
     assert_eq!(contract.requirements[0].verifier, HTTP_CONTRACT_VERIFIER);

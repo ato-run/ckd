@@ -33,7 +33,7 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 実装・受入・TODO追記はマージ済み。完了した47 worktreeは削除し、受入記録・DBバックアップ・配布artifactをworkspace rootの `.tmp/formation-v0-records-20261006/` へ保管した。以下の未確認事項を引き継ぐ。
 
 - [ ] **P2 / 共有staging運用 — `formation-staging-lock-handoff`**: 共有lockの正本の場所・owner・lease期限と、Formation終了checkpointの関係を確認する。このセッションではlockの場所を特定できず、owner/leaseを変更していない。次の共有staging作業前に、既存の引継手順に沿って解放済みまたは新ownerへの引継済みを記録する。他タスクのleaseを上書きせず、未確認のcheckpointだけで環境が空いていると判定しない。保存済みclosureが示す最後のcleanup確認と、現在の共有環境確認は区別する。
-- [ ] **P2 / workspace整理 — `formation-retained-worktree-disposition`**: 保留した6 worktree（origin branch ref不明5件、APIのlocal-only commit17件を持つ1件）の保存・整理方針を確認する。対象はworkspace rootの `.tmp/formation-agent-session/` 以下の `ato`、`ato-session-relay`、`ato-windows-durability`、`api`、`review-api-state`、`integration-pwa`。remoteの履歴・PR・利用中タスクと照合し、ローカルcommitとignored記録を失わない保存を確認してから削除可否を判断する。詳細は保管記録の `cleanup/cleanup-final.json` と `cleanup/staging-handoff-checkpoint.json` にあり、他タスクの変更・stash28件・remote受入storeは清掃対象に含めない。
+- [ ] **P2 / workspace整理 — `formation-retained-worktree-disposition`**: 保留した6 worktree（origin branch ref不明5件、APIのlocal-only commit17件を持つ1件）の保存・整理方針を確認する。対象はworkspace rootの `.tmp/formation-agent-session/` 以下の `ckd`、`ato-session-relay`、`ato-windows-durability`、`api`、`review-api-state`、`integration-pwa`。remoteの履歴・PR・利用中タスクと照合し、ローカルcommitとignored記録を失わない保存を確認してから削除可否を判断する。詳細は保管記録の `cleanup/cleanup-final.json` と `cleanup/staging-handoff-checkpoint.json` にあり、他タスクの変更・stash28件・remote受入storeは清掃対象に含めない。
 
 ---
 
@@ -50,7 +50,7 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 - [ ] `app.rs` に CLI symlink 自動作成ロジック追加 ("Install CLI" メニュー / 初回起動ダイアログ)
   - `/usr/local/bin/ato` → `Ato Desktop.app/Contents/Helpers/ato`
   - フォールバック: `~/.local/bin/ato`
-- [ ] Homebrew Cask formula 作成 (`ato.rb`)
+- [ ] Homebrew Cask formula 作成 (`ckd.rb`)
   - `brew install --cask ato` で GUI + CLI 同時インストール
 - [ ] DMG パッケージング (xtask に `--dmg` オプション追加)
 - [ ] コード署名 + Notarization (Apple Developer ID)
@@ -58,7 +58,7 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 #### Windows
 
 - [ ] GPUI DirectX 11 バックエンドでの ato-desktop ビルド確認
-- [ ] MSI/NSIS インストーラー作成 (`ato-desktop.exe` + `ato.exe` + PATH 登録)
+- [ ] MSI/NSIS インストーラー作成 (`ato-desktop.exe` + `ckd.exe` + PATH 登録)
 - [ ] `ato://` / `capsule://` URL スキーム登録 (レジストリ)
 
 #### Linux
@@ -76,7 +76,7 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 - [x] Day 5: Non-secret config persistence + direct env injection
 - [x] Day 6: URL fix (/api/capsules -> /v1/capsules), mock eject, v0.3 normalizer, byok manifest upgrade
 - [x] Day 6.5: SQL fixture script + registry E2E verification
-- [x] Bug fix: session start authoritative_lock (ato.lock.json loading)
+- [x] Bug fix: session start authoritative_lock (ckd.lock.json loading)
 
 ### 🏗️ V2.0+: モバイル対応 (P3 - 設計のみ)
 
@@ -93,7 +93,7 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 
 ### 🧪 Ubuntu 実機インストールテスト (P0 completed 2026-04-23)
 
-**目的**: `curl https://ato.run/install | sh` が実際の Ubuntu 環境（OCI インスタンス）で正常動作することを確認する。
+**目的**: `curl https://openexplore.app/install | sh` が実際の Ubuntu 環境（OCI インスタンス）で正常動作することを確認する。
 
 **環境**: `ssh oci-linux-test`（Ubuntu 24.04 LTS / aarch64）
 
@@ -101,12 +101,12 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 
 | # | ケース | 確認コマンド | 期待結果 |
 |---|--------|-------------|---------|
-| TC-1 | インストールスクリプトが HTTP 200 で取得できる | `curl -sI https://ato.run/install \| head -3` | `HTTP/2 200`（`/install` → `/install.sh` へ 301 redirect） |
-| TC-2 | インストールスクリプトが正常に実行される | `curl -fsSL https://ato.run/install \| sh` | エラーなしで完了。`~/.local/bin/ato` が生成される |
-| TC-3 | `ato` が PATH に通っている | `which ato` または `~/.local/bin/ato --version` | バージョン文字列が表示される（例: `ato 0.4.73`） |
-| TC-4 | 最新リリースバイナリが取得されている | `ato --version` の出力を `gh release view --repo ato-run/ato-cli` の latest と照合 | 一致する |
-| TC-5 | `ato run` が基本動作する | `ato run npm:cowsay hello` | cowsay の出力が表示される |
-| TC-6 | 冪等性：2 回目の実行でエラーにならない | 再度 `curl -fsSL https://ato.run/install \| sh` を実行 | 上書きインストールまたはスキップメッセージ。エラーなし |
+| TC-1 | インストールスクリプトが HTTP 200 で取得できる | `curl -sI https://openexplore.app/install \| head -3` | `HTTP/2 200`（`/install` → `/install.sh` へ 301 redirect） |
+| TC-2 | インストールスクリプトが正常に実行される | `curl -fsSL https://openexplore.app/install \| sh` | エラーなしで完了。`~/.local/bin/ato` が生成される |
+| TC-3 | `ckd` が PATH に通っている | `which ato` または `~/.local/bin/ato --version` | バージョン文字列が表示される（例: `ato 0.4.73`） |
+| TC-4 | 最新リリースバイナリが取得されている | `ckd --version` の出力を `gh release view --repo ato-run/ato-cli` の latest と照合 | 一致する |
+| TC-5 | `ckd run` が基本動作する | `ckd run npm:cowsay hello` | cowsay の出力が表示される |
+| TC-6 | 冪等性：2 回目の実行でエラーにならない | 再度 `curl -fsSL https://openexplore.app/install \| sh` を実行 | 上書きインストールまたはスキップメッセージ。エラーなし |
 | TC-7 | sudo なし・非 root で実行できる | 一般ユーザーで TC-2 を実行 | `~/.local/bin/` 以下へのインストールが完了する（system-wide 不要） |
 | TC-8 | `~/.local/bin` が既存 PATH と競合しない | `echo $PATH` で確認。必要なら shell reload | 既存コマンドが上書きされていない |
 
@@ -116,21 +116,21 @@ Compose/multi-service、宣言のないmulti-repo探索、自動Source/Dockerfil
 ssh oci-linux-test
 
 # クリーン環境確認
-which ato 2>/dev/null && echo "ato already installed" || echo "fresh install"
+which ato 2>/dev/null && echo "ckd already installed" || echo "fresh install"
 
 # TC-1: スクリプト取得確認
-curl -sI https://ato.run/install | head -5
+curl -sI https://openexplore.app/install | head -5
 
 # TC-2〜4: インストールと動作確認
-curl -fsSL https://ato.run/install | sh
+curl -fsSL https://openexplore.app/install | sh
 source ~/.bashrc 2>/dev/null || source ~/.profile 2>/dev/null
-ato --version
+ckd --version
 
 # TC-5: 基本動作
-ato run npm:cowsay hello
+ckd run npm:cowsay hello
 
 # TC-6: 冪等性
-curl -fsSL https://ato.run/install | sh
+curl -fsSL https://openexplore.app/install | sh
 
 # TC-7: 非 root 確認（一般ユーザーで実行済みであれば OK）
 ls -la ~/.local/bin/ato
@@ -140,9 +140,9 @@ ls -la ~/.local/bin/ato
 
 - [x] TC-1: インストールスクリプトが `HTTP 200` で返る（`_redirects` に `/install → /install.sh` を追加済み）
 - [x] TC-2: `curl ... | sh` がエラーなしで完了する
-- [x] TC-3: `ato --version` が動作する
+- [x] TC-3: `ckd --version` が動作する
 - [x] TC-4: バージョンが最新リリース（v0.4.73 以降）と一致する
-- [x] TC-5: `ato run npm:cowsay hello` が動作する（`prepare` を lifecycle script チェックから除外済み）
+- [x] TC-5: `ckd run npm:cowsay hello` が動作する（`prepare` を lifecycle script チェックから除外済み）
 - [x] TC-6: 2 回目のインストールがエラーなし
 - [x] TC-7: 非 root でインストール完了
 - [x] TC-8: 既存コマンドとの PATH 競合なし
@@ -204,7 +204,7 @@ same standard applies to the rest of the workspace.
 
 **完了直近（ato-cli）:**
 
-- [x] ato-cli `~/.ato` 完全移行（`~/.capsule` → `~/.ato`）
+- [x] ato-cli `~/.ckd` 完全移行（`~/.capsule` → `~/.ckd`）
 - [x] Bridge Auth API 雛形 (`/v1/auth/bridge/*`)
 - [x] IPC モジュール基盤 (13b.1〜13b.8, 13b.10, 13b.11)
 
@@ -221,13 +221,13 @@ same standard applies to the rest of the workspace.
 - `SELECT publisher_id, slug, COUNT(*) ... HAVING c > 1` は結果0件（重複なし）
 - 残タスクは「認証付き POST 本番同等テスト（submit/items ingest）」
 
-### 🚧 2026-03-04 実装開始: Bridge Auth PR1 + `.ato` 完全移行（非互換）
+### 🚧 2026-03-04 実装開始: Bridge Auth PR1 + `.ckd` 完全移行（非互換）
 
-- [x] `ato-cli` の主要実行パスを `~/.ato` へ切替（config/store/run/logs/runtimes/keys/cas/toolchains）
+- [x] `ato-cli` の主要実行パスを `~/.ckd` へ切替（config/store/run/logs/runtimes/keys/cas/toolchains）
 - [x] `ato-store` に Bridge Auth API 雛形を追加（`/v1/auth/bridge/init|poll|exchange|cancel|authorize`）
 - [x] D1 migration を追加（`auth_sessions`, `auth_audit_logs`）
 - [ ] `ato-cli` login フローを Bridge Auth（PKCE S256 + poll/exchange）へ接続
-- [x] 秘密ストア失敗時の fail-closed（平文保存禁止）を実装（`ATO_TOKEN` 優先 + keyring保存、平文フォールバックなし）
+- [x] 秘密ストア失敗時の fail-closed（平文保存禁止）を実装（`CKD_TOKEN` 優先 + keyring保存、平文フォールバックなし）
 - [ ] `.capsule` 参照の残存箇所をゼロ化（ドキュメント/テスト含む）
 
 ### 🔴 P0: 仕様・契約の固定
@@ -366,11 +366,11 @@ pnpm -C apps/ato-store-web exec astro check
 
 ### 8.3 署名フロー統合
 
-- [x] `ato sign` コマンドの `did:key` 対応
+- [x] `ckd sign` コマンドの `did:key` 対応
 - [x] `parse_developer_key()` の `did:key` サポート
 - [x] `StoredKey.did()` メソッド追加
 - [x] JSON署名形式サポート（StoredKeyファイル読み込み）
-- [x] 署名検証 CLI コマンド (`ato verify`)
+- [x] 署名検証 CLI コマンド (`ckd verify`)
 - [x] `[signature]` セクションのTOMLシリアライズ
 - [x] `sync-format` への検証ロジック追加
 
@@ -378,8 +378,8 @@ pnpm -C apps/ato-store-web exec astro check
 
 - [x] `profile.sync` スキーマ定義 (JSON Schema)
 - [x] `ProfileManifest` 型定義 (capsule)
-- [x] `ato profile create` コマンド
-- [x] `ato profile show` コマンド
+- [x] `ckd profile create` コマンド
+- [x] `ckd profile show` コマンド
 - [ ] Desktop での Profile 表示
 - [ ] Profile キャッシュ
 
@@ -473,9 +473,9 @@ pnpm -C apps/ato-store-web exec astro check
 - [ ] ato-coordinator エンドポイント実装
 - [ ] 認証 (SPIFFE / API Key)
 
-### 11.2 ato install
+### 11.2 ckd install
 
-- [x] `ato install <app-id>` コマンド
+- [x] `ckd install <app-id>` コマンド
 - [x] Registry からの .sync ダウンロード
 - [x] 自動 Association 登録
 - [ ] 署名検証 (verify 連携)
@@ -490,7 +490,7 @@ pnpm -C apps/ato-store-web exec astro check
 
 - [x] DNS TXT レコード解決
 - [x] JSON Registry (well-known endpoint)
-- [x] `ato registry` サブコマンド
+- [x] `ckd registry` サブコマンド
 - [ ] 将来: DHT/Git ベース
 
 ---
@@ -723,7 +723,7 @@ pnpm -C apps/ato-store-web exec astro check
 - [x] `src/ipc/broker.rs`: `resolve()` — `from` の解決
   - 解決順序: Local Registry (running) → Local Store (`~/.capsule/store/`) → Error
   - `"<name>"` / `"@<scope>/<name>:<semver>"` / `"./<path>"` の 3 形式対応
-  - 自動ダウンロード禁止。`ato install <name>` を促すエラー
+  - 自動ダウンロード禁止。`ckd install <name>` を促すエラー
 - [x] `src/ipc/broker.rs`: メインオーケストレーター構造
   - Service の `capsule.toml` を `route_manifest()` でランタイム決定
   - `executors/source.rs` / `oci.rs` / `wasm.rs` に振り分け
@@ -791,19 +791,19 @@ pnpm -C apps/ato-store-web exec astro check
 - [ ] OCI executor の `CAPSULE_IPC_*` env 注入 (`adapters/runtime/executors/oci.rs`)
 - [ ] WASM executor の `CAPSULE_IPC_*` env 注入 (`adapters/runtime/executors/wasm.rs`)
 
-#### 13b.10 `ato ipc` サブコマンド
+#### 13b.10 `ckd ipc` サブコマンド
 
 - [x] `src/commands/ipc.rs` モジュール作成
 - [x] `src/commands/mod.rs` に `pub mod ipc;` 追加
 - [x] clap `SubCommand::Ipc` を `Cli` enum に追加
-- [x] `ato ipc status` 実装
+- [x] `ckd ipc status` 実装
   - 出力: SERVICE / MODE / REFCOUNT / TRANSPORT / ENDPOINT / RUNTIME / UPTIME
   - `--json` フラグ
-- [x] `ato ipc start` 実装 (capsule.toml の [ipc] パース + registry 登録)
-- [x] `ato ipc stop` 実装 (SIGTERM/SIGKILL + registry 解除 + socket 削除)
+- [x] `ckd ipc start` 実装 (capsule.toml の [ipc] パース + registry 登録)
+- [x] `ckd ipc stop` 実装 (SIGTERM/SIGKILL + registry 解除 + socket 削除)
 - [x] テスト: status 出力のフォーマット検証
 
-#### 13b.11 `ato validate` IPC チェック
+#### 13b.11 `ckd validate` IPC チェック
 
 - [x] `src/ipc/validate.rs` モジュール作成
 - [x] `[ipc.exports.sharing]` と `[lifecycle]` ショートカットの併用をエラー (IPC-001)
@@ -829,9 +829,9 @@ pnpm -C apps/ato-store-web exec astro check
   - `IPC_METHODS` 定数: capsule/\* メソッド名一覧
   - `mapLegacyToJsonRpc()`: ATO*FS*_ → capsule/_ 変換
 - [x] `HostBridgeFrame.tsx`: postMessage フォーマットを JSON-RPC 2.0 に移行
-  - `ATO_FS_READ_SYNC` → `capsule/payload.read`
-  - `ATO_FS_WRITE_SYNC` → `capsule/payload.write`
-  - `ATO_FS_LIST_SYNC` → `capsule/payload.list`
+  - `CKD_FS_READ_SYNC` → `capsule/payload.read`
+  - `CKD_FS_WRITE_SYNC` → `capsule/payload.write`
+  - `CKD_FS_LIST_SYNC` → `capsule/payload.list`
 - [x] JSON-RPC 2.0 ディスパッチャー (`dispatchJsonRpc()`)
 - [x] 新規 method 追加:
   - `capsule/initialize` (ハンドシェイク + capabilities一覧返却)
@@ -839,7 +839,7 @@ pnpm -C apps/ato-store-web exec astro check
   - `capsule/ui.resize`, `capsule/ui.modeChange`
   - `capsule/lifecycle.shutdown` / `ready_to_shutdown`
   - `capsule/ping`
-- [x] 後方互換: `ATO_FS_*` 形式も引き続きサポート (legacy path)
+- [x] 後方互換: `CKD_FS_*` 形式も引き続きサポート (legacy path)
 - [x] iframe sandbox 属性適用 (`allow-scripts allow-same-origin`)
 - [ ] テスト: JSON-RPC メッセージのラウンドトリップ (Playwright)
 
@@ -893,11 +893,11 @@ pnpm -C apps/ato-store-web exec astro check
 - [x] サンプル: greeter-service (Source) + greeter-client (Source)
   - `samples/greeter-service/` — capsule.toml + server.js + README.md
   - `samples/greeter-client/` — capsule.toml + client.js
-- [x] `ato ipc status` — 空状態で "No IPC services running" (テスト: `ipc_status_shows_no_services`)
-- [x] `ato ipc status --json` — 空配列返却 (テスト: `ipc_status_json_returns_empty_array`)
-- [x] `ato ipc start` — fixture からサービス登録 (テスト: `ipc_start_registers_service`)
-- [x] `ato ipc start --json` — 有効な JSON 出力 (テスト: `ipc_start_json_output_is_valid`)
-- [x] `ato ipc stop` — not found 時のエラー表示 (テスト: `ipc_stop_reports_not_found`)
+- [x] `ckd ipc status` — 空状態で "No IPC services running" (テスト: `ipc_status_shows_no_services`)
+- [x] `ckd ipc status --json` — 空配列返却 (テスト: `ipc_status_json_returns_empty_array`)
+- [x] `ckd ipc start` — fixture からサービス登録 (テスト: `ipc_start_registers_service`)
+- [x] `ckd ipc start --json` — 有効な JSON 出力 (テスト: `ipc_start_json_output_is_valid`)
+- [x] `ckd ipc stop` — not found 時のエラー表示 (テスト: `ipc_stop_reports_not_found`)
 - [x] Start → Stop ラウンドトリップ (テスト: `ipc_start_then_stop_roundtrip`)
 - [ ] my-app 終了後、idle_timeout 後に greeter-service が停止すること (ランタイム統合時)
 
@@ -917,11 +917,11 @@ pnpm -C apps/ato-store-web exec astro check
 
 #### 13d.4 エラー系 E2E
 
-- [x] capsule.toml 未存在 → `ato ipc start` 失敗 (テスト: `ipc_start_fails_without_capsule_toml`)
+- [x] capsule.toml 未存在 → `ckd ipc start` 失敗 (テスト: `ipc_start_fails_without_capsule_toml`)
 - [x] [ipc] セクション無し → フォールバック名で登録 (テスト: `ipc_start_with_no_ipc_section_uses_fallback_name`)
-- [x] 未登録 Service → `ato ipc stop` で not_found (テスト: `ipc_stop_json_reports_not_found`)
+- [x] 未登録 Service → `ckd ipc stop` で not_found (テスト: `ipc_stop_json_reports_not_found`)
 - [ ] Schema 違反 → `-32003` + hint (validate.rs 内部テストで検証済み: 97件)
-- [ ] `ato validate` CLI サブコマンド追加 (将来)
+- [ ] `ckd validate` CLI サブコマンド追加 (将来)
 
 #### テスト結果サマリー
 
@@ -1106,7 +1106,7 @@ CREATE VIRTUAL TABLE notes_fts USING fts5(title, content);
 - [ ] **自動検出ツール**:
 
   ```bash
-  ato detect ./my-app
+  ckd detect ./my-app
   # 出力: 互換性スコア(0-100)、必要変更リスト、生成capsule.toml
   ```
 

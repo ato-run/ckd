@@ -1,7 +1,7 @@
 # Formation retained process registration
 
 Status: implemented; product-path acceptance measured. The Source Result extension
-and owner-only `ato form-verify` path are merged and deployed. Saved Kutt acceptance
+and owner-only `ckd form-verify` path are merged and deployed. Saved Kutt acceptance
 and separately authorized staging/production controlled-Source Run A/B receipts
 are described in the [release gate record](../../ops/formation-v0-release-progress-20261006.md).
 These records do not grant ordinary Run, publication or fork permission, and the
@@ -99,14 +99,14 @@ deadline before starting.
 A normal CLI Source Search does not require a pre-existing Source Instance.
 Rust validates the saved accepted PASS attempt, immutable Source closure, frozen
 K, accepted D, ready retained object and exact target/capability profile, then
-projects a canonical `ato.formation-source-result/1` evidence record. The API
+projects a canonical `ckd.formation-source-result/1` evidence record. The API
 persists that projection with authenticated owner and Search/attempt provenance.
 This is neither a Capsule identity nor a state namespace. An interrupted save
 is repaired from the same PASS without creating a Search, attempt, inference or
 deadline. Conflicting records and unavailable provenance fail closed.
 
 The owner-only Source Result view selects the authority's accepted submission,
-not the latest retained artifact. `ato form-verify --source-search-id ...
+not the latest retained artifact. `ckd form-verify --source-search-id ...
 --owner-token-file ... --plan ... --authorize-functional-verification` fetches
 that anchor and invokes the existing retained-verification service. No dummy
 Source Instance or private dispatch namespace is created. Optional supplied

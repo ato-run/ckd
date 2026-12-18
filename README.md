@@ -48,8 +48,12 @@ curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-insta
 **Windows x86_64:** install the [v0.9.4 MSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi).
 
 ```sh
-ato --version # 0.9.4
+ckd --version # 0.9.4
 ```
+
+CKD stands for Computation, Contract, and Derivation. This checkout builds the `ckd` CLI.
+
+Use `ckd.toml` for new projects. Existing `capsule.toml` files still work. Keep only one of these files at the project root. The bundle extension remains `.capsule`.
 
 ### 2. Grab a workspace somebody already made
 
@@ -66,7 +70,7 @@ cd ato-oss-quick-start-v0.9.1
 ### 3. Make it yours
 
 ```sh
-ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
+ckd workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
 CKD starts a local Coordinator and opens a workspace in your browser: **task board + calendar + whiteboard**, side by side.
@@ -78,7 +82,7 @@ Press **Checkpoint** (or **Ctrl-S**) while working, then **Stop and save** when 
 ### 4. Pick up where you left off
 
 ```sh
-ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
+ckd workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
   --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
@@ -100,7 +104,7 @@ Imagine finding something interesting and typing:
 
 ```sh
 # Proposed experience — NOT yet an available v0.9.1 command
-ato run capsules/game-sample
+ckd run capsules/game-sample
 ```
 
 No hunting for the right archive. No ten-step setup guide. Just: **I wonder what this does. Let's find out.**
@@ -148,7 +152,7 @@ We'd rather show you an honest prototype than promise magic.
 - Live writer hand-over requires a shared Coordinator; copying a checkpoint is an offline continuation.
 - The local walkthrough needs no production services and contacts none beyond downloading the release assets from GitHub.
 
-**Not yet shipped in this release:** Capsule Hub publishing/discovery, the proposed `ato run capsules/...` shortcut, automatic re-Formation on an unsupported host, and native/process panes in the workspace shell.
+**Not yet shipped in this release:** Capsule Hub publishing/discovery, the proposed `ckd run capsules/...` shortcut, automatic re-Formation on an unsupported host, and native/process panes in the workspace shell.
 
 ## Come build the interesting part
 

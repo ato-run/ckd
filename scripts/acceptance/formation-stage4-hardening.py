@@ -82,7 +82,7 @@ def submit(case, sid, src, routes, tag="request", extra_env=None):
         [str(h.REQ), h.API, str(TOKEN), str(src), str(root / "work"), sid, "5",
          str(root / "created.json"), *map(str, routes)],
         stdout=open(root / "status.json", "w"), stderr=open(root / "request.log", "w"),
-        env=dict(h.ENV, ATO_ACCEPTANCE_SETTLE_SECS="900", **(extra_env or {})),
+        env=dict(h.ENV, CKD_ACCEPTANCE_SETTLE_SECS="900", **(extra_env or {})),
         start_new_session=True)
     h.wait_for(lambda: (root / "created.json").exists() and (root / "created.json").read_text(),
                f"{case} request created", timeout=180, poll=0.2)
@@ -238,7 +238,7 @@ def h4():
     try:
         req, created, root = submit(c, sid, source(c), [h.ROUTES / "d-nonrep.toml",
                                                         h.ROUTES / "d-good.toml"],
-                                    extra_env={"ATO_ACCEPTANCE_DECLARED_EFFECTS": "pure"})
+                                    extra_env={"CKD_ACCEPTANCE_DECLARED_EFFECTS": "pure"})
         rc, result = finished(c, req, root)
     finally:
         h.stop(rt)

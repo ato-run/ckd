@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Time Tracker"
@@ -6,12 +6,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/opt/traggo/data"
 access = "read-write"
 
@@ -20,7 +20,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "app-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -29,7 +29,7 @@ body_digest = "sha256:f8629dfcf2cf0eab4746e76ef4bf09c972c1e2861b7933fa11d7471464
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["serve"]
 cwd = "."
 guest_port = 3030

@@ -32,8 +32,8 @@ if role=='backend':
     except OSError: pass
     else: raise RuntimeError('model was writable')
 else:
-    assert not any(k.startswith('ATO_INPUT_') for k in os.environ)
-    assert not pathlib.Path('/.ato-data/inputs').exists()
+    assert not any(k.startswith('CKD_INPUT_') for k in os.environ)
+    assert not pathlib.Path('/.ckd-data/inputs').exists()
     body=urllib.request.urlopen('http://backend:8080/',timeout=3).read()+b'|sibling:no-input'
 (pathlib.Path(os.environ['ATO_OUTPUT_DIR'])/'result.txt').write_bytes(body)
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -69,15 +69,15 @@ fn http(port: &str, body: &[u8]) -> BoundRequirement {
 }
 
 #[test]
-#[ignore = "requires native Linux Docker and ATO_OCI_DATA_TEST_IMAGE pinned Python"]
+#[ignore = "requires native Linux Docker and CKD_OCI_DATA_TEST_IMAGE pinned Python"]
 fn two_components_scope_model_inputs_save_outputs_and_require_all_k() {
-    let boundary = if std::env::var("ATO_OCI_DATA_TEST_HOST_BOUNDARY").as_deref() == Ok("1") {
+    let boundary = if std::env::var("CKD_OCI_DATA_TEST_HOST_BOUNDARY").as_deref() == Ok("1") {
         let boundary = crate::launch::host_boundary::HostBoundary {
-            uid: std::env::var("ATO_OCI_DATA_WORKLOAD_UID")
+            uid: std::env::var("CKD_OCI_DATA_WORKLOAD_UID")
                 .unwrap()
                 .parse()
                 .unwrap(),
-            gid: std::env::var("ATO_OCI_DATA_WORKLOAD_GID")
+            gid: std::env::var("CKD_OCI_DATA_WORKLOAD_GID")
                 .unwrap()
                 .parse()
                 .unwrap(),
@@ -87,7 +87,7 @@ fn two_components_scope_model_inputs_save_outputs_and_require_all_k() {
     } else {
         None
     };
-    let image = std::env::var("ATO_OCI_DATA_TEST_IMAGE").unwrap();
+    let image = std::env::var("CKD_OCI_DATA_TEST_IMAGE").unwrap();
     let root = tempfile::tempdir().unwrap();
     let workspace = root.path().join("workspace");
     std::fs::create_dir(&workspace).unwrap();
@@ -113,7 +113,7 @@ fn two_components_scope_model_inputs_save_outputs_and_require_all_k() {
     cache
         .materialize(
             &ModelSetManifest {
-                schema: "ato.model-set/1".into(),
+                schema: "ckd.model-set/1".into(),
                 objects: vec![entry.clone()],
             },
             &models,

@@ -227,7 +227,7 @@ fn no_link_reaches_the_host_from_inside_the_build_sandbox() {
     // onto the staged workspace — past the resolver, which would refuse them —
     // to measure the sandbox itself.
     let home = PathBuf::from(std::env::var("HOME").unwrap());
-    let secret = format!("ATO_BUILD_HOST_SECRET_{}", std::process::id());
+    let secret = format!("CKD_BUILD_HOST_SECRET_{}", std::process::id());
     let canary = home.join(format!(
         "ato-build-symlink-canary-{}.txt",
         std::process::id()

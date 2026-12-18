@@ -4,7 +4,7 @@
 # Usage:
 #   ./scripts/seed_local_registry.sh [DATA_DIR]
 #
-# DATA_DIR defaults to ~/.ato/registry (the desktop's default).
+# DATA_DIR defaults to ~/.ckd/registry (the desktop's default).
 # The script inserts two capsules into registry.sqlite3:
 #   1. ato/openclaw-local-llm  — zero-config (no required_env)
 #   2. ato/byok-ai-chat        — requires OPENAI_API_KEY (triggers ConfigModal)
@@ -16,14 +16,14 @@
 
 set -euo pipefail
 
-DATA_DIR="${1:-${HOME}/.ato/registry}"
+DATA_DIR="${1:-${HOME}/.ckd/registry}"
 DB="${DATA_DIR}/registry.sqlite3"
 NOW="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 if [[ ! -f "${DB}" ]]; then
   echo "[ERROR] Database not found: ${DB}" >&2
   echo "        Start the registry once first to initialise the schema:" >&2
-  echo "        ato registry serve --data-dir '${DATA_DIR}'" >&2
+  echo "        ckd registry serve --data-dir '${DATA_DIR}'" >&2
   exit 1
 fi
 
@@ -105,5 +105,5 @@ SQL
 echo "[OK] Inserted 2 capsules into registry."
 echo ""
 echo "Verify with:"
-echo "  ato registry serve --data-dir '${DATA_DIR}' &"
+echo "  ckd registry serve --data-dir '${DATA_DIR}' &"
 echo "  curl -s 'http://127.0.0.1:8787/v1/capsules?q=' | python3 -m json.tool"

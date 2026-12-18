@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-offline-proposal-review/1",
+  "schema": "ckd.formation-offline-proposal-review/1",
   "status": "not submitted; original Search exhausted; new acceptance authorization pending",
   "input_evidence": "cells/057/producer.reasoning/r003_s001.input.json",
   "input_sha256": "1dbc5a6ba1b986be800a1613422498b428d3d71aa0c01b2c2be0f3a95b8b09e9",
@@ -9,7 +9,7 @@
     "closure_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c"
   },
   "proposal": {
-    "schema": "ato.formation-proposal/1",
+    "schema": "ckd.formation-proposal/1",
     "proposals": [
       {
         "kind": "propose_derivation",
@@ -50,7 +50,7 @@
                 "authority": [
                   {
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http",
                     "operation": "bind"
                   }
@@ -123,21 +123,21 @@
           },
           "canonical": {
             "base_contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
-            "capsule_toml": "schema = \"ato.capsule/1\"\nstate = []\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/node\", \"--version\"]\ncwd = \".\"\nid = \"check-toolchain\"\nnetwork = \"scoped-dependencies\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/npm\", \"ci\", \"--ignore-scripts\", \"--no-audit\", \"--no-fund\"]\ncwd = \".\"\nid = \"dependencies-1\"\nnetwork = \"scoped-dependencies\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/npm\", \"run\", \"build\"]\ncwd = \".\"\nid = \"build-2\"\nnetwork = \"scoped-build\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"app\"\nop = \"serve\"\nroot = \"build\"\nsource = \"workspace\"\nspa_fallback = false\nuse = \"ato.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[requirements.authority]]\noperation = \"bind\"\nphase = \"runtime\"\nprotocol = \"ato.http@1\"\nresource = \"app.http\"\n\n[[runtime]]\nname = \"node\"\nversion = \"22.14.0\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\nstate = []\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/node\", \"--version\"]\ncwd = \".\"\nid = \"check-toolchain\"\nnetwork = \"scoped-dependencies\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/npm\", \"ci\", \"--ignore-scripts\", \"--no-audit\", \"--no-fund\"]\ncwd = \".\"\nid = \"dependencies-1\"\nnetwork = \"scoped-dependencies\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/node/22.14.0/bin/npm\", \"run\", \"build\"]\ncwd = \".\"\nid = \"build-2\"\nnetwork = \"scoped-build\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"app\"\nop = \"serve\"\nroot = \"build\"\nsource = \"workspace\"\nspa_fallback = false\nuse = \"ckd.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[requirements.authority]]\noperation = \"bind\"\nphase = \"runtime\"\nprotocol = \"ckd.http@1\"\nresource = \"app.http\"\n\n[[runtime]]\nname = \"node\"\nversion = \"22.14.0\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
                 {
                   "from": "app",
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "requirements": {
@@ -145,7 +145,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ]
@@ -153,7 +153,7 @@
               "runtimes": {
                 "node": "22.14.0"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -165,7 +165,7 @@
                   "id": "check-toolchain",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -179,7 +179,7 @@
                   "id": "dependencies-1",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -191,14 +191,14 @@
                   "id": "build-2",
                   "network": "scoped-build",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "cwd": ".",
                   "entry": "index.html",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.browser@1",
+                  "protocol": "ckd.browser@1",
                   "root": "build",
                   "source": "workspace",
                   "spa_fallback": false
@@ -218,7 +218,7 @@
           "validation": "accepted"
         }
       ],
-      "schema": "ato.formation-offline-canonical-review/1",
+      "schema": "ckd.formation-offline-canonical-review/1",
       "source_programs_executed": 0,
       "submitted": false,
       "typed_K_pass": false

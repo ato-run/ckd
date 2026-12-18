@@ -4,13 +4,13 @@ Status: Draft.
 
 ## Decision
 
-`ato.browser@1` remains the interaction Protocol and Adapter identifier.
+`ckd.browser@1` remains the interaction Protocol and Adapter identifier.
 
 The Protocol keeps the authoring vocabulary already used by generic Capsules:
 the application endpoint is `server` and the Browser computation endpoint is
 `controller`. `browser` is not a new role alias. This is intentionally
-compatible with existing `ato.browser@1` Capsule declarations.
-`ato.browser.computation@1` is the separate logical Semantics identifier.
+compatible with existing `ckd.browser@1` Capsule declarations.
+`ckd.browser.computation@1` is the separate logical Semantics identifier.
 Its residual contains only an interaction frontier. Origin/URL, Chrome profile
 paths, DOM, cookies, localStorage, VM data, Record metadata, actor provenance,
 and network identifiers are physical Binding or realization data and excluded.
@@ -45,7 +45,7 @@ physical Browser operation.
 
 Browser Semantics is registered for hosted Kernel use, but it is useful only
 when an explicit Browser Computation/Port is present. Existing source and
-`ato.authoring@1` computations are neither mutated nor reinterpreted. A later
+`ckd.authoring@1` computations are neither mutated nor reinterpreted. A later
 composition assembles source and Browser children through `ComposeSemantics`.
 
 The Activity-specific controller, participants, media, WebRTC, and credentials

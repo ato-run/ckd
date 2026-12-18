@@ -5,9 +5,9 @@
 //! so the prompt cannot drift from the contract. This is what makes
 //! "the user's own API or a local model" selectable without a cloud account:
 //!
-//!   ato llm serve --model <path-or-hub-id> --port 8099
-//!   ATO_GENERATION_JEV_BASE_URL=http://127.0.0.1:8099 \
-//!     ato form <dir> --generation-provider jev ...
+//!   ckd llm serve --model <path-or-hub-id> --port 8099
+//!   CKD_GENERATION_JEV_BASE_URL=http://127.0.0.1:8099 \
+//!     ckd form <dir> --generation-provider jev ...
 //!
 //! The forward pass lives in an embedded runner executed as a separate process, so
 //! a model crash or an out-of-memory kill cannot take the CLI down.
@@ -20,7 +20,7 @@ use clap::Args;
 use serde::Serialize;
 
 const LLM_RUNNER: &str = include_str!("../assets/llm_runner.py");
-const SERVE_SCHEMA: &str = "ato.llm-serve/1";
+const SERVE_SCHEMA: &str = "ckd.llm-serve/1";
 /// The reference runtime's request ceiling for a state plus its questions.
 const MAX_REQUEST_BYTES: usize = 48 * 1024;
 
@@ -35,10 +35,10 @@ pub struct ServeArgs {
     /// Port to bind.
     #[arg(long, default_value_t = 8099)]
     pub port: u16,
-    /// Where the runner script is written. Defaults to ATO_HOME/llm.
+    /// Where the runner script is written. Defaults to CKD_HOME/llm.
     #[arg(long)]
     pub home: Option<PathBuf>,
-    /// Interpreter that has mlx-lm installed. Defaults to ATO_LLM_PYTHON, then python3.
+    /// Interpreter that has mlx-lm installed. Defaults to CKD_LLM_PYTHON, then python3.
     #[arg(long)]
     pub python: Option<PathBuf>,
     /// Print the machine-readable startup line only.
@@ -66,7 +66,7 @@ pub fn serve(args: &ServeArgs) -> Result<()> {
     let python = args
         .python
         .clone()
-        .or_else(|| std::env::var_os("ATO_LLM_PYTHON").map(PathBuf::from))
+        .or_else(|| std::env::var_os("CKD_LLM_PYTHON").map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("python3"));
     let listener = std::net::TcpListener::bind((args.host.as_str(), args.port))
         .with_context(|| format!("listen on {}:{}", args.host, args.port))?;
@@ -85,7 +85,7 @@ pub fn serve(args: &ServeArgs) -> Result<()> {
         println!("serving {} on {endpoint}", args.model);
         println!("  health:     {endpoint}/healthz");
         println!("  system one: {endpoint}/v1/systemone");
-        println!("  point a generation provider at it with ATO_GENERATION_JEV_BASE_URL={endpoint}");
+        println!("  point a generation provider at it with CKD_GENERATION_JEV_BASE_URL={endpoint}");
         println!("  stop with Ctrl-C");
     }
     let mut worker: Option<RunnerWorker> = None;

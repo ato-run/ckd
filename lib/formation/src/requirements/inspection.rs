@@ -44,7 +44,7 @@ pub struct Component<'a> {
 /// observations. This view copies neither object and cannot change either.
 pub fn inspect<'a>(d: &'a BoundDerivation, k: &'a BoundContract) -> DeclaredExecution<'a> {
     DeclaredExecution {
-        schema: "ato.declared-execution-inspection/1",
+        schema: "ckd.declared-execution-inspection/1",
         requirements: &d.requirements,
         inputs: &d.inputs,
         runtimes: &d.runtimes,

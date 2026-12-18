@@ -30,7 +30,7 @@ for capsule in todo calendar excalidraw; do
 done
 digest() { shasum -a 256 "$1" | awk '{print "sha256:"$1}'; }
 cat > "$workdir/workspace.toml" <<EOF
-schema = "ato.workspace/1"
+schema = "ckd.workspace/1"
 
 [layout]
 direction = "horizontal"

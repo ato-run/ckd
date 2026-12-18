@@ -19,11 +19,11 @@ struct Args {
     index: Option<PathBuf>,
     #[arg(long)]
     objects: Option<PathBuf>,
-    #[arg(long, default_value = "https://staging.api.ato.run")]
+    #[arg(long, default_value = "https://stg-api.openexplore.app")]
     api_url: String,
     #[arg(long, default_value = "ato")]
     auth_handoff_binary: PathBuf,
-    /// Use the canonical browser-approved PKCE bridge instead of a stored Ato credential.
+    /// Use the canonical browser-approved PKCE bridge instead of a stored CLI credential.
     #[arg(long)]
     device_login: bool,
     /// Use the authenticated staging API object PUT fallback instead of direct R2 PUTs.
@@ -209,7 +209,7 @@ fn publish_staging_post(
     idempotency_key: Option<&str>,
 ) -> Result<()> {
     ensure!(
-        api_url.trim_end_matches('/') == "https://staging.api.ato.run",
+        api_url.trim_end_matches('/') == "https://stg-api.openexplore.app",
         "Post publication is restricted to the staging API"
     );
     let request: PostCreateRequest = serde_json::from_slice(
@@ -229,9 +229,9 @@ fn publish_staging_post(
         .build()
         .context("construct staging Post client")?;
     let created_response = client
-        .post("https://staging.api.ato.run/v1/capsule-posts")
+        .post("https://stg-api.openexplore.app/v1/capsule-posts")
         .bearer_auth(token)
-        .header("origin", "https://stg-app.ato.run")
+        .header("origin", "https://stg.openexplore.app")
         .header("idempotency-key", idempotency_key)
         .json(&request)
         .send()
@@ -250,11 +250,11 @@ fn publish_staging_post(
     );
     let published_response = client
         .post(format!(
-            "https://staging.api.ato.run/v1/capsule-posts/{}/publish",
+            "https://stg-api.openexplore.app/v1/capsule-posts/{}/publish",
             created.capsule_post.post_id
         ))
         .bearer_auth(token)
-        .header("origin", "https://stg-app.ato.run")
+        .header("origin", "https://stg.openexplore.app")
         .json(&serde_json::json!({
             "title": request.title,
             "description": request.description,
@@ -300,15 +300,15 @@ fn rejected_graph_id(message: &str) -> Result<&str> {
 fn load_auth_handoff(binary: &Path, api_url: &str) -> Result<String> {
     let output = Command::new(binary)
         .arg("desktop-auth-handoff")
-        .env("ATO_STORE_API_URL", api_url)
+        .env("CKD_STORE_API_URL", api_url)
         .output()
-        .context("run canonical Ato auth handoff")?;
+        .context("run canonical CLI auth handoff")?;
     ensure!(
         output.status.success(),
-        "canonical Ato auth handoff failed; run `ato login --headless` against staging"
+        "canonical CLI auth handoff failed; run `ckd login --headless` against staging"
     );
     let handoff: AuthHandoff =
-        serde_json::from_slice(&output.stdout).context("invalid Ato auth handoff response")?;
+        serde_json::from_slice(&output.stdout).context("invalid CLI auth handoff response")?;
     ensure!(
         handoff.session_token.starts_with("ato_dev_"),
         "auth handoff did not return a device credential"

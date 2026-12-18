@@ -1,6 +1,6 @@
 ---
 name: ato-search
-description: Discover apps and tools available through ato.run by natural-language description or structured capability filters. Use when the user asks to find an app, tool, or package from the ato registry by what it does — e.g. "a chat tool that doesn't need the network", "local AI agent", "markdown editor without API keys". Covers capability filters for network, filesystem, side-effects, and secrets requirements.
+description: Discover apps and tools available through ato.run by natural-language description or structured capability filters. Use when the user asks to find an app, tool, or package from the ckd registry by what it does — e.g. "a chat tool that doesn't need the network", "local AI agent", "markdown editor without API keys". Covers capability filters for network, filesystem, side-effects, and secrets requirements.
 ---
 
 # ato Capsule Search
@@ -78,7 +78,7 @@ are OR'd; different keys are AND'd together.
 ### Request
 
 ```http
-GET https://api.ato.run/v1/search?q=chat&network=none&limit=20
+GET https://api.openexplore.app/v1/search?q=chat&network=none&limit=20
 ```
 
 Parameters:
@@ -137,7 +137,7 @@ Parameters:
 Pin your self-translation against the current schema:
 
 ```http
-GET https://api.ato.run/v1/search/vocabulary
+GET https://api.openexplore.app/v1/search/vocabulary
 ```
 
 Returns the canonical enum lists plus `schema_version`. Re-fetch it if a
@@ -156,7 +156,7 @@ languages you don't support. The fallback is:
 ### Request
 
 ```http
-POST https://api.ato.run/v1/search
+POST https://api.openexplore.app/v1/search
 Content-Type: application/json
 
 {
@@ -224,7 +224,7 @@ the translation before presenting results.
 - `capabilities.*: null` → not declared by the author; treat as unknown,
   not as "safe".
 - `vouches_count` → community attestations; higher is better.
-- Empty `capsules` array → suggest the user file an `ato request` for
+- Empty `capsules` array → suggest the user file an `ckd request` for
   the capability, or broaden their filters.
 
 ## Error handling

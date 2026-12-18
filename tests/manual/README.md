@@ -1,6 +1,6 @@
 # tests/manual — Pre-Release Manual Test Suite
 
-15 test suites covering the manual verification categories required before an `ato` release. Each suite combines **automated assertions** (run immediately) and **human-in-the-loop checklists** (prompt tester for pass/fail/skip).
+15 test suites covering the manual verification categories required before an `ckd` release. Each suite combines **automated assertions** (run immediately) and **human-in-the-loop checklists** (prompt tester for pass/fail/skip).
 
 ## Structure
 
@@ -28,7 +28,7 @@ tests/manual/
 
 ## Prerequisites
 
-- `ato` installed and in `$PATH`
+- `ckd` installed and in `$PATH`
 - `curl` available
 - `python3` available (for sandbox probe scripts)
 - Internet access (for store/API tests)
@@ -56,7 +56,7 @@ When a test reaches a section requiring human judgment, it prints numbered steps
 
 ```
   [1] Open the shared workspace on a different machine
-  [2] Confirm ato runs the workspace without extra steps
+  [2] Confirm ckd runs the workspace without extra steps
   ...
   Pass [p], Fail [f], Skip [s]?
 ```
@@ -97,8 +97,8 @@ These two directories serve different purposes and must not be conflated:
 
 | Directory | Purpose | Lifetime |
 |---|---|---|
-| `samples/` | What `ato` **can** do (demonstrations, permanent docs) | Permanent |
-| `samples/03-limitations/` | What `ato` **does not do by design** (permanent known gaps) | Permanent |
+| `samples/` | What `ckd` **can** do (demonstrations, permanent docs) | Permanent |
+| `samples/03-limitations/` | What `ckd` **does not do by design** (permanent known gaps) | Permanent |
 | `tests/manual/` | Pre-release verification of v0.5 readiness | Ephemeral (per-release) |
 
 A test here failing **does not automatically** mean a sample belongs in `samples/03-limitations/`.

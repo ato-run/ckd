@@ -32,7 +32,7 @@ class UnixConnection(http.client.HTTPConnection):
 def validate_history(raw):
     if not isinstance(raw, dict) or set(raw) != {"schema", "jobs"}:
         raise ValueError("invalid_history")
-    if raw["schema"] != "ato.gpu-chat-history/1" or not isinstance(raw["jobs"], list) or len(raw["jobs"]) > MAX_JOBS:
+    if raw["schema"] != "ckd.gpu-chat-history/1" or not isinstance(raw["jobs"], list) or len(raw["jobs"]) > MAX_JOBS:
         raise ValueError("invalid_history")
     ids = set()
     for job in raw["jobs"]:
@@ -71,7 +71,7 @@ class Chat:
         self.persist()
 
     def persist(self):
-        raw = json.dumps({"schema": "ato.gpu-chat-history/1", "jobs": self.jobs}, ensure_ascii=False).encode()
+        raw = json.dumps({"schema": "ckd.gpu-chat-history/1", "jobs": self.jobs}, ensure_ascii=False).encode()
         if len(raw) > MAX_HISTORY_BYTES:
             raise ValueError("history_capacity_exceeded")
         temporary = self.output / ".chat-history.partial"
@@ -83,7 +83,7 @@ class Chat:
 
     def history(self):
         with self.lock:
-            return json.loads(json.dumps({"schema": "ato.gpu-chat-history/1", "jobs": self.jobs}))
+            return json.loads(json.dumps({"schema": "ckd.gpu-chat-history/1", "jobs": self.jobs}))
 
     def start(self, request_id, prompt):
         if not isinstance(request_id, str) or str(uuid.UUID(request_id)) != request_id:

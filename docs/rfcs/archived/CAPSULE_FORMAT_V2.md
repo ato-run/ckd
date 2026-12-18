@@ -36,7 +36,7 @@ related:
 3. `sbom.spdx.json`（SPDX-2.3 形式の SBOM）
 4. `signature.json`（RFC 8785 JCS で正規化する JSON 署名メタ、SBOM ハッシュ参照を含む）
 5. `payload.tar.zst`（Zstd 圧縮された内側 TAR）
-6. `payload.v3.manifest.json`（オプション、CAS チャンク manifest、`ATO_EXPERIMENTAL_V3_PACK=1` 時のみ）
+6. `payload.v3.manifest.json`（オプション、CAS チャンク manifest、`CKD_EXPERIMENTAL_V3_PACK=1` 時のみ）
 7. `README.md`（オプション、nearest ancestor から自動取得）
 
 > `packers/capsule.rs:30-39` — アーカイブ構造コメントと実装

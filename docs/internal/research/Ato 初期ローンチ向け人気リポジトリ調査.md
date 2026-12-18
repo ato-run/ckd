@@ -87,7 +87,7 @@
 | **起動サービスグラフ** | open-webui コンテナ（単一構成。ホスト上のOllamaと連動する構成を基本とする） 7 |
 | **永続ステート / env** | /app/backend/data 7, 環境変数 OLLAMA\_BASE\_URL=http://host.docker.internal:11434 7 |
 | **公開ポート** | ホスト側の 3000 ポート 7 |
-| **最初の検証コマンド** | ato run github.com/open-webui/open-webui |
+| **最初の検証コマンド** | ckd run github.com/open-webui/open-webui |
 | **想定 blocker** | ホスト上のポート競合、Docker Desktopの host.docker.internal 名前解決失敗 8 |
 | **Ato側必要機能** | ホストループバックインターフェース（host-gateway）の自動マッピング 7 |
 | **レシピ作成優先度** | **P0（ローンチ時最優先実装）** |
@@ -102,7 +102,7 @@
 | **起動サービスグラフ** | n8n コンテナ（内蔵SQLite構成） 1 |
 | **永続ステート / env** | /home/node/.n8n 11, 環境変数 N8N\_ENFORCE\_SETTINGS\_FILE\_PERMISSIONS=false |
 | **公開ポート** | ホスト側の 5678 ポート 11 |
-| **最初の検証コマンド** | ato run github.com/n8n-io/n8n |
+| **最初の検証コマンド** | ckd run github.com/n8n-io/n8n |
 | **想定 blocker** | SQLiteデータベースロック時の書き込みラグ、ボリュームパーミッションエラー |
 | **Ato側必要機能** | ユーザーID/グループID（UID/GID）の自動マウント調整機能 |
 | **レシピ作成優先度** | **P0（初期バズの強力なトリガー）** |
@@ -117,7 +117,7 @@ NotionやGoogle Keepの代替となる、軽量かつ高速な個人用マイク
 | **起動サービスグラフ** | memos コンテナ（SQLite内蔵） 14 |
 | **永続ステート / env** | /var/opt/memos 14 |
 | **公開ポート** | ホスト側の 5230 ポート |
-| **最初の検証コマンド** | ato run github.com/usememos/memos |
+| **最初の検証コマンド** | ckd run github.com/usememos/memos |
 | **想定 blocker** | 永続ディレクトリが存在しない場合のマウントエラー |
 | **Ato側必要機能** | ホスト側のローカル永続ディレクトリ自動生成機能 |
 | **レシピ作成優先度** | **P0（即時実用ツール）** |
@@ -132,7 +132,7 @@ NotionやGoogle Keepの代替となる、軽量かつ高速な個人用マイク
 | **起動サービスグラフ** | nocodb コンテナ（デフォルトはSQLite版でデモ性を担保） 15 |
 | **永続ステート / env** | /usr/app/data/ 15, JWT秘密鍵の自動生成変数 15 |
 | **公開ポート** | ホスト側の 8080 ポート 15 |
-| **最初の検証コマンド** | ato run github.com/nocodb/nocodb |
+| **最初の検証コマンド** | ckd run github.com/nocodb/nocodb |
 | **想定 blocker** | JWT秘密鍵（NC\_AUTH\_JWT\_SECRET）が動的に渡されない場合のクラッシュ 15 |
 | **Ato側必要機能** | ランダムシード環境変数（openssl ライク）の動的インジェクション |
 | **レシピ作成優先度** | **P0（強力なビジネス系デモ価値）** |
@@ -147,7 +147,7 @@ NotionやGoogle Keepの代替となる、軽量かつ高速な個人用マイク
 | **起動サービスグラフ** | uptime-kuma コンテナ |
 | **永続ステート / env** | /app/data |
 | **公開ポート** | ホスト側の 3001 ポート |
-| **最初の検証コマンド** | ato run github.com/louislam/uptime-kuma |
+| **最初の検証コマンド** | ckd run github.com/louislam/uptime-kuma |
 | **想定 blocker** | ICMP監視実行のための特権制限（Pingを実行するためのコンテナ能力許可） |
 | **Ato側必要機能** | コンテナへの最小限の capabilities（NET\_RAW 等）付与オプション |
 | **レシピ作成優先度** | **P1（見栄え重視の定番枠）** |
@@ -162,7 +162,7 @@ NotionやGoogle Keepの代替となる、軽量かつ高速な個人用マイク
 | **起動サービスグラフ** | lobe-chat コンテナ（初期は複雑なPostgres/S3を回避） 9 |
 | **永続ステート / env** | 永続化はブラウザ側の同期に依存 10, 環境変数 ACCESS\_CODE でロック 9 |
 | **公開ポート** | ホスト側の 3210 ポート 10 |
-| **最初の検証コマンド** | ato run github.com/lobehub/lobe-chat |
+| **最初の検証コマンド** | ckd run github.com/lobehub/lobe-chat |
 | **想定 blocker** | クライアント側から外部プロバイダAPIへの直接通信時のCORSブロック |
 | **Ato側必要機能** | ユーザーに対しコンソール上でAPIキーの入力を求めるインタラクティブ変数プロンプト |
 | **レシピ作成優先度** | **P0（デザイン性の高いAI UI）** |
@@ -177,7 +177,7 @@ Node.js製ヘッドレスCMSとして高い信頼性を持ち、任意のデー�
 | **起動サービスグラフ** | directus コンテナ ＋ postgres コンテナ |
 | **永続ステート / env** | postgres\_data ボリューム, 管理者用パスワード環境変数など |
 | **公開ポート** | ホスト側の 8055 ポート |
-| **最初の検証コマンド** | ato run github.com/directus/directus \--oci-compose |
+| **最初の検証コマンド** | ckd run github.com/directus/directus \--oci-compose |
 | **想定 blocker** | データベース初期化の待機時間による、CMS本体の接続タイミングずれ |
 | **Ato側必要機能** | 依存先コンテナのポート疎通（Healthcheck）を確認後にアプリを立ち上げるヘルスチェック連動機能 |
 | **レシピ作成優先度** | **P1（開発者向けDBラッパー）** |
@@ -192,7 +192,7 @@ Node.js製ヘッドレスCMSとして高い信頼性を持ち、任意のデー�
 | **起動サービスグラフ** | actual-server コンテナ 21 |
 | **永続ステート / env** | /data |
 | **公開ポート** | ホスト側の 5006 ポート |
-| **最初の検証コマンド** | ato run github.com/actualbudget/actual |
+| **最初の検証コマンド** | ckd run github.com/actualbudget/actual |
 | **想定 blocker** | SSL環境を要求する暗号化モジュールのブラウザセキュリティ仕様 |
 | **Ato側必要機能** | ローカル起動時のHTTPS自動プロキシまたは自己署名証明書の透過適用 |
 | **レシピ作成優先度** | **P1（ローカルファーストの象徴）** |
@@ -207,7 +207,7 @@ Clojure製の強力なデータビジュアライゼーションおよびSQLビ�
 | **起動サービスグラフ** | metabase コンテナ（組込みH2データベースで初期化） 22 |
 | **永続ステート / env** | /metabase-data |
 | **公開ポート** | ホスト側の 3000 ポート 22 |
-| **最初の検証コマンド** | ato run github.com/metabase/metabase |
+| **最初の検証コマンド** | ckd run github.com/metabase/metabase |
 | **想定 blocker** | JVMによる初期起動時のメモリ超過クラッシュ |
 | **Ato側必要機能** | Javaアプリ向けのメモリ限界設定オプション（-Xmx 制限等） |
 | **レシピ作成優先度** | **P1（圧倒的なデモ品質）** |
@@ -222,7 +222,7 @@ SalesforceやHubSpotを自己管理環境へ完全に置き換える、AGPL-3.0�
 | **起動サービスグラフ** | twenty-server ＋ postgres ＋ redis ＋ worker 23 |
 | **永続ステート / env** | 各ボリューム定義、各APIシークレット設定 |
 | **公開ポート** | ホスト側の 3000 ポート |
-| **最初の検証コマンド** | ato run github.com/twentyhq/twenty \--oci-compose |
+| **最初の検証コマンド** | ckd run github.com/twentyhq/twenty \--oci-compose |
 | **想定 blocker** | VPSやローカルPCにおける2 vCPU/4 GB以上のリソース競合・枯渇 23 |
 | **Ato側必要機能** | 必要メモリ容量のチェックおよびユーザーへのリソース警告警告機構 |
 | **レシピ作成優先度** | **P1（最上級のオーケストレーション事例）** |
@@ -243,7 +243,7 @@ OllamaやOpenAI互換APIに接続可能な、最も多機能で勢いのあるAI
 | **起動サービスグラフ** | open-webui コンテナ 7 |
 | **永続ステート / env** | /app/backend/data 7, OLLAMA\_BASE\_URL 7 |
 | **公開ポート** | ホスト側の 3000 ポート 7 |
-| **最初の検証コマンド** | ato run github.com/open-webui/open-webui |
+| **最初の検証コマンド** | ckd run github.com/open-webui/open-webui |
 | **想定 blocker** | ホスト上のOllamaサービスのアドレス競合、DNS解決遅延 8 |
 | **Ato側必要機能** | host.docker.internal への自動マッピング解決機能 7 |
 | **レシピ作成優先度** | **P0（最優先実装）** |
@@ -260,7 +260,7 @@ OllamaやOpenAI互換APIに接続可能な、最も多機能で勢いのあるAI
 | **起動サービスグラフ** | api ＋ worker ＋ web ＋ db ＋ redis ＋ weaviate ＋ sandbox 4 |
 | **永続ステート / env** | volumes/db 4, 各種環境変数（SECRET\_KEY 等の自動生成） 62 |
 | **公開ポート** | nginxコンテナがフロントエンドとなるホスト 80 ポート 4 |
-| **最初の検証コマンド** | ato run github.com/langgenius/dify \--oci-compose |
+| **最初の検証コマンド** | ckd run github.com/langgenius/dify \--oci-compose |
 | **想定 blocker** | 最低4GB（推奨8GB以上）のRAM要件を満たさない場合のコンテナ起動障害 4 |
 | **Ato側必要機能** | 膨大な環境変数ファイルのテンプレート生成と、依存するコンテナ（10以上）の自動起動順序制御 |
 | **レシピ作成優先度** | **P1（究極のAI showcase）** |
@@ -277,7 +277,7 @@ OllamaやOpenAI互換APIに接続可能な、最も多機能で勢いのあるAI
 | **起動サービスグラフ** | lobe-chat コンテナ 65 |
 | **永続ステート / env** | LocalStorage 9, 環境変数 OPENAI\_API\_KEY, ACCESS\_CODE 9 |
 | **公開ポート** | ホスト側の 3210 ポート 9 |
-| **最初の検証コマンド** | ato run github.com/lobehub/lobe-chat |
+| **最初の検証コマンド** | ckd run github.com/lobehub/lobe-chat |
 | **想定 blocker** | 公開サーバーへのデプロイ時に ACCESS\_CODE を省略した場合のセキュリティリスク 9 |
 | **Ato側必要機能** | 自動的にアクセス制限（ACCESS\_CODE）を設定してユーザーにパスワードを出力する保護機能 |
 | **レシピ作成優先度** | **P0（デザイン価値トップレベル）** |
@@ -294,7 +294,7 @@ LLMアプリケーションのエンジニアリング・トレース・可観�
 | **起動サービスグラフ** | langfuse-web ＋ langfuse-worker ＋ clickhouse ＋ postgres ＋ redis ＋ minio 5 |
 | **永続ステート / env** | /var/lib/clickhouse 67, MinIOの langfuse バケット 67, Postgres 67 |
 | **公開ポート** | Web本体用のホスト側の 3000 ポート 29 |
-| **最初の検証コマンド** | ato run github.com/langfuse/langfuse \--oci-compose |
+| **最初の検証コマンド** | ckd run github.com/langfuse/langfuse \--oci-compose |
 | **想定 blocker** | 2026年3月リリースのV4以降、ClickHouseの初期化スキーマ読み込み待機ラグ 66 |
 | **Ato側必要機能** | 複数のミドルウェア（Postgres/MinIO/Redis）が一斉に起動した後の安定接続ヘルスチェック 29 |
 | **レシピ作成優先度** | **P1（エンジニアにとって不可欠なツール）** |
@@ -311,7 +311,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | flowise コンテナ 31 |
 | **永続ステート / env** | /root/.flowise への永続化 |
 | **公開ポート** | ホスト側の 3000 ポート 31 |
-| **最初の検証コマンド** | ato run github.com/FlowiseAI/Flowise |
+| **最初の検証コマンド** | ckd run github.com/FlowiseAI/Flowise |
 | **想定 blocker** | セキュリティ的に脆弱な古いバージョンにおけるリモートコード実行（RCE）の危険性 32 |
 | **Ato側必要機能** | バージョン依存関係を強制アップデートし、RCEパッチ適用済みバージョン（v3.0.6以降）のみを実行させるセキュリティ保護 |
 | **レシピ作成優先度** | **P1** |
@@ -328,7 +328,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | litellm コンテナ |
 | **永続ステート / env** | 基本ステートレス（ログ保存にはPostgresをオプション連携） 34 |
 | **公開ポート** | ホスト側の 4000 ポート |
-| **最初の検証コマンド** | ato run github.com/BerriAI/litellm |
+| **最初の検証コマンド** | ckd run github.com/BerriAI/litellm |
 | **想定 blocker** | 2026年3月に発覚した Authorizationヘッダー経由のプレ認証SQLインジェクション脆弱性（CVE-2026-42208） 34 |
 | **Ato側必要機能** | 安全な最新イメージ（修正バージョン）のパッチ検証とデプロイ |
 | **レシピ作成優先度** | **P1（実用インフラ）** |
@@ -345,7 +345,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | h2ogpt コンテナ（ベクトルDB Weaviate/Chroma/FAISSなどを内蔵または動的に用意） 35 |
 | **永続ステート / env** | ドキュメント保存用ボリューム, 各種モデルダウンロードパス |
 | **公開ポート** | ホスト側の 7860 ポート（Gradio UI） 35 |
-| **最初の検証コマンド** | ato run github.com/h2oai/h2ogpt |
+| **最初の検証コマンド** | ckd run github.com/h2oai/h2ogpt |
 | **想定 blocker** | モデルデータの初回ローカルロードにかかる膨大なギガバイト単位のダウンロード遅延 35 |
 | **Ato側必要機能** | モデルデータをキャッシュするための共有大容量アセットストレージ領域の管理 |
 | **レシピ作成優先度** | **P2（オフライン最高峰デモ）** |
@@ -362,7 +362,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | zep-server ＋ postgres（pgvectorプラグイン有効化） 36 |
 | **永続ステート / env** | /var/lib/postgresql/data 36 |
 | **公開ポート** | ホスト側の 8000 ポート |
-| **最初の検証コマンド** | ato run github.com/getzep/zep \--oci-compose |
+| **最初の検証コマンド** | ckd run github.com/getzep/zep \--oci-compose |
 | **想定 blocker** | PostgreSQL側の pgvector 拡張機能の初期ビルドエラー 36 |
 | **Ato側必要機能** | 確実に pgvector/pgvector などの最適化イメージを組み合わせて配備するコンポーネント選択 |
 | **レシピ作成優先度** | **P2** |
@@ -379,7 +379,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | invoke-ai Webサーバー ＋ モデルマネージャ 42 |
 | **永続ステート / env** | models ディレクトリ, outputs ディレクトリ 42 |
 | **公開ポート** | ホスト側の 9090 ポート 42 |
-| **最初の検証コマンド** | ato run github.com/invoke-ai/InvokeAI |
+| **最初の検証コマンド** | ckd run github.com/invoke-ai/InvokeAI |
 | **想定 blocker** | コンテナ側からホストのGPUドライバに接続できない場合の初期エラー |
 | **Ato側必要機能** | ホストのNvidiaドライバをコンテナ内に安全に通すための gpu デバイスパススルー制御 |
 | **レシピ作成優先度** | **P2（画像系・高度クリエイティブ最高峰）** |
@@ -396,7 +396,7 @@ LangChainやLlamaIndexの各種AIコンポーネントをドラッグ＆ドロ�
 | **起動サービスグラフ** | mindsdb コンテナ |
 | **永続ステート / env** | データベース接続キー、各環境変数 |
 | **公開ポート** | ホスト側の 47334 ポート |
-| **最初の検証コマンド** | ato run github.com/mindsdb/mindsdb |
+| **最初の検証コマンド** | ckd run github.com/mindsdb/mindsdb |
 | **想定 blocker** | 複数の依存データコネクタのローカルコンパイルエラー |
 | **Ato側必要機能** | プレコンパイル済みのマルチコネクタイメージの使用制御 |
 | **レシピ作成優先度** | **P2** |
@@ -414,7 +414,7 @@ Atoの初期アプリケーションストアを即座に埋めるための、�
 | **想定レシピ構造** | capsule.toml 単一構成 |
 | **永続ステート / env** | /var/opt/memos 14 |
 | **公開ポート** | ホスト側の 5230 ポート |
-| **検証コマンド** | ato run github.com/usememos/memos |
+| **検証コマンド** | ckd run github.com/usememos/memos |
 | **レシピ作成優先度** | **P0（最も実装が簡単な実績枠）** |
 
 ### **2\. blinkospace/blinko**
@@ -426,7 +426,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | capsule.toml にて構築 |
 | **永続ステート / env** | /app/data 25 |
 | **公開ポート** | ホスト側の 3210 ポート |
-| **検証コマンド** | ato run github.com/blinkospace/blinko |
+| **検証コマンド** | ckd run github.com/blinkospace/blinko |
 | **レシピ作成優先度** | **P1（デザイン重視のAI拡張メモ）** |
 
 ### **3\. changedetection-io/changedetection.io**
@@ -438,7 +438,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | capsule.toml |
 | **永続ステート / env** | /datastore |
 | **公開ポート** | ホスト側の 5000 ポート |
-| **検証コマンド** | ato run github.com/changedetection-io/changedetection.io |
+| **検証コマンド** | ckd run github.com/changedetection-io/changedetection.io |
 | **レシピ作成優先度** | **P1（抜群の実用性と機能実感）** |
 
 ### **4\. excalidraw/excalidraw**
@@ -450,7 +450,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | capsule.toml |
 | **永続ステート / env** | なし（すべてローカルブラウザ内に保持） |
 | **公開ポート** | ホスト側の 80 ポート |
-| **検証コマンド** | ato run github.com/excalidraw/excalidraw |
+| **検証コマンド** | ckd run github.com/excalidraw/excalidraw |
 | **レシピ作成優先度** | **P1（最も軽量なデザインデモ）** |
 
 ### **5\. linkwarden/linkwarden**
@@ -462,7 +462,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | \--oci-compose （SQLite対応のスタンドアロン版イメージがある場合はそちらを優先） |
 | **永続ステート / env** | linkwarden\_data 永続ディレクトリ、Postgres |
 | **公開ポート** | ホスト側の 3000 ポート |
-| **検証コマンド** | ato run github.com/linkwarden/linkwarden \--oci-compose |
+| **検証コマンド** | ckd run github.com/linkwarden/linkwarden \--oci-compose |
 | **レシピ作成優先度** | **P1** |
 
 ### **6\. bytebase/bytebase**
@@ -474,7 +474,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | capsule.toml |
 | **永続ステート / env** | /var/opt/bytebase |
 | **公開ポート** | ホスト側の 5678 ポート |
-| **検証コマンド** | ato run github.com/bytebase/bytebase |
+| **検証コマンド** | ckd run github.com/bytebase/bytebase |
 | **レシピ作成優先度** | **P2** |
 
 ### **7\. logto-io/logto**
@@ -486,7 +486,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | \--oci-compose |
 | **永続ステート / env** | Postgres、管理者セットアップの環境変数 |
 | **公開ポート** | ホスト側の 3002 ポート |
-| **検証コマンド** | ato run github.com/logto-io/logto \--oci-compose |
+| **検証コマンド** | ckd run github.com/logto-io/logto \--oci-compose |
 | **レシピ作成優先度** | **P1** |
 
 ### **8\. appsmithorg/appsmith**
@@ -498,7 +498,7 @@ TauriとNext.jsで構築された、自己所有のAIアシスタント機能（
 | **想定レシピ構造** | capsule.toml（CE版の単一コンテナパッケージを使用） 26 |
 | **永続ステート / env** | /appsmith-data 26 |
 | **公開ポート** | ホスト側の 80 ポート |
-| **検証コマンド** | ato run github.com/appsmithorg/appsmith |
+| **検証コマンド** | ckd run github.com/appsmithorg/appsmith |
 | **レシピ作成優先度** | **P2** |
 
 ### **9\. appflowy-io/AppFlowy**
@@ -510,7 +510,7 @@ DartとRustによって驚異的なパフォーマンスとオフラインファ
 | **想定レシピ構造** | capsule.toml または \--oci-compose で提供されるクラウドバックエンド |
 | **永続ステート / env** | /app/data |
 | **公開ポート** | ホスト側の 80 ポート |
-| **検証コマンド** | ato run github.com/appflowy-io/AppFlowy |
+| **検証コマンド** | ckd run github.com/appflowy-io/AppFlowy |
 | **レシピ作成優先度** | **P2** |
 
 ### **10\. gethomepage/homepage**
@@ -522,7 +522,7 @@ DartとRustによって驚異的なパフォーマンスとオフラインファ
 | **想定レシピ構造** | capsule.toml |
 | **永続ステート / env** | /app/config |
 | **公開ポート** | ホスト側の 3000 ポート |
-| **検証コマンド** | ato run github.com/gethomepage/homepage |
+| **検証コマンド** | ckd run github.com/gethomepage/homepage |
 | **レシピ作成優先度** | **P1** |
 
 ## **タクティカル実装ロードマップと戦略的除外**
@@ -608,7 +608,7 @@ Atoのポータビリティと、一度実行された環境が完全に「ロ�
   ──► \[コンテナ・ホスト間の通信エラーとデバッグ\] ──► ようやく起動（15〜30分） \[8, 58\]  
     
   【AtoによるAI起動体験】  
-  $ ato run open-webui  ──────────────────────────────────► 3秒後にブラウザ起動（完了） \[7, 12\]
+  $ ckd run open-webui  ──────────────────────────────────► 3秒後にブラウザ起動（完了） \[7, 12\]
 
 * **デモの流れ**:  
   1. 開発者のPC（事前にOllamaがインストールされていると仮定）で、Atoコマンドを実行する。  
@@ -624,7 +624,7 @@ Atoのポータビリティと、一度実行された環境が完全に「ロ�
   ──► \[ MinIO バケット初期化 \] ──► 一部の起動遅延で全体接続エラー（20分） \[29, 67\]  
     
   【Atoの remixture 起動体験】  
-  $ ato run langfuse  ────────────────────────────────────► 全コンテナ完全協調起動（完了） 
+  $ ckd run langfuse  ────────────────────────────────────► 全コンテナ完全協調起動（完了） 
 
 * **デモの流れ**:  
   1. 開発者は、ローカルのLLMアプリ開発において「Observability（可観測性）」を実装しようとする 28。  

@@ -36,7 +36,7 @@ import {
 
 /// The agent's model. Stagehand needs a text-generating model to drive the
 /// page; Jev, which only answers typed questions, is the judge. Override with
-/// ATO_BROWSER_AGENT_MODEL (`provider/model`).
+/// CKD_BROWSER_AGENT_MODEL (`provider/model`).
 export const DEFAULT_AGENT_MODEL = "deepseek/deepseek-flash";
 
 /// The environment variable holding the key for an agent model's provider.

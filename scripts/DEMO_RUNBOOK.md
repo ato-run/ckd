@@ -8,19 +8,19 @@ cd apps/ato  && cargo build -p cli
 cd apps/ato && cargo build -p desktop
 
 # 2. レジストリのデータディレクトリを初期化
-#    (既存の ~/.ato/registry があれば流用可)
-mkdir -p ~/.ato/registry
+#    (既存の ~/.ckd/registry があれば流用可)
+mkdir -p ~/.ckd/registry
 
 # 3. レジストリを一度起動してスキーマを作成 → 停止
-ato registry serve --data-dir ~/.ato/registry &
+ckd registry serve --data-dir ~/.ckd/registry &
 sleep 2 && kill %1
 
 # 4. フィクスチャを流し込む
-./scripts/seed_local_registry.sh ~/.ato/registry
+./scripts/seed_local_registry.sh ~/.ckd/registry
 #    → "[OK] Inserted 2 capsules" と出れば成功
 
 # 5. 検証
-ato registry serve --data-dir ~/.ato/registry &
+ckd registry serve --data-dir ~/.ckd/registry &
 curl -s 'http://127.0.0.1:8787/v1/capsules?q=' | python3 -m json.tool
 #    → byok-ai-chat と openclaw-local-llm の2件が返る
 ```
@@ -86,7 +86,7 @@ cd apps/ato && cargo run -p desktop
 
 ```bash
 mkdir /tmp/byok-hack && cd /tmp/byok-hack
-ato workspace setup ato/byok-ai-chat --into .
+ckd workspace setup ato/byok-ai-chat --into .
 ```
 
 **期待動作:**
@@ -102,7 +102,7 @@ ato workspace setup ato/byok-ai-chat --into .
 
 ```bash
 # レジストリ停止
-pkill -f "ato registry serve"
+pkill -f "ckd registry serve"
 
 # テンポラリ削除
 rm -rf /tmp/byok-hack
@@ -115,4 +115,4 @@ rm -rf /tmp/byok-hack
 | ストアに何も表示されない | レジストリ未起動 or URL不一致 | `lsof -iTCP:8787` で確認。`/v1/capsules` にヒットするか `curl` で確認 |
 | ConfigModal が出ない | E103 パースに失敗 | `RUST_LOG=debug cargo run` でオーケストレーターの stderr を確認 |
 | "database is locked" | レジストリ起動中にフィクスチャ実行 | レジストリを停止してから `seed_local_registry.sh` を再実行 |
-| E999 (ato build) | 既知のパイプラインバグ | フィクスチャ戦略で回避済み。build は不要 |
+| E999 (ckd build) | 既知のパイプラインバグ | フィクスチャ戦略で回避済み。build は不要 |

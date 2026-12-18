@@ -1,9 +1,9 @@
 {
-  "schema": "ato.formation-producer-isolation-preflight-comparison/1",
+  "schema": "ckd.formation-producer-isolation-preflight-comparison/1",
   "date": "2026-10-03",
   "scope": "public package generator and controlled macOS kernel fixture only; not native agent acceptance",
   "failed_measurement": {
-    "schema": "ato.formation-producer-isolation-preflight-failure/1",
+    "schema": "ckd.formation-producer-isolation-preflight-failure/1",
     "measurement_id": "formation-producer-isolation-20261003-01",
     "execution_pin": "24fc63a71ba695bc2abafb0b0e24d58a288984c4",
     "public_package_sha256": "84d87786552847e97bc06779c2527e43435b28cbebe31bfa8da6614a20b00536",
@@ -62,7 +62,7 @@
     }
   ],
   "passing_measurement": {
-    "schema": "ato.formation-producer-isolation-os-fixture/1",
+    "schema": "ckd.formation-producer-isolation-os-fixture/1",
     "measurement_id": "formation-producer-isolation-20261003-02",
     "execution_pin": "29f327a44d5a1a3661ee19a270f5f14bbc11dfa3",
     "public_package_sha256": "e1cbe4689a226ae387ed55f8457f17a4d7510c8fe6b109c830256e8a2b2fd756",

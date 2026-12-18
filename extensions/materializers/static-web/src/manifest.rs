@@ -1,4 +1,4 @@
-//! Layer 2: the immutable `ato.static-web-manifest/v1` delivery contract.
+//! Layer 2: the immutable `ckd.static-web-manifest/v1` delivery contract.
 //!
 //! The manifest deliberately contains only immutable output facts. Mutable
 //! host assignment, delivery state, headers, and deployment credentials belong
@@ -14,23 +14,23 @@ use unicode_normalization::UnicodeNormalization;
 use url::Url;
 
 /// Schema tag shared with the static-content Worker.
-pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ato.static-web-manifest/v1";
+pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ckd.static-web-manifest/v1";
 
 /// The embedding origins a v1 manifest is produced with, in the only permitted
 /// order (byte-identical with the ato-api mirror and the ato-contents edge).
 pub const STATIC_WEB_FRAME_ANCESTORS_V1: &[&str] = &[
     "https://ato.run",
-    "https://app.ato.run",
-    "https://stg-app.ato.run",
+    "https://openexplore.app",
+    "https://stg.openexplore.app",
 ];
 /// The set baked into manifests published before 2026-11; it still lists the
 /// retired Store origin. Accepted so those content-addressed manifests stay
 /// valid, never produced.
 pub const STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1: &[&str] = &[
     "https://ato.run",
-    "https://app.ato.run",
+    "https://openexplore.app",
     "https://staging.store.ato.run",
-    "https://stg-app.ato.run",
+    "https://stg.openexplore.app",
 ];
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
 const MAX_FILE_COUNT: usize = 10_000;
@@ -43,6 +43,10 @@ pub enum StaticWebManifestError {
     InvalidSchema,
     #[error("static web manifest field '{0}' must be non-empty")]
     EmptyField(&'static str),
+    #[error(
+        "static web manifest materialization_id must contain at most 128 ASCII letters, digits, underscores, or hyphens"
+    )]
+    InvalidMaterializationId,
     #[error("static web manifest path is invalid: {0}")]
     InvalidPath(String),
     #[error("static web manifest contains no entry file")]
@@ -122,7 +126,7 @@ impl StaticWebManifestV1 {
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
         {
-            return Err(StaticWebManifestError::EmptyField("materialization_id"));
+            return Err(StaticWebManifestError::InvalidMaterializationId);
         }
         validate_relative_path(&self.entry_path)?;
         if self.files.is_empty()
@@ -388,6 +392,26 @@ mod tests {
     use sha2::Digest as _;
 
     #[test]
+    fn distinguishes_empty_and_invalid_materialization_ids() {
+        let mut manifest: StaticWebManifestV1 = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-manifest-jcs-v1/input.json"
+        ))
+        .unwrap();
+        manifest.materialization_id.clear();
+        assert_eq!(
+            manifest.validate(),
+            Err(StaticWebManifestError::EmptyField("materialization_id"))
+        );
+        for id in ["invalid id".to_string(), "a".repeat(129)] {
+            manifest.materialization_id = id;
+            assert_eq!(
+                manifest.validate(),
+                Err(StaticWebManifestError::InvalidMaterializationId)
+            );
+        }
+    }
+
+    #[test]
     fn golden_fixture_is_exact_jcs_and_has_expected_digest() {
         let input = include_str!("../tests/fixtures/static-web-manifest-jcs-v1/input.json");
         let expected = include_str!("../tests/fixtures/static-web-manifest-jcs-v1/canonical.json");
@@ -396,7 +420,7 @@ mod tests {
         assert_eq!(canonical, expected.trim_end_matches('\n').as_bytes());
         assert_eq!(
             format!("sha256:{:x}", sha2::Sha256::digest(&canonical)),
-            "sha256:c61c17155f2594c1c32fda225bb5c552d611f5c916b95e904f55afa6b7b69543"
+            "sha256:a86f148510099f9faa8a8c39b955d800e13599983127ce89d384a8c420ac3a69"
         );
     }
 

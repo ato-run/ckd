@@ -24,7 +24,7 @@ Dockerfile is an untrusted build program whose semantics belong to BuildKit;
 Ato neither parses nor rewrites it. `scripts/acceptance/coverage/dockerfile-
 qualification-facts.py` remains a survey tool and never authorizes a build.
 
-Inputs (`ato.source-oci-request/1`): digest-verified source archive, the
+Inputs (`ckd.source-oci-request/1`): digest-verified source archive, the
 docker-default root `Dockerfile` (v0: nothing else selectable), default target,
 no build args, platform, every external image as `{reference as FROM writes it,
 pinned_digest, frozen archive + sha256}`, explicit `declared_transport_port`,
@@ -73,7 +73,7 @@ artifact is published. Bounds while running: build output over 4 MiB aborts
 (`source_oci_log_bound`); the image size is checked before `docker save`;
 repacking streams under `max_archive_bytes`.
 
-Outputs (`ato.source-oci-materialization/1`): `docker save` by image ID,
+Outputs (`ckd.source-oci-materialization/1`): `docker save` by image ID,
 repacked to `oci-layout`, `index.json`, `manifest.json` and the manifest,
 config and layer blobs (bytes unchanged, digest unchanged), then checked by the
 existing `verify_oci_archive`. Manifest/config/layer/archive digests are
@@ -82,8 +82,8 @@ User are read from the verified config, never from Dockerfile text. The single
 ExposedPort must equal the explicit binding (`EXPOSE` is a declared transport
 port; HTTP suitability is the Verifier's).
 
-Authored D: one `ato.capsule/2` OCI route with the image `ato-source/<closure12>@<manifest>`,
-the platform, resource limits and `oci.workspace_mount = /.ato-workspace`
+Authored D: one `ckd.capsule/2` OCI route with the image `ato-source/<closure12>@<manifest>`,
+the platform, resource limits and `oci.workspace_mount = /.ckd-workspace`
 (so the capsule-only workspace cannot shadow image paths). K is GET / = 200 on
 `app.http`. The route then uses the existing pack/export/run/Verifier path.
 

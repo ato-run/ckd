@@ -5,9 +5,9 @@ Producerは所有者が設定した固定Formation MCPの3操作でBridgeに接�
 限定CLIを提供された環境では次の実コマンドを使う。`CONNECTION`は所有者から提供された接続ファイルのパス。内容を表示しない。
 
 ```sh
-ato form-session --connection "$CONNECTION" status
-ato form-session --connection "$CONNECTION" next
-ato form-session --connection "$CONNECTION" submit \
+ckd form-session --connection "$CONNECTION" status
+ckd form-session --connection "$CONNECTION" next
+ckd form-session --connection "$CONNECTION" submit \
   --exchange-id "$EXCHANGE_ID" --input-sha256 "$INPUT_SHA256"
 ```
 
@@ -16,14 +16,14 @@ submitのstdinへProducer自身が作った応答JSONを渡す。人にJSONの�
 取消を明示的に依頼された場合は同じBridgeへ送る:
 
 ```sh
-ato form-session --connection "$CONNECTION" cancel
+ckd form-session --connection "$CONNECTION" cancel
 ```
 
 上記CLI操作はowner専用で、AgentにCLI／shellの権限を追加しない。公開connection descriptorとprivate capabilityは別componentであり、owner CLIは保存済み公開viewだけを出力する。cancel後も保存済み状態を照合する。`cleanup: not_confirmed`をcleanup済みへ読み替えない。
 
 ## Status/nextのview
 
-両操作は`ato.formation-session-view/1`を返す。`search_id`、`configuration_ref`、Searchの`deadline_ms`、`exchanges_used`/`exchanges_remaining`、`connected`、`waiting_reason`、`next_operation`を確認する。現在exchangeの`exchange_deadline_ms`がある場合は、Search deadlineより早いこの期限にも従う。再接続でも保存済みのexchange期限を延長しない。`internal_LLM_calls`/`token_usage`/`cost`は取得不能なら`unknown`。
+両操作は`ckd.formation-session-view/1`を返す。`search_id`、`configuration_ref`、Searchの`deadline_ms`、`exchanges_used`/`exchanges_remaining`、`connected`、`waiting_reason`、`next_operation`を確認する。現在exchangeの`exchange_deadline_ms`がある場合は、Search deadlineより早いこの期限にも従う。再接続でも保存済みのexchange期限を延長しない。`internal_LLM_calls`/`token_usage`/`cost`は取得不能なら`unknown`。
 
 `search_elapsed_ms`はSearch/config/元deadlineへ結び付いた開始時刻から計算する。旧checkpointに開始時刻の証拠がない場合は`null`であり、exchange数や再接続時刻から補わない。inspection完了数・所要時間も`inspection_exchanges_completed`/`inspection_elapsed_ms`を使い、Runtime attemptやD roundと別に報告する。
 
@@ -39,9 +39,9 @@ Ownerが同じSearch/configuration/agent/capabilityのBridgeを再起動した�
 
 ## 共通入力
 
-入力schemaは`ato.formation-reasoning-input/1`。固定Source identity、`frozen_contract_ref`、検査済みinventory/context、operation catalog、Runtime能力、lowering capabilities、過去のDと失敗証拠、残枠が含まれる。回答可能な`next`には、固定したprompt versionの共通本文が`instructions`として付く。この本文と`input`を合わせて読み、別versionのpromptで補わない。
+入力schemaは`ckd.formation-reasoning-input/1`。固定Source identity、`frozen_contract_ref`、検査済みinventory/context、operation catalog、Runtime能力、lowering capabilities、過去のDと失敗証拠、残枠が含まれる。回答可能な`next`には、固定したprompt versionの共通本文が`instructions`として付く。この本文と`input`を合わせて読み、別versionのpromptで補わない。
 
-公開viewは`input_projection_schema: ato.formation-session-public-input/1`、`input_sha256_scope: owner_saved_input`を示す。変数は検査済みslot制約・reuse・期限・取消時刻だけ、Runtimeはcatalogに対応するexact factと型付きavailabilityだけを公開する。owner情報を含め得る自由文、任意fact、host pathは掲載しない。検査済みSource内容はそのまま探索対象として扱う。`exchange.input_sha256`はOwnerが保存した元入力へ応答を結び付けるdigestであり、公開projectionを再hashして置き換えない。保存済み元入力と過去のdigestは書き換えない。
+公開viewは`input_projection_schema: ckd.formation-session-public-input/1`、`input_sha256_scope: owner_saved_input`を示す。変数は検査済みslot制約・reuse・期限・取消時刻だけ、Runtimeはcatalogに対応するexact factと型付きavailabilityだけを公開する。owner情報を含め得る自由文、任意fact、host pathは掲載しない。検査済みSource内容はそのまま探索対象として扱う。`exchange.input_sha256`はOwnerが保存した元入力へ応答を結び付けるdigestであり、公開projectionを再hashして置き換えない。保存済み元入力と過去のdigestは書き換えない。
 
 期限後に保存済み応答を確認した場合、`waiting_reason: closed_response_reconciled`となる。これは受領記録だけの照合であり、提案の採用や実行許可ではない。`input: null`を維持し、Ownerの終端・ACK・cleanup確認へ引き継ぐ。
 
@@ -49,7 +49,7 @@ Bridgeから返された待機理由と次の操作を優先する。API側のca
 
 ## 応答
 
-submitには`ato.formation-proposal/1`のbatchを渡す。Session envelope、proposal ID、DerivationRef、成功receiptはAtoが生成する。JSONだけを渡し、Markdownや説明文を外側へ付けない。
+submitには`ckd.formation-proposal/1`のbatchを渡す。Session envelope、proposal ID、DerivationRef、成功receiptはAtoが生成する。JSONだけを渡し、Markdownや説明文を外側へ付けない。
 
 | `kind` | 内容と根拠 |
 |---|---|
@@ -61,7 +61,7 @@ submitには`ato.formation-proposal/1`のbatchを渡す。Session envelope、pro
 アプリに依存しない停止応答の例:
 
 ```json
-{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}
+{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}
 ```
 
 許可されたmember数、Source参照数、byte上限とfield制約は共通入力が定める。Rust validatorが唯一のvalidation/compile authorityであり、Skillや補助scriptに並行validatorを作らない。検証拒否は具体的なfeedbackを使って修正する。失敗したbuildだけで`source_broken`と断定しない。
@@ -70,6 +70,6 @@ submitには`ato.formation-proposal/1`のbatchを渡す。Session envelope、pro
 
 所有者は承認済みplan、Ato認証、入力権限、Requester、Coordinator、Runtimeを管理する。Producerは限定Bridgeから取得した入力と応答だけを扱う。Searchを新規作成する際はplanの事前承認が必要。既存Searchへ接続する際は未終了であり、元のSource/K/期限/消費枠が維持されていることを確認する。
 
-Ownerは既存の`ato form`のSource/K/Runtime/探索config引数に`--session-bridge CONNECTION_FILE`を追加する。再接続は元の`--search-id`と同じRequester journalを指定したformを使い、deadlineや枠を初期化しない。ProducerはこのOwnerコマンドを代行せず、準備済みBridgeへ接続する。
+Ownerは既存の`ckd form`のSource/K/Runtime/探索config引数に`--session-bridge CONNECTION_FILE`を追加する。再接続は元の`--search-id`と同じRequester journalを指定したformを使い、deadlineや枠を初期化しない。ProducerはこのOwnerコマンドを代行せず、準備済みBridgeへ接続する。
 
 Bridge接続で所有者のcredential directoryへアクセス権を増やさない。Ownerの停止・ACK・予約解放・cleanupが不明なら、ProducerからホストのprocessやDBを直接操作せず、その項目を引き継ぐ。

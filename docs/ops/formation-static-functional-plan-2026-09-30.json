@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-static-functional-plan/1",
+  "schema": "ckd.formation-static-functional-plan/1",
   "fixed_before_execution": true,
   "date": "2026-09-30",
   "baseline": "docs/ops/formation-coverage-50.json (unchanged)",

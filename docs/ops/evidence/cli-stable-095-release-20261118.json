@@ -2048,7 +2048,7 @@
   "stable_gui_e2e_repeated": false,
   "clean_environment": [
     "HOME",
-    "ATO_HOME",
+    "CKD_HOME",
     "CARGO_HOME",
     "RUSTUP_HOME",
     "XDG_CONFIG_HOME",

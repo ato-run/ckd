@@ -230,12 +230,12 @@ fn the_group_serves_the_standard_mail_ports_and_the_webmail_surface() {
     // Only the Surface Port is HTTP; every mail Port is plain TCP.
     for (id, protocol) in [
         ("app.http", HTTP_PROTOCOL),
-        ("stalwart.smtp", "ato.tcp@1"),
-        ("stalwart.submissions", "ato.tcp@1"),
-        ("stalwart.submissions-starttls", "ato.tcp@1"),
-        ("stalwart.imaps", "ato.tcp@1"),
-        ("stalwart.jmap", "ato.tcp@1"),
-        ("relay.smtp", "ato.tcp@1"),
+        ("stalwart.smtp", "ckd.tcp@1"),
+        ("stalwart.submissions", "ckd.tcp@1"),
+        ("stalwart.submissions-starttls", "ckd.tcp@1"),
+        ("stalwart.imaps", "ckd.tcp@1"),
+        ("stalwart.jmap", "ckd.tcp@1"),
+        ("relay.smtp", "ckd.tcp@1"),
     ] {
         assert_eq!(guest_ports[id].protocol, protocol, "protocol of {id}");
     }
@@ -332,9 +332,9 @@ fn every_binding_is_declared_and_visible_to_exactly_the_step_that_needs_it() {
         .collect::<BTreeMap<_, _>>();
     assert_eq!(declared.len(), 4);
     for (id, protocol) in [
-        ("relay_auth", "ato.secret@1"),
-        ("mail_cert_pem", "ato.secret@1"),
-        ("mail_key_pem", "ato.secret@1"),
+        ("relay_auth", "ckd.secret@1"),
+        ("mail_cert_pem", "ckd.secret@1"),
+        ("mail_key_pem", "ckd.secret@1"),
         ("smtp_egress", TCP_EGRESS_PROTOCOL),
     ] {
         let binding = declared

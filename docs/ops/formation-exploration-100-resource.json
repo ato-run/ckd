@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-100-resource/1",
+  "schema": "ckd.formation-exploration-100-resource/1",
   "measured_code_pin": "10473525efa26416ef63025dbb5003c910a43c70",
   "receiver_pin": "b20bba7ab9daf282f8d5b1e22affe549ad3492a3",
   "recorded_at": "2026-09-30T16:09:59.589506+00:00",

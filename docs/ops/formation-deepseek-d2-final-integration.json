@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-d2-final-integration/1",
+  "schema": "ckd.formation-d2-final-integration/1",
   "base": "f91cccd556cf2b7406eaabd68ae8d082ddfa59b1",
   "head": "c1f9feb28c760bc039c634998ce03c0bbc4d6179",
   "receiver": "38668a97e7632256b33074b0d223670c16b76bfd",
@@ -178,9 +178,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -203,9 +203,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -227,9 +227,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -252,9 +252,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -277,9 +277,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -301,9 +301,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -325,9 +325,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -349,9 +349,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -373,9 +373,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -397,9 +397,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -421,9 +421,9 @@
           "provenance": {
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": null,
               "output_tokens": null
@@ -446,9 +446,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -471,9 +471,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123
@@ -496,9 +496,9 @@
             "estimated_cost_usd_micros": 444,
             "kind": "llm",
             "model": "mock-deepseek-d2",
-            "prompt_version": "ato.formation-candidate-producer-prompt/1",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/1",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 321,
               "output_tokens": 123

@@ -14,7 +14,7 @@ use ato_adapter_api::{
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-pub const PROCESS_ADAPTER_ID: &str = "ato.process@1";
+pub const PROCESS_ADAPTER_ID: &str = "ckd.process@1";
 
 #[derive(Default)]
 pub struct ProcessLifecycleAdapter;

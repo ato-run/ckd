@@ -13,7 +13,7 @@ It does not turn a deployment tool into a new semantic primitive.
 | Profile | Logical identity | Transport |
 |---|---|---|
 | Computation-root | `ComputationRef`, derived from canonical ComputationObject bytes | wire v2, `index.root` |
-| Portable application | `ContractRef`, derived from canonical BoundContract bytes | wire v3 `ato.portable-application/1`; wire v4 `ato.portable-application/2` |
+| Portable application | `ContractRef`, derived from canonical BoundContract bytes | wire v3 `ckd.portable-application/1`; wire v4 `ckd.portable-application/2` |
 
 The accepted [Computation Architecture](../rfcs/accepted/COMPUTATION_ARCHITECTURE.md)
 and [Bundle](../rfcs/accepted/CAPSULE_BUNDLE.md) RFCs describe the first profile.
@@ -44,7 +44,7 @@ integrity. An unavailable runtime does not make the bundle corrupt.
 **Source** is input to formation or to a Derivation. The immutable workspace
 closure binds actual source bytes; a Git URL, mutable branch, manifest or upload
 location alone is not that closure. Source identity enters K only when K
-requires it, for example through `ato.contract.workspace@1`. Different sources
+requires it, for example through `ckd.contract.workspace@1`. Different sources
 can satisfy one behavioral K when that K does not bind source identity.
 
 Python processes, OCI containers and static serving are Adapter/realization

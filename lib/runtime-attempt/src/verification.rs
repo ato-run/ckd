@@ -29,7 +29,7 @@ use crate::spec::AttemptSpec;
 
 /// Immutable verification input retained at Formation for later Run attempts.
 /// The value is evidence input, not itself a receipt or an authorization to run.
-pub const FROZEN_VERIFICATION_SCHEMA: &str = "ato.frozen-verification-input/1";
+pub const FROZEN_VERIFICATION_SCHEMA: &str = "ckd.frozen-verification-input/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -411,7 +411,7 @@ mod tests {
 
     fn derivation() -> BoundDerivation {
         serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {}, "steps": [],
             "ports": [{ "id": "app.http", "protocol": "http", "from": "process" }],
             "state": [],
@@ -455,7 +455,7 @@ mod tests {
             Err(FrozenVerificationInputError::DerivationMismatch),
         );
         decoded = frozen.clone();
-        decoded.schema = "ato.frozen-verification-input/2".into();
+        decoded.schema = "ckd.frozen-verification-input/2".into();
         assert_eq!(
             decoded.validate_assignment(&contract_ref, &derivation_ref),
             Err(FrozenVerificationInputError::UnsupportedSchema),
@@ -722,7 +722,7 @@ mod tests {
         assert_consistent(&point, &contract);
         assert!(point.receipt.fully_satisfied);
         let receipt = &point.receipt;
-        assert_eq!(receipt.schema, "ato.contract-verification-receipt/1");
+        assert_eq!(receipt.schema, "ckd.contract-verification-receipt/1");
         assert_eq!(receipt.target.kind, VerificationTargetKind::AtoRunHosted);
         assert_eq!(receipt.bundle_sha256.as_deref(), Some("sha256:bundle"));
         assert_eq!(receipt.contract_ref, "sha256:k");
@@ -941,7 +941,7 @@ mod tests {
             point.receipt.target.kind,
             VerificationTargetKind::FormationRuntime
         );
-        assert_eq!(point.receipt.schema, "ato.contract-verification-receipt/1");
+        assert_eq!(point.receipt.schema, "ckd.contract-verification-receipt/1");
     }
 
     #[test]

@@ -60,11 +60,11 @@ fn identities(files: &[(&str, &str)]) -> (String, String, String) {
 }
 
 const PROCESS: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -73,7 +73,7 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "app.py", "a b"]
 cwd = "server"
@@ -83,13 +83,13 @@ APP_MODE = "production"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -99,16 +99,16 @@ status = 200
 "#;
 
 const STATIC: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
@@ -116,12 +116,12 @@ spa_fallback = false
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -168,27 +168,27 @@ fn a_static_route_keeps_its_identities() {
 }
 
 const PIP: (&str, &str, &str) = (
-    "sha256:ed505fd1e9450b0acdaf20e9946add35786c33f8ac84dc23ea6e6fec05f56789",
-    "sha256:4caaa19c7af0a803d10e3f734e8fe8a122c83bad5dfde3e71f3be08fc1767397",
-    "sha256:0037b1cef2a113c5d53c0a10f5d034c5aea257dd2a0c5812822082952abfd73c",
+    "sha256:11ae9ebabad58cba191443833037baf33e1c73136bd0c844b9c6985b787064c4",
+    "sha256:9e47bb39735080e80b8396b4c5ff4199196ab16950d829d121a3b9ceab3417fe",
+    "sha256:7a53fc046b1f5398877f5ad5bad1292a5c3319e0aa85e92ae430091f256a95fb",
 );
 const UV: (&str, &str, &str) = (
-    "sha256:ed505fd1e9450b0acdaf20e9946add35786c33f8ac84dc23ea6e6fec05f56789",
-    "sha256:3e82b2bda709dfa6cc041c7f6dce01a2f3747886764575c21502698ef3cd8afc",
-    "sha256:e270221be3f1fe2e2bd7b0b793be42b7eb63e99f0a4184b78173f1face19d5ca",
+    "sha256:11ae9ebabad58cba191443833037baf33e1c73136bd0c844b9c6985b787064c4",
+    "sha256:66fc7f90712163ecfe54256ba6c5f3faa74845abd382e9ad2a068c741a8d9b2f",
+    "sha256:ce2772521ad5c72f7feda057763e2af7896129b085043f59502b64d11ee38baa",
 );
 const STATIC_IDS: (&str, &str, &str) = (
-    "sha256:5204635270982e40d53fc851cdf017b2254b334535e09b37e308cae66237c4cf",
-    "sha256:cec9b08b5aac8693e7fd69a567a790f11a389624a21c404db1d9c7fbdc998f86",
-    "sha256:262fbdd19e64e92f21d70027c3d8cc2597b9cdf73c322fc623c5c3f514fc5660",
+    "sha256:792efb7c150077d0bfe808320e7c48def7f9ca90c6156de557314403a7bdab6c",
+    "sha256:a5f0f55cfce6ff96f9a19435bda31f2e282fa4e3db7b79bbe5d3eebb0f6c625f",
+    "sha256:d49e13962c674e9099b353c8845826f7315ac3726c695b9ef67e7e911f3f5a38",
 );
 
 const PYTHON_EXEC: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -197,14 +197,14 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "install"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-m", "pip", "install", "--target", "deps", "-r", "requirements.txt"]
 network = "dependency-resolution"
 
 [[derive.step]]
 id = "generate"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "gen.py", "a b"]
 cwd = "tools"
@@ -214,19 +214,19 @@ EXPECTED = "x y"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "app.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -236,22 +236,22 @@ status = 200
 "#;
 
 const STATIC_EXEC: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "build"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", "mkdir -p dist && cp page.html dist/index.html"]
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 root = "dist"
@@ -259,12 +259,12 @@ entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -312,12 +312,12 @@ fn a_static_route_with_an_exec_build_keeps_its_identities() {
 }
 
 const PY_EXEC: (&str, &str, &str) = (
-    "sha256:4a5c378acedd40745260989ba0c8ce3f274c238173f1fb0dcb4b452ea2ff5fbc",
-    "sha256:c145512f49241cbfd1d0fc503ce2eb6392458d9acfb9970f604aebabf08726c2",
-    "sha256:3fbed32418e7cfdb27b669cc2267cc7e4bba668dbcfa559d3fcf02314ec97138",
+    "sha256:6f6c81bb12eb90130d4e44ca67b120e1a6296aa626b1f303e493bc669520d8ce",
+    "sha256:435531581348be9d1874b61bb008d114a0786100638d46d2c1a01532ba3c0a5f",
+    "sha256:8fe5714b73f3a331c9c78b7136f40de13c12d3fc4c8c829863193065ac12c7ac",
 );
 const ST_EXEC: (&str, &str, &str) = (
-    "sha256:ebb6813b2a3981dbb97fa1cb15c98a7c8edf810fde0d3239008480b947d2bea9",
-    "sha256:0e7c08096da65243ebadc5b26a85fd0843aeed5446eaf101d5d79cdc244c8c2c",
-    "sha256:8887896a684153728f2bde2cf4ae6ec99b02911e56b0445fdfb32e1ad45078b0",
+    "sha256:e972683b614929720e8cd5659c123c8911a54a26ff9f29be3c40d1fa9e57ad71",
+    "sha256:38852cd53aa7d47f051c00bd220b5a5663e5f0ea9ed62955b15bb7b8b4f186b8",
+    "sha256:c1a04879f82b0bd94d8e55aceeb4bb4f487014295b97e748e504afa50270b741",
 );

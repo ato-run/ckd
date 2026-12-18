@@ -222,7 +222,7 @@ pub struct HostedPreparationSource<'a> {
 /// Fixed first hosted profile; the Coordinator and provider proxy independently
 /// enforce the same ceilings and runtime admission remains authoritative.
 fn hosted_port_ceiling() -> serde_json::Value {
-    json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"app.http","operation":"bind"}]})
+    json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"bind"}]})
 }
 
 pub fn provider_profile() -> (
@@ -232,7 +232,7 @@ pub fn provider_profile() -> (
     use crate::runtime_network::proposal::{
         budget::BudgetPlan, deepseek::PROMPT_VERSION_V3, hosted_anthropic::HostedAnthropicConfig,
     };
-    let use_router = match std::env::var("ATO_HOSTED_PROPOSAL_PROVIDER") {
+    let use_router = match std::env::var("CKD_HOSTED_PROPOSAL_PROVIDER") {
         Err(std::env::VarError::NotPresent) => false,
         Ok(value) if value == "anthropic" => false,
         Ok(value) if value == "openrouter" => true,
@@ -326,14 +326,14 @@ pub fn prepare_claim(
         "hosted source selection invalid"
     );
     let job: ato_ipc::formation::FormationJobV1 = serde_json::from_value(json!({
-        "protocol":"ato.formation-job.v1","job_id":"fjob_hosted_preparation","request_idempotency_key":"hosted-preparation-source",
+        "protocol":"ckd.formation-job.v1","job_id":"fjob_hosted_preparation","request_idempotency_key":"hosted-preparation-source",
         "source":{"kind":"uploaded_archive","archive_ref":format!("formation-source-archive:{job_id}"),"expected_archive_digest":digest,
             "expected_source_tree_digest":tree,"subdirectory":""},
         "requested_outputs":["process_workspace"],"target":{"triple":"x86_64-linux-gnu","workspace_guest_root":"/app"},
         "policy":{"policy_version":"formation-v1","network":"denied","publish_enabled":false}
     }))?;
     let contract = serde_json::from_value(
-        json!({"schema":"ato.contract/1","requirements":[{"id":"root","verifier":"ato.contract.http@1",
+        json!({"schema":"ckd.contract/1","requirements":[{"id":"root","verifier":"ckd.contract.http@1",
         "port":"app.http","method":"GET","path":intent.path,"status":intent.status}]}),
     )?;
     let (config, plan) = provider_profile();
@@ -441,11 +441,11 @@ mod tests {
         let ceiling: ExecutionRequirements = serde_json::from_value(hosted_port_ceiling()).unwrap();
         let inbound: ExecutionRequirements =
             serde_json::from_value(json!({"authority":[{"phase":"runtime",
-            "protocol":"ato.http@1","resource":"app.http","operation":"bind"}]}))
+            "protocol":"ckd.http@1","resource":"app.http","operation":"bind"}]}))
             .unwrap();
         assert!(inbound.within(&ceiling).is_ok());
         for changed in [
-            json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"other.http","operation":"bind"}]}),
+            json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"other.http","operation":"bind"}]}),
             json!({"network":[{"phase":"runtime","host":"example.com","port":443}]}),
         ] {
             let request: ExecutionRequirements = serde_json::from_value(changed).unwrap();

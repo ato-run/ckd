@@ -39,7 +39,7 @@ use super::resolved::ResolvedRuntimeLaunchContext;
 /// Where the workspace appears inside the sandbox.
 pub const GUEST_APP_ROOT: &str = "/app";
 /// Where the Runner binary is bound so it can act as the Landlock shim.
-const GUEST_SHIM: &str = "/.ato/runner";
+const GUEST_SHIM: &str = "/.ckd/runner";
 /// Where provisioned toolchains live, at the SAME absolute path Formation
 /// built against.
 ///
@@ -50,7 +50,7 @@ const GUEST_SHIM: &str = "/.ato/runner";
 /// temporary on either.
 pub const TOOLCHAIN_ROOT: &str = "/opt/ato/toolchains";
 /// Where the serialized Landlock policy is bound.
-const GUEST_POLICY: &str = "/.ato/sandbox-policy.json";
+const GUEST_POLICY: &str = "/.ckd/sandbox-policy.json";
 
 /// A mount the workload will see.
 #[derive(Debug, Clone, PartialEq, Eq)]

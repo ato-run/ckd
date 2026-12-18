@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-small-ledger/1",
+  "schema": "ckd.formation-exploration-small-ledger/1",
   "status": "actual_execution_gates_passed",
   "fixtures": [
     {
@@ -40,7 +40,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -50,7 +50,7 @@
           {
             "operation": "bind",
             "phase": "runtime",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "resource": "app.http"
           }
         ],
@@ -104,7 +104,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -114,7 +114,7 @@
           {
             "operation": "bind",
             "phase": "runtime",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "resource": "app.http"
           }
         ],
@@ -291,16 +291,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:ff99718a57f7740beb5a6b2f743822de5d52831c0dca04e4fc60d442e808e1d0",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:36d8dbce6264b6d679b7a5707735b81709612feaa96de5f3d247b79f6e880b96",
         "derivation": {
@@ -309,7 +309,7 @@
             {
               "content_ref": "sha256:ff99718a57f7740beb5a6b2f743822de5d52831c0dca04e4fc60d442e808e1d0",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
@@ -317,7 +317,7 @@
               "from": "app",
               "guest_port": 8080,
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
           "requirements": {
@@ -325,7 +325,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ],
@@ -340,7 +340,7 @@
           "runtimes": {
             "node": "22.14.0"
           },
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
@@ -352,7 +352,7 @@
               "id": "check-toolchain",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -367,7 +367,7 @@
               "id": "dependencies-1",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -377,7 +377,7 @@
               "cwd": ".",
               "id": "app",
               "op": "serve",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             }
           ]
         },
@@ -413,7 +413,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -536,16 +536,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:ff99718a57f7740beb5a6b2f743822de5d52831c0dca04e4fc60d442e808e1d0",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:36d8dbce6264b6d679b7a5707735b81709612feaa96de5f3d247b79f6e880b96",
         "derivation": {
@@ -554,7 +554,7 @@
             {
               "content_ref": "sha256:ff99718a57f7740beb5a6b2f743822de5d52831c0dca04e4fc60d442e808e1d0",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
@@ -562,7 +562,7 @@
               "from": "app",
               "guest_port": 8080,
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
           "requirements": {
@@ -570,7 +570,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ],
@@ -590,7 +590,7 @@
           "runtimes": {
             "node": "22.14.0"
           },
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
@@ -602,7 +602,7 @@
               "id": "check-toolchain",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -617,7 +617,7 @@
               "id": "dependencies-1",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -627,7 +627,7 @@
               "cwd": ".",
               "id": "app",
               "op": "serve",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             }
           ]
         },
@@ -663,7 +663,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -742,9 +742,9 @@
         "kind": "llm",
         "latency_ms": 2888,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 3327,
           "output_tokens": 735
@@ -759,9 +759,9 @@
         "kind": "llm",
         "latency_ms": 3047,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 4758,
           "output_tokens": 756
@@ -776,9 +776,9 @@
         "kind": "llm",
         "latency_ms": 2981,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 3696,
           "output_tokens": 671
@@ -793,9 +793,9 @@
         "kind": "llm",
         "latency_ms": 3187,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 5062,
           "output_tokens": 777
@@ -810,9 +810,9 @@
         "kind": "llm",
         "latency_ms": 2604,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7685,
           "output_tokens": 572
@@ -827,9 +827,9 @@
         "kind": "llm",
         "latency_ms": 2819,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7930,
           "output_tokens": 663
@@ -844,9 +844,9 @@
         "kind": "llm",
         "latency_ms": 3601,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7917,
           "output_tokens": 849
@@ -861,9 +861,9 @@
         "kind": "llm",
         "latency_ms": 2564,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7685,
           "output_tokens": 395
@@ -878,9 +878,9 @@
         "kind": "llm",
         "latency_ms": 2584,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7747,
           "output_tokens": 444
@@ -895,9 +895,9 @@
         "kind": "llm",
         "latency_ms": 2225,
         "model": "deepseek-flash",
-        "prompt_version": "ato.formation-candidate-producer-prompt/3",
+        "prompt_version": "ckd.formation-candidate-producer-prompt/3",
         "provider": "deepseek",
-        "schema": "ato.formation-proposal-provenance/1",
+        "schema": "ckd.formation-proposal-provenance/1",
         "usage": {
           "input_tokens": 7757,
           "output_tokens": 416

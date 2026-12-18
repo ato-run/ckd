@@ -3,7 +3,7 @@
 # an image VOLUME, and no anonymous volumes. Runs the existing pack -> offline
 # export -> air-gapped run path (scripts/portable-offline-oci-airgap.sh).
 #
-# usage: sudo offline.sh ATO_BIN OUT_ROOT IMAGE_ARCHIVE IMAGE_REF RUN_USER
+# usage: sudo offline.sh CKD_BIN OUT_ROOT IMAGE_ARCHIVE IMAGE_REF RUN_USER
 #   IMAGE_ARCHIVE/IMAGE_REF: the fixture/ image, built by the source->OCI
 #   materializer (portable transport form, digest-pinned reference).
 #
@@ -24,7 +24,7 @@ author() { # $1 case dir, $2 working_dir line, $3 state block, $4 extra observat
   install -d -o "$RUN_USER" "$1/src"
   echo "OCI profile acceptance workspace" > "$1/src/README.txt"
   cat > "$1/src/capsule.toml" <<TOML
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "OCI profile acceptance"
@@ -32,7 +32,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 $3
 [contract]
@@ -40,18 +40,18 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 $4
 [[derivation]]
 id = "oci"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["python3", "server.py"]
 cwd = "."
 guest_port = 8080
-runtimes = { "oci.image" = "$IMAGE", "oci.platform" = "linux/amd64", "oci.memory_bytes" = "268435456", "oci.cpu_limit_millis" = "500", "oci.pids_limit" = "128", "oci.workspace_mount" = "/.ato-workspace"$2 }
+runtimes = { "oci.image" = "$IMAGE", "oci.platform" = "linux/amd64", "oci.memory_bytes" = "268435456", "oci.cpu_limit_millis" = "500", "oci.pids_limit" = "128", "oci.workspace_mount" = "/.ckd-workspace"$2 }
 
 [effects]
 default = "pure"
@@ -61,14 +61,14 @@ TOML
 STATE='
 [[state]]
 id = "server_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/opt/app/server-data"
 access = "read-write"
 '
 WHOAMI="
 [[contract.observation]]
 id = \"whoami\"
-use = \"ato.contract.http@1\"
+use = \"ckd.contract.http@1\"
 port = \"app.http\"
 path = \"/whoami\"
 status = 200

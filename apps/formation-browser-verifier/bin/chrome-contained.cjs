@@ -15,7 +15,7 @@
 "use strict";
 const net = require("node:net");
 
-const socketPath = process.env.ATO_BROWSER_LAUNCHER_SOCKET;
+const socketPath = process.env.CKD_BROWSER_LAUNCHER_SOCKET;
 if (!socketPath) {
   process.stderr.write("chrome-contained: no browser launcher socket\n");
   process.exit(1);

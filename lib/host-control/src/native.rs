@@ -8,7 +8,7 @@
 //! future host either reuses this or provides its own `RunnerHost` without
 //! touching the supervision logic above it.
 //!
-//! Binary resolution is *policy*, not an OS primitive: where `ato` lives
+//! Binary resolution is *policy*, not an OS primitive: where `ckd` lives
 //! depends on how the host was packaged. So [`NativeHost`] takes an injected
 //! resolver rather than baking a lookup strategy in — [`resolve_on_path`] is
 //! provided as the obvious default for hosts that ship the binary on `PATH`.
@@ -175,7 +175,7 @@ pub fn mark_process_group_leader(cmd: &mut Command) {
 
 /// Resolve `name` against the `PATH` environment variable, honoring the
 /// platform executable extension search on Windows (`PATHEXT`). The default
-/// [`NativeHost`] resolver for hosts that ship ato binaries on `PATH`.
+/// [`NativeHost`] resolver for hosts that ship ckd binaries on `PATH`.
 pub fn resolve_on_path(name: &str) -> Result<PathBuf, HostError> {
     // An explicit path (absolute or containing a separator) is used as-is.
     let as_path = Path::new(name);
@@ -438,8 +438,8 @@ mod tests {
         let completed = host
             .run_to_completion(&CommandSpec {
                 program: shell,
-                args: vec!["-c".into(), "printf '%s' \"$ATO_HOST_TEST_VALUE\"".into()],
-                env: vec![("ATO_HOST_TEST_VALUE".into(), "present".into())],
+                args: vec!["-c".into(), "printf '%s' \"$CKD_HOST_TEST_VALUE\"".into()],
+                env: vec![("CKD_HOST_TEST_VALUE".into(), "present".into())],
             })
             .expect("command completes");
 

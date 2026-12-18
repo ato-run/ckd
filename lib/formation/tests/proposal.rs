@@ -221,7 +221,7 @@ fn unknown_fields_cannot_smuggle_authority_into_proposals_or_arguments() {
 fn duplicate_json_keys_are_rejected_in_original_member_bytes() {
     let s = state();
     let mut registry = CandidateRegistry::new(&s.frozen).unwrap();
-    let raw=br#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_script@1","entrypoint_id":"bad","entrypoint_id":"entry_a"}]}]}"#;
+    let raw=br#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_script@1","entrypoint_id":"bad","entrypoint_id":"entry_a"}]}]}"#;
     let results = registry
         .validate_batch(&recipes(BASE), &output(raw))
         .unwrap();
@@ -254,7 +254,7 @@ fn batch_schema_size_and_count_are_bounded_before_admission() {
     for bytes in [
         batch(vec![script(); 5]).raw().to_vec(),
         b"{\"schema\":\"wrong\",\"proposals\":[]}".to_vec(),
-        b"{\"schema\":\"ato.formation-proposal/1\",\"proposals\":[],\"unknown\":true}".to_vec(),
+        b"{\"schema\":\"ckd.formation-proposal/1\",\"proposals\":[],\"unknown\":true}".to_vec(),
     ] {
         let s = state();
         let mut registry = CandidateRegistry::new(&s.frozen).unwrap();
@@ -902,8 +902,8 @@ fn b6_modify_rejects_known_but_unauthorized_base() {
 fn b7_fixed_provider_raw_duplicate_and_unknown_fields_reach_ato_validator() {
     let s = empty_frontier();
     for raw in [
-        r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"bad","entrypoint_id":"entry_a"}]}]}"#,
-        r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","K":{},"operations":[{"operation":"python_http_process@1","entrypoint_id":"entry_a"}]}]}"#,
+        r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"bad","entrypoint_id":"entry_a"}]}]}"#,
+        r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","K":{},"operations":[{"operation":"python_http_process@1","entrypoint_id":"entry_a"}]}]}"#,
     ] {
         let provider = FixedCandidateProducer {
             output: output(raw.as_bytes()),
@@ -1150,8 +1150,8 @@ fn base_free_constructor_rejects_incompatible_k_and_provider_controlled_paramete
 fn raw_envelope_duplicate_fields_are_rejected_before_member_admission() {
     let s = empty_frontier();
     for raw in [
-        r#"{"schema":"ato.formation-proposal/1","schema":"ato.formation-proposal/1","proposals":[]}"#,
-        r#"{"schema":"ato.formation-proposal/1","proposals":[],"proposals":[]}"#,
+        r#"{"schema":"ckd.formation-proposal/1","schema":"ckd.formation-proposal/1","proposals":[]}"#,
+        r#"{"schema":"ckd.formation-proposal/1","proposals":[],"proposals":[]}"#,
     ] {
         let mut registry = CandidateRegistry::new(&s.frozen).unwrap();
         assert!(
@@ -1301,7 +1301,7 @@ fn d2a_v2_is_a_strict_superset_not_a_v1_reinterpretation() {
     );
     let duplicate = String::from_utf8(bytes).unwrap().replacen(
         "{",
-        "{\"schema\":\"ato.formation-proposal-request/2\",",
+        "{\"schema\":\"ckd.formation-proposal-request/2\",",
         1,
     );
     assert!(serde_json::from_str::<ProposalRequestV2>(&duplicate).is_err());

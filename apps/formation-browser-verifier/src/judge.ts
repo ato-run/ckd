@@ -14,7 +14,7 @@ import { choice, type EntryType, TypeSafeClient } from "@typesafe-ai/sdk";
 
 import type { JudgeChoice, JudgeDecision } from "./protocol.ts";
 
-/// Pinned so a verdict can be reproduced; override with ATO_JEV_MODEL.
+/// Pinned so a verdict can be reproduced; override with CKD_JEV_MODEL.
 export const DEFAULT_JEV_MODEL = "jev-1.13.0";
 export const JEV_BASE_URL = "https://api.typesafe.ai";
 const REQUEST_TIMEOUT_MS = 20_000;

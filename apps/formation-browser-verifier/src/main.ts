@@ -3,7 +3,7 @@
 // stdout carries the result and nothing else. Diagnostics go to stderr,
 // briefly; the caller keeps only a short tail. Model keys (JEV_API_KEY,
 // DEEPSEEK_API_KEY) arrive on the file descriptor named by
-// ATO_VERIFIER_SECRETS_FD — never in the environment — and are never written
+// CKD_VERIFIER_SECRETS_FD — never in the environment — and are never written
 // anywhere. Run by hand, the helper falls back to the environment and then
 // removes the keys from it, so the browser it starts never inherits them.
 
@@ -47,8 +47,8 @@ const SECRET_NAMES = ["JEV_API_KEY", "DEEPSEEK_API_KEY"] as const;
 /// which is what a child process (the browser) would inherit.
 function takeSecrets(): Record<string, string> {
   const secrets: Record<string, string> = {};
-  const fd = process.env.ATO_VERIFIER_SECRETS_FD;
-  delete process.env.ATO_VERIFIER_SECRETS_FD;
+  const fd = process.env.CKD_VERIFIER_SECRETS_FD;
+  delete process.env.CKD_VERIFIER_SECRETS_FD;
   if (fd !== undefined) {
     const descriptor = Number(fd);
     try {
@@ -82,7 +82,7 @@ async function main(): Promise<number> {
     process.stderr.write("formation-browser-verifier: the request is not a valid verification request\n");
     return 2;
   }
-  const agentModel = process.env.ATO_BROWSER_AGENT_MODEL || DEFAULT_AGENT_MODEL;
+  const agentModel = process.env.CKD_BROWSER_AGENT_MODEL || DEFAULT_AGENT_MODEL;
   const keyVariable = agentKeyVariable(agentModel);
   const agentKey = keyVariable ? (secrets[keyVariable] ?? "") : "";
   const judgeKey = secrets.JEV_API_KEY ?? "";
@@ -93,16 +93,16 @@ async function main(): Promise<number> {
         agentModel,
         agentApiKey: request.operation_session ? null : agentKey,
         scratchDir: request.scratch_dir,
-        chromePath: process.env.ATO_BROWSER_CHROME_PATH || undefined,
+        chromePath: process.env.CKD_BROWSER_CHROME_PATH || undefined,
         sequence,
       })
     : new UnconfiguredDriver(agentModel);
   let judge: Judge | null = null;
   try {
-    const localJudgeUrl = process.env.ATO_OLLAMA_JUDGE_URL;
+    const localJudgeUrl = process.env.CKD_OLLAMA_JUDGE_URL;
     judge = request.operation_session && localJudgeUrl
-      ? new OllamaJudge(localJudgeUrl, process.env.ATO_OLLAMA_JUDGE_MODEL ?? "", process.env.ATO_OLLAMA_JUDGE_DIGEST ?? "")
-      : judgeKey ? new JevJudge(judgeKey, process.env.ATO_JEV_MODEL || DEFAULT_JEV_MODEL) : null;
+      ? new OllamaJudge(localJudgeUrl, process.env.CKD_OLLAMA_JUDGE_MODEL ?? "", process.env.CKD_OLLAMA_JUDGE_DIGEST ?? "")
+      : judgeKey ? new JevJudge(judgeKey, process.env.CKD_JEV_MODEL || DEFAULT_JEV_MODEL) : null;
   } catch {
     judge = null;
   }

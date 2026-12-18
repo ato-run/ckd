@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Tasks"
@@ -6,12 +6,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/db"
 access = "read-write"
 
@@ -20,7 +20,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "app-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -29,7 +29,7 @@ body_digest = "sha256:230ab980f3db5ddba44c5ff8167a42bfa8f979542c50f2ef90c4bf2a6b
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["web"]
 cwd = "."
 guest_port = 3456

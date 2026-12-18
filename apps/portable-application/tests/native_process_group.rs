@@ -40,7 +40,7 @@ fn the_native_process_group_binds_one_route_with_its_declared_edge() {
             .iter()
             .map(|port| (port.id.as_str(), port.protocol.as_str()))
             .collect::<Vec<_>>(),
-        [("backend.http", "ato.tcp@1"), ("app.http", "ato.http@1"),]
+        [("backend.http", "ckd.tcp@1"), ("app.http", "ckd.http@1"),]
     );
     // K observes the responses the author declared; the group adds no
     // topology, internal reachability, or process observation to it.

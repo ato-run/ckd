@@ -33,7 +33,7 @@ pub trait RunningCandidate: Any {
     /// in authored order, and report what each one measured.
     ///
     /// The default is "this candidate has no Terminal surface": it performs no
-    /// exchange, so every ato.contract.terminal@1 requirement it was handed
+    /// exchange, so every ckd.contract.terminal@1 requirement it was handed
     /// fails closed as unobserved. Only an Adapter that owns a PTY overrides
     /// this, and it may not report an exchange it did not type.
     fn observe_terminal(

@@ -18,14 +18,14 @@ set -euo pipefail
 SAMPLE_DIR="${SAMPLE_DIR:-samples/solidcraft}"
 ATO="${ATO:-ato}"
 WORK="${WORK:-.tmp/solidcraft-verify-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
-ATO_HOME="${ATO_HOME:-$PWD/$WORK/ato-home}"
+CKD_HOME="${CKD_HOME:-$PWD/$WORK/ato-home}"
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 pass() { printf 'ok: %s\n' "$*"; }
 
 command -v "$ATO" >/dev/null 2>&1 || fail "the ato CLI is not on PATH (set ATO=…)"
-mkdir -p "$ATO_HOME" "$WORK"
-export ATO_HOME
+mkdir -p "$CKD_HOME" "$WORK"
+export CKD_HOME
 
 BUNDLE="$WORK/solidcraft.capsule"
 "$ATO" pack "$SAMPLE_DIR" -o "$BUNDLE" >"$WORK/pack.log" 2>&1 || {
@@ -82,7 +82,7 @@ D2B="$WORK/d2-second-receipt.json"
 }
 pass "source-built Derivation ran again"
 
-python3 - "$D1" "$D2" "$D2B" "$CONTRACT" "$PREBUILT" "$SOURCE" "$BUNDLE" "$ATO_HOME" "$WORK" <<'PY' || exit 1
+python3 - "$D1" "$D2" "$D2B" "$CONTRACT" "$PREBUILT" "$SOURCE" "$BUNDLE" "$CKD_HOME" "$WORK" <<'PY' || exit 1
 import hashlib, json, re, sys
 from pathlib import Path
 
@@ -104,7 +104,7 @@ problems = []
 expected_bundle = digest(bundle)
 attempts = []
 for name, receipt, route in zip(('D1', 'D2', 'D2 second'), receipts, (prebuilt, source, source)):
-    if receipt.get('schema') != 'ato.contract-verification-receipt/5':
+    if receipt.get('schema') != 'ckd.contract-verification-receipt/5':
         problems.append(f'{name}: unexpected receipt schema')
     if receipt.get('contract_ref') != contract:
         problems.append(f'{name}: contract_ref differs from the packed Contract')
@@ -142,7 +142,7 @@ if problems:
 execution = d2b['execution']
 native = execution['native']
 entry = Path(native['entry'])
-if entry.is_absolute() or '..' in entry.parts or entry.parts[:3] != ('.ato-build', 'target', 'release'):
+if entry.is_absolute() or '..' in entry.parts or entry.parts[:3] != ('.ckd-build', 'target', 'release'):
     raise SystemExit('FAIL: unexpected source entry')
 launched = Path(execution['runtime_executable']).resolve(strict=True)
 launched.relative_to(home.resolve() / 'cache')
@@ -166,7 +166,7 @@ if len(matching) != 1:
     raise SystemExit('FAIL: no unique matching verified build-cache entry')
 manifest, lines = matching[0]
 evidence = {
-    'schema': 'ato.solidcraft-cache-acceptance/1',
+    'schema': 'ckd.solidcraft-cache-acceptance/1',
     'receipt_sha256': digest(receipt_paths[2]),
     'attempt_id': attempts[2],
     'contract_ref': contract,

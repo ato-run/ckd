@@ -11,13 +11,13 @@ Google Drive上には暗号化済みファイルだけを置けますが、OpenL
 Set the admin password as an Ato secret or provide it when prompted:
 
 ```bash
-ato run openlist-google-drive-crypt
+ckd run openlist-google-drive-crypt
 ```
 
 For local development from this recipe directory:
 
 ```bash
-OPENLIST_ADMIN_PASSWORD='replace-with-a-strong-password' ato run .
+OPENLIST_ADMIN_PASSWORD='replace-with-a-strong-password' ckd run .
 ```
 
 When the container is ready, Ato prints the loopback URL, for example:
@@ -40,24 +40,24 @@ Do not treat `--plan-only` as sufficient validation for this recipe. Run a real 
 ```bash
 cd samples/recipes/openlist-google-drive-crypt
 
-export ATO_HOME="$PWD/.tmp/ato-home-openlist"
+export CKD_HOME="$PWD/.tmp/ato-home-openlist"
 export OPENLIST_STATE_DIR="$PWD/.tmp/openlist-state"
 export OPENLIST_ADMIN_PASSWORD='dummy-password'
 
-mkdir -p "$ATO_HOME" "$OPENLIST_STATE_DIR"
+mkdir -p "$CKD_HOME" "$OPENLIST_STATE_DIR"
 
 cargo run -p ato-cli -- run ./capsule.toml --yes --state data="$OPENLIST_STATE_DIR" 2>&1 | tee /tmp/ato-openlist-run.log &
-ATO_PID=$!
+CKD_PID=$!
 # Wait for the emitted loopback URL, then curl it
-ATO_URL=$(grep -m1 '🌐 OCI service available at' /tmp/ato-openlist-run.log 2>/dev/null | grep -oE 'http://[^ ]+')
-curl -I -s -o /dev/null -w '%{http_code}\n' "$ATO_URL"
+CKD_URL=$(grep -m1 '🌐 OCI service available at' /tmp/ato-openlist-run.log 2>/dev/null | grep -oE 'http://[^ ]+')
+curl -I -s -o /dev/null -w '%{http_code}\n' "$CKD_URL"
 
 # stop + restart with same state binding
-kill $ATO_PID 2>/dev/null; cargo run -p ato-cli -- stop --all --force
+kill $CKD_PID 2>/dev/null; cargo run -p ato-cli -- stop --all --force
 cargo run -p ato-cli -- run ./capsule.toml --yes --state data="$OPENLIST_STATE_DIR" 2>&1 | tee /tmp/ato-openlist-run2.log &
-ATO_PID=$!
-ATO_URL=$(grep -m1 '🌐 OCI service available at' /tmp/ato-openlist-run2.log 2>/dev/null | grep -oE 'http://[^ ]+')
-curl -I -s -o /dev/null -w '%{http_code}\n' "$ATO_URL"
+CKD_PID=$!
+CKD_URL=$(grep -m1 '🌐 OCI service available at' /tmp/ato-openlist-run2.log 2>/dev/null | grep -oE 'http://[^ ]+')
+curl -I -s -o /dev/null -w '%{http_code}\n' "$CKD_URL"
 ```
 
 Expected result:

@@ -32,7 +32,7 @@ def main():
     args = parser.parse_args()
     plan_path = Path(args.plan).resolve()
     plan = json.loads(plan_path.read_text())
-    assert plan['schema'] == 'ato.formation-coverage-100-plan/1'
+    assert plan['schema'] == 'ckd.formation-coverage-100-plan/1'
     policy = plan['measurement_policy']
     assert policy['network'] == 'denied' and policy['model_calls'] == 0
     assert policy['candidate_producer'] == policy['decision_provider'] == 'off'
@@ -62,7 +62,7 @@ def main():
     output.mkdir(exist_ok=False)
     work = output / 'workdirs'
     work.mkdir()
-    meta = {'schema': 'ato.formation-coverage-100-raw/1',
+    meta = {'schema': 'ckd.formation-coverage-100-raw/1',
             'measurement_pin': plan['measurement_code']['ato'],
             'ato_api_pin': plan['measurement_code']['ato_api'],
             'preregistration_commit': args.preregistration_commit,
@@ -77,7 +77,7 @@ def main():
         app_root.mkdir()
         temp = app_root / '.tmp'
         temp.mkdir()
-        env = dict(os.environ, TMPDIR=str(temp), ATO_HOME=str(app_root / 'ato-home'))
+        env = dict(os.environ, TMPDIR=str(temp), CKD_HOME=str(app_root / 'ato-home'))
         observation_path = output / f'{number}.json'
         command = [str(helper), str(sources / f'{number}.tar.gz'),
                    'sha256:' + app['archive_sha256'], str(app_root), str(worker), str(observation_path)]
@@ -106,7 +106,7 @@ def main():
         journal_root = app_root / 'out/attempt-records'
         for path in sorted(journal_root.rglob('*.json')) if journal_root.exists() else []:
             value = json.loads(path.read_text())
-            if value.get('schema') == 'ato.formation.attempt-record/1':
+            if value.get('schema') == 'ckd.formation.attempt-record/1':
                 journals.append(value)
         journal_path = output / f'{number}-attempt-records.json'
         journal_path.write_text(json.dumps(journals, indent=2) + '\n')

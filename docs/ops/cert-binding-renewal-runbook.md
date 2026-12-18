@@ -14,12 +14,12 @@ export record as the proof.
 
 Do not start this procedure until all of the following are true:
 
-1. `ato` has the two-Binding path working for an OCI service group — today the
+1. `ckd` has the two-Binding path working for an OCI service group — today the
    OCI adapter refuses a Binding value containing a newline, so a PEM Binding
    fails at admission (ADR-044, "Detected blocker").
 2. `ato-api` has `GET`/`POST /v1/operator/certificate-bindings/:grantId`
    (ADR-044, "Decision 2"), deployed to the environment in use.
-3. S1 (`ato.contract.tls@1`, receipt `/3`) is merged, so the reflection proof
+3. S1 (`ckd.contract.tls@1`, receipt `/3`) is merged, so the reflection proof
    exists.
 4. The Instance is imported, running, and its Stalwart configuration references
    `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`.
@@ -33,7 +33,7 @@ One root-owned file, `0600`, root-owned. The tool refuses to run otherwise.
 
 ```text
 # /etc/ato/cert-export/allowlist.conf
-allowlist = "ato.cert-export.allowlist/1"
+allowlist = "ckd.cert-export.allowlist/1"
 # instance_id        domain            certificate                    private key                    cert-binding     key-binding
 i_01J8ZQ0K9R3T6V      mail.ato.run      /srv/caddy-data/mail.ato.run.crt  /srv/caddy-data/mail.ato.run.key  mail_cert_pem  mail_key_pem
 ```
@@ -87,7 +87,7 @@ previous validated pair and is the rollback source.
 
 ```ini
 [Unit]
-Description=ato certificate Binding export and renewal (one Instance)
+Description=ckd certificate Binding export and renewal (one Instance)
 After=network-online.target caddy.service
 Wants=network-online.target
 
@@ -107,7 +107,7 @@ ReadWritePaths=/var/lib/ato/cert-export
 
 ```ini
 [Unit]
-Description=Hourly ato certificate Binding export
+Description=Hourly ckd certificate Binding export
 
 [Timer]
 OnCalendar=hourly
@@ -128,9 +128,9 @@ generation, exports, and pipes the payload straight into the updater — stdout 
 set -eu
 umask 077
 
-api="${ATO_API_ORIGIN:-https://api.ato.run}"
-grant="${ATO_CERT_BINDING_GRANT:?}"
-instance="${ATO_CERT_BINDING_INSTANCE:?}"
+api="${CKD_API_ORIGIN:-https://api.openexplore.app}"
+grant="${CKD_CERT_BINDING_GRANT:?}"
+instance="${CKD_CERT_BINDING_INSTANCE:?}"
 token_file=/etc/ato/cert-export/operator.token
 export_dir=/var/lib/ato/cert-export/"$instance"
 
@@ -280,7 +280,7 @@ covers the last two: put the previous pair back, then start the Run.
    and the two binding ids, with the `.prev` paths as sources:
 
    ```text
-   allowlist = "ato.cert-export.allowlist/1"
+   allowlist = "ckd.cert-export.allowlist/1"
    i_01J8ZQ0K9R3T6V  mail.ato.run  /var/lib/ato/cert-export/<instance>/cert.pem.prev  /var/lib/ato/cert-export/<instance>/key.pem.prev  mail_cert_pem  mail_key_pem
    ```
 

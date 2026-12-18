@@ -27,7 +27,7 @@ use crate::runtime_launch_v2::{
     LaunchRealizationV2, OciServiceGroupV2, RUNTIME_LAUNCH_SPEC_V2_PROTOCOL, RuntimeLaunchSpecV2,
 };
 
-pub const RUNTIME_LAUNCH_SPEC_V3_PROTOCOL: &str = "ato.runtime-launch-spec.v3";
+pub const RUNTIME_LAUNCH_SPEC_V3_PROTOCOL: &str = "ckd.runtime-launch-spec.v3";
 
 /// `svol_` + a Crockford ULID. Opaque: a storage identity, not a digest.
 

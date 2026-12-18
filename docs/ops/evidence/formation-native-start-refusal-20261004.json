@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-acceptance-start-admission/1",
+  "schema": "ckd.native-acceptance-start-admission/1",
   "measurement_id": "formation-native-followup-20261004",
   "used": {
     "D_rounds": 13,

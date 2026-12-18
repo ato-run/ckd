@@ -15,8 +15,8 @@
   (() => {
     "use strict";
     const config = __ATO_CONFIG__;
-    const roomProtocol = "ato.activity.room@1";
-    const roomWebSocketProtocol = "ato.activity.room.v1";
+    const roomProtocol = "ckd.activity.room@1";
+    const roomWebSocketProtocol = "ckd.activity.room.v1";
     const mediaCanvas = document.getElementById("activity-media");
     const mediaContext = mediaCanvas.getContext("2d", { alpha: false });
     let room = null;
@@ -89,7 +89,7 @@
         connection_id: roomIdentity ? roomIdentity.connectionId : null,
         run_id: config.runId,
       };
-      try { console.warn("[ato.room] closed", JSON.stringify(details)); } catch {}
+      try { console.warn("[ckd.room] closed", JSON.stringify(details)); } catch {}
     }
 
     function scheduleRoomReconnect(socket) {
@@ -242,7 +242,7 @@
         actor_participant_id: receipt.actor_participant_id,
         client_sequence: receipt.client_sequence,
         result: receipt.result,
-        adapter_id: "ato.browser@1",
+        adapter_id: "ckd.browser@1",
         applied_at: receipt.applied_at,
       });
     }
@@ -326,7 +326,7 @@
         result: receipt.result,
         error: receipt.error,
         output: receipt.output,
-        adapter_id: "ato.browser@1",
+        adapter_id: "ckd.browser@1",
         applied_at: receipt.applied_at,
       });
     }
@@ -373,7 +373,7 @@
         client_sequence: input?.client_sequence,
         result: reason === "operation_aborted" ? "aborted" : "failed",
         error: reason,
-        adapter_id: "ato.browser@1",
+        adapter_id: "ckd.browser@1",
       });
     }
 
@@ -491,7 +491,7 @@
       if (ending) return;
       try {
         const response = await fetch("/frame", {
-          headers: { "x-ato-activity-host": config.hostSecret },
+          headers: { "x-ckd-activity-host": config.hostSecret },
           cache: "no-store",
         });
         if (response.ok && response.status !== 204) {
@@ -515,7 +515,7 @@
       if (ending) return;
       try {
         const response = await fetch("/surface", {
-          headers: { "x-ato-activity-host": config.hostSecret },
+          headers: { "x-ckd-activity-host": config.hostSecret },
           cache: "no-store",
         });
         if (response.ok && response.status !== 204) {
@@ -597,7 +597,7 @@
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-ato-activity-host": config.hostSecret,
+          "x-ckd-activity-host": config.hostSecret,
         },
         body: JSON.stringify(body),
         cache: "no-store",

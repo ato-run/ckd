@@ -12,7 +12,7 @@ use ato_objects::{ObjectResolver, ObjectStore, read_exact_object};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-pub const BROWSER_MATERIALIZER_ID: &str = "ato.materialize.browser@1";
+pub const BROWSER_MATERIALIZER_ID: &str = "ckd.materialize.browser@1";
 pub const BROWSER_MATERIALIZATION_VERSION: u32 = 1;
 pub const LOCAL_STORAGE_CAPABILITY: &str = "local_storage";
 

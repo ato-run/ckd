@@ -48,7 +48,7 @@ impl VerificationStateSession {
     ) -> Result<Self> {
         g.launch_spec.validate()?;
         ensure!(
-            g.schema == "ato.functional-verification-state/1"
+            g.schema == "ckd.functional-verification-state/1"
                 && !g.search_id.is_empty()
                 && !g.lease_id.is_empty()
                 && g.deadline_ms > 0

@@ -4,19 +4,19 @@ Two pieces:
 
 1. **Sample capsules** (one `todo`, one `calendar`, one `excalidraw`), packed
    from their sample sources with the same CLI. Each source must be an
-   `ato.capsule/2` directory:
+   `ckd.capsule/2` directory:
    - TODO and Calendar come from `ato-run/ato-samples` (`samples/shared-json-*`),
-     with the operation-scoped `ato.data.toml` / `ato.operations.yaml`.
+     with the operation-scoped `ckd.data.toml` / `ckd.operations.yaml`.
    - Excalidraw needs a build step: run `npm ci && npm run build` in the sample,
-     copy `dist/`, `ato.data.toml`, `ato.operations.yaml` and
+     copy `dist/`, `ckd.data.toml`, `ckd.operations.yaml` and
      `src/operations/scene.js` into one directory, and add a `capsule.toml`
      whose `[[input]] path = "."` and `[[derivation]] entry = "index.html"`.
    Pack each source:
 
    ```sh
-   ato pack <source-dir> -o capsules/todo.capsule
-   ato pack <source-dir> -o capsules/calendar.capsule
-   ato pack <source-dir> -o capsules/excalidraw.capsule
+   ckd pack <source-dir> -o capsules/todo.capsule
+   ckd pack <source-dir> -o capsules/calendar.capsule
+   ckd pack <source-dir> -o capsules/excalidraw.capsule
    ```
 
 2. **`acceptance.sh`** opens the three capsules as one workspace through the

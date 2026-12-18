@@ -47,42 +47,42 @@ use sha2::{Digest, Sha256};
 // nothing here can honour a promise it invented.
 
 /// The workspace an input names. `lib/objects`, `ato-adapter-workspace`.
-pub const WORKSPACE_PROTOCOL: &str = "ato.workspace@1";
+pub const WORKSPACE_PROTOCOL: &str = "ckd.workspace@1";
 /// Process execution. `ato-adapter-process`.
-pub const PROCESS_PROTOCOL: &str = "ato.process@1";
+pub const PROCESS_PROTOCOL: &str = "ckd.process@1";
 /// A surface the browser evaluates — what a Static Compute is.
-pub const BROWSER_PROTOCOL: &str = "ato.browser@1";
+pub const BROWSER_PROTOCOL: &str = "ckd.browser@1";
 /// An exported HTTP port. `ato-adapter-http`.
-pub const HTTP_PROTOCOL: &str = "ato.http@1";
+pub const HTTP_PROTOCOL: &str = "ckd.http@1";
 /// A plain, payload-opaque TCP port that one step of a route serves to its
 /// sibling steps. Honoured by the OCI service group executor, which probes it
 /// for readiness and never forwards it to the host.
-pub const TCP_PROTOCOL: &str = "ato.tcp@1";
+pub const TCP_PROTOCOL: &str = "ckd.tcp@1";
 /// A runtime-provided, policy-bound raw TCP egress endpoint. The binding value
 /// is an endpoint selected by the Runner, never an unrestricted network grant.
-pub const TCP_EGRESS_PROTOCOL: &str = "ato.tcp-egress@1";
+pub const TCP_EGRESS_PROTOCOL: &str = "ckd.tcp-egress@1";
 /// Writable continuation state, filesystem-shaped. Already the protocol every
 /// Formation `state_slot_declaration` carries.
-pub const STATE_FILESYSTEM_PROTOCOL: &str = "ato.state.filesystem@1";
+pub const STATE_FILESYSTEM_PROTOCOL: &str = "ckd.state.filesystem@1";
 /// The HTTP acceptance verifier. `extensions/contracts`.
-pub const HTTP_CONTRACT_VERIFIER: &str = "ato.contract.http@1";
+pub const HTTP_CONTRACT_VERIFIER: &str = "ckd.contract.http@1";
 /// The workspace-content acceptance verifier. `extensions/contracts`.
-pub const WORKSPACE_CONTRACT_VERIFIER: &str = "ato.contract.workspace@1";
+pub const WORKSPACE_CONTRACT_VERIFIER: &str = "ckd.contract.workspace@1";
 /// The exact portable saved-data/Asset snapshot restored for an Instance.
-pub const INSTANCE_SNAPSHOT_CONTRACT_VERIFIER: &str = "ato.contract.instance-snapshot@1";
+pub const INSTANCE_SNAPSHOT_CONTRACT_VERIFIER: &str = "ckd.contract.instance-snapshot@1";
 /// The ordered, stateful HTTP scenario a running candidate must perform.
 ///
 /// The requirement names the scenario by its content address in `digest`; the
 /// steps themselves are an [`crate::scenario::ScenarioV1`] object in the bundle
 /// closure. Execution and receipt evidence belong to the runtime, not here.
-pub const SCENARIO_CONTRACT_VERIFIER: &str = "ato.contract.scenario@1";
+pub const SCENARIO_CONTRACT_VERIFIER: &str = "ckd.contract.scenario@1";
 /// The TLS acceptance verifier: the certificate a port actually presents.
 ///
 /// K states only what must hold for every valid run — a chain to a public
 /// root, an SAN covering the declared name, and observation time inside the
 /// certificate's validity. The presented leaf serial is evidence, not
 /// identity: it changes on every renewal.
-pub const TLS_CONTRACT_VERIFIER: &str = "ato.contract.tls@1";
+pub const TLS_CONTRACT_VERIFIER: &str = "ckd.contract.tls@1";
 /// The terminal-exchange acceptance verifier: a declared, bounded exchange
 /// with a native Terminal surface completed.
 ///
@@ -91,10 +91,10 @@ pub const TLS_CONTRACT_VERIFIER: &str = "ato.contract.tls@1";
 /// the delimiter and the deadline are the Adapter catalog's, not K's: this
 /// verifier adds no new transport, only an acceptance condition over the
 /// existing `terminal_exchange` observation.
-pub const TERMINAL_CONTRACT_VERIFIER: &str = "ato.contract.terminal@1";
+pub const TERMINAL_CONTRACT_VERIFIER: &str = "ckd.contract.terminal@1";
 
-pub const BOUND_CONTRACT_SCHEMA: &str = "ato.contract/1";
-pub const BOUND_DERIVATION_SCHEMA: &str = "ato.derivation/1";
+pub const BOUND_CONTRACT_SCHEMA: &str = "ckd.contract/1";
+pub const BOUND_DERIVATION_SCHEMA: &str = "ckd.derivation/1";
 
 // ────────────────────────────────────────────────────────────────────── errors
 
@@ -256,7 +256,7 @@ pub struct TlsRequirement {
 
 /// A content-addressed scenario requirement.
 ///
-/// `scenario` is the `sha256:` reference of an `ato.scenario/1` object. It is
+/// `scenario` is the `sha256:` reference of an `ckd.scenario/1` object. It is
 /// always stated: a capture would have to read bytes this build does not have,
 /// so it is refused rather than bound to something nobody looked at.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -348,17 +348,17 @@ pub struct StepDraft {
     pub id: String,
     pub protocol: String,
     pub op: String,
-    /// `ato.process@1` — the argv, exactly as authored. Never inferred.
+    /// `ckd.process@1` — the argv, exactly as authored. Never inferred.
     pub argv: Vec<String>,
     pub cwd: String,
     pub env: BTreeMap<String, String>,
-    /// `ato.browser@1` — the input whose tree is served.
+    /// `ckd.browser@1` — the input whose tree is served.
     pub source: Option<String>,
     /// The subtree that is served, relative to the input. `None` is the root.
     pub root: Option<String>,
     pub entry: Option<String>,
     pub spa_fallback: Option<bool>,
-    /// `ato.process@1` `exec` — the network this step needs. Declared, never
+    /// `ckd.process@1` `exec` — the network this step needs. Declared, never
     /// inferred from what the argv looks like.
     pub network: StepNetwork,
 }
@@ -482,7 +482,7 @@ pub struct DerivationDraft {
     /// subtree.
     ///
     /// Synthesized by `node-static/v1` and, in v0, by nothing else: expressing
-    /// a package-manager build as explicit `ato.process@1` steps needs the
+    /// a package-manager build as explicit `ckd.process@1` steps needs the
     /// resolver that picks the package manager and the Node version, which
     /// still lives in the execution projection. Carried in the digest because
     /// it changes what the route does, and deliberately not yet authorable —
@@ -554,12 +554,12 @@ pub struct BoundRequirement {
     pub input: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
-    /// `ato.contract.tls@1` only: the host name the presented certificate
+    /// `ckd.contract.tls@1` only: the host name the presented certificate
     /// must cover. Absent from every other requirement, so their bound bytes —
     /// and therefore their ContractRef — are unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_name: Option<String>,
-    /// `ato.contract.tls@1` only: how TLS starts on the observed port.
+    /// `ckd.contract.tls@1` only: how TLS starts on the observed port.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start: Option<TlsStart>,
 }
@@ -580,9 +580,9 @@ pub struct BoundContract {
 /// is resolved and what it references in turn. It is not, in general, "an
 /// object inside the bundle":
 ///
-/// - `ato.workspace@1` — the workspace tree; the tree and everything it
+/// - `ckd.workspace@1` — the workspace tree; the tree and everything it
 ///   references are in the bundle closure;
-/// - `ato.model-set@1` — a Model Set manifest
+/// - `ckd.model-set@1` — a Model Set manifest
 ///   ([`crate::model_set::ModelSetManifest`]); the manifest is in the bundle,
 ///   the Model Objects it lists are resolved by digest through the data plane.
 ///
@@ -671,7 +671,7 @@ pub struct BoundPort {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StateSaveDeclaration {
-    /// Stable identifier of the on-disk format, e.g. `ato.state.filesystem.tar`.
+    /// Stable identifier of the on-disk format, e.g. `ckd.state.filesystem.tar`.
     pub format: String,
     /// The format version this route writes.
     pub version: u32,
@@ -1156,7 +1156,7 @@ pub fn bind_derivation(
         if steps.len() != 1 || steps[0].protocol != crate::source_oci_plan::OCI_PROTOCOL {
             return Err(malformed(
                 "derive.native_surface",
-                "a native Surface requires exactly one ato.oci@1 runtime_launch step",
+                "a native Surface requires exactly one ckd.oci@1 runtime_launch step",
             ));
         }
         native
@@ -1168,7 +1168,7 @@ pub fn bind_derivation(
     {
         return Err(malformed(
             format!("port.{}", port.id),
-            "an ato.pty@1 Port must be named by a declared native Surface",
+            "a ckd.pty@1 Port must be named by a declared native Surface",
         ));
     }
     Ok(BoundDerivation {
@@ -1808,7 +1808,7 @@ mod tests {
         let canonical = serde_jcs::to_vec(&contract).expect("canonicalizes");
         assert_eq!(
             String::from_utf8(canonical).expect("utf8"),
-            r#"{"requirements":[{"id":"root","method":"GET","path":"/","port":"app.http","status":200,"verifier":"ato.contract.http@1"}],"schema":"ato.contract/1"}"#
+            r#"{"requirements":[{"id":"root","method":"GET","path":"/","port":"app.http","status":200,"verifier":"ckd.contract.http@1"}],"schema":"ckd.contract/1"}"#
         );
     }
 }

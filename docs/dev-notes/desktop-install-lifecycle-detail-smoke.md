@@ -6,13 +6,13 @@ Verify the read-only detail panel for installed apps in the Desktop shell.
 
 - P4b branch (`feat/desktop-install-lifecycle-detail`) built
 - `cargo build -p ato-desktop` completed
-- `ato` CLI binary available (can be `cargo run -p ato-cli`)
+- `ckd` CLI binary available (can be `cargo run -p ckd`)
 
 ## Hermetic run
 
 ```bash
-export ATO_HOME=$(mktemp -d)
-echo "ATO_HOME=$ATO_HOME"
+export CKD_HOME=$(mktemp -d)
+echo "CKD_HOME=$CKD_HOME"
 ```
 
 ## Flow
@@ -21,7 +21,7 @@ echo "ATO_HOME=$ATO_HOME"
 
 ```bash
 # tutorial-step1 is the simplest capsule (type=job, Python, no deps)
-cargo run -p ato-cli -- install samples/tutorial/apps/tutorial-step1 -y --json
+cargo run -p ckd -- install samples/tutorial/apps/tutorial-step1 -y --json
 ```
 
 Expected: outputs `install_profile_key` (IPK). Save for later.
@@ -109,7 +109,7 @@ cargo run -p ato-desktop
 
 ```
 - Click "Launch" on the app
-- ato launch <ipk> -y runs in background
+- ckd launch <ipk> -y runs in background
 - After launch completes + refresh:
   - Running badge (green dot) appears on the app card
 ```
@@ -117,7 +117,7 @@ cargo run -p ato-desktop
 ### 11. Stop and verify badge removal
 
 ```bash
-cargo run -p ato-cli -- stop --all
+cargo run -p ckd -- stop --all
 ```
 
 ```
@@ -132,9 +132,9 @@ cargo run -p ato-cli -- stop --all
 
 ```bash
 # Install an app, then corrupt its revision log
-ATO_STORE="$ATO_HOME/instances"
+CKD_STORE="$CKD_HOME/instances"
 # Find the revision_log and corrupt it
-find "$ATO_STORE" -name "revision_log.json" -exec sh -c 'echo "corrupt" > "$1"' _ {} \;
+find "$CKD_STORE" -name "revision_log.json" -exec sh -c 'echo "corrupt" > "$1"' _ {} \;
 ```
 
 ```
@@ -161,16 +161,16 @@ find "$ATO_STORE" -name "revision_log.json" -exec sh -c 'echo "corrupt" > "$1"' 
 - All copy actions are read-only (ClipboardItem::new_string)
 ```
 
-### 14. Empty state (clean ATO_HOME)
+### 14. Empty state (clean CKD_HOME)
 
 ```bash
-export ATO_HOME=$(mktemp -d)
-# Launch Desktop with fresh ATO_HOME, no app installed
+export CKD_HOME=$(mktemp -d)
+# Launch Desktop with fresh CKD_HOME, no app installed
 ```
 
 ```
 - Launcher shows "No installed apps yet."
-- Hints: "ato install <publisher>/<slug>"
+- Hints: "ckd install <publisher>/<slug>"
 - No error, no detail panel (no selection possible)
 ```
 
@@ -179,7 +179,7 @@ export ATO_HOME=$(mktemp -d)
 ```bash
 ato_pid=$(lsof -ti :0..65535 | grep ato-desktop || true)
 [ -n "$ato_pid" ] && kill "$ato_pid" 2>/dev/null || true
-rm -rf "$ATO_HOME"
+rm -rf "$CKD_HOME"
 ```
 
 ## Test Coverage

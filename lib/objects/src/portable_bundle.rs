@@ -10,9 +10,9 @@ use thiserror::Error;
 use crate::{BundleError, CapsuleBundle, decode_bundle};
 
 pub const PORTABLE_APPLICATION_BUNDLE_VERSION: u32 = 3;
-pub const PORTABLE_APPLICATION_PROFILE: &str = "ato.portable-application/1";
+pub const PORTABLE_APPLICATION_PROFILE: &str = "ckd.portable-application/1";
 pub const PORTABLE_APPLICATION_BUNDLE_VERSION_V4: u32 = 4;
-pub const PORTABLE_APPLICATION_PROFILE_V2: &str = "ato.portable-application/2";
+pub const PORTABLE_APPLICATION_PROFILE_V2: &str = "ckd.portable-application/2";
 /// A bundle may carry one 512 MiB OCI archive (base64) plus its objects.
 const MAX_BUNDLE_BYTES: u64 = 768 * 1024 * 1024;
 /// Base64 length of the 512 MiB portable OCI transport bound.
@@ -667,28 +667,28 @@ mod tests {
 
     fn fixture() -> PortableApplicationBundle {
         let mut pairs = vec![
-            structured("ato.application/1", "app"),
-            structured("ato.contract/1", "contract"),
-            structured("ato.derivation/1", "derivation"),
+            structured("ckd.application/1", "app"),
+            structured("ckd.contract/1", "contract"),
+            structured("ckd.derivation/1", "derivation"),
         ];
         pairs.sort_by(|left, right| left.0.reference.cmp(&right.0.reference));
         let contract = pairs
             .iter()
-            .find(|pair| pair.0.schema.as_deref() == Some("ato.contract/1"))
+            .find(|pair| pair.0.schema.as_deref() == Some("ckd.contract/1"))
             .unwrap()
             .0
             .reference
             .clone();
         let application = pairs
             .iter()
-            .find(|pair| pair.0.schema.as_deref() == Some("ato.application/1"))
+            .find(|pair| pair.0.schema.as_deref() == Some("ckd.application/1"))
             .unwrap()
             .0
             .reference
             .clone();
         let derivation = pairs
             .iter()
-            .find(|pair| pair.0.schema.as_deref() == Some("ato.derivation/1"))
+            .find(|pair| pair.0.schema.as_deref() == Some("ckd.derivation/1"))
             .unwrap()
             .0
             .reference
@@ -711,7 +711,7 @@ mod tests {
 
     fn registry() -> PortableReferenceRegistry {
         let mut registry = PortableReferenceRegistry::default();
-        for schema in ["ato.application/1", "ato.contract/1", "ato.derivation/1"] {
+        for schema in ["ckd.application/1", "ckd.contract/1", "ckd.derivation/1"] {
             registry.register(Arc::new(LeafExtractor(schema))).unwrap();
         }
         registry
@@ -744,7 +744,7 @@ mod tests {
     #[test]
     fn v3_rejects_an_unsupported_profile_without_v2_fallback() {
         let mut bundle = fixture();
-        bundle.index.profile = "ato.portable-application/999".to_owned();
+        bundle.index.profile = "ckd.portable-application/999".to_owned();
         let bytes = serde_jcs::to_vec(&bundle).unwrap();
         assert!(matches!(
             decode_capsule_bundle_document(&bytes),

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-deepseek-d3-plan/1",
+  "schema": "ckd.formation-deepseek-d3-plan/1",
   "status": "preregistered_not_executed",
   "ato_sha": "10ad1cd8338e8261cc5bd5e944c38867f22bfe8b",
   "d2_merge": "8980ab8aef353cd5e33dadce4a8dbf7367f4afa2",
@@ -24,9 +24,9 @@
     "fallback": 0
   },
   "prompt": {
-    "version": "ato.formation-candidate-producer-prompt/1",
+    "version": "ckd.formation-candidate-producer-prompt/1",
     "path": "apps/formation-worker/src/runtime_network/proposal/prompt.txt",
-    "sha256": "a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50"
+    "sha256": "05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2"
   },
   "budget": {
     "max_calls": 6,
@@ -122,10 +122,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -182,7 +182,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {
@@ -259,10 +259,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -321,7 +321,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {
@@ -412,10 +412,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -504,7 +504,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {
@@ -590,10 +590,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -650,7 +650,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {
@@ -727,10 +727,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -787,7 +787,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {
@@ -864,10 +864,10 @@
                 "path": "/health",
                 "port": "app.http",
                 "status": 200,
-                "verifier": "ato.contract.http@1"
+                "verifier": "ckd.contract.http@1"
               }
             ],
-            "schema": "ato.contract/1"
+            "schema": "ckd.contract/1"
           },
           "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
           "browser_contract": null,
@@ -926,7 +926,7 @@
               "operation": "python_http_process@1"
             }
           ],
-          "schema": "ato.formation-operation-catalog/1"
+          "schema": "ckd.formation-operation-catalog/1"
         },
         "source_context": [
           {

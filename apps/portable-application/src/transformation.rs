@@ -9,7 +9,7 @@
 //! identity, no new Contract kind, no K evaluator and no receipt schema
 //! change. A candidate is an ordinary portable bundle (`build_authored_bundle_v2`
 //! output) whose Contract must be byte-identical to the frozen one; verifying
-//! it is the existing runtime verifier's job (`ato run` / `run_attempt`).
+//! it is the existing runtime verifier's job (`ckd run` / `run_attempt`).
 //!
 //! The invariants are:
 //!
@@ -19,7 +19,7 @@
 //!   derives a different K is refused with [`CANDIDATE_CONTRACT_MISMATCH`]
 //!   before anything runs.
 //! - **A source-bound K cannot admit a different source.** If K carries an
-//!   `ato.contract.workspace@1` observation, its digest pins one workspace
+//!   `ckd.contract.workspace@1` observation, its digest pins one workspace
 //!   closure; a new source is a different closure, so the transformation is
 //!   refused up front with [`FROZEN_CONTRACT_IS_SOURCE_BOUND`]. That check is
 //!   not weakened here.
@@ -43,12 +43,12 @@ use crate::{
 };
 
 /// The report schema written by the CLI beside the candidate bundle. It is a
-/// sidecar: the receipt schema (`ato.contract-verification-receipt/1`) is
+/// sidecar: the receipt schema (`ckd.contract-verification-receipt/1`) is
 /// unchanged and carries only K/D/observations.
-pub const TRANSFORMATION_REPORT_SCHEMA: &str = "ato.transformation-candidate/1";
+pub const TRANSFORMATION_REPORT_SCHEMA: &str = "ckd.transformation-candidate/1";
 
 /// The frozen Contract pins one workspace closure through
-/// `ato.contract.workspace@1`; a different source is not admitted.
+/// `ckd.contract.workspace@1`; a different source is not admitted.
 pub const FROZEN_CONTRACT_IS_SOURCE_BOUND: &str = "frozen_contract_is_source_bound";
 /// The candidate source derived a different Contract body or ref than the
 /// frozen bundle. The old K is not rewritten to fit it.
@@ -60,7 +60,7 @@ pub const TRANSFORMATION_DERIVATION_SELECTION_REQUIRED: &str =
     "transformation_derivation_selection_required";
 /// The named candidate DerivationRef is not declared by the candidate bundle.
 pub const TRANSFORMATION_DERIVATION_NOT_DECLARED: &str = "transformation_derivation_not_declared";
-/// The candidate derivation omitted its `ato.workspace@1` input.
+/// The candidate derivation omitted its `ckd.workspace@1` input.
 pub const CANDIDATE_SOURCE_CLOSURE_MISSING: &str = "candidate_source_closure_missing";
 /// The candidate source's Derivation does not declare the Ports/inputs the
 /// frozen Contract names, or the assembled candidate bundle does not validate
@@ -92,7 +92,7 @@ pub struct FrozenTransformTarget {
     pub contract_ref: String,
     /// Every DerivationRef the frozen bundle declared, sorted.
     pub derivation_refs: Vec<String>,
-    /// Every distinct `ato.workspace@1` content_ref among those old
+    /// Every distinct `ckd.workspace@1` content_ref among those old
     /// derivations, sorted. These are the old source closures.
     pub source_closure_refs: Vec<String>,
     /// The frozen index's Instance snapshot, when it has one. Carried as a
@@ -105,7 +105,7 @@ pub struct FrozenTransformTarget {
 /// and ref equal the frozen ones.
 #[derive(Debug, Clone)]
 pub struct TransformationCandidate {
-    /// Candidate transport bytes (`ato.portable-application/1`, v3).
+    /// Candidate transport bytes (`ckd.portable-application/1`, v3).
     pub bytes: Vec<u8>,
     /// The decoded candidate bundle, for the existing execution/verification
     /// path.
@@ -116,7 +116,7 @@ pub struct TransformationCandidate {
     pub contract_ref: String,
     /// The selected candidate DerivationRef.
     pub derivation_ref: String,
-    /// The candidate source closure: the selected D's `ato.workspace@1`
+    /// The candidate source closure: the selected D's `ckd.workspace@1`
     /// input content_ref.
     pub source_closure_ref: String,
     /// Old DerivationRefs from the frozen bundle, sorted.
@@ -131,7 +131,7 @@ pub struct TransformationCandidate {
 
 /// Is this Contract source-bound?
 ///
-/// True iff any requirement is decided by `ato.contract.workspace@1`: such a
+/// True iff any requirement is decided by `ckd.contract.workspace@1`: such a
 /// requirement's digest pins one workspace closure, so the Contract admits
 /// exactly the source it captured. This is the single implementation used by
 /// [`build_transformation_candidate`].
@@ -156,7 +156,7 @@ fn decode_frozen_bundle(
         CapsuleBundleDocument::ComputationV2(_) => Err(refusal(
             FROZEN_BUNDLE_NOT_PORTABLE_APPLICATION,
             "the frozen input is a computation-root v2 bundle, not a portable application \
-             (ato.portable-application/1) whose canonical Contract can be preserved",
+             (ckd.portable-application/1) whose canonical Contract can be preserved",
         )),
     }
 }
@@ -230,8 +230,8 @@ pub fn inspect_frozen_transform_target(
 ///
 /// - the bundle root Contract object is the frozen canonical body, carried
 ///   byte-for-byte; the new source can never become the origin of K;
-/// - the candidate's `ato.capsule/2` application/input/derivation sections are
-///   projected exactly as `ato pack` projects them, and each Derivation is
+/// - the candidate's `ckd.capsule/2` application/input/derivation sections are
+///   projected exactly as `ckd pack` projects them, and each Derivation is
 ///   checked against the frozen Contract's Port/input references;
 /// - a candidate manifest MAY omit `[contract]`; when it declares one, that
 ///   declaration is compared byte-for-byte to the frozen K and a mismatch is
@@ -250,7 +250,7 @@ pub fn build_transformation_candidate(
             FROZEN_CONTRACT_IS_SOURCE_BOUND,
             format!(
                 "the frozen Contract {} captures a workspace closure \
-                 (ato.contract.workspace@1), so it only admits its original source; a different \
+                 (ckd.contract.workspace@1), so it only admits its original source; a different \
                  source cannot be transformed under it",
                 frozen.contract_ref
             ),
@@ -291,7 +291,7 @@ pub fn build_transformation_candidate(
 
     // The bundle root IS the frozen Contract object; the builder binds the new
     // source's Derivation against it and refuses an incompatible route. Any
-    // `ato.scenario/1` object the frozen K pins is carried from the frozen
+    // `ckd.scenario/1` object the frozen K pins is carried from the frozen
     // bundle, never re-derived from the new source.
     let frozen_bundle = decode_frozen_bundle(frozen_bundle_bytes)?;
     let (candidate_bytes, candidate_bundle) = crate::build_derivation_candidate_bundle(
@@ -349,7 +349,7 @@ pub fn build_transformation_candidate(
         .ok_or_else(|| {
             refusal(
                 CANDIDATE_SOURCE_CLOSURE_MISSING,
-                format!("candidate derivation {selected} declares no ato.workspace@1 input"),
+                format!("candidate derivation {selected} declares no ckd.workspace@1 input"),
             )
         })?;
 
@@ -386,14 +386,14 @@ mod tests {
     use super::*;
     use crate::build_authored_bundle_v2;
 
-    /// A `ato.capsule/2` process route with one HTTP observation. The Contract
+    /// A `ckd.capsule/2` process route with one HTTP observation. The Contract
     /// this derives is behavioral (no workspace identity), which is exactly
     /// the shape a transformation may preserve across sources.
     fn written_source(status: u16, app: &str, route_id: &str) -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = format!(
             r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Transformation fixture"
@@ -401,7 +401,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -409,7 +409,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -417,7 +417,7 @@ status = {status}
 
 [[derivation]]
 id = "{route_id}"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -438,7 +438,7 @@ default = "pure"
     fn derivation_candidate_without_contract(app: &str) -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Transformation candidate"
@@ -446,12 +446,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derivation]]
 id = "python-a"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -466,7 +466,7 @@ default = "pure"
     }
 
     const SCENARIO_CRUD: &str = r#"{
-  "schema": "ato.scenario/1",
+  "schema": "ckd.scenario/1",
   "verifier_version": 1,
   "isolation": { "fresh_instance": true, "network": "candidate-only" },
   "limits": { "step_timeout_ms": 5000, "total_timeout_ms": 60000, "max_body_bytes": 1048576 },
@@ -484,7 +484,7 @@ default = "pure"
     fn scenario_source() -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Scenario transformation fixture"
@@ -492,7 +492,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -501,13 +501,13 @@ identity = "behavioral"
 
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 
 [[derivation]]
 id = "python-a"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -526,7 +526,7 @@ default = "pure"
     fn candidate_declaring_scenario(scenario: &str) -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Scenario candidate"
@@ -534,7 +534,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -543,13 +543,13 @@ identity = "behavioral"
 
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 
 [[derivation]]
 id = "python-a"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -576,7 +576,7 @@ default = "pure"
         let second = r#"
 [[derivation]]
 id = "python-b"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -595,10 +595,10 @@ env = { ROUTE_VARIANT = "b" }
     #[test]
     fn a_workspace_requirement_makes_the_contract_source_bound() {
         let body: BoundContract = serde_json::from_value(serde_json::json!({
-            "schema": "ato.contract/1",
+            "schema": "ckd.contract/1",
             "requirements": [{
                 "id": "http",
-                "verifier": "ato.contract.http@1",
+                "verifier": "ckd.contract.http@1",
                 "port": "app.http",
                 "method": "GET",
                 "path": "/",
@@ -828,7 +828,7 @@ env = { ROUTE_VARIANT = "b" }
     fn ato_pack_still_requires_a_contract_section() {
         let candidate_source = derivation_candidate_without_contract("print('x')\n");
         let error = crate::build_authored_bundle_v2(candidate_source.path())
-            .expect_err("ato pack still requires the author to declare a Contract");
+            .expect_err("ckd pack still requires the author to declare a Contract");
         assert!(
             error.to_string().contains("contract"),
             "unexpected error: {error}"
@@ -862,7 +862,7 @@ env = { ROUTE_VARIANT = "b" }
     }
 
     /// A preset synthesizes a Contract that captures the workspace closure
-    /// (`ato.contract.workspace@1` with `digest = "capture"`). Two different
+    /// (`ckd.contract.workspace@1` with `digest = "capture"`). Two different
     /// source closures therefore cannot share that K: the refs differ, which
     /// is exactly why `build_transformation_candidate` refuses a source-bound
     /// frozen Contract instead of pretending the source is not in K.

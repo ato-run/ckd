@@ -217,7 +217,7 @@ impl CapabilityStatus {
             .filter(|reason| reason.code.is_warning())
     }
 
-    /// One human-readable line, used by `ato pack` and the Run's refusal.
+    /// One human-readable line, used by `ckd pack` and the Run's refusal.
     pub fn describe(&self) -> String {
         if self.reasons.is_empty() {
             return format!("{}: {:?}", self.capability, self.state);

@@ -12,13 +12,13 @@ fn main() -> Result<()> {
         .context("usage: snapshot-builder COMPUTATION ARTIFACT...")?;
     let computation = ComputationRef::parse(computation.to_string_lossy().into_owned())?;
     let artifacts: Vec<PathBuf> = arguments.map(PathBuf::from).collect();
-    let root = std::env::var_os("ATO_OBJECTS_DIR")
+    let root = std::env::var_os("CKD_OBJECTS_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(".ato/objects"));
+        .unwrap_or_else(|| PathBuf::from(".ckd/objects"));
     let objects = FsObjectStore::open(root)?;
     let reference = register_materialization(
         &computation,
-        RealizationContract::host("ato.snapshot@1"),
+        RealizationContract::host("ckd.snapshot@1"),
         &artifacts,
         &objects,
     )?;

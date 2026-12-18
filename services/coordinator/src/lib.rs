@@ -669,7 +669,7 @@ impl Coordinator {
             params![next_revision, generation, now, resource_id],
         )?;
         let receipt = serde_json::json!({
-            "schema": "ato.data-resource-receipt/1",
+            "schema": "ckd.data-resource-receipt/1",
             "resource_id": resource_id,
             "revision": next_revision,
             "generation": generation,

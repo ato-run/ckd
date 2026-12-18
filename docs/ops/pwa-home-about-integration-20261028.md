@@ -8,7 +8,7 @@
 
 > 本文中の `.tmp/...` は作業記録のローカルパス（リポジトリ外）であり、恒久的な参照先ではない。恒久記録はこの文書と各 PR/commit である。
 
-- 統合候補ピン（観測時点、2026-10-28T08:14Z 前後）: PWA staging Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`）、API staging `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`）、ato stg `da9afc4f8`、runner `9fbfe8f7`（6 slot）。
+- 統合候補ピン（観測時点、2026-10-28T08:14Z 前後）: PWA staging Worker `5ffddf63-d2d6-4f0e-9743-dcc794c9ecef` / asset `assets/index-CGL6ctxK.js` / build `fb475bb`（stg `fb475bba`）、API staging `914ad323-335f-4b91-8463-02b44cd518ed`（stg `d95fab7f`）、ckd stg `da9afc4f8`、runner `9fbfe8f7`（6 slot）。
 - 変更 PR: ato-pwa #561（merge `27ed1a0c`、base `stg`）、#563（`f188d861`）、#565（`fb475bba`）。stg の現 tip は `fb475bba`。
 - 観測証跡: `.tmp/portable-v1-stabilize/integration/home.html` / `home.headers` / `about.html` / `about.headers` / `index-CGL6ctxK.js` / `pwa-integration-evidence.json`。配備読み戻しは `.tmp/shenzhen-public-evidence/staging-verify-about-review.log`、`.tmp/shenzhen-public-evidence/staging-deploy-about-review.log`。
 - 本節は PWA の表示・配信のみを扱う。Portable Capsule の K/D、validator、receipt の権威は従来どおり Rust 側にあり、本変更はそれらを変更しない。
@@ -119,15 +119,15 @@ PWA home/About の 3 変更（#561 / #563 / #565）は stg `fb475bba` に含ま�
 cd /Users/egamikohsuke/Ekoh/projects/ato-run
 I=.tmp/portable-v1-stabilize/integration
 # home（title/meta/前置き/data-nosnippet 213 箇所/asset 名）
-curl -sS -L --max-time 30 -4 -D $I/home.headers -o $I/home.html https://stg-app.ato.run/
+curl -sS -L --max-time 30 -4 -D $I/home.headers -o $I/home.html https://stg.openexplore.app/
 grep -o "data-nosnippet" $I/home.html | wc -l            # 213
 grep -o "<title>[^<]*</title>" $I/home.html | head -1
 grep -o "assets/index-[A-Za-z0-9_-]*\.js" $I/home.html | sort -u
 # about（307 -> /about/ 200）
-curl -sS -o /dev/null --max-time 25 -4 -D $I/about.headers https://stg-app.ato.run/about   # HTTP/2 307, location: /about/
-curl -sS -L --max-time 25 -4 -o $I/about.html https://stg-app.ato.run/about
+curl -sS -o /dev/null --max-time 25 -4 -D $I/about.headers https://stg.openexplore.app/about   # HTTP/2 307, location: /about/
+curl -sS -L --max-time 25 -4 -o $I/about.html https://stg.openexplore.app/about
 # 配信 JS の build 文字列
-curl -sS --max-time 60 -4 -o $I/index-CGL6ctxK.js https://stg-app.ato.run/assets/index-CGL6ctxK.js
+curl -sS --max-time 60 -4 -o $I/index-CGL6ctxK.js https://stg.openexplore.app/assets/index-CGL6ctxK.js
 grep -c fb475bb $I/index-CGL6ctxK.js
 # 配備・version の読み戻し（並行タスクの証跡）
 grep -n "version_id\|Current Version ID\|LOCK_" .tmp/shenzhen-public-evidence/staging-verify-about-review.log .tmp/shenzhen-public-evidence/staging-deploy-about-review.log | head

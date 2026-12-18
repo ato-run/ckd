@@ -7,7 +7,7 @@
  * scripts read it, and persist subsequent mutations back.
  *
  * This is the State lane of the Browser boundary. It is deliberately NOT the
- * Operation lane: a `localStorage.setItem()` is not an `ato.browser@1`
+ * Operation lane: a `localStorage.setItem()` is not an `ckd.browser@1`
  * operation Record. A Record is evidence of how the computation was operated;
  * InstanceState is which data currently remains. Writing storage mutations
  * into the operation stream would conflate the two.
@@ -18,7 +18,7 @@
  * exists — so absent (or malformed) injected state the bridge hydrates
  * nothing, patches nothing and never talks to the network.
  *
- * State shape is `ato.materialize.browser@1`'s BrowserStateV1:
+ * State shape is `ckd.materialize.browser@1`'s BrowserStateV1:
  *   { "version": 1, "local_storage": [ { "key": "...", "value": "..." } ] }
  */
 (function () {
@@ -26,7 +26,7 @@
 
   var STATE_ELEMENT_ID = "__ato_instance_state_v1";
   var ENDPOINT = "/__ato/instance-state/local-storage";
-  var PROTOCOL = "ato.browser-instance-state@1";
+  var PROTOCOL = "ckd.browser-instance-state@1";
   var STATE_VERSION = 1;
 
   /** Mutations are batched this long so a burst of setItem calls is one POST. */

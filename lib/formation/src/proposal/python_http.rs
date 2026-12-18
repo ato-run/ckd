@@ -33,7 +33,7 @@ pub(super) fn validate_http_contract(
     port: &str,
 ) -> Result<(), ProposalError> {
     let invalid = ProposalError("proposal_contract_unsupported");
-    if k.schema != "ato.contract/1"
+    if k.schema != "ckd.contract/1"
         || !is_sha256(&source.closure_ref)
         || !k
             .requirements
@@ -120,12 +120,12 @@ impl PythonHttpProcess {
         // Provider paths, ports, executables and runtime versions never enter.
         let requirements = contract_requirements(k);
         let document = json!({
-            "schema":"ato.capsule/1",
-            "input":[{"id":"workspace","use":"ato.workspace@1","path":"."}],
+            "schema":"ckd.capsule/1",
+            "input":[{"id":"workspace","use":"ckd.workspace@1","path":"."}],
             "runtime":[{"name":"python","version":self.python_version}],
-            "derive":{"step":[{"id":"app","use":"ato.process@1","op":"serve","cwd":".",
+            "derive":{"step":[{"id":"app","use":"ckd.process@1","op":"serve","cwd":".",
                 "argv":[format!("/opt/ato/toolchains/python/{}/bin/python3",self.python_version),"-B",format!("/app/{path}")]}]},
-            "port":[{"id":self.http_port,"use":"ato.http@1","from":"app","guest_port":self.guest_port}],
+            "port":[{"id":self.http_port,"use":"ckd.http@1","from":"app","guest_port":self.guest_port}],
             "contract":{"require":requirements}
         });
         let invalid = |_| ProposalError("proposal_compilation_failed");

@@ -9,7 +9,7 @@
 //!   arrive at R2 are the bytes the declared digest names. R2 additionally signs
 //!   content-type and x-amz-checksum-sha256 into the URL.
 //! - **Download** streams the response body into a 0600 temporary file in
-//!   $ATO_HOME/hub, hashing and counting as it writes, fsyncs it, verifies size
+//!   $CKD_HOME/hub, hashing and counting as it writes, fsyncs it, verifies size
 //!   *and* digest, renames it onto "<hex>.capsule" (atomic within the
 //!   directory), and then re-hashes the stored file from disk. No partial or
 //!   mismatching download ever takes the cache name.
@@ -178,7 +178,7 @@ pub(crate) fn transfer_client() -> Result<Client> {
         .timeout(TRANSFER_TIMEOUT)
         .user_agent(concat!("ato/", env!("CARGO_PKG_VERSION")))
         .build()
-        .context("failed to build the Ato transfer HTTP client")
+        .context("failed to build the Capsule transfer HTTP client")
 }
 
 /// A presigned URL must stay HTTPS, or plain HTTP on a literal loopback host so
@@ -359,7 +359,7 @@ pub(super) fn bundle_cache_path(ato_home: &Path, digest: &str) -> Option<PathBuf
     Some(ato_home.join("hub").join(format!("{hex}.capsule")))
 }
 
-/// Stream the URL into $ATO_HOME/hub/<digest>.capsule, verifying size and digest
+/// Stream the URL into $CKD_HOME/hub/<digest>.capsule, verifying size and digest
 /// before the atomic rename and re-verifying the stored file afterwards.
 pub(crate) fn stream_download(
     client: &Client,

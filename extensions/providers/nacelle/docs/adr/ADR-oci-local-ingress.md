@@ -28,7 +28,7 @@ model:
   reverse proxy (e.g., Dify uses nginx to route `/` -> web, `/api` -> api).
 
 Ato already ships an axum-based reverse proxy (`binding/proxy.rs`) used for
-manual ingress bindings (`ato binding serve-ingress`), but there is no
+manual ingress bindings (`ckd binding serve-ingress`), but there is no
 automatic ingress layer that starts with the session and presents a unified
 endpoint surface.
 
@@ -46,7 +46,7 @@ Two broad approaches exist for multi-service local routing:
 
 - **Path-based**: `http://127.0.0.1:<port>/<session>/<service>/` — no DNS, no
   hosts file, uniform across platforms.
-- **Hostname-based**: `http://<session>.ato.localhost/` — clean origin
+- **Hostname-based**: `http://<session>.ckd.localhost/` — clean origin
   separation but requires DNS or hosts-file cooperation.
 
 Both have distinct trade-offs documented in section 4.
@@ -65,7 +65,7 @@ Both have distinct trade-offs documented in section 4.
   session.
 - Keep endpoint information **out of execution identity** unless explicitly
   declared as launch envelope input (per the three-domain identity model).
-- Work with both **CLI** (`ato run`, `ato ps`) and **Desktop** (open-app UX).
+- Work with both **CLI** (`ckd run`, `ckd ps`) and **Desktop** (open-app UX).
 - Reuse the existing axum reverse proxy infrastructure where possible.
 
 ### Stability scoping
@@ -158,8 +158,8 @@ Route by hostname (`Host` header) instead of path prefix.
 **URL model:**
 
 ```
-http://<session>.ato.localhost/          -> web service
-http://api.<session>.ato.localhost/      -> api service
+http://<session>.ckd.localhost/          -> web service
+http://api.<session>.ckd.localhost/      -> api service
 ```
 
 **Pros:**
@@ -241,7 +241,7 @@ FILES_URL=http://127.0.0.1:<files-host-port>/
 
 Implement a session-scoped local ingress proxy that:
 
-1. Starts automatically as part of `ato run` for OCI sessions that declare an
+1. Starts automatically as part of `ckd run` for OCI sessions that declare an
    `[ingress]` block.
 2. Routes requests by path prefix to upstream container services.
 3. Computes a session-stable endpoint map that downstream services can consume
@@ -530,12 +530,12 @@ runtime-effective for their specific image.
 After port allocation and router startup, Ato computes:
 
 ```
-ATO_INGRESS_URL=http://127.0.0.1:<router>/i/<session>/
-ATO_SERVICE_WEB_URL=http://127.0.0.1:<router>/i/<session>/web/
-ATO_SERVICE_API_URL=http://127.0.0.1:<router>/i/<session>/api/
+CKD_INGRESS_URL=http://127.0.0.1:<router>/i/<session>/
+CKD_SERVICE_WEB_URL=http://127.0.0.1:<router>/i/<session>/web/
+CKD_SERVICE_API_URL=http://127.0.0.1:<router>/i/<session>/api/
 ```
 
-These are stored in the session record. The `ATO_SERVICE_*` names are derived
+These are stored in the session record. The `CKD_SERVICE_*` names are derived
 from route aliases.
 
 ---
@@ -635,7 +635,7 @@ This creates a class of risk distinct from DNS rebinding:
 
 The session route prefix includes the session ID, which acts as a
 nonce. However, the session ID alone may not provide sufficient entropy if it
-is predictable or discoverable (e.g., visible in `ato ps` output, logged to
+is predictable or discoverable (e.g., visible in `ckd ps` output, logged to
 terminal). v1 relies on the following combined measures:
 
 1. **Route allowlist**: only declared routes are reachable. Arbitrary paths
@@ -670,7 +670,7 @@ future revisions should consider:
 
 ### Secret redaction
 
-- Route diagnostics (`ato ps`, session records) display endpoint URLs but
+- Route diagnostics (`ckd ps`, session records) display endpoint URLs but
   **never** include secret values from the launch envelope.
 - Env injection templates are resolved before container start; the resulting
   URLs are not logged at info level or above.
@@ -761,7 +761,7 @@ again at session start (PR 2). Violations are hard errors, not warnings.
 ### Startup sequence
 
 ```
-1. ato run resolves manifest and lock
+1. ckd run resolves manifest and lock
 2. EndpointAllocator allocates host ports for all services
 3. Ingress router starts on a newly allocated port (bound to 127.0.0.1)
 4. Router binds routes to upstream host:port targets
@@ -810,19 +810,19 @@ The session record includes an ingress status object that tracks router health:
 
 ### Teardown
 
-- `ato stop <session>` stops the ingress router process alongside all
+- `ckd stop <session>` stops the ingress router process alongside all
   containers. Sets `ingress.status = "stopped"`.
-- `ato stop --all` stops all routers and all sessions.
+- `ckd stop --all` stops all routers and all sessions.
 - Session record cleanup removes the ingress URL reference.
 - Allocated ports return to the OS pool.
 
 ### Observability
 
-- `ato ps` shows the ingress endpoint (`ATO_INGRESS_URL`) as the primary URL
+- `ckd ps` shows the ingress endpoint (`CKD_INGRESS_URL`) as the primary URL
   for the session, replacing the raw container host port.
-- `ato ps` shows `ingress_status` — if `failed` or `stopped`, the display
+- `ckd ps` shows `ingress_status` — if `failed` or `stopped`, the display
   indicates the degraded state.
-- `ato ps --verbose` shows individual route URLs.
+- `ckd ps --verbose` shows individual route URLs.
 - Desktop "open app" navigates to the ingress URL, not the container port.
 - Desktop shows an error card when `ingress_status = failed` with options to
   restart the session or stop it.
@@ -1024,8 +1024,8 @@ this PR.
 - [x] Compute and store the endpoint map in the session record (`OciSessionIngressRecord`).
 - [x] Write `ingress` metadata with `mode`, `router_port`, `token`, `primary_url`, `routes`
   in the session record.
-- [x] Update `ato ps` to display ingress primary URL as the session endpoint.
-- [x] Update `ato ps --json` to include ingress metadata.
+- [x] Update `ckd ps` to display ingress primary URL as the session endpoint.
+- [x] Update `ckd ps --json` to include ingress metadata.
 - [x] Host header validation (Option A) — accepts `127.0.0.1:<port>` and
   `localhost:<port>`, rejects others with 400.
 - [x] SSE / chunked response streaming — currently buffers full body (acceptable
@@ -1040,8 +1040,8 @@ this PR.
 - **Scope:** OCI sessions with `[ingress]` block only.
 - **Limitations documented:**
   - Token is high-entropy random (base64url-encoded 32 bytes).
-  - Router is a tokio task within `ato run`, not a separate process.
-  - `ato stop --all` stops containers, which triggers `ato run` cleanup and
+  - Router is a tokio task within `ckd run`, not a separate process.
+  - `ckd stop --all` stops containers, which triggers `ckd run` cleanup and
     router shutdown.
   - Response body is buffered (not streamed) due to http-body version
     mismatch. Streaming is follow-up work.

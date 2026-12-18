@@ -66,7 +66,7 @@ pub(crate) fn prepare_process(
         materialization_ref,
         provenance,
         attempt_id,
-        "ato.retained-process-workspace/1",
+        "ckd.retained-process-workspace/1",
     )
 }
 
@@ -84,7 +84,7 @@ fn describe(
         .derivation
         .inputs
         .iter()
-        .find(|i| i.protocol == "ato.workspace@1")
+        .find(|i| i.protocol == "ckd.workspace@1")
         .ok_or_else(|| anyhow::anyhow!("retained candidate has no workspace provenance"))?;
     let descriptor = RetainedCandidateV1 {
         schema: RETAINED_SCHEMA.into(),
@@ -151,14 +151,14 @@ pub(crate) fn prepare_with_record(
                         python_environment: planned.plan.lane == Lane::PythonProcess,
                     },
                 },
-                "ato.retained-process-workspace/1",
+                "ckd.retained-process-workspace/1",
             )
         }
         ExecutedCandidate::StaticWeb { output } => (
             crate::pack::pack_tree(&output.bundle.bundle_root)?,
             output.manifest_digest.clone(),
             RetainedShape::StaticWeb,
-            "ato.retained-static-web/1",
+            "ckd.retained-static-web/1",
         ),
     };
     describe(

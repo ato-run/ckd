@@ -15,7 +15,7 @@ Web/API の production deploy、migration、flag 変更は行っていない。
 - source / annotated tag の参照先: `8ee783ba317f2233f1de8694998cc3e051ff0c0b`。
 - version identity: `0.9.5 / release / git_dirty=false`。
 - [#1902](https://github.com/ato-run/ato/pull/1902) → [#1903](https://github.com/ato-run/ato/pull/1903) → [#1904](https://github.com/ato-run/ato/pull/1904) の通常経路で dev → stg → main に統合。
-- `ato app install` による永続 GUI Instance、`ato app start` による再起動、検証済み DMG の取得、ソース GUI の署名付きローカル app wrapper、整合性確認付き build cache を含む。
+- `ckd app install` による永続 GUI Instance、`ckd app start` による再起動、検証済み DMG の取得、ソース GUI の署名付きローカル app wrapper、整合性確認付き build cache を含む。
 - D2 の `--allow-native-source-build --allow-unsigned-native` は各起動で明示する。
 
 受け入れ済み staging CLI source `8e35343f34eabdc9defbaf94f44e5901b643cf3d` と runtime source が同一であることを Git diff で確認した。
@@ -26,11 +26,11 @@ GUI の実機受け入れ範囲は Apple M1 / macOS arm64。5 target の CLI 配
 
 ## 公開 installer の検証
 
-新規 HOME/ATO_HOME/XDG/Cargo/Rustup/TMPDIR を作り、PATH は新規 bin と OS 標準だけに限定した。
+新規 HOME/CKD_HOME/XDG/Cargo/Rustup/TMPDIR を作り、PATH は新規 bin と OS 標準だけに限定した。
 GitHub release の `ato-cli-installer.sh` をそのまま実行し、12.49 秒・exit 0。
 インストール済み CLI の version、source SHA、clean、release を照合し、公開 arm64 macOS archive 内 binary と SHA-256 が一致した。
-`ato app install --help` に両方の明示許可 flag が含まれることを確認した。
-同じ空環境の CLI から staging API の `ato hub describe` を匿名で読み、GUI bundle と D2 の参照、公開者の所要時間・依存関係との一致を確認した。Hub への書き込みは行っていない。
+`ckd app install --help` に両方の明示許可 flag が含まれることを確認した。
+同じ空環境の CLI から staging API の `ckd hub describe` を匿名で読み、GUI bundle と D2 の参照、公開者の所要時間・依存関係との一致を確認した。Hub への書き込みは行っていない。
 これは既存の macOS 上での隔離インストールで、OS/Xcode Command Line Tools の再インストールではない。
 
 公開 18 assets すべての size と GitHub asset SHA-256 を照合し、配布 archive の `.sha256` sidecar も確認した。

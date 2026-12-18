@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEFAULT_CSV="$REPO_ROOT/.tmp/ato_cli_webapps.csv"
-DEFAULT_OUT_DIR="$REPO_ROOT/.tmp/ato-cli-verification/$(date +%Y%m%d-%H%M%S)"
+DEFAULT_OUT_DIR="$REPO_ROOT/.tmp/ckd-verification/$(date +%Y%m%d-%H%M%S)"
 
 CSV_FILE="$DEFAULT_CSV"
 OUT_DIR="$DEFAULT_OUT_DIR"
@@ -15,7 +15,7 @@ TIMEOUT_SECONDS=90
 SLEEP_SECONDS=18
 CREATE_ISSUE=1
 ISSUE_REPO=""
-ATO_BIN="${ATO_BIN:-}"
+CKD_BIN="${CKD_BIN:-}"
 
 RESULTS_FILE=""
 SUMMARY_FILE=""
@@ -36,9 +36,9 @@ Options:
   --out-dir PATH      Output directory for results.md, summary.md, and logs
   --limit N           Number of repositories to process (default: 100, 0 = all)
   --offset N          Number of CSV rows to skip before processing (default: 0)
-  --timeout N         Seconds to allow each ato run before interrupting (default: 90)
+  --timeout N         Seconds to allow each ckd run before interrupting (default: 90)
   --sleep N           Seconds to wait between repositories (default: 180)
-  --ato-bin PATH      Path to ato binary (default: repo build, then PATH lookup)
+  --ato-bin PATH      Path to ckd binary (default: repo build, then PATH lookup)
   --issue-repo REPO   Override gh issue target repo (owner/name)
   --no-issue          Skip gh issue create; still writes summary.md
   --help              Show this help text
@@ -55,22 +55,22 @@ require_command() {
 }
 
 resolve_ato_bin() {
-    if [ -n "$ATO_BIN" ]; then
-        [ -x "$ATO_BIN" ] || fail "ATO_BIN is not executable: $ATO_BIN"
+    if [ -n "$CKD_BIN" ]; then
+        [ -x "$CKD_BIN" ] || fail "CKD_BIN is not executable: $CKD_BIN"
         return
     fi
 
-    if [ -x "$REPO_ROOT/apps/ato-cli/target/release/ato" ]; then
-        ATO_BIN="$REPO_ROOT/apps/ato-cli/target/release/ato"
+    if [ -x "$REPO_ROOT/target/release/ckd" ]; then
+        CKD_BIN="$REPO_ROOT/target/release/ckd"
         return
     fi
 
-    if command -v ato >/dev/null 2>&1; then
-        ATO_BIN="$(command -v ato)"
+    if command -v ckd >/dev/null 2>&1; then
+        CKD_BIN="$(command -v ckd)"
         return
     fi
 
-    fail "could not find ato binary; build apps/ato-cli or pass --ato-bin"
+    fail "could not find ckd binary; run cargo build --release -p ckd or pass --ato-bin"
 }
 
 parse_args() {
@@ -101,7 +101,7 @@ parse_args() {
                 shift 2
                 ;;
             --ato-bin)
-                ATO_BIN="$2"
+                CKD_BIN="$2"
                 shift 2
                 ;;
             --issue-repo)
@@ -153,7 +153,7 @@ initialize_results_file() {
 - Limit: $LIMIT
 - Timeout Seconds: $TIMEOUT_SECONDS
 - Sleep Seconds: $SLEEP_SECONDS
-- Ato Binary: $ATO_BIN
+- Ato Binary: $CKD_BIN
 
 ## Results
 EOF
@@ -240,7 +240,7 @@ run_with_timeout() {
         export GOCACHE="$env_root/cache/go-build"
         export RUSTUP_HOME="${RUSTUP_HOME:-$original_home/.rustup}"
         export CARGO_HOME="${CARGO_HOME:-$original_home/.cargo}"
-        "$ATO_BIN" run "$url" --yes --compatibility-fallback host
+        "$CKD_BIN" run "$url" --yes --compatibility-fallback host
     ) > "$log_file" 2>&1 &
     cmd_pid=$!
 

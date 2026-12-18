@@ -69,7 +69,7 @@ pub struct AttemptRecord {
     pub outcome: Option<String>,
 }
 
-pub const ATTEMPT_RECORD_SCHEMA: &str = "ato.formation.attempt-record/1";
+pub const ATTEMPT_RECORD_SCHEMA: &str = "ckd.formation.attempt-record/1";
 
 /// What the Runtime's durable record says about one attempt — the fact a
 /// coordinator decides UNKNOWN from, rather than from how the attempt ended.

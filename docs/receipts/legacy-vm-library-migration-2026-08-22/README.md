@@ -40,7 +40,7 @@ tools; no legacy snapshot identity is converted into a ComputationRef.
   `105 / 256,533,404 / 256,533,404`
 - fresh VM restores: **3/3 PASS**
 - Feed -> Detail -> Continue -> `portable_capsule_v2`: PASS
-- Planner selection: `ato.materialize.vm.snapshot@1`
+- Planner selection: `ckd.materialize.vm.snapshot@1`
 - real Chrome keyboard and DOM/visual state change: PASS 3/3
 - hidden Contract before Surface publication: PASS 3/3
 - cleanup after real Firecracker restore: PASS 3/3
