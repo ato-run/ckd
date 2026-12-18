@@ -1168,7 +1168,7 @@ pub fn bind_derivation(
     {
         return Err(malformed(
             format!("port.{}", port.id),
-            "an ckd.pty@1 Port must be named by a declared native Surface",
+            "a ckd.pty@1 Port must be named by a declared native Surface",
         ));
     }
     Ok(BoundDerivation {

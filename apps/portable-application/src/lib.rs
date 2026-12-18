@@ -2881,7 +2881,7 @@ fn validate_native_desktop_route(
         || !step.network.is_denied()
     {
         return Err(profile(
-            "an ckd.native@1 serving step declares only its descriptor and op = serve",
+            "a ckd.native@1 serving step declares only its descriptor and op = serve",
         ));
     }
     let descriptor = NativeDescriptor::from_step(step)
@@ -3237,7 +3237,7 @@ fn validate_route_profile(
             }
             if application.schema != APPLICATION_SCHEMA {
                 return Err(profile(
-                    "static-web derivations require an ckd.application/1 surface",
+                    "static-web derivations require a ckd.application/1 surface",
                 ));
             }
             if !derivation.runtimes.is_empty()

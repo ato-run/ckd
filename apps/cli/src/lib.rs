@@ -235,16 +235,16 @@ enum Commands {
         after_long_help = ProgramName::example("Export main: ckd encap ./project -o project.capsule\nExport a sealed record: ckd encap './project@main#3' -o recorded.capsule")
     )]
     Encap(EncapArgs),
-    /// Compile an ckd.capsule/2 source directory into a portable Application.
+    /// Compile a ckd.capsule/2 source directory into a portable Application.
     #[command(
         after_long_help = ProgramName::example("Example in the CKD source repository: ckd pack samples/oci-service-group-proof -o app.capsule\nCopy and adapt that sample's ckd.capsule/2 manifest, or run ckd form ./site for a directory with index.html.")
     )]
     Pack(PackArgs),
-    /// Experimental: compile an ckd.capsule/1 route that declares a native
+    /// Experimental: compile a ckd.capsule/1 route that declares a native
     /// Terminal or Pixel Surface into a portable wire v3 `.capsule` bundle.
     #[command(name = "__native-bundle", hide = true)]
     NativeBundle(NativeBundleArgs),
-    /// Experimental: compile an ckd.capsule/1 route that declares a browser
+    /// Experimental: compile a ckd.capsule/1 route that declares a browser
     /// (Static Web) Surface into a portable wire v3 `.capsule` bundle from the
     /// existing source tree, without running a build.
     #[command(name = "__static-bundle", hide = true)]
@@ -571,7 +571,7 @@ struct EncapArgs {
 
 #[derive(Debug, Args)]
 struct PackArgs {
-    /// Source directory with an ckd.capsule/2 ckd.toml declaring the app and its routes.
+    /// Source directory with a ckd.capsule/2 ckd.toml declaring the app and its routes.
     #[arg(default_value = ".")]
     source: PathBuf,
     #[arg(short, long, default_value = "application.capsule")]
@@ -1533,7 +1533,7 @@ fn pack(args: PackArgs) -> Result<()> {
         && source.kind() == std::io::ErrorKind::NotFound
     {
         bail!(
-            "Missing {}. Add an ckd.capsule/2 manifest using the example in `ckd pack --help`. For a static site with index.html, try `ckd form {}`",
+            "Missing {}. Add a ckd.capsule/2 manifest using the example in `ckd pack --help`. For a static site with index.html, try `ckd form {}`",
             manifest.display(),
             display_path_argument(&args.source)
         );
