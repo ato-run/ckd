@@ -20,13 +20,14 @@ use assert_cmd::Command as AtoCommand;
 use serde_json::Value;
 
 /// The identity the same sample produced on macOS + Docker Desktop (relay
-/// path), recorded in `docs/ops/1690-oci-service-group-connector.md`.
+/// path), recorded in `docs/ops/1690-oci-service-group-connector.md` and
+/// re-derived for the ckd ids (the record keeps the pre-rename values).
 const MACOS_BUNDLE_SHA256: &str =
     "sha256:e8f406c686347aab8499bbe28b1043436b6b3c68d38ccb71f3d00114f78065ee";
 const MACOS_CONTRACT_REF: &str =
-    "sha256:68228e9bf2bcadc375cc70747bb23e672290a1a16774d2ed6df387488db5e529";
+    "sha256:e5bf76d1b69824079d8e5bde92950a955126e8080481b5c950385b3a2e4f95e7";
 const MACOS_DERIVATION_REF: &str =
-    "sha256:a6ff45c1fb10cb349003b0703a0b4fdf7633879a7af361b9e04997514108148c";
+    "sha256:88b1ca4dfc4c2c622c98bde74fb2a33957e693164c8c6c25d4fe656a7e84a1c0";
 
 fn docker_available() -> bool {
     Command::new("docker")
