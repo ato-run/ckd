@@ -1,6 +1,6 @@
 [package]
 name = "ato-cli"
-version = "0.9.6-stg"
+version = "0.10.0-stg"
 edition = "2024"
 description = "CKD command line interface for addressable computations"
 authors = ["ato-run"]
