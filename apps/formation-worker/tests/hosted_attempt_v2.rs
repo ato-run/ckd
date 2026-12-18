@@ -205,7 +205,7 @@ status = 201
                 "22.23.4",
                 "node",
                 "server.js",
-                r#"require('http').createServer((req,res)=>{res.writeHead(process.version === 'v22.23.4' ? 200 : 500); res.end('node hosted');}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT),'127.0.0.1');"#,
+                r#"require('http').createServer((req,res)=>{res.writeHead(process.version === 'v22.23.4' ? 200 : 500); res.end('node hosted');}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT),'127.0.0.1');"#,
             )
         } else {
             (
@@ -219,7 +219,7 @@ class H(BaseHTTPRequestHandler):
   self.send_response(200 if sys.version_info[:3] == (3,12,7) else 500)
   self.end_headers()
   self.wfile.write(b'python hosted')
-HTTPServer(('127.0.0.1',int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])),H).serve_forever()
+HTTPServer(('127.0.0.1',int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])),H).serve_forever()
 "#,
             )
         };

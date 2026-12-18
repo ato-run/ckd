@@ -3,7 +3,7 @@
 One notes app — a textbox, an **Add** button, a list, persistence in
 `localStorage` — in four variants. Each is an authored Python process route
 (`capsule.toml`) that serves `index.html` and `/health` on the port the Runtime
-hands it (`CKD_ENDPOINT_APP_HTTP_PORT`), so every variant satisfies the typed
+hands it (`ATO_ENDPOINT_APP_HTTP_PORT`), so every variant satisfies the typed
 HTTP Contract and only the browser can tell them apart.
 
 | Fixture | Behaviour | Expected browser verdict |

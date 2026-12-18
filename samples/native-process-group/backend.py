@@ -23,5 +23,5 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-port = int(os.environ["CKD_ENDPOINT_BACKEND_HTTP_PORT"])
+port = int(os.environ["ATO_ENDPOINT_BACKEND_HTTP_PORT"])
 ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

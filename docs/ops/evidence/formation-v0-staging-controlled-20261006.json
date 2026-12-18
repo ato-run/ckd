@@ -947,7 +947,7 @@
           "byte_identical": true
         }
       ],
-      "served_bridge_url": "https://cinst-7cbpgimlyypcheob.stg.openexplore.app/__ckd/browser-runner-bridge-v0.1.2.js",
+      "served_bridge_url": "https://cinst-7cbpgimlyypcheob.stg.openexplore.app/__ato/browser-runner-bridge-v0.1.2.js",
       "served_bridge_status": 200,
       "served_bridge_sha256": "202b72a15d7a8882f7054c765925695c94b93dce28e1b19613ab742e15752ac2",
       "served_bridge_bytes": 34319,

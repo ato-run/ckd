@@ -4,10 +4,10 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # The Model Set and input Assets are delivered by the Runner; the workload only
-# reads them. Whatever it leaves in CKD_OUTPUT_DIR is saved when the Run stops.
-MODELS = os.environ.get("CKD_INPUT_PATH_MODELS", "")
-ASSETS = os.environ.get("CKD_INPUT_ASSETS_DIR", "")
-OUTPUT = os.environ.get("CKD_OUTPUT_DIR", "")
+# reads them. Whatever it leaves in ATO_OUTPUT_DIR is saved when the Run stops.
+MODELS = os.environ.get("ATO_INPUT_PATH_MODELS", "")
+ASSETS = os.environ.get("ATO_INPUT_ASSETS_DIR", "")
+OUTPUT = os.environ.get("ATO_OUTPUT_DIR", "")
 
 
 def digest(path):
@@ -60,4 +60,4 @@ class H(BaseHTTPRequestHandler):
         pass
 
 
-ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))), H).serve_forever()
+ThreadingHTTPServer((os.environ.get("APP_LISTEN_HOST", "127.0.0.1"), int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))), H).serve_forever()

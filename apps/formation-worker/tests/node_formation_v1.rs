@@ -167,7 +167,7 @@ http.createServer((req, res) => {
     res.writeHead(ok ? 200 : 500);
     res.end(JSON.stringify({ version: process.version, execPath: process.execPath }));
   } else { res.writeHead(404); res.end(); }
-}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT), "127.0.0.1");
+}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT), "127.0.0.1");
 "#;
 
 fn artifact_file(scratch: &Path, result: &FormationResult, name: &str) -> String {

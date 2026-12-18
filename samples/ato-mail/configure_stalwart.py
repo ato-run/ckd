@@ -18,8 +18,8 @@ else is applied through the JMAP registry below, idempotently.
 
 No credential, private key or certificate is committed to this repository. The
 certificate pair is installed as *references* to EnvironmentVariable values that
-arrive as ckd.secret@1 Bindings (CKD_BINDING_MAIL_CERT_PEM /
-CKD_BINDING_MAIL_KEY_PEM), so Stalwart parses the pair at load time from the
+arrive as ckd.secret@1 Bindings (ATO_BINDING_MAIL_CERT_PEM /
+ATO_BINDING_MAIL_KEY_PEM), so Stalwart parses the pair at load time from the
 Run's environment (plan G2 / slice S2).
 
 Required environment:
@@ -41,7 +41,7 @@ Required environment:
 The relay target, its TLS server name and its CA are sample environment values
 in capsule.toml (the transport Adapter reads them). This script only points
 Stalwart at the Adapter's internal Port and sets the AUTH username; the secret
-itself is the relay_auth Binding, referenced as CKD_BINDING_RELAY_AUTH.
+itself is the relay_auth Binding, referenced as ATO_BINDING_RELAY_AUTH.
 """
 
 from __future__ import annotations
@@ -57,9 +57,9 @@ import urllib.request
 CAPABILITY = "urn:stalwart:jmap"
 
 # Binding environment names, fixed by the Application's Binding ids.
-CERT_ENV = "CKD_BINDING_MAIL_CERT_PEM"
-KEY_ENV = "CKD_BINDING_MAIL_KEY_PEM"
-RELAY_SECRET_ENV = "CKD_BINDING_RELAY_AUTH"
+CERT_ENV = "ATO_BINDING_MAIL_CERT_PEM"
+KEY_ENV = "ATO_BINDING_MAIL_KEY_PEM"
+RELAY_SECRET_ENV = "ATO_BINDING_RELAY_AUTH"
 
 # name, port, protocol, use_tls, tls_implicit, trust_proxy
 LISTENERS = [

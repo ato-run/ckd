@@ -7,7 +7,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path not in ("/", "/health"):
             self.send_error(404)
             return
-        if not os.environ.get("CKD_BINDING_SERVICE"):
+        if not os.environ.get("ATO_BINDING_SERVICE"):
             self.send_error(503)
             return
         body = b"binding-ok\n"
@@ -21,6 +21,6 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
+port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
 host = os.environ.get("APP_LISTEN_HOST", "127.0.0.1")
 ThreadingHTTPServer((host, port), Handler).serve_forever()

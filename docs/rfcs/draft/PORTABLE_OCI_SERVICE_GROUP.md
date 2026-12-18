@@ -454,7 +454,7 @@ Runner credentials are added to it. Authored public/secret environment or
 workspace/state mount collisions with the selected data namespace are refused.
 A service without a mapping receives neither data environment nor data mounts.
 A mapped service receives only its own `outputs/<safe-service-id>` directory at
-`CKD_OUTPUT_DIR`, when the Grant permits outputs. HostBoundary output ownership
+`ATO_OUTPUT_DIR`, when the Grant permits outputs. HostBoundary output ownership
 requires the service's explicit user to match the trusted workload UID/GID;
 foreign or missing output principals are refused. The global output root is
 never mounted into a component. Output count and byte limits remain one set of

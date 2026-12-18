@@ -14,7 +14,7 @@ static HTML or a Python application without a manifest, Ato compiles them
 into the initial portable Contract. The client may propose up to four Python
 routes using a source-relative script, a pinned interpreter version, a guest
 port and optional argv entries. The script can read
-`CKD_ENDPOINT_APP_HTTP_PORT` or receive the selected port as an argv entry
+`ATO_ENDPOINT_APP_HTTP_PORT` or receive the selected port as an argv entry
 that matches the guest port. Formation validates and seals the source
 without executing the program or installing dependencies. Adding an
 alternative route changes the artifact and its declared Derivations while

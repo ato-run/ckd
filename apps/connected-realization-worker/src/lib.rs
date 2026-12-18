@@ -6131,7 +6131,7 @@ const RUN_ASSERTION_HEADER: &str = "x-ckd-run-assertion";
 /// VM guests only: the in-guest surface gateway verifies its own
 /// (keyring-signed) assertion, so gating it here would demand a credential the
 /// exchange flow never issues for that path.
-const SURFACE_CONNECT_PATH: &str = "/__ckd/surface";
+const SURFACE_CONNECT_PATH: &str = "/__ato/surface";
 
 /// The lease scope an HTTP proxy assertion is bound to. The verification key
 /// is the per-runner key derived from the control plane's Run-control root —
@@ -8662,7 +8662,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
     fn reserved_paths_keep_their_own_verifier() {
         let gate = test_gate();
 
-        // A guest-hosted surface gateway authenticates /__ckd/surface itself:
+        // A guest-hosted surface gateway authenticates /__ato/surface itself:
         // the HTTP gate must not demand the run assertion on that path.
         let (guest_addr, guest) = prelude_echo_upstream();
         let reservation = TcpListener::bind("127.0.0.1:0").unwrap();

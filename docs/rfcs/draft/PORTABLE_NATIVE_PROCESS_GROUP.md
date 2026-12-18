@@ -77,11 +77,11 @@ A native process group never guesses a Port from argv. For every Port a
 service serves, the Runtime allocates a loopback host port and exports:
 
 ```text
-CKD_ENDPOINT_<SANITIZED_PORT_ID>_PORT = <host port>
+ATO_ENDPOINT_<SANITIZED_PORT_ID>_PORT = <host port>
 ```
 
-`backend.http` becomes `CKD_ENDPOINT_BACKEND_HTTP_PORT`, `app.http` becomes
-`CKD_ENDPOINT_APP_HTTP_PORT`. The workload must bind that value. The Runtime
+`backend.http` becomes `ATO_ENDPOINT_BACKEND_HTTP_PORT`, `app.http` becomes
+`ATO_ENDPOINT_APP_HTTP_PORT`. The workload must bind that value. The Runtime
 does not rewrite any argv element. The existing single-process route keeps its
 historical behaviour (it replaces one exact occurrence of the declared guest
 port in argv) because changing it would change what an existing D does; the

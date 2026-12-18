@@ -21,7 +21,7 @@ use ato_formation_worker::ephemeral::{
 use ato_formation_worker::sandbox::containment_available;
 
 /// An endpoint-aware server: it binds the port the Runtime hands it through
-/// CKD_ENDPOINT_APP_HTTP_PORT, and reports on its own surroundings.
+/// ATO_ENDPOINT_APP_HTTP_PORT, and reports on its own surroundings.
 const PROBE_SERVER: &str = r#"
 import json, os, socket, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -68,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-port = int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])
+port = int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])
 HTTPServer(("127.0.0.1", port), Handler).serve_forever()
 "#;
 
@@ -250,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   self.send_response(200); self.end_headers(); self.wfile.write(b'isolated')
  def log_message(self, *args): pass
-HTTPServer(('127.0.0.1', int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])), Handler).serve_forever()
+HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), Handler).serve_forever()
 "#
     );
     std::fs::write(launch.source.path().join("server.py"), server).unwrap();
@@ -325,7 +325,7 @@ fn an_endpoint_aware_candidate_runs_on_the_runtime_port_when_its_guest_port_is_t
     assert_ne!(endpoint.host_port, guest_port);
     assert_eq!(get(&realization, "/health"), (200, "ok".to_owned()));
     // The ABI carried the Runtime's port.
-    let (_, injected) = get(&realization, "/env?name=CKD_ENDPOINT_APP_HTTP_PORT");
+    let (_, injected) = get(&realization, "/env?name=ATO_ENDPOINT_APP_HTTP_PORT");
     assert_eq!(injected, endpoint.host_port.to_string());
     realization.destroy().expect("destroyed");
     assert_gone(&marker);
@@ -400,7 +400,7 @@ fn a_fixed_port_candidate_fails_visibly_when_its_port_is_taken() {
         .expect("a literal port that is taken is not moved elsewhere");
     let text = format!("{error:#}");
     assert!(text.contains("cannot run here"), "{text}");
-    assert!(text.contains("CKD_ENDPOINT_APP_HTTP_PORT"), "{text}");
+    assert!(text.contains("ATO_ENDPOINT_APP_HTTP_PORT"), "{text}");
     assert!(!launch.realization_scratch().exists());
     assert_gone(&marker);
     drop(occupant);

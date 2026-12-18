@@ -173,7 +173,7 @@ workload execution or cloud-provider authority.
 Local `ckd run <reviewed.capsule>` process routes resolve their declared Model
 Sets only from `$CKD_HOME/cache`. Every declared object must already be present
 and verified; no upstream download or replacement Model Set is inferred. The
-runtime supplies `CKD_INPUT_PATH_<INPUT_ID>` and read-only input mounts outside
+runtime supplies `ATO_INPUT_PATH_<INPUT_ID>` and read-only input mounts outside
 writable process scratch. Stopping removes the delivery tree and keeps cached
 objects. State-capable Linux routes also bind these input trees read-only in
 bubblewrap. Missing objects refuse admission before the process starts.

@@ -19,7 +19,7 @@ class Site(SimpleHTTPRequestHandler):
 
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-HTTPServer(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Site).serve_forever()
+HTTPServer(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Site).serve_forever()
 
 # archived note filler row
 # archived note filler row

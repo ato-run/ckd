@@ -13,19 +13,19 @@ use crate::{StaticWebSecurityV1, validate_connect_source, validate_relative_path
 use anyhow::{Context, Result, bail};
 use tempfile::TempDir;
 
-const BROWSER_RUNNER_BRIDGE_PATH: &str = "__ckd/browser-runner-bridge-v0.1.2.js";
+const BROWSER_RUNNER_BRIDGE_PATH: &str = "__ato/browser-runner-bridge-v0.1.2.js";
 const BROWSER_RUNNER_BRIDGE_JS: &[u8] = include_bytes!("../assets/browser-runner-bridge-v0.1.2.js");
-const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://stg.openexplore.app"><meta name="ato-browser-runner-verifier-origins" content="https://api.openexplore.app,https://stg-api.openexplore.app"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ckd/browser-runner-bridge-v0.1.2.js"></script>"#;
+const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://stg.openexplore.app"><meta name="ato-browser-runner-verifier-origins" content="https://api.openexplore.app,https://stg-api.openexplore.app"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js"></script>"#;
 
 /// Reserved artifact path of the Browser Instance State Bridge (State lane).
-pub const INSTANCE_STATE_BRIDGE_PATH: &str = "__ckd/instance-state-bridge-v1.js";
+pub const INSTANCE_STATE_BRIDGE_PATH: &str = "__ato/instance-state-bridge-v1.js";
 /// `id` of the injected state document the bridge hydrates from. The delivery
 /// edge rewrites ONLY this element's text content; `null` is the artifact
 /// placeholder, which keeps the bridge inert wherever no ComputeInstance backs
 /// the request (the public Static Web lane serves these same bytes).
-pub const INSTANCE_STATE_ELEMENT_ID: &str = "__ckd_instance_state_v1";
+pub const INSTANCE_STATE_ELEMENT_ID: &str = "__ato_instance_state_v1";
 const INSTANCE_STATE_BRIDGE_JS: &[u8] = include_bytes!("../assets/instance-state-bridge-v1.js");
-const INSTANCE_STATE_BRIDGE_TAG: &str = r#"<script id="__ckd_instance_state_v1" type="application/json">null</script><script src="/__ckd/instance-state-bridge-v1.js"></script>"#;
+const INSTANCE_STATE_BRIDGE_TAG: &str = r#"<script id="__ato_instance_state_v1" type="application/json">null</script><script src="/__ato/instance-state-bridge-v1.js"></script>"#;
 
 /// Which materialized-copy instrumentation an extraction applies. Every field
 /// is opt-in: the default leaves the built output byte-for-byte untouched.
@@ -405,7 +405,7 @@ mod tests {
     fn browser_runner_injection_fails_closed_on_reserved_path_collision() {
         let image = tempfile::tempdir().unwrap();
         let output = image.path().join("srv/app/dist");
-        fs::create_dir_all(output.join("__ckd")).unwrap();
+        fs::create_dir_all(output.join("__ato")).unwrap();
         fs::write(output.join("index.html"), "<html></html>").unwrap();
         fs::write(output.join(BROWSER_RUNNER_BRIDGE_PATH), "attacker bytes").unwrap();
 
@@ -470,7 +470,7 @@ mod tests {
         // The state document is a placeholder in the artifact; only the
         // delivery edge that knows the ComputeInstance fills it in.
         assert!(materialized.contains(
-            "<script id=\"__ckd_instance_state_v1\" type=\"application/json\">null</script>"
+            "<script id=\"__ato_instance_state_v1\" type=\"application/json\">null</script>"
         ));
         assert_eq!(
             fs::read(extracted.output_root().join(INSTANCE_STATE_BRIDGE_PATH)).unwrap(),
@@ -503,7 +503,7 @@ mod tests {
         assert!(
             materialized.find(INSTANCE_STATE_BRIDGE_TAG).unwrap()
                 < materialized
-                    .find(r#"<script type="module" src="/__ckd/browser-runner-bridge-v0.1.2.js">"#)
+                    .find(r#"<script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js">"#)
                     .unwrap()
         );
         assert!(
@@ -524,7 +524,7 @@ mod tests {
     fn instance_state_injection_fails_closed_on_reserved_path_collision() {
         let image = tempfile::tempdir().unwrap();
         let output = image.path().join("srv/app/dist");
-        fs::create_dir_all(output.join("__ckd")).unwrap();
+        fs::create_dir_all(output.join("__ato")).unwrap();
         fs::write(output.join("index.html"), "<html></html>").unwrap();
         fs::write(output.join(INSTANCE_STATE_BRIDGE_PATH), "attacker bytes").unwrap();
 
@@ -616,7 +616,7 @@ mod state_contract_tests {
         assert!(!bridge.contains("storage.setItem = function"));
         assert!(bridge.contains("local_storage"));
         assert!(bridge.contains("\"ckd.browser-instance-state@1\""));
-        assert!(bridge.contains("\"/__ckd/instance-state/local-storage\""));
+        assert!(bridge.contains("\"/__ato/instance-state/local-storage\""));
         // Inert without an instance behind the request: the same artifact
         // bytes are served on the public Static Web lane.
         assert!(bridge.contains("if (!injected) return;"));

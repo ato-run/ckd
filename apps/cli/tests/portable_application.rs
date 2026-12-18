@@ -79,7 +79,7 @@ fn attach_test_snapshot(source: PortableApplicationBundle) -> Vec<u8> {
         repack_portable_dependencies(&source, PortableDependencyProfile::Cached, &BTreeMap::new())
             .unwrap();
     let state_value = serde_json::to_string(&serde_json::json!({
-        "photo": "ckd-asset-alias://asset-1",
+        "photo": "ato-asset-alias://asset-1",
         "todos": ["one", "two"]
     }))
     .unwrap();
@@ -274,7 +274,7 @@ fn a_local_process_reads_an_offline_model_set_but_cannot_change_it() {
         source.join("app.py"),
         r#"import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
-model = os.path.join(os.environ['CKD_INPUT_PATH_MODELS'], 'weights.bin')
+model = os.path.join(os.environ['ATO_INPUT_PATH_MODELS'], 'weights.bin')
 with open(model, 'rb') as f:
     weights = f.read()
 denied = False
@@ -290,7 +290,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-HTTPServer(('127.0.0.1', int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
+HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
 "#,
     )
     .unwrap();

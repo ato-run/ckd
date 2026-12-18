@@ -334,7 +334,7 @@ impl RuntimeLaunchSpecV2 {
                 for name in ids
                     .iter()
                     .map(|id| crate::oci_component_inputs::input_env_name(id))
-                    .chain(std::iter::once("CKD_OUTPUT_DIR".to_owned()))
+                    .chain(std::iter::once("ATO_OUTPUT_DIR".to_owned()))
                 {
                     if env_names.contains(name.as_str()) {
                         return Err(RuntimeLaunchSpecError::EnvConflict { name });

@@ -91,7 +91,7 @@ def ensure_relay(registry: Registry) -> None:
         "authUsername": required_env("RELAY_AUTH_USERNAME"),
         "authSecret": {
             "@type": "EnvironmentVariable",
-            "variableName": "CKD_BINDING_RELAY_AUTH",
+            "variableName": "ATO_BINDING_RELAY_AUTH",
         },
     }
     if route is None:

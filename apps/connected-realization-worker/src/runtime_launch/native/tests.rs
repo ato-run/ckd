@@ -175,7 +175,7 @@ pub(crate) fn viewer(
         client::IntoClientRequest,
         http::{HeaderName, HeaderValue},
     };
-    let mut request = format!("ws://{addr}/__ckd/surface").into_client_request()?;
+    let mut request = format!("ws://{addr}/__ato/surface").into_client_request()?;
     for (name, value) in [
         ("origin", origin),
         ("sec-websocket-protocol", "ckd.terminal.v1"),

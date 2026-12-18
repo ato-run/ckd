@@ -4,7 +4,7 @@
 # This fixture exists for the cross-Derivation save-continuity acceptance
 # (PR8, DESIGN §9 state row): "a fixture where the two Ds declare the same
 # slot". The slot is `save`, delivered by path (`mount_required = false`) so
-# the native Adapter hands each Run `CKD_STATE_PATH_SAVE`; neither route needs
+# the native Adapter hands each Run `ATO_STATE_PATH_SAVE`; neither route needs
 # a mount namespace, and both really write the same host directory when they
 # run.
 #

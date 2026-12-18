@@ -49,7 +49,7 @@ contains the refreshable-Binding path):
 | Piece | Where | State |
 |---|---|---|
 | Binding declaration, per-step injection | `lib/formation/src/authoring.rs`, `apps/portable-application/src/lib.rs` (`resolve_application_bindings`, `binding_environment_name`) | Existing. Value limit 64 KiB, NUL rejected; a multi-line PEM is **already legal here**. |
-| Env name shape | `binding_environment_name` → `CKD_BINDING_<ID uppercased>` | Existing. Only the two OpenAI embedding protocols are special-cased. |
+| Env name shape | `binding_environment_name` → `ATO_BINDING_<ID uppercased>` | Existing. Only the two OpenAI embedding protocols are special-cased. |
 | Durable Binding config | `portable_application_imports.binding_config_encrypted`, AAD `["portable-instance-binding-config", instanceId, parentRoot]`, `capsule_binding_grant.ts` | Existing, encrypted at rest, Instance/Contract-bound. |
 | Per-Run one-time grant | `runner_leases` `POST /:id/runtime-bindings`: `DELETE … RETURNING` the single row, AAD `[runId, leaseId, parentRoot]` | Existing, one-time by construction. |
 | Runner secret boundary | `ResolvedSecret` (no `Serialize`, redacting `Debug`, single `expose_for_spawn` accessor) in `lib/runtime-attempt/src/launch/resolved.rs` | Existing. |
@@ -133,13 +133,13 @@ protocol = "ckd.secret@1"
 required = true
 ```
 
-The injected names are `CKD_BINDING_MAIL_CERT_PEM` and
-`CKD_BINDING_MAIL_KEY_PEM` (derived, not authored), and the Stalwart
+The injected names are `ATO_BINDING_MAIL_CERT_PEM` and
+`ATO_BINDING_MAIL_KEY_PEM` (derived, not authored), and the Stalwart
 configuration references them:
 
 ```json
-{ "certificate": { "@type": "EnvironmentVariable", "variable": "CKD_BINDING_MAIL_CERT_PEM" },
-  "privateKey":  { "@type": "EnvironmentVariable", "variable": "CKD_BINDING_MAIL_KEY_PEM" } }
+{ "certificate": { "@type": "EnvironmentVariable", "variable": "ATO_BINDING_MAIL_CERT_PEM" },
+  "privateKey":  { "@type": "EnvironmentVariable", "variable": "ATO_BINDING_MAIL_KEY_PEM" } }
 ```
 
 `Certificate.certificate` / `privateKey` accepting `EnvironmentVariable` is the
@@ -473,7 +473,7 @@ Not implemented, deliberately:
   fix.
 - The S3 sample (`samples/ato-mail`): declaring the two bindings
   (`mail_cert_pem` / `mail_key_pem`) and pointing Stalwart's registry at
-  `CKD_BINDING_MAIL_CERT_PEM` / `CKD_BINDING_MAIL_KEY_PEM`. The sample exists
+  `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`. The sample exists
   on its own stacked branch; wiring the exporter to it is staging work.
 - Anything on the host: no systemd unit, no timer, no token, no export
   directory is installed. No Caddy instance was read.

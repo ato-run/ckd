@@ -256,11 +256,11 @@
       };
       const finish = (error) => {
         clearTimeout(timeout);
-        document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+        document.removeEventListener("__ato_webmcp_response_v1", receive, false);
         if (error) reject(error); else resolve();
       };
-      document.addEventListener("__ckd_webmcp_response_v1", receive, false);
-      document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {
+      document.addEventListener("__ato_webmcp_response_v1", receive, false);
+      document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {
         detail: JSON.stringify({
           id: bridgeId,
           type: "invoke",
@@ -292,11 +292,11 @@
       };
       const finish = (error) => {
         clearTimeout(timeout);
-        document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+        document.removeEventListener("__ato_webmcp_response_v1", receive, false);
         if (error) reject(error); else resolve();
       };
-      document.addEventListener("__ckd_webmcp_response_v1", receive, false);
-      document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {
+      document.addEventListener("__ato_webmcp_response_v1", receive, false);
+      document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {
         detail: JSON.stringify({
           id: bridgeId,
           type: "validate_document",

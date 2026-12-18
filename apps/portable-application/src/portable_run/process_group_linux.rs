@@ -92,7 +92,7 @@ impl PortableBundleExecutor<'_> {
                 environment.insert(endpoint_port_env_name(port), address.port().to_string());
                 peers.insert(address.port(), socket);
             }
-            for name in ["CKD_RUNTIME_DIR", "HOME", "TMPDIR", "TMP", "TEMP"] {
+            for name in ["ATO_RUNTIME_DIR", "HOME", "TMPDIR", "TMP", "TEMP"] {
                 environment.insert(name.into(), "/tmp".into());
             }
             environment.insert("XDG_CACHE_HOME".into(), "/tmp/.cache".into());

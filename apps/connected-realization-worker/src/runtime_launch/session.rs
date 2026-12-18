@@ -243,7 +243,7 @@ mod tests {
     /// fixture makes that claim honestly.
     const APPEND_ROW_THEN_SERVE: &str = r#"
 import os, socket, sqlite3, sys
-path = os.path.join(os.environ["CKD_STATE_PATH_APP_DATA"], "app.sqlite")
+path = os.path.join(os.environ["ATO_STATE_PATH_APP_DATA"], "app.sqlite")
 connection = sqlite3.connect(path)
 connection.execute("CREATE TABLE IF NOT EXISTS notes (body TEXT)")
 connection.execute("INSERT INTO notes VALUES (?)", (sys.argv[1],))
@@ -251,7 +251,7 @@ connection.commit()
 connection.close()
 listener = socket.socket()
 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-listener.bind(("127.0.0.1", int(os.environ["CKD_ENDPOINT_HTTP_PORT"])))
+listener.bind(("127.0.0.1", int(os.environ["ATO_ENDPOINT_HTTP_PORT"])))
 listener.listen(8)
 while True:
     listener.accept()[0].close()
@@ -913,7 +913,9 @@ while True:
                     .unwrap()
                     .into_iter()
                     .filter_map(|entry| entry.split_once('=').map(|(name, _)| name.to_owned()))
-                    .filter(|name| name.starts_with("CKD_") || name == "MODE")
+                    .filter(|name| {
+                        name.starts_with("ATO_") || name.starts_with("CKD_") || name == "MODE"
+                    })
                     .collect::<Vec<_>>();
                 names.sort();
                 serde_json::json!({
@@ -1060,7 +1062,7 @@ while True:
             "",
             BTreeMap::new(),
             vec![super::super::resolved::ResolvedSecret::new(
-                "CKD_BINDING_ADMIN_SECRET",
+                "ATO_BINDING_ADMIN_SECRET",
                 "itest-secret",
             )],
             vec![ResolvedStateAttachment::new(
@@ -1112,7 +1114,7 @@ while True:
             egress: vec![super::super::lease::TcpEgressGrant {
                 grant_id: "grant-1".to_owned(),
                 binding_id: "upstream".to_owned(),
-                environment: "CKD_BINDING_UPSTREAM".to_owned(),
+                environment: "ATO_BINDING_UPSTREAM".to_owned(),
                 service_id: "backend".to_owned(),
                 destination_cidr: "1.1.1.1/32".to_owned(),
                 ports: vec![443],
@@ -1139,7 +1141,7 @@ while True:
             backend["environment"]
                 .as_array()
                 .unwrap()
-                .contains(&serde_json::json!("CKD_BINDING_UPSTREAM"))
+                .contains(&serde_json::json!("ATO_BINDING_UPSTREAM"))
         );
         let web = service("web");
         assert_eq!(web["networks"], 1);
@@ -1147,7 +1149,7 @@ while True:
             !web["environment"]
                 .as_array()
                 .unwrap()
-                .contains(&serde_json::json!("CKD_BINDING_UPSTREAM"))
+                .contains(&serde_json::json!("ATO_BINDING_UPSTREAM"))
         );
     }
 }

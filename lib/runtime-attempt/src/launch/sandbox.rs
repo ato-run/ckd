@@ -22,7 +22,7 @@
 //! state working copy      --bind----->  attachment.mount_target   (e.g. /data)
 //! ```
 //!
-//! This is why `CKD_STATE_PATH_<KEY>` stops being the ABI. A ComputeSchema can
+//! This is why `ATO_STATE_PATH_<KEY>` stops being the ABI. A ComputeSchema can
 //! now declare `DATABASE_PATH=/data/app.sqlite` and mean it, under both
 //! realizations, because `mount_target` is a real path in both. The env var is
 //! still exported as a convenience, but nothing has to read it.
@@ -395,7 +395,7 @@ pub fn guest_cwd(context: &ResolvedRuntimeLaunchContext) -> Result<String> {
 ///
 /// ```text
 /// endpoint "http"  ->  Runner allocates a free host port
-///                  ->  CKD_ENDPOINT_HTTP_PORT=<that port>
+///                  ->  ATO_ENDPOINT_HTTP_PORT=<that port>
 ///                  ->  workload binds it; readiness probes the same port
 /// ```
 ///
@@ -404,7 +404,7 @@ pub fn guest_cwd(context: &ResolvedRuntimeLaunchContext) -> Result<String> {
 /// Formation time rather than teaching the Runner about it.
 pub fn endpoint_port_env_name(endpoint_name: &str) -> String {
     format!(
-        "CKD_ENDPOINT_{}_PORT",
+        "ATO_ENDPOINT_{}_PORT",
         endpoint_name
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {

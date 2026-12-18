@@ -43,7 +43,7 @@ pub fn now_ms() -> u64 {
 }
 
 /// Runtime-private operational input for the source-owned preparation wrapper.
-/// Source proposals and variable declarations already forbid the CKD_ namespace.
+/// Source proposals and variable declarations already forbid the ATO_ and CKD_ namespaces.
 pub(crate) fn apply_launch_deadline_environment(
     environment: &mut std::collections::BTreeMap<String, String>,
     control: Option<&ExecutionControl>,

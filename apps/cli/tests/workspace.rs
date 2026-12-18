@@ -252,8 +252,8 @@ fn checkpoint_capture_resume_round_trips_local_state() {
         .server
         .base_url();
     let response = client
-        .post(format!("{board_url}/__ckd/instance-state/local-storage"))
-        .header("x-ckd-state-token", token)
+        .post(format!("{board_url}/__ato/instance-state/local-storage"))
+        .header("x-ato-state-token", token)
         .header("content-type", "application/json")
         .body(r#"{"local_storage":{"todos":"[1,2]"}}"#)
         .send()
@@ -318,10 +318,10 @@ fn capture_reads_the_shell_view_state_from_its_state_bridge() {
     });
     let response = client
         .post(format!(
-            "{}__ckd/instance-state/local-storage",
+            "{}__ato/instance-state/local-storage",
             running.shell_url
         ))
-        .header("x-ckd-state-token", running.shell_persistence_token())
+        .header("x-ato-state-token", running.shell_persistence_token())
         .header("content-type", "application/json")
         .body(body.to_string())
         .send()

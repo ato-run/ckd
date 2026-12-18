@@ -26,7 +26,7 @@ rejected before constructing delivery trees.
 
 Read-only hard links are materialized outside writable process scratch. Linux
 stateful routes additionally use read-only bubblewrap mounts. The process sees
-the protocol's `CKD_INPUT_PATH_*` environment variables, never the private cache
+the protocol's `ATO_INPUT_PATH_*` environment variables, never the private cache
 or marker root. Confirmed stop removes runtime input links, preserving cache
 objects. Cache and runtime tree must share a filesystem for hard links.
 

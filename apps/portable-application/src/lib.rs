@@ -452,7 +452,7 @@ pub struct PortableFilesystemStateSpec {
     pub id: String,
     pub mount: String,
     /// `Some(false)` when the route locates the slot through
-    /// `CKD_STATE_PATH_<ID>` instead of requiring a fixed mount. `None` keeps
+    /// `ATO_STATE_PATH_<ID>` instead of requiring a fixed mount. `None` keeps
     /// the fixed-mount declaration every existing bundle already has.
     pub mount_required: Option<bool>,
     /// The save format this route writes for the slot. `None` declares nothing,
@@ -617,7 +617,7 @@ pub fn oci_images(route: &ValidatedPortableApplication) -> Vec<(String, String)>
 /// Stable process/OCI projection for a logical Binding id. The declaration is
 /// public; only the value placed in this environment variable is secret.
 pub fn binding_environment_name(id: &str) -> String {
-    format!("CKD_BINDING_{}", id.to_ascii_uppercase())
+    format!("ATO_BINDING_{}", id.to_ascii_uppercase())
 }
 
 /// Explicit protocol-owned SDK projections. `api-key` delivers only the Broker's
@@ -3933,7 +3933,7 @@ fn validate_oci_service_group(
             let projected_names = ids
                 .iter()
                 .map(|id| ato_ipc::oci_component_inputs::input_env_name(id))
-                .chain(std::iter::once("CKD_OUTPUT_DIR".to_owned()))
+                .chain(std::iter::once("ATO_OUTPUT_DIR".to_owned()))
                 .collect::<BTreeSet<_>>();
             if step.env.keys().any(|name| projected_names.contains(name))
                 || application
@@ -4005,7 +4005,7 @@ fn validate_oci_service_group(
 /// The native process service group profile: 2–4 `ckd.process@1` serving steps
 /// of one Derivation, supervised together by the local Runtime.
 ///
-/// Port binding is explicit: each service receives `CKD_ENDPOINT_<PORT>_PORT`
+/// Port binding is explicit: each service receives `ATO_ENDPOINT_<PORT>_PORT`
 /// for the Ports it serves and for the peer Ports its D declares. This adapter
 /// never infers a Port from argv.
 fn validate_process_service_group(
@@ -5326,7 +5326,7 @@ default = "pure"
             revalidate(route, |d| {
                 d.steps[0]
                     .env
-                    .insert("CKD_INPUT_PATH_MODELS".into(), "shadow".into());
+                    .insert("ATO_INPUT_PATH_MODELS".into(), "shadow".into());
             })
             .is_err()
         );
@@ -5334,7 +5334,7 @@ default = "pure"
             revalidate(route, |d| {
                 d.steps[0]
                     .env
-                    .insert("CKD_OUTPUT_DIR".into(), "shadow".into());
+                    .insert("ATO_OUTPUT_DIR".into(), "shadow".into());
             })
             .is_err()
         );
@@ -6670,7 +6670,7 @@ digest = "capture"
         let mut update_stream = TcpStream::connect(server.address()).unwrap();
         write!(
             update_stream,
-            "POST /__ckd/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nX-Ckd-State-Token: test-token\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "POST /__ato/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nX-Ckd-State-Token: test-token\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
             update.len()
         )
         .unwrap();
@@ -6681,7 +6681,7 @@ digest = "capture"
         assert!(
             String::from_utf8(entry_response)
                 .unwrap()
-                .contains("window.__ckdLocalStateFlush=persist")
+                .contains("window.__atoLocalStateFlush=persist")
         );
         assert!(update_response.starts_with(b"HTTP/1.1 200 OK\r\n"));
         assert_eq!(
@@ -6719,7 +6719,7 @@ digest = "capture"
         let mut stream = TcpStream::connect(server.address()).unwrap();
         write!(
             stream,
-            "POST /__ckd/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "POST /__ato/instance-state/local-storage HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
             update.len()
         )
         .unwrap();
@@ -6765,7 +6765,7 @@ digest = "capture"
         let mut stream = TcpStream::connect(server.address()).unwrap();
         write!(
             stream,
-            "GET /__ckd/assets/{asset_id} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+            "GET /__ato/assets/{asset_id} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
         )
         .unwrap();
         let mut response = Vec::new();
@@ -6881,7 +6881,7 @@ digest = "capture"
         )
         .unwrap();
         assert_eq!(
-            resolved.get("CKD_BINDING_OPENAI").map(String::as_str),
+            resolved.get("ATO_BINDING_OPENAI").map(String::as_str),
             Some(secret)
         );
         assert!(
@@ -6941,10 +6941,10 @@ digest = "capture"
                 "https://broker.invalid/v1/managed-secrets"
             );
             assert_eq!(
-                environment["CKD_BINDING_OPAQUE_JSON"],
+                environment["ATO_BINDING_OPAQUE_JSON"],
                 r#"{"api_key":"opaque-json"}"#
             );
-            assert!(!environment.contains_key("CKD_BINDING_EMBEDDING_KEY"));
+            assert!(!environment.contains_key("ATO_BINDING_EMBEDDING_KEY"));
             assert!(
                 !bytes
                     .windows(b"short-run-capability".len())
@@ -6991,7 +6991,7 @@ digest = "capture"
         }];
         assert_eq!(
             application_binding_environment_name(&spec.bindings[0]),
-            "CKD_BINDING_EMBEDDING"
+            "ATO_BINDING_EMBEDDING"
         );
     }
 
@@ -7017,7 +7017,7 @@ digest = "capture"
         );
 
         spec.process.env.insert(
-            "CKD_BINDING_SERVICE".to_owned(),
+            "ATO_BINDING_SERVICE".to_owned(),
             "authored-value".to_owned(),
         );
         assert!(

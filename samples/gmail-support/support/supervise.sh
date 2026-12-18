@@ -2,11 +2,11 @@
 set -eu
 
 for name in \
-  CKD_BINDING_CHATWOOT_SECRET_KEY \
-  CKD_BINDING_CHATWOOT_RUNTIME \
-  CKD_BINDING_GOOGLE_OAUTH_CLIENT \
-  CKD_BINDING_GMAIL_OAUTH \
-  CKD_BINDING_APP_ORIGIN; do
+  ATO_BINDING_CHATWOOT_SECRET_KEY \
+  ATO_BINDING_CHATWOOT_RUNTIME \
+  ATO_BINDING_GOOGLE_OAUTH_CLIENT \
+  ATO_BINDING_GMAIL_OAUTH \
+  ATO_BINDING_APP_ORIGIN; do
   eval "value=\${$name:-}"
   if [ -z "$value" ]; then
     echo "required Support Desk Binding is absent: $name" >&2
@@ -35,7 +35,7 @@ su-exec ato /usr/bin/pg_ctl -D "$PGDATA" \
   -o "-c listen_addresses=127.0.0.1 -c min_wal_size=5MB -c max_wal_size=16MB" \
   -w start
 
-export SECRET_KEY_BASE="$CKD_BINDING_CHATWOOT_SECRET_KEY"
+export SECRET_KEY_BASE="$ATO_BINDING_CHATWOOT_SECRET_KEY"
 export RAILS_ENV=production
 export NODE_ENV=production
 export INSTALLATION_ENV=docker
@@ -48,7 +48,7 @@ export ACTIVE_STORAGE_SERVICE=local
 export ENABLE_ACCOUNT_SIGNUP=false
 export DISABLE_TELEMETRY=true
 export FORCE_SSL=false
-export FRONTEND_URL="$CKD_BINDING_APP_ORIGIN"
+export FRONTEND_URL="$ATO_BINDING_APP_ORIGIN"
 export RAILS_LOG_TO_STDOUT=true
 export RAILS_SERVE_STATIC_FILES=true
 
@@ -83,8 +83,8 @@ su-exec ckd dropdb \
   --if-exists postgres
 
 su-exec ckd bundle exec rails runner /opt/gmail-support/bootstrap_chatwoot.rb
-CKD_BINDING_CHATWOOT_RUNTIME=$(cat /run/ato-support/chatwoot-runtime.json)
-export CKD_BINDING_CHATWOOT_RUNTIME
+ATO_BINDING_CHATWOOT_RUNTIME=$(cat /run/ato-support/chatwoot-runtime.json)
+export ATO_BINDING_CHATWOOT_RUNTIME
 export BRIDGE_DATABASE="$state_root/bridge/bridge.sqlite3"
 export CHATWOOT_URL=http://127.0.0.1:3000
 

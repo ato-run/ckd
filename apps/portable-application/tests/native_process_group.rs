@@ -149,7 +149,7 @@ fn a_service_reaches_its_declared_peer_only_through_the_broker_shim() {
                 command: vec!["python3".to_owned(), "backend.py".to_owned()],
                 cwd: ".".into(),
                 environment: BTreeMap::from([(
-                    "CKD_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
+                    "ATO_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
                     backend_port.to_string(),
                 )]),
                 readiness: (Ipv4Addr::LOCALHOST, backend_port).into(),
@@ -161,11 +161,11 @@ fn a_service_reaches_its_declared_peer_only_through_the_broker_shim() {
                 cwd: ".".into(),
                 environment: BTreeMap::from([
                     (
-                        "CKD_ENDPOINT_APP_HTTP_PORT".to_owned(),
+                        "ATO_ENDPOINT_APP_HTTP_PORT".to_owned(),
                         proxy_port.to_string(),
                     ),
                     (
-                        "CKD_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
+                        "ATO_ENDPOINT_BACKEND_HTTP_PORT".to_owned(),
                         shim_port.to_string(),
                     ),
                 ]),

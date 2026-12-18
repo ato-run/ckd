@@ -699,7 +699,7 @@ fn verify_network_authorization(
                 && grant.grant_id.len() <= 200
                 && !grant.binding_id.is_empty()
                 && grant.binding_id.len() <= 128
-                && grant.environment.starts_with("CKD_BINDING_")
+                && grant.environment.starts_with("ATO_BINDING_")
                 && grant.environment.len() <= 128
                 && grant
                     .environment

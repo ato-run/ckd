@@ -46,7 +46,7 @@ pub struct TargetStateSlot {
     pub id: String,
     pub protocol: String,
     /// Where the route expects the slot: a fixed mount, or the host path handed
-    /// to the workload through `CKD_STATE_PATH_<ID>`.
+    /// to the workload through `ATO_STATE_PATH_<ID>`.
     pub location: StateSlotLocation,
     /// The save format this route declares. `None` means it declares none, which
     /// is not the same as declaring a common format.
@@ -60,7 +60,7 @@ pub struct TargetStateSlot {
 pub enum StateSlotLocation {
     /// A fixed mount at this absolute guest path.
     Mount { path: String },
-    /// The route locates the slot through `CKD_STATE_PATH_<ID>`.
+    /// The route locates the slot through `ATO_STATE_PATH_<ID>`.
     InstancePath { variable: String },
 }
 
@@ -205,7 +205,7 @@ pub fn target_state_slots(state: &[BoundState]) -> Vec<TargetStateSlot> {
                 } else {
                     StateSlotLocation::InstancePath {
                         variable: format!(
-                            "CKD_STATE_PATH_{}",
+                            "ATO_STATE_PATH_{}",
                             slot.id.to_ascii_uppercase().replace(['.', '-'], "_")
                         ),
                     }
@@ -886,7 +886,7 @@ mod tests {
         assert_eq!(
             path_delivered[0].location,
             StateSlotLocation::InstancePath {
-                variable: "CKD_STATE_PATH_DATA".to_owned()
+                variable: "ATO_STATE_PATH_DATA".to_owned()
             }
         );
 

@@ -24,7 +24,7 @@ use crate::{
 pub const INSTANCE_SNAPSHOT_SCHEMA: &str = "ckd.portable-instance-snapshot/1";
 pub const BROWSER_INSTANCE_STATE_PROTOCOL: &str = "ckd.browser-instance-state@1";
 pub const DATA_JSON_PROTOCOL: &str = "ckd.data.json@1";
-pub const ASSET_ALIAS_URI_PREFIX: &str = "ckd-asset-alias://";
+pub const ASSET_ALIAS_URI_PREFIX: &str = "ato-asset-alias://";
 const MAX_DATA_JSON_BYTES: usize = 1024 * 1024;
 const MAX_BROWSER_STATE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_BROWSER_STATE_ITEMS: usize = 4096;

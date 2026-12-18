@@ -118,7 +118,7 @@ pub fn env_name(input_id: &str) -> String {
             }
         })
         .collect();
-    format!("CKD_INPUT_PATH_{id}")
+    format!("ATO_INPUT_PATH_{id}")
 }
 
 fn sha256_ref(bytes: &[u8]) -> String {
@@ -822,7 +822,7 @@ pub fn deliver_with_assets_channel(
         }
         inputs.push(DeliveredInput {
             input_id: "assets".into(),
-            env_name: "CKD_INPUT_ASSETS_DIR".to_owned(),
+            env_name: "ATO_INPUT_ASSETS_DIR".to_owned(),
             path: dest,
         });
     }
@@ -1136,7 +1136,7 @@ mod tests {
             if expected == Some(true) {
                 let delivered = delivered.unwrap();
                 assert_eq!(delivered.inputs[0].input_id, "assets");
-                assert_eq!(delivered.inputs[0].env_name, "CKD_INPUT_ASSETS_DIR");
+                assert_eq!(delivered.inputs[0].env_name, "ATO_INPUT_ASSETS_DIR");
                 assert_eq!(fs::read_dir(&delivered.inputs[0].path).unwrap().count(), 0);
                 assert!(delivered.output_dir.is_none());
             } else {
@@ -1563,8 +1563,8 @@ mod portable_tests {
 
     #[test]
     fn manifests_must_hash_and_paths_must_stay_relative() {
-        assert_eq!(env_name("models"), "CKD_INPUT_PATH_MODELS");
-        assert_eq!(env_name("wan-2.2"), "CKD_INPUT_PATH_WAN_2_2");
+        assert_eq!(env_name("models"), "ATO_INPUT_PATH_MODELS");
+        assert_eq!(env_name("wan-2.2"), "ATO_INPUT_PATH_WAN_2_2");
 
         let bytes = br#"{"objects":[{"bytes":3,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","path":"a"}],"schema":"ckd.model-set/1"}"#;
         assert!(parse_manifest(bytes, &sha256_ref(bytes)).is_ok());

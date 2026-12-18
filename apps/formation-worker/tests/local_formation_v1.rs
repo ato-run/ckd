@@ -543,7 +543,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-HTTPServer(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
+HTTPServer(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
 "#;
 
 fn tar_entries(path: &Path) -> Vec<String> {

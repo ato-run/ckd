@@ -11,4 +11,4 @@ class Placeholder(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-ThreadingHTTPServer(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Placeholder).serve_forever()
+ThreadingHTTPServer(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Placeholder).serve_forever()

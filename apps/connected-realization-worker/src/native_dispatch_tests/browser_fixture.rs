@@ -327,7 +327,7 @@ impl BrowserFixture {
                 execution.clone(),
             ))
             .expect("fixture identity is fixed once");
-        self.atomic_json("ready.json", &json!({"version":1,"gateway_ws_url":format!("ws://{public}/__ckd/surface"),
+        self.atomic_json("ready.json", &json!({"version":1,"gateway_ws_url":format!("ws://{public}/__ato/surface"),
             "origin":self.origin,"session_id":scope.session_id,"surface_id":scope.surface_id,"execution":execution,
             "principal":{"kind":"user","id":"fixture-owner"},"exp_unix_sec":self.clock.get().unwrap().1,
             "initial_width":640,"initial_height":480,"checkpoint_file":self.root.join("checkpoint.json"),"checkpoint_result_file":self.root.join("checkpoint-result.json"),"done_file":self.root.join("done.json"),"result_file":self.root.join("result.json")})).unwrap();

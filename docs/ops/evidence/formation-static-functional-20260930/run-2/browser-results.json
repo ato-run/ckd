@@ -298,7 +298,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ckd/instance-state-bridge-v1.js",
+          "path": "/__ato/instance-state-bridge-v1.js",
           "status": 200
         },
         {
@@ -308,7 +308,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ckd/browser-runner-bridge-v0.1.2.js",
+          "path": "/__ato/browser-runner-bridge-v0.1.2.js",
           "status": 200
         },
         {
@@ -485,7 +485,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ckd/instance-state-bridge-v1.js",
+          "path": "/__ato/instance-state-bridge-v1.js",
           "status": 200
         },
         {
@@ -495,7 +495,7 @@
         },
         {
           "method": "GET",
-          "path": "/__ckd/browser-runner-bridge-v0.1.2.js",
+          "path": "/__ato/browser-runner-bridge-v0.1.2.js",
           "status": 200
         },
         {

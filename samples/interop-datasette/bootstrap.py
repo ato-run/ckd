@@ -38,7 +38,7 @@ def main() -> None:
         raise SystemExit(
             f"Python 3.12 is required, selected {platform.python_version()} at {sys.executable}"
         )
-    runtime_root = Path(os.environ.get("CKD_RUNTIME_DIR", "/tmp/ato-python-runtime"))
+    runtime_root = Path(os.environ.get("ATO_RUNTIME_DIR", "/tmp/ato-python-runtime"))
     environment = runtime_root / "venv"
     data_root = runtime_root / "data"
     data_root.mkdir(parents=True, exist_ok=True)
@@ -69,7 +69,7 @@ def main() -> None:
         check=True,
         env=install_environment,
     )
-    port = os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000")
+    port = os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000")
     print(
         json.dumps(
             {

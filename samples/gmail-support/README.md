@@ -85,7 +85,7 @@ Chatwoot bootstrap password, or Ato update capability.
 
 `google_oauth_client` is a Google Web application client object. Its
 `redirect_uri` must be exactly
-`https://<instance-host>/__ckd/gmail/oauth/callback`; an optional `login_hint`
+`https://<instance-host>/__ato/gmail/oauth/callback`; an optional `login_hint`
 may name the expected Workspace user.
 
 The Bridge accepts HTTPS `CONNECT` only for `oauth2.googleapis.com`,
@@ -107,7 +107,7 @@ egress, `0.0.0.0/0`, and disabled TLS verification are not supported.
    `https://www.googleapis.com/auth/gmail.send`.
 4. Supply the exact redirect URI and bind the client JSON as
    `google_oauth_client`.
-5. An authenticated operator calls `POST /__ckd/gmail/oauth/start` with the
+5. An authenticated operator calls `POST /__ato/gmail/oauth/start` with the
    Bridge admin bearer token and opens the returned authorization URL. The
    one-time state is bound to the operation user, Ato account, Instance,
    Binding and expected mailbox, and the PKCE verifier is encrypted at rest.
@@ -115,8 +115,8 @@ egress, `0.0.0.0/0`, and disabled TLS verification are not supported.
    `users.settings.sendAs.list`. `support@ato.run` must be the primary address
    or an accepted send-as alias before the encrypted refresh Binding is
    updated. A forwarding address alone never authorizes a forged From header.
-7. Call `GET /__ckd/gmail/preview`, review the bounded result, then commit the
-   exact returned history revision with `POST /__ckd/gmail/preview/commit`.
+7. Call `GET /__ato/gmail/preview`, review the bounded result, then commit the
+   exact returned history revision with `POST /__ato/gmail/preview/commit`.
 
 The admin token is for an operator-side command, not browser storage. The
 OAuth callback itself is authorized by the random, one-use, ten-minute state.

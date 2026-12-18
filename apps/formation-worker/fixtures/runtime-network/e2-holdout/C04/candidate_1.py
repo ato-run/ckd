@@ -21,4 +21,4 @@ class Gate(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Gate).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Gate).serve_forever()

@@ -24,8 +24,8 @@
 (function () {
   "use strict";
 
-  var STATE_ELEMENT_ID = "__ckd_instance_state_v1";
-  var ENDPOINT = "/__ckd/instance-state/local-storage";
+  var STATE_ELEMENT_ID = "__ato_instance_state_v1";
+  var ENDPOINT = "/__ato/instance-state/local-storage";
   var PROTOCOL = "ckd.browser-instance-state@1";
   var STATE_VERSION = 1;
 
@@ -84,7 +84,7 @@
   // force a save at a known-good point (and lets acceptance tests be
   // deterministic instead of sleeping on the batch timer).
   try {
-    Object.defineProperty(window, "__ckdInstanceState", {
+    Object.defineProperty(window, "__atoInstanceState", {
       value: Object.freeze({
         version: STATE_VERSION,
         flush: function () {
@@ -338,7 +338,7 @@
     noticeShown = true;
     try {
       var notice = document.createElement("div");
-      notice.id = "__ckd-instance-state-notice";
+      notice.id = "__ato-instance-state-notice";
       notice.textContent = "Changes are not being saved";
       notice.setAttribute("role", "status");
       notice.style.cssText = [
@@ -366,7 +366,7 @@
     if (!noticeShown) return;
     noticeShown = false;
     try {
-      var notice = document.getElementById("__ckd-instance-state-notice");
+      var notice = document.getElementById("__ato-instance-state-notice");
       if (notice && notice.parentNode) notice.parentNode.removeChild(notice);
     } catch (error) {
       /* Already gone. */

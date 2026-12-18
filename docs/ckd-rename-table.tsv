@@ -1,4 +1,6 @@
 kind	old	new	status	note
+cli	ato (binary)	ckd	rename	CLI
+cli	ato-activity-mcp	ckd-activity-mcp	rename	binary
 cli	ato-capsulehub	ckd-capsulehub	later	runner-side binary; rename with the runner migration
 cli	ato-cert-export	ckd-cert-export	later	runner-side binary; rename with the runner migration
 cli	ato-connected-realization-worker	ckd-connected-realization-worker	later	runner-side binary; rename with the runner migration
@@ -6,18 +8,16 @@ cli	ato-coordinator	ckd-coordinator	later	runner-side binary; rename with the ru
 cli	ato-firecracker-capture	ckd-firecracker-capture	later	runner-side binary; rename with the runner migration
 cli	ato-firecracker-guest-image	ckd-firecracker-guest-image	later	runner-side binary; rename with the runner migration
 cli	ato-firecracker-smoke	ckd-firecracker-smoke	later	runner-side binary; rename with the runner migration
+cli	ato-formation-session-mcp	ckd-formation-session-mcp	rename	binary
 cli	ato-formation-worker	ckd-formation-worker	later	runner-side binary; rename with the runner migration
 cli	ato-guest-agent	ckd-guest-agent	later	runner-side binary; rename with the runner migration
 cli	ato-local-runtime	ckd-local-runtime	later	runner-side binary; rename with the runner migration
 cli	ato-native-surface-gateway	ckd-native-surface-gateway	later	runner-side binary; rename with the runner migration
 cli	ato-netd	ckd-netd	later	runner-side binary; rename with the runner migration
-cli	ato-oci-relay	ckd-oci-relay	later	runner-side binary; rename with the runner migration
-cli	ato-runtime-image-ledger	ckd-runtime-image-ledger	later	runner-side binary; rename with the runner migration
-cli	ato (binary)	ckd	rename	CLI
-cli	ato-activity-mcp	ckd-activity-mcp	rename	binary
-cli	ato-formation-session-mcp	ckd-formation-session-mcp	rename	binary
 cli	ato-object-graph-upload	ckd-object-graph-upload	rename	binary
+cli	ato-oci-relay	ckd-oci-relay	later	runner-side binary; rename with the runner migration
 cli	ato-portable-validator	ckd-portable-validator	rename	binary
+cli	ato-runtime-image-ledger	ckd-runtime-image-ledger	later	runner-side binary; rename with the runner migration
 cli	ato-runtime-validator	ckd-runtime-validator	rename	binary
 env_var	ATO_3B_TEST_PAUSED_CHILD	CKD_3B_TEST_PAUSED_CHILD	rename	CLI/runtime env
 env_var	ATO_ACCEPTANCE_	CKD_ACCEPTANCE_	rename	CLI/runtime env
@@ -43,25 +43,26 @@ env_var	ATO_API_URL	CKD_API_URL	rename	CLI/runtime env
 env_var	ATO_BIN	CKD_BIN	rename	CLI/runtime env
 env_var	ATO_BINARY	CKD_BINARY	rename	CLI/runtime env
 env_var	ATO_BINDINGS_ROOT	CKD_BINDINGS_ROOT	rename	CLI/runtime env
-env_var	ATO_BINDING_	CKD_BINDING_	rename	CLI/runtime env
-env_var	ATO_BINDING_ADMIN_SECRET	CKD_BINDING_ADMIN_SECRET	rename	CLI/runtime env
-env_var	ATO_BINDING_APP_ORIGIN	CKD_BINDING_APP_ORIGIN	rename	CLI/runtime env
-env_var	ATO_BINDING_CHATWOOT_RUNTIME	CKD_BINDING_CHATWOOT_RUNTIME	rename	CLI/runtime env
-env_var	ATO_BINDING_CHATWOOT_SECRET_KEY	CKD_BINDING_CHATWOOT_SECRET_KEY	rename	CLI/runtime env
-env_var	ATO_BINDING_EMBEDDING	CKD_BINDING_EMBEDDING	rename	CLI/runtime env
-env_var	ATO_BINDING_EMBEDDING_KEY	CKD_BINDING_EMBEDDING_KEY	rename	CLI/runtime env
-env_var	ATO_BINDING_GMAIL_OAUTH	CKD_BINDING_GMAIL_OAUTH	rename	CLI/runtime env
-env_var	ATO_BINDING_GOOGLE_HTTPS_EGRESS	CKD_BINDING_GOOGLE_HTTPS_EGRESS	rename	CLI/runtime env
-env_var	ATO_BINDING_GOOGLE_OAUTH_CLIENT	CKD_BINDING_GOOGLE_OAUTH_CLIENT	rename	CLI/runtime env
-env_var	ATO_BINDING_MAIL_CERT_PEM	CKD_BINDING_MAIL_CERT_PEM	rename	CLI/runtime env
-env_var	ATO_BINDING_MAIL_KEY_PEM	CKD_BINDING_MAIL_KEY_PEM	rename	CLI/runtime env
-env_var	ATO_BINDING_NETWORK	CKD_BINDING_NETWORK	rename	CLI/runtime env
-env_var	ATO_BINDING_OPAQUE_JSON	CKD_BINDING_OPAQUE_JSON	rename	CLI/runtime env
-env_var	ATO_BINDING_OPENAI	CKD_BINDING_OPENAI	rename	CLI/runtime env
-env_var	ATO_BINDING_RELAY_AUTH	CKD_BINDING_RELAY_AUTH	rename	CLI/runtime env
-env_var	ATO_BINDING_SERVICE	CKD_BINDING_SERVICE	rename	CLI/runtime env
-env_var	ATO_BINDING_SMTP_EGRESS	CKD_BINDING_SMTP_EGRESS	rename	CLI/runtime env
-env_var	ATO_BINDING_UPSTREAM	CKD_BINDING_UPSTREAM	rename	CLI/runtime env
+env_var	ATO_BINDING_	ATO_BINDING_	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_<ID>	ATO_BINDING_<ID>	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_ADMIN_SECRET	ATO_BINDING_ADMIN_SECRET	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_APP_ORIGIN	ATO_BINDING_APP_ORIGIN	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_CHATWOOT_RUNTIME	ATO_BINDING_CHATWOOT_RUNTIME	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_CHATWOOT_SECRET_KEY	ATO_BINDING_CHATWOOT_SECRET_KEY	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_EMBEDDING	ATO_BINDING_EMBEDDING	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_EMBEDDING_KEY	ATO_BINDING_EMBEDDING_KEY	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_GMAIL_OAUTH	ATO_BINDING_GMAIL_OAUTH	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_GOOGLE_HTTPS_EGRESS	ATO_BINDING_GOOGLE_HTTPS_EGRESS	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_GOOGLE_OAUTH_CLIENT	ATO_BINDING_GOOGLE_OAUTH_CLIENT	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_MAIL_CERT_PEM	ATO_BINDING_MAIL_CERT_PEM	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_MAIL_KEY_PEM	ATO_BINDING_MAIL_KEY_PEM	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_NETWORK	ATO_BINDING_NETWORK	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_OPAQUE_JSON	ATO_BINDING_OPAQUE_JSON	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_OPENAI	ATO_BINDING_OPENAI	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_RELAY_AUTH	ATO_BINDING_RELAY_AUTH	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_SERVICE	ATO_BINDING_SERVICE	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_SMTP_EGRESS	ATO_BINDING_SMTP_EGRESS	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_BINDING_UPSTREAM	ATO_BINDING_UPSTREAM	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_BROWSER_AGENT_MODEL	CKD_BROWSER_AGENT_MODEL	rename	CLI/runtime env
 env_var	ATO_BROWSER_CHROME	CKD_BROWSER_CHROME	rename	CLI/runtime env
 env_var	ATO_BROWSER_CHROME_PATH	CKD_BROWSER_CHROME_PATH	rename	CLI/runtime env
@@ -99,7 +100,7 @@ env_var	ATO_COORDINATOR_ORIGIN	CKD_COORDINATOR_ORIGIN	rename	CLI/runtime env
 env_var	ATO_COORDINATOR_STATE_DIR	CKD_COORDINATOR_STATE_DIR	rename	CLI/runtime env
 env_var	ATO_COORDINATOR_TOKEN	CKD_COORDINATOR_TOKEN	rename	CLI/runtime env
 env_var	ATO_COORDINATOR_URL	CKD_COORDINATOR_URL	rename	CLI/runtime env
-env_var	ATO_DATA_DIR	CKD_DATA_DIR	rename	CLI/runtime env
+env_var	ATO_DATA_DIR	ATO_DATA_DIR	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_DECISION_JEV_API_KEY	CKD_DECISION_JEV_API_KEY	rename	CLI/runtime env
 env_var	ATO_DECISION_JEV_MODEL	CKD_DECISION_JEV_MODEL	rename	CLI/runtime env
 env_var	ATO_DESKTOP	CKD_DESKTOP	rename	CLI/runtime env
@@ -111,11 +112,12 @@ env_var	ATO_DESKTOP_SMOKE_IMAGE	CKD_DESKTOP_SMOKE_IMAGE	rename	CLI/runtime env
 env_var	ATO_DESKTOP_SMOKE_START_SERVICE	CKD_DESKTOP_SMOKE_START_SERVICE	rename	CLI/runtime env
 env_var	ATO_DEV_MODE	CKD_DEV_MODE	rename	CLI/runtime env
 env_var	ATO_E2E_TEST_BIN	CKD_E2E_TEST_BIN	rename	CLI/runtime env
-env_var	ATO_ENDPOINT_	CKD_ENDPOINT_	rename	CLI/runtime env
-env_var	ATO_ENDPOINT_APP_HTTP_PORT	CKD_ENDPOINT_APP_HTTP_PORT	rename	CLI/runtime env
-env_var	ATO_ENDPOINT_BACKEND_HTTP_PORT	CKD_ENDPOINT_BACKEND_HTTP_PORT	rename	CLI/runtime env
-env_var	ATO_ENDPOINT_HTTP_PORT	CKD_ENDPOINT_HTTP_PORT	rename	CLI/runtime env
-env_var	ATO_ENDPOINT_WEB_PORT	CKD_ENDPOINT_WEB_PORT	rename	CLI/runtime env
+env_var	ATO_ENDPOINT_	ATO_ENDPOINT_	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_ENDPOINT_<NAME>_PORT	ATO_ENDPOINT_<NAME>_PORT	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_ENDPOINT_APP_HTTP_PORT	ATO_ENDPOINT_APP_HTTP_PORT	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_ENDPOINT_BACKEND_HTTP_PORT	ATO_ENDPOINT_BACKEND_HTTP_PORT	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_ENDPOINT_HTTP_PORT	ATO_ENDPOINT_HTTP_PORT	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_ENDPOINT_WEB_PORT	ATO_ENDPOINT_WEB_PORT	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_ENV_BOUNDARY_TEST_CHILD	CKD_ENV_BOUNDARY_TEST_CHILD	rename	CLI/runtime env
 env_var	ATO_ERR_	CKD_ERR_	rename	CLI/runtime env
 env_var	ATO_ERR_COMPAT_HARDWARE	CKD_ERR_COMPAT_HARDWARE	rename	CLI/runtime env
@@ -209,13 +211,14 @@ env_var	ATO_HUB_TOKEN	CKD_HUB_TOKEN	rename	CLI/runtime env
 env_var	ATO_HUB_URL	CKD_HUB_URL	rename	CLI/runtime env
 env_var	ATO_INGRESS_URL	CKD_INGRESS_URL	rename	CLI/runtime env
 env_var	ATO_INPUT_	CKD_INPUT_	rename	CLI/runtime env
-env_var	ATO_INPUT_ASSETS_DIR	CKD_INPUT_ASSETS_DIR	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_	CKD_INPUT_PATH_	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_MODELS	CKD_INPUT_PATH_MODELS	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_OTHER	CKD_INPUT_PATH_OTHER	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_SOFTWARE	CKD_INPUT_PATH_SOFTWARE	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_WAN_2_2	CKD_INPUT_PATH_WAN_2_2	rename	CLI/runtime env
-env_var	ATO_INPUT_PATH_WAN_MODELS	CKD_INPUT_PATH_WAN_MODELS	rename	CLI/runtime env
+env_var	ATO_INPUT_ASSETS_DIR	ATO_INPUT_ASSETS_DIR	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_	ATO_INPUT_PATH_	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_<ID>	ATO_INPUT_PATH_<ID>	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_MODELS	ATO_INPUT_PATH_MODELS	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_OTHER	ATO_INPUT_PATH_OTHER	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_SOFTWARE	ATO_INPUT_PATH_SOFTWARE	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_WAN_2_2	ATO_INPUT_PATH_WAN_2_2	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_INPUT_PATH_WAN_MODELS	ATO_INPUT_PATH_WAN_MODELS	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_INSTALL_DIR	CKD_INSTALL_DIR	rename	CLI/runtime env
 env_var	ATO_INTERACTIVE_REQUIREMENT	CKD_INTERACTIVE_REQUIREMENT	rename	CLI/runtime env
 env_var	ATO_JEV_MODEL	CKD_JEV_MODEL	rename	CLI/runtime env
@@ -257,7 +260,7 @@ env_var	ATO_NATIVE_PIXEL_TEST_NO_NETWORK	CKD_NATIVE_PIXEL_TEST_NO_NETWORK	rename
 env_var	ATO_NATIVE_PIXEL_TEXT_PASTE	CKD_NATIVE_PIXEL_TEXT_PASTE	rename	CLI/runtime env
 env_var	ATO_NATIVE_PIXEL_WORKLOAD_GID	CKD_NATIVE_PIXEL_WORKLOAD_GID	rename	CLI/runtime env
 env_var	ATO_NATIVE_PIXEL_WORKLOAD_UID	CKD_NATIVE_PIXEL_WORKLOAD_UID	rename	CLI/runtime env
-env_var	ATO_NATIVE_PORT	CKD_NATIVE_PORT	rename	CLI/runtime env
+env_var	ATO_NATIVE_PORT	ATO_NATIVE_PORT	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_NATIVE_SURFACE_IDLE_SECS	CKD_NATIVE_SURFACE_IDLE_SECS	rename	CLI/runtime env
 env_var	ATO_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR	CKD_NATIVE_TERMINAL_BROWSER_FIXTURE_DIR	rename	CLI/runtime env
 env_var	ATO_NATIVE_TERMINAL_BROWSER_ORIGIN	CKD_NATIVE_TERMINAL_BROWSER_ORIGIN	rename	CLI/runtime env
@@ -276,7 +279,7 @@ env_var	ATO_OCI_FORWARD_TRACE	CKD_OCI_FORWARD_TRACE	rename	CLI/runtime env
 env_var	ATO_OCI_OWNERSHIP_FIXTURE_OUT	CKD_OCI_OWNERSHIP_FIXTURE_OUT	rename	CLI/runtime env
 env_var	ATO_OCI_RELAY_TRACE	CKD_OCI_RELAY_TRACE	rename	CLI/runtime env
 env_var	ATO_OCI_RUN_ONCE_TIMEOUT_SECS	CKD_OCI_RUN_ONCE_TIMEOUT_SECS	rename	CLI/runtime env
-env_var	ATO_OUTPUT_DIR	CKD_OUTPUT_DIR	rename	CLI/runtime env
+env_var	ATO_OUTPUT_DIR	ATO_OUTPUT_DIR	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_PID	CKD_PID	rename	CLI/runtime env
 env_var	ATO_PIXEL_APP_PID	CKD_PIXEL_APP_PID	rename	CLI/runtime env
 env_var	ATO_PIXEL_RFB_PORT	CKD_PIXEL_RFB_PORT	rename	CLI/runtime env
@@ -316,7 +319,7 @@ env_var	ATO_RUNNER_UFFD_PREVIEW	CKD_RUNNER_UFFD_PREVIEW	rename	CLI/runtime env
 env_var	ATO_RUNNER_WORKLOAD_GID	CKD_RUNNER_WORKLOAD_GID	rename	CLI/runtime env
 env_var	ATO_RUNNER_WORKLOAD_UID	CKD_RUNNER_WORKLOAD_UID	rename	CLI/runtime env
 env_var	ATO_RUNTIME_BINDINGS	CKD_RUNTIME_BINDINGS	rename	CLI/runtime env
-env_var	ATO_RUNTIME_DIR	CKD_RUNTIME_DIR	rename	CLI/runtime env
+env_var	ATO_RUNTIME_DIR	ATO_RUNTIME_DIR	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_RUNTIME_FIXED_TCP_ALLOWLIST	CKD_RUNTIME_FIXED_TCP_ALLOWLIST	rename	CLI/runtime env
 env_var	ATO_RUNTIME_HIDDEN_SURFACE_LISTEN	CKD_RUNTIME_HIDDEN_SURFACE_LISTEN	rename	CLI/runtime env
 env_var	ATO_RUNTIME_NETWORK_API	CKD_RUNTIME_NETWORK_API	rename	CLI/runtime env
@@ -345,11 +348,12 @@ env_var	ATO_SNAPSHOT_BUILDER_STABLE_SUCCESSES	CKD_SNAPSHOT_BUILDER_STABLE_SUCCES
 env_var	ATO_SNAPSHOT_BUILDER_WARMUP_PATHS	CKD_SNAPSHOT_BUILDER_WARMUP_PATHS	rename	CLI/runtime env
 env_var	ATO_STATE_	CKD_STATE_	rename	CLI/runtime env
 env_var	ATO_STATE_DIR	CKD_STATE_DIR	rename	CLI/runtime env
-env_var	ATO_STATE_PATH	CKD_STATE_PATH	rename	CLI/runtime env
-env_var	ATO_STATE_PATH_	CKD_STATE_PATH_	rename	CLI/runtime env
-env_var	ATO_STATE_PATH_APP_DATA	CKD_STATE_PATH_APP_DATA	rename	CLI/runtime env
-env_var	ATO_STATE_PATH_DATA	CKD_STATE_PATH_DATA	rename	CLI/runtime env
-env_var	ATO_STATE_PATH_SAVE	CKD_STATE_PATH_SAVE	rename	CLI/runtime env
+env_var	ATO_STATE_PATH	ATO_STATE_PATH	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_STATE_PATH_	ATO_STATE_PATH_	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_STATE_PATH_<KEY>	ATO_STATE_PATH_<KEY>	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_STATE_PATH_APP_DATA	ATO_STATE_PATH_APP_DATA	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_STATE_PATH_DATA	ATO_STATE_PATH_DATA	keep	app-facing runtime API (kept for now, option B)
+env_var	ATO_STATE_PATH_SAVE	ATO_STATE_PATH_SAVE	keep	app-facing runtime API (kept for now, option B)
 env_var	ATO_STEP6_BOOT_CMD	CKD_STEP6_BOOT_CMD	rename	CLI/runtime env
 env_var	ATO_STEP6_GUEST_URL	CKD_STEP6_GUEST_URL	rename	CLI/runtime env
 env_var	ATO_STEP6_IMAGE	CKD_STEP6_IMAGE	rename	CLI/runtime env
@@ -833,21 +837,22 @@ header	x-ato-part-sha256	x-ckd-part-sha256	rename	runner/coordinator protocol
 header	x-ato-root-computation-ref	x-ckd-root-computation-ref	rename	runner/coordinator protocol
 header	x-ato-run-assertion	x-ckd-run-assertion	rename	runner/coordinator protocol
 header	x-ato-state-key	x-ckd-state-key	rename	runner/coordinator protocol
-header	x-ato-state-token	x-ckd-state-token	rename	runner/coordinator protocol
+header	x-ato-state-token	x-ato-state-token	keep	app-facing runtime API (kept for now, option B)
 header	x-ato-surface-assertion	x-ckd-surface-assertion	rename	runner/coordinator protocol
 header	x-ato-trace-id	x-ckd-trace-id	rename	runner/coordinator protocol
 header	x-ato-validation-claim-id	x-ckd-validation-claim-id	rename	runner/coordinator protocol
 header	x-ato-validator-agent-id	x-ckd-validator-agent-id	rename	runner/coordinator protocol
 header	x-ato-workspace-digest	x-ckd-workspace-digest	rename	runner/coordinator protocol
 header	x-ato-writer-fence	x-ckd-writer-fence	rename	runner/coordinator protocol
-js_global	window.__ato*	window.__ckd*	rename	injected app globals
-js_global	window.ato	window.ckd	rename	in-app API
+js_global	__ato* (DOM ids, document events, compiled-bundle identifiers)	__ato* (DOM ids, document events, compiled-bundle identifiers)	keep	app-facing runtime API (kept for now, option B)
+js_global	window.__ato*	window.__ato*	keep	app-facing runtime API (kept for now, option B)
+js_global	window.ato	window.ato	keep	app-facing runtime API (kept for now, option B)
 token_cookie	ato_path	ckd_path	rename	ckd
-uri_scheme	ato-asset-alias://	ckd-asset-alias://	rename	instance state
-uri_scheme	ato-asset://	ckd-asset://	rename	app-level reference
-uri_scheme	ato-local://	ckd-local://	rename	app-level reference
-uri_scheme	ato-remote://	ckd-remote://	rename	app-level reference
-uri_scheme	ato-sandbox://	ckd-sandbox://	rename	app-level reference
+uri_scheme	ato-asset-alias://	ato-asset-alias://	keep	app-facing runtime API (kept for now, option B)
+uri_scheme	ato-asset://	ato-asset://	keep	app-facing runtime API (kept for now, option B)
+uri_scheme	ato-local://	ato-local://	keep	app-facing runtime API (kept for now, option B)
+uri_scheme	ato-remote://	ato-remote://	keep	app-facing runtime API (kept for now, option B)
+uri_scheme	ato-sandbox://	ato-sandbox://	keep	app-facing runtime API (kept for now, option B)
 url_path	/.ato	/.ckd	rename	runtime state directory
-url_path	/__ato	/__ckd	rename	app-host reserved path
-url_path	__ato/ (path segment)	__ckd/	rename	in-app path
+url_path	/__ato	/__ato	keep	app-facing runtime API (kept for now, option B)
+url_path	__ato/ (path segment)	__ato/ (path segment)	keep	app-facing runtime API (kept for now, option B)

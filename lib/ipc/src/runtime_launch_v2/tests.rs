@@ -197,7 +197,7 @@ fn every_group_invariant_is_enforced() {
             "ENV_CONFLICT",
             Box::new(|s| {
                 services(s)[0].public_env.push(PublicEnvV1 {
-                    name: "CKD_BINDING_ADMIN_SECRET".to_owned(),
+                    name: "ATO_BINDING_ADMIN_SECRET".to_owned(),
                     value: "shadow".to_owned(),
                 });
             }),
@@ -207,7 +207,7 @@ fn every_group_invariant_is_enforced() {
             "ENV_CONFLICT",
             Box::new(|s| {
                 services(s)[1].secret_grants.push(SecretGrantV1 {
-                    name: "CKD_BINDING_ADMIN_SECRET".to_owned(),
+                    name: "ATO_BINDING_ADMIN_SECRET".to_owned(),
                     grant_ref: "grant_other".to_owned(),
                 });
             }),
@@ -349,7 +349,7 @@ fn component_assignment_preserves_legacy_bytes_and_distinguishes_explicit_empty(
     }
     services(&mut assigned)[0].input_ids = Some(vec!["models".into()]);
     services(&mut assigned)[0].public_env.push(PublicEnvV1 {
-        name: "CKD_INPUT_PATH_MODELS".into(),
+        name: "ATO_INPUT_PATH_MODELS".into(),
         value: "shadow".into(),
     });
     assert!(assigned.validate().is_err());

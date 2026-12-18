@@ -289,7 +289,7 @@ impl ResolvedRuntimeLaunchContext {
     }
 
     /// Where the workload writes files the Runner saves as outputs when the Run
-    /// stops (`CKD_OUTPUT_DIR`). Host-boundary only in v0.
+    /// stops (`ATO_OUTPUT_DIR`). Host-boundary only in v0.
     pub fn with_output_dir(mut self, dir: Option<PathBuf>) -> Self {
         self.output_dir = dir;
         self

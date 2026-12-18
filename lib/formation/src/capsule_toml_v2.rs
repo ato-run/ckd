@@ -351,7 +351,7 @@ struct State {
     mount: String,
     access: String,
     /// `false` says the workload locates the slot through
-    /// `CKD_STATE_PATH_<ID>`, so a host without a mount namespace can deliver
+    /// `ATO_STATE_PATH_<ID>`, so a host without a mount namespace can deliver
     /// it by path. Omitted, and never written when omitted, keeps every
     /// existing capsule's canonical bytes exactly as they were.
     #[serde(default)]
@@ -609,7 +609,7 @@ fn parse_capsule_toml_v2_impl(
     let mut input_names = BTreeSet::from(["WORKSPACE".to_owned()]);
     for input in other_inputs {
         validate_id("input.id", &input.id)?;
-        // The process adapter exposes each input through CKD_INPUT_PATH_<ID>.
+        // The process adapter exposes each input through ATO_INPUT_PATH_<ID>.
         // Distinct authoring IDs must not overwrite the same environment name.
         let env_id: String = input
             .id

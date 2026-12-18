@@ -195,11 +195,11 @@ offline; use an \`import\` from "react", or nothing.`,
         path.replaceWith(declaration);
         return;
       }
-      defaultExportName = "__ckd_app_default";
+      defaultExportName = "__ato_app_default";
       path.replaceWith(
         t.variableDeclaration("var", [
           t.variableDeclarator(
-            t.identifier("__ckd_app_default"),
+            t.identifier("__ato_app_default"),
             t.toExpression(declaration),
           ),
         ]),
@@ -261,8 +261,8 @@ const outDir = resolve(out);
 mkdirSync(join(outDir, "vendor"), { recursive: true });
 
 const epilogue = `
-var __ckd_root = document.getElementById("root");
-globalThis.ReactDOM.createRoot(__ckd_root).render(
+var __ato_root = document.getElementById("root");
+globalThis.ReactDOM.createRoot(__ato_root).render(
   globalThis.React.createElement(${defaultExportName}),
 );
 `;
@@ -310,7 +310,7 @@ const appPath = emit(
  * that names it. Escaped rather than trusted: this is authored text going into
  * markup.
  */
-const title = defaultExportName === "__ckd_app_default" ? "App" : defaultExportName;
+const title = defaultExportName === "__ato_app_default" ? "App" : defaultExportName;
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],

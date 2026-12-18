@@ -570,7 +570,7 @@
                 }
               ],
               "unknowns": [
-                "actual HTTP listen port not evidenced from verified text; CKD_ENDPOINT_APP_HTTP_PORT usage unknown",
+                "actual HTTP listen port not evidenced from verified text; ATO_ENDPOINT_APP_HTTP_PORT usage unknown",
                 "persistent storage directory path used at runtime not evidenced"
               ]
             }
@@ -3747,7 +3747,7 @@
               "unknowns": [
                 "python entrypoint file (manage.py, wsgi/asgi, or __main__.py) not present in verified source context",
                 "no verified python_requirements file with exact pins and hashes",
-                "no verified source showing port usage or CKD_ENDPOINT_APP_HTTP_PORT",
+                "no verified source showing port usage or ATO_ENDPOINT_APP_HTTP_PORT",
                 "no verified source demonstrating how the root GET / 200 route is served"
               ]
             }

@@ -60,7 +60,7 @@ existing result; a changed prompt conflicts. Cancellation shuts down the
 inference connection and preserves partial text. It cancels the generation;
 the loaded model remains until the common Run is stopped.
 
-`CKD_OUTPUT_DIR/chat-history.json` is an atomic, bounded checkpoint containing
+`ATO_OUTPUT_DIR/chat-history.json` is an atomic, bounded checkpoint containing
 prompts, responses and completion/cancellation state, never weights. The common
 output-save path persists it as an Instance Asset after confirmed stop. Export
 history downloads the same schema while the Run is live. A subsequent Run can

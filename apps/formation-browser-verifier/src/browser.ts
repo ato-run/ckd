@@ -333,7 +333,7 @@ export class StagehandDriver implements BrowserDriver {
       const controls = Array.from(document.querySelectorAll("button,a[href],input,textarea,[role=button]"))
         .filter(actionable).slice(0, 100);
       const rows = controls.map(el => ({el, markup: el.outerHTML, input: canType(el)}));
-      globalThis.__ckdOperatorView = { href: location.href, rows, actionable };
+      globalThis.__atoOperatorView = { href: location.href, rows, actionable };
       return rows.map(({el, input}, index) => ({
         id: index + 1,
         kind: el.tagName.toLowerCase(),
@@ -349,7 +349,7 @@ export class StagehandDriver implements BrowserDriver {
   async interactiveAct(action: InteractiveAction): Promise<ActionStatus> {
     if (this.observedEpoch !== this.documentEpoch || this.operatorContext === null) return "stale";
     try {
-      const href = await this.operatorEvaluate<string>("globalThis.__ckdOperatorView.href");
+      const href = await this.operatorEvaluate<string>("globalThis.__atoOperatorView.href");
       if (!onOrigin(href, this.origin)
         || href !== await this.operatorEvaluate<string>("location.href")) return "stale";
       if (action.kind === "navigate") {
@@ -377,7 +377,7 @@ export class StagehandDriver implements BrowserDriver {
       // Re-check and act on the same actual element within a single browser
       // execution. No selector, coordinates, or script comes from the client.
       return await this.operatorEvaluate<ActionStatus>(`(() => {
-        const view = globalThis.__ckdOperatorView;
+        const view = globalThis.__atoOperatorView;
         const action = ${JSON.stringify(action)};
         if (!view || location.href !== view.href) return "stale";
         const item = view.rows[action.element - 1];

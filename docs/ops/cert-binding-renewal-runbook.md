@@ -22,7 +22,7 @@ Do not start this procedure until all of the following are true:
 3. S1 (`ckd.contract.tls@1`, receipt `/3`) is merged, so the reflection proof
    exists.
 4. The Instance is imported, running, and its Stalwart configuration references
-   `CKD_BINDING_MAIL_CERT_PEM` / `CKD_BINDING_MAIL_KEY_PEM`.
+   `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`.
 
 If (1) is not true, the honest interim is the current host-side copy into
 Stalwart with a manual restart, and this runbook does not apply.

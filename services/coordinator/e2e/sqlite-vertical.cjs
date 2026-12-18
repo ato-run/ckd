@@ -58,7 +58,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       ['seed-2', 'Due task two', '2026-11-25', false],
       ['seed-3', 'No date task', null, false],
     ]) {
-      const [status, body] = await call(TODO_BASE, 'POST', '/__ckd/data-ports/tasks/invoke', {
+      const [status, body] = await call(TODO_BASE, 'POST', '/__ato/data-ports/tasks/invoke', {
         operation: 'todo_create',
         arguments: { title, due_at: due, at: '2026-11-10T00:00:00.000Z' },
         idempotency_key: key,

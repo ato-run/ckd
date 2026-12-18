@@ -788,7 +788,7 @@ impl LocalApplicationStore {
             .map(|asset| {
                 (
                     asset.alias.clone(),
-                    format!("ckd-asset://{}", asset.asset_id),
+                    format!("ato-asset://{}", asset.asset_id),
                 )
             })
             .collect::<BTreeMap<_, _>>();
@@ -909,7 +909,7 @@ impl LocalApplicationStore {
                 .map(|asset| {
                     (
                         asset.alias.clone(),
-                        format!("ckd-asset://{}", asset.asset_id),
+                        format!("ato-asset://{}", asset.asset_id),
                     )
                 })
                 .collect::<BTreeMap<_, _>>();
@@ -1355,7 +1355,7 @@ impl LocalApplicationStore {
                 )));
             }
             let asset_id = local_asset_id(instance_id, &asset.alias);
-            asset_uris.insert(asset.alias.clone(), format!("ckd-asset://{asset_id}"));
+            asset_uris.insert(asset.alias.clone(), format!("ato-asset://{asset_id}"));
             let path = format!("assets/{asset_id}/body");
             create_dir_all(&root.join("assets").join(&asset_id))?;
             create_or_verify(&root.join(&path), &bytes)?;
@@ -2255,7 +2255,7 @@ mod tests {
     }
 
     fn snapshot_fixture() -> (InstanceSnapshotV1, BTreeMap<String, Vec<u8>>) {
-        let saved_data = br#"{"photo":"ckd-asset-alias://asset-1","todos":["one","two"]}"#.to_vec();
+        let saved_data = br#"{"photo":"ato-asset-alias://asset-1","todos":["one","two"]}"#.to_vec();
         let asset = b"portable-photo-bytes".to_vec();
         let saved_data_ref = bundle_sha256(&saved_data);
         let asset_ref = bundle_sha256(&asset);
@@ -2291,7 +2291,7 @@ mod tests {
         let asset = b"portable-photo-bytes".to_vec();
         let asset_ref = bundle_sha256(&asset);
         let state_value = serde_jcs::to_string(&serde_json::json!({
-            "photo": "ckd-asset-alias://asset-1",
+            "photo": "ato-asset-alias://asset-1",
             "todos": ["one", "two"]
         }))
         .unwrap();
@@ -2565,7 +2565,7 @@ mod tests {
             String::from_utf8(first_resource)
                 .unwrap()
                 .contains(&format!(
-                    "ckd-asset://{}",
+                    "ato-asset://{}",
                     first_snapshot.assets[0].asset_id
                 ))
         );
@@ -2573,7 +2573,7 @@ mod tests {
             String::from_utf8(second_resource)
                 .unwrap()
                 .contains(&format!(
-                    "ckd-asset://{}",
+                    "ato-asset://{}",
                     second_snapshot.assets[0].asset_id
                 ))
         );
@@ -2597,7 +2597,7 @@ mod tests {
         assert_eq!(surface.assets[0].asset_id.len(), 30);
         assert_eq!(
             value["photo"],
-            format!("ckd-asset://{}", surface.assets[0].asset_id)
+            format!("ato-asset://{}", surface.assets[0].asset_id)
         );
     }
 

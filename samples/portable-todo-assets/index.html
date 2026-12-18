@@ -64,7 +64,7 @@ function render() {
   }));
   const id = assetId(state.photo);
   if (id) {
-    photo.src = `/__ckd/assets/${id}`;
+    photo.src = `/__ato/assets/${id}`;
     photo.hidden = false;
   } else {
     photo.removeAttribute('src');
@@ -102,7 +102,7 @@ document.querySelector('#upload-photo').addEventListener('click', async () => {
   status.textContent = 'Saving image…';
   try {
     const bytes = await file.arrayBuffer();
-    const reservationResponse = await fetch('/__ckd/assets/uploads', {
+    const reservationResponse = await fetch('/__ato/assets/uploads', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -121,7 +121,7 @@ document.querySelector('#upload-photo').addEventListener('click', async () => {
     });
     if (!uploadResponse.ok) throw new Error(`upload ${uploadResponse.status}`);
     const completionResponse = await fetch(
-      `/__ckd/assets/${reservation.asset.asset_id}/complete`,
+      `/__ato/assets/${reservation.asset.asset_id}/complete`,
       { method: 'POST' },
     );
     if (!completionResponse.ok) throw new Error(`complete ${completionResponse.status}`);

@@ -422,7 +422,7 @@ pub async fn start_terminal(
         );
         let assertion =
             keys.issue_readiness_assertion_for_execution(&config.scope, Some(execution))?;
-        let connect_url = format!("http://{}/__ckd/surface", config.surface_listen);
+        let connect_url = format!("http://{}/__ato/surface", config.surface_listen);
         parts.surface = Some(
             start_ready_native_surface(
                 NativeSurfaceConfig::Terminal(gateway_config),

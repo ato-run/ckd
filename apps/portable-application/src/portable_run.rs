@@ -284,7 +284,7 @@ pub fn execution_requirements_for(
         }
     };
     // A state slot that declares it can be found through
-    // `CKD_STATE_PATH_<ID>` does not need the Linux sandbox's mount namespace,
+    // `ATO_STATE_PATH_<ID>` does not need the Linux sandbox's mount namespace,
     // so it is not a state requirement for admission. Linux still bind-mounts
     // it; the host facts decide only what the host must provide.
     if !derivation.state.is_empty() && !declares_path_delivery(&derivation.state) {
@@ -335,7 +335,7 @@ fn refused(code: &str, message: impl Into<String>) -> Option<AttemptFailure> {
 /// Whether this host delivers the route's state by path instead of by mount.
 ///
 /// Only a route that says every slot can be found through
-/// `CKD_STATE_PATH_<ID>` (`mount_required = false`) qualifies, and only on a
+/// `ATO_STATE_PATH_<ID>` (`mount_required = false`) qualifies, and only on a
 /// host whose process sandbox has no mount namespace: macOS Seatbelt. There
 /// the state working copy is handed to the workload as its real host path and
 /// only that path is made writable. Anything else keeps the pre-existing
@@ -960,7 +960,7 @@ impl PortableBundleExecutor<'_> {
         fs::create_dir_all(&process_home).context("create the process home directory")?;
         if control.is_none() && (state_mounts.is_empty() || state_by_path) {
             environment.insert(
-                "CKD_RUNTIME_DIR".to_owned(),
+                "ATO_RUNTIME_DIR".to_owned(),
                 process_runtime.display().to_string(),
             );
             for name in ["TMPDIR", "TMP", "TEMP"] {
@@ -972,7 +972,7 @@ impl PortableBundleExecutor<'_> {
                 process_home.join(".cache").display().to_string(),
             );
         } else {
-            for name in ["CKD_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "HOME"] {
+            for name in ["ATO_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "HOME"] {
                 environment.insert(name.to_owned(), "/tmp".to_owned());
             }
             environment.insert("XDG_CACHE_HOME".to_owned(), "/tmp/.cache".to_owned());
@@ -1441,7 +1441,7 @@ impl PortableBundleExecutor<'_> {
     /// only after the previous one accepts TCP, and each receiving only its
     /// own Ports, Bindings, and declared peer edges.
     ///
-    /// A service's Port is bound from `CKD_ENDPOINT_<PORT_ID>_PORT`; this path
+    /// A service's Port is bound from `ATO_ENDPOINT_<PORT_ID>_PORT`; this path
     /// never rewrites an argv element, so a hardcoded guest port fails in the
     /// sandbox instead of being silently replaced. A declared peer edge is
     /// reached through a runtime-owned loopback shim and Unix-socket broker,
@@ -1561,7 +1561,7 @@ impl PortableBundleExecutor<'_> {
                 );
             }
             environment.insert(
-                "CKD_RUNTIME_DIR".to_owned(),
+                "ATO_RUNTIME_DIR".to_owned(),
                 service_runtime.display().to_string(),
             );
             for name in ["TMPDIR", "TMP", "TEMP"] {
@@ -2409,7 +2409,7 @@ mod model_input_tests {
         let set = model_set("models", b"weights");
         populate(&cache_root, &set, b"weights");
         let mounts = resolve_model_inputs(&[set], &cache_root, &runtime_root, true).unwrap();
-        assert_eq!(mounts[0].env_name, "CKD_INPUT_PATH_MODELS");
+        assert_eq!(mounts[0].env_name, "ATO_INPUT_PATH_MODELS");
         assert!(
             !mounts[0]
                 .host_path
@@ -3014,7 +3014,7 @@ fn process_bwrap_base(
 
 pub(crate) fn endpoint_port_env_name(port_id: &str) -> String {
     format!(
-        "CKD_ENDPOINT_{}_PORT",
+        "ATO_ENDPOINT_{}_PORT",
         port_id
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {
@@ -3378,7 +3378,7 @@ default = "pure"
     /// sandbox *would* allow is asserted by
     /// `a_path_delivered_slot_is_the_only_extra_writable_path_and_is_not_mounted`;
     /// this test pins the delivery itself: the host path is in
-    /// `CKD_STATE_PATH_DATA`, and the second Run reads what the first wrote.
+    /// `ATO_STATE_PATH_DATA`, and the second Run reads what the first wrote.
     #[cfg(target_os = "macos")]
     #[test]
     fn a_restarted_process_finds_the_state_the_previous_run_wrote() {
@@ -3387,7 +3387,7 @@ import json, os, sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-root = os.environ["CKD_STATE_PATH_DATA"]
+root = os.environ["ATO_STATE_PATH_DATA"]
 path = os.path.join(root, "counter")
 value = int(open(path).read()) + 1 if os.path.exists(path) else 1
 open(path, "w").write(str(value))
@@ -3413,7 +3413,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-Server(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
+Server(("127.0.0.1", int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])), Handler).serve_forever()
 "#;
 
         let root = tempfile::tempdir().unwrap();
@@ -3436,7 +3436,7 @@ Server(("127.0.0.1", int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])), Handler).se
         std::fs::write(
             &shim,
             "#!/bin/sh\nwhile [ \"$1\" != \"--\" ]; do shift; done\nshift\n\
-             exec \"$@\" >> \"$CKD_RUNTIME_DIR/workload.log\" 2>&1\n",
+             exec \"$@\" >> \"$ATO_RUNTIME_DIR/workload.log\" 2>&1\n",
         )
         .unwrap();
         use std::os::unix::fs::PermissionsExt;

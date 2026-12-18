@@ -1514,13 +1514,13 @@ instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6997400Z node:internal/modu
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6998202Z     triggerUncaughtException(
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6998710Z     ^
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.6999018Z 
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7002557Z AssertionError [ERR_ASSERTION]: WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004037Z WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7002557Z AssertionError [ERR_ASSERTION]: WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004037Z WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7004769Z + actual - expected
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005023Z 
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005177Z + [
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005993Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.",
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007319Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake."
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7005993Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.",
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007319Z +   "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake."
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7007877Z + ]
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7008102Z - []
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7008282Z 
@@ -1531,8 +1531,8 @@ instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010259Z     at process.cal
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010632Z   generatedMessage: false,
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7010980Z   code: 'ERR_ASSERTION',
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7011248Z   actual: [
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7032692Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake.",
-instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7033950Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ckd/coop-presence' failed: The server did not accept the WebSocket handshake."
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7032692Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake.",
+instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7033950Z     "WebSocket connection to 'ws://cinst-other.localhost:42747/__ato/coop-presence' failed: The server did not accept the WebSocket handshake."
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7034688Z   ],
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7035076Z   expected: [],
 instance-state-sync	UNKNOWN STEP	2026-10-01T07:18:46.7035443Z   operator: 'deepStrictEqual',

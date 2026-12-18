@@ -156,11 +156,11 @@ def create_application(runtime: Runtime) -> web.Application:
     application = web.Application(client_max_size=runtime.config.maximum_message_bytes)
     application["runtime"] = runtime
     application.router.add_get("/health", health)
-    application.router.add_get("/__ckd/gmail/preview", initial_preview)
-    application.router.add_post("/__ckd/gmail/preview/commit", commit_initial_preview)
-    application.router.add_post("/__ckd/gmail/oauth/start", oauth_start)
-    application.router.add_get("/__ckd/gmail/oauth/callback", oauth_callback)
-    application.router.add_post("/__ckd/chatwoot/webhook", chatwoot_webhook)
+    application.router.add_get("/__ato/gmail/preview", initial_preview)
+    application.router.add_post("/__ato/gmail/preview/commit", commit_initial_preview)
+    application.router.add_post("/__ato/gmail/oauth/start", oauth_start)
+    application.router.add_get("/__ato/gmail/oauth/callback", oauth_callback)
+    application.router.add_post("/__ato/chatwoot/webhook", chatwoot_webhook)
     application.router.add_route("*", "/{path:.*}", chatwoot_proxy)
 
     async def startup(_: web.Application) -> None:

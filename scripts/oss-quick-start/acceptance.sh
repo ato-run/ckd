@@ -120,12 +120,12 @@ stop_workspace() { # pid html
 }
 
 invoke() { # pane port operation arguments
-  curl -fsS -X POST "http://127.0.0.1:$port/apps/$1/__ckd/data-ports/$2/invoke" \
+  curl -fsS -X POST "http://127.0.0.1:$port/apps/$1/__ato/data-ports/$2/invoke" \
     -H 'content-type: application/json' \
     -d "{\"operation\":\"$3\",\"arguments\":$4,\"idempotency_key\":\"$RANDOM-$RANDOM\"}"
 }
 
-bridge() { curl -fsS "http://127.0.0.1:$port/apps/$1/__ckd/data-ports"; }
+bridge() { curl -fsS "http://127.0.0.1:$port/apps/$1/__ato/data-ports"; }
 
 echo "== fresh open =="
 started=$(now_ms)

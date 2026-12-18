@@ -395,7 +395,7 @@ mod tests {
 
         // Instrumentation: BOTH bridges are published. The Operation-lane
         // bridge asset is versioned in its filename, so this counts the
-        // reserved `__ckd/` namespace rather than pinning a version string
+        // reserved `__ato/` namespace rather than pinning a version string
         // that a bridge release would break.
         assert!(
             files.contains_key(INSTANCE_STATE_BRIDGE_PATH),
@@ -404,7 +404,7 @@ mod tests {
         );
         let bridges: Vec<_> = files
             .keys()
-            .filter(|path| path.starts_with("__ckd/"))
+            .filter(|path| path.starts_with("__ato/"))
             .collect();
         assert_eq!(
             bridges.len(),

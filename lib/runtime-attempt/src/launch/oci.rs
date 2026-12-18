@@ -988,7 +988,7 @@ mod tests {
         let context =
             context.with_read_only_inputs(vec![crate::launch::resolved::ResolvedReadOnlyInput {
                 input_id: None,
-                env_name: "CKD_INPUT_ASSETS_DIR".into(),
+                env_name: "ATO_INPUT_ASSETS_DIR".into(),
                 path: workspace.path().to_path_buf(),
             }]);
         assert!(
@@ -1045,12 +1045,12 @@ mod tests {
             .with_read_only_inputs(vec![
                 crate::launch::resolved::ResolvedReadOnlyInput {
                     input_id: None,
-                    env_name: "CKD_INPUT_ASSETS_DIR".into(),
+                    env_name: "ATO_INPUT_ASSETS_DIR".into(),
                     path: assets.path().to_path_buf(),
                 },
                 crate::launch::resolved::ResolvedReadOnlyInput {
                     input_id: None,
-                    env_name: "CKD_INPUT_PATH_MODELS".into(),
+                    env_name: "ATO_INPUT_PATH_MODELS".into(),
                     path: models.path().to_path_buf(),
                 },
             ])
@@ -1058,15 +1058,15 @@ mod tests {
         let data_spec = container_oci_spec(&spec, oci, &context, BTreeMap::new()).unwrap();
         assert_eq!(data_spec.mounts.len(), 4);
         assert_eq!(
-            data_spec.environment["CKD_INPUT_ASSETS_DIR"],
+            data_spec.environment["ATO_INPUT_ASSETS_DIR"],
             "/.ckd-data/inputs/0"
         );
         assert_eq!(
-            data_spec.environment["CKD_OUTPUT_DIR"],
+            data_spec.environment["ATO_OUTPUT_DIR"],
             "/.ckd-data/outputs"
         );
         assert_eq!(
-            data_spec.environment["CKD_INPUT_PATH_MODELS"],
+            data_spec.environment["ATO_INPUT_PATH_MODELS"],
             "/.ckd-data/inputs/1"
         );
         assert!(
@@ -1195,8 +1195,8 @@ mod tests {
             "-c".into(),
             r#"
 import os, pathlib, time
-source = pathlib.Path(os.environ['CKD_INPUT_ASSETS_DIR']) / 'seed.txt'
-model = pathlib.Path(os.environ['CKD_INPUT_PATH_MODELS']) / 'weights/model.bin'
+source = pathlib.Path(os.environ['ATO_INPUT_ASSETS_DIR']) / 'seed.txt'
+model = pathlib.Path(os.environ['ATO_INPUT_PATH_MODELS']) / 'weights/model.bin'
 value = source.read_bytes() + model.read_bytes()
 try:
     model.write_bytes(b'unexpected model write')
@@ -1210,7 +1210,7 @@ except OSError:
     pass
 else:
     raise RuntimeError('input was writable')
-(pathlib.Path(os.environ['CKD_OUTPUT_DIR']) / 'result.txt').write_bytes(value)
+(pathlib.Path(os.environ['ATO_OUTPUT_DIR']) / 'result.txt').write_bytes(value)
 time.sleep(30)
 "#
             .into(),
@@ -1230,12 +1230,12 @@ time.sleep(30)
         .with_read_only_inputs(vec![
             ResolvedReadOnlyInput {
                 input_id: None,
-                env_name: "CKD_INPUT_ASSETS_DIR".into(),
+                env_name: "ATO_INPUT_ASSETS_DIR".into(),
                 path: assets.clone(),
             },
             ResolvedReadOnlyInput {
                 input_id: None,
-                env_name: "CKD_INPUT_PATH_MODELS".into(),
+                env_name: "ATO_INPUT_PATH_MODELS".into(),
                 path: models.clone(),
             },
         ])

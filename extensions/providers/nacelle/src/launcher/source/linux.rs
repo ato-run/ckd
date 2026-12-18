@@ -78,7 +78,7 @@ fn system_ro_binds() -> [[&'static str; 3]; 6] {
 /// `--clearenv`. This is a STRICT allowlist — only keys the runtime itself
 /// synthesizes for the sandbox contract (the writable session data dir), never
 /// general user/host env. `--clearenv` deliberately drops everything else.
-const SANDBOX_RUNTIME_ENV_ALLOWLIST: &[&str] = &["CKD_DATA_DIR", "DATABASE_PATH"];
+const SANDBOX_RUNTIME_ENV_ALLOWLIST: &[&str] = &["ATO_DATA_DIR", "DATABASE_PATH"];
 
 /// Select the entries of the workload env that the runtime is allowed to
 /// re-inject past `--clearenv`. Order is preserved; bwrap's `--setenv` applies
@@ -510,7 +510,7 @@ pub async fn launch_with_bubblewrap(
         cmd.args(["--setenv", "LANG", "C.UTF-8"]);
 
         // Re-apply runtime-owned env that must survive --clearenv. Strict
-        // allowlist (SANDBOX_RUNTIME_ENV_ALLOWLIST) — e.g. CKD_DATA_DIR /
+        // allowlist (SANDBOX_RUNTIME_ENV_ALLOWLIST) — e.g. ATO_DATA_DIR /
         // DATABASE_PATH for the writable session data dir. General user/host env
         // stays dropped.
         for (key, value) in sandbox_runtime_setenv_pairs(request.env.as_deref()) {
@@ -1072,7 +1072,7 @@ mod tests {
         // Only runtime-owned keys survive --clearenv; general user/host env is
         // dropped (no FOO/secret leak into the sandbox).
         let env = vec![
-            ("CKD_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
+            ("ATO_DATA_DIR".to_string(), "/runs/ato/session".to_string()),
             (
                 "DATABASE_PATH".to_string(),
                 "/runs/ato/session/app.db".to_string(),
@@ -1082,7 +1082,7 @@ mod tests {
         ];
         let pairs = sandbox_runtime_setenv_pairs(Some(&env));
         let keys: Vec<&str> = pairs.iter().map(|(k, _)| k.as_str()).collect();
-        assert_eq!(keys, vec!["CKD_DATA_DIR", "DATABASE_PATH"]);
+        assert_eq!(keys, vec!["ATO_DATA_DIR", "DATABASE_PATH"]);
         assert!(
             !keys.contains(&"FOO") && !keys.contains(&"SECRET_TOKEN"),
             "general user/host env must not survive --clearenv"

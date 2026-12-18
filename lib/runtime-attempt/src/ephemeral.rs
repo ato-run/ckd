@@ -289,7 +289,7 @@ impl TemporaryRealization {
         // The Derivation names a guest port. A process realization has no NAT,
         // so the port the workload binds IS a host port, and the Runtime
         // tells the workload which one through its endpoint ABI:
-        // CKD_ENDPOINT_<NAME>_PORT. The guest port is preferred when it is
+        // ATO_ENDPOINT_<NAME>_PORT. The guest port is preferred when it is
         // free, otherwise the kernel picks one.
         //
         // The argv and environment are executed EXACTLY as the Derivation
@@ -784,7 +784,7 @@ impl Drop for TemporaryRealization {
 }
 
 /// The Runtime's endpoint name for a Contract port id. `app.http` becomes
-/// `app_http`, exported as `CKD_ENDPOINT_APP_HTTP_PORT`.
+/// `app_http`, exported as `ATO_ENDPOINT_APP_HTTP_PORT`.
 fn endpoint_name(port_id: &str) -> String {
     port_id
         .chars()
@@ -946,7 +946,7 @@ mod tests {
     #[test]
     fn endpoint_names_follow_the_runtime_abi() {
         assert_eq!(endpoint_name("app.http"), "app_http");
-        assert_eq!(endpoint_env_name("app.http"), "CKD_ENDPOINT_APP_HTTP_PORT");
+        assert_eq!(endpoint_env_name("app.http"), "ATO_ENDPOINT_APP_HTTP_PORT");
     }
 
     #[test]

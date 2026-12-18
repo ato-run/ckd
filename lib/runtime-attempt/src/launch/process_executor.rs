@@ -51,7 +51,7 @@ pub const STATE_WORKING_ROOT: &str = ".ckd/state";
 /// told, but nothing has to read it and nothing should depend on it.
 pub fn state_path_env_name(state_key: &str) -> String {
     format!(
-        "CKD_STATE_PATH_{}",
+        "ATO_STATE_PATH_{}",
         state_key
             .chars()
             .map(|character| if character.is_ascii_alphanumeric() {
@@ -636,7 +636,7 @@ fn launch_host_boundary(
     .context("failed to write the sandbox policy")?;
 
     // `process_spec.environment` is the host-path form: there is no guest
-    // namespace here, so `CKD_STATE_PATH_<KEY>` names a real directory. It
+    // namespace here, so `ATO_STATE_PATH_<KEY>` names a real directory. It
     // holds only what the spec declared; nothing of the Runner's own
     // environment — its credential, an enrollment token — is passed on.
     let mut environment = process_spec.environment.clone();
@@ -648,7 +648,7 @@ fn launch_host_boundary(
     environment.insert("HOME".into(), scratch_text);
     if let Some(dir) = context.output_dir() {
         environment.insert(
-            "CKD_OUTPUT_DIR".into(),
+            "ATO_OUTPUT_DIR".into(),
             dir.to_str()
                 .context("output path is not valid UTF-8")?
                 .to_owned(),
@@ -1203,7 +1203,7 @@ s = socket.socket(); s.settimeout(0.2)
 assert s.connect_ex(('127.0.0.1', {host_port})) != 0, 'host network reachable'
 s.close()
 assert 'CKD_RUNNER_TOKEN' not in os.environ
-assert os.environ['CKD_ENDPOINT_WEB_PORT'] == '8000'
+assert os.environ['ATO_ENDPOINT_WEB_PORT'] == '8000'
 assert not os.path.exists('/root/.ssh/authorized_keys')
 db = sqlite3.connect('/data/test.sqlite')
 db.execute('CREATE TABLE IF NOT EXISTS proof(value TEXT)')
@@ -1273,7 +1273,7 @@ HTTPServer(('127.0.0.1', 8000), H).serve_forever()
         let process = process_spec_for(&spec(PROCESS_FIXTURE), &fixture.context).expect("spec");
         let declared = process
             .environment
-            .get("CKD_STATE_PATH_APP_DATA")
+            .get("ATO_STATE_PATH_APP_DATA")
             .expect("state path is exported");
         // `/data` is a path inside a GUEST. A process realization has no
         // guest, so honouring it literally would write to an arbitrary host

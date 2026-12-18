@@ -10,7 +10,7 @@ CONNECT target, proxy authentication, or certificate-verification bypass.
 
 Required environment:
 
-- `CKD_BINDING_SMTP_EGRESS=socks5://<broker-ip>:<port>`
+- `ATO_BINDING_SMTP_EGRESS=socks5://<broker-ip>:<port>`
 - `SMTP_RELAY_TARGET=<public-ip>:<port>`
 - `SMTP_RELAY_TLS_SERVER_NAME=<certificate DNS name>`
 - `SMTP_RELAY_CA_PEM=<read-only path to PEM CA bundle>`

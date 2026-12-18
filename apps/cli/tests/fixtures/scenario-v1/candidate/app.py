@@ -105,7 +105,7 @@ class ApiHandler(BaseHTTPRequestHandler):
 
 
 def main():
-    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
     HTTPServer(("127.0.0.1", port), ApiHandler).serve_forever()
 
 

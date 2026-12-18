@@ -487,6 +487,7 @@ impl ExecutionPlanProposal {
                         .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
                     || key.starts_with("LD_")
                     || key.starts_with("DYLD_")
+                    || key.starts_with("ATO_")
                     || key.starts_with("CKD_")
                     || matches!(
                         key.as_str(),

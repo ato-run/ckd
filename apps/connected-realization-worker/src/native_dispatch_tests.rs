@@ -760,7 +760,7 @@ fn run_actual_native_dispatch_with_browser(
                             .unwrap()
                             .block_on(netd::rfb_probe::wait_for_authenticated_gateway_frame(
                                 netd::rfb_probe::PixelGatewayProbeRequest::new(
-                                    &format!("http://{public}/__ckd/surface"),
+                                    &format!("http://{public}/__ato/surface"),
                                     &origin,
                                     assertion.as_str(),
                                 ),

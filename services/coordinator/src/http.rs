@@ -132,7 +132,7 @@ fn serve_served_app(
                 .expect("static response"),
         );
     }
-    let data_ports_path = "/__ckd/data-ports";
+    let data_ports_path = "/__ato/data-ports";
     if method == Method::GET && path == data_ports_path {
         let coordinator = match state.coordinator.lock() {
             Ok(coordinator) => coordinator,
@@ -154,7 +154,7 @@ fn serve_served_app(
             Err(error) => error_response(error),
         });
     }
-    let invoke_prefix = "/__ckd/data-ports/";
+    let invoke_prefix = "/__ato/data-ports/";
     if method == Method::POST && path.starts_with(invoke_prefix) {
         let rest = path.trim_start_matches(invoke_prefix);
         let Some((port, "invoke")) = rest.split_once('/') else {
@@ -1648,7 +1648,7 @@ export function createTask({ arguments: args, state }) {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert!(
-            body.contains("/apps/todo/__ckd/data-ports/bridge-v1.js"),
+            body.contains("/apps/todo/__ato/data-ports/bridge-v1.js"),
             "body={body}"
         );
         let (status, _content_type, body) = call_raw(
@@ -1660,7 +1660,7 @@ export function createTask({ arguments: args, state }) {
         )
         .await;
         assert_eq!(status, StatusCode::OK);
-        assert!(body.contains("/apps/calendar/__ckd/runtime-context.js"));
+        assert!(body.contains("/apps/calendar/__ato/runtime-context.js"));
 
         let (status, _content_type, created) = call_raw(
             &state,
@@ -1691,7 +1691,7 @@ export function createTask({ arguments: args, state }) {
         let (_status, _content_type, todo_bridge) = call_raw(
             &state,
             Method::GET,
-            "/apps/todo/__ckd/data-ports",
+            "/apps/todo/__ato/data-ports",
             None,
             json!({}),
         )
@@ -1701,7 +1701,7 @@ export function createTask({ arguments: args, state }) {
         let (_status, _content_type, calendar_bridge) = call_raw(
             &state,
             Method::GET,
-            "/apps/calendar/__ckd/data-ports",
+            "/apps/calendar/__ato/data-ports",
             None,
             json!({}),
         )
@@ -1885,7 +1885,7 @@ export function createTask({ arguments: args, state }) {
         assert!(body.contains("served app"));
 
         let (status, _, bridge) =
-            call_raw(&state, Method::GET, "/__ckd/data-ports", None, json!({})).await;
+            call_raw(&state, Method::GET, "/__ato/data-ports", None, json!({})).await;
         assert_eq!(status, StatusCode::OK);
         let bridge: Value = serde_json::from_str(&bridge).unwrap();
         assert_eq!(bridge["instance_id"], "app-1");
@@ -1895,7 +1895,7 @@ export function createTask({ arguments: args, state }) {
         let (status, _, outcome) = call_raw(
             &state,
             Method::POST,
-            "/__ckd/data-ports/tasks/invoke",
+            "/__ato/data-ports/tasks/invoke",
             None,
             json!({
                 "operation": "todo_create",

@@ -86,7 +86,7 @@ fn connect(addr: SocketAddr, origin: &str, token: &str) -> (Ws, (u16, u16)) {
     stream
         .set_write_timeout(Some(Duration::from_secs(3)))
         .unwrap();
-    let mut req = format!("ws://{addr}/__ckd/surface")
+    let mut req = format!("ws://{addr}/__ato/surface")
         .into_client_request()
         .unwrap();
     req.headers_mut().insert("origin", origin.parse().unwrap());
@@ -407,7 +407,7 @@ pub(crate) async fn browser_full_frame(
     );
     netd::rfb_probe::wait_for_authenticated_gateway_frame(
         netd::rfb_probe::PixelGatewayProbeRequest::new(
-            &format!("http://{surface}/__ckd/surface"),
+            &format!("http://{surface}/__ato/surface"),
             origin,
             &token,
         ),

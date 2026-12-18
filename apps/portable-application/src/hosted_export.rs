@@ -248,7 +248,7 @@ mod tests {
                 },
             ],
         };
-        let state = br#"{"local_storage":[{"key":"direct-photo","value":"ckd-asset-alias://asset-0001"},{"key":"json-photo","value":"\"ckd-asset-alias://asset-0001\""}],"version":1}"#;
+        let state = br#"{"local_storage":[{"key":"direct-photo","value":"ato-asset-alias://asset-0001"},{"key":"json-photo","value":"\"ato-asset-alias://asset-0001\""}],"version":1}"#;
         let mut capture = capture;
         capture.resources[0].size = state.len() as u64;
         let (_, exported) = build_hosted_export(
@@ -274,7 +274,7 @@ mod tests {
     #[test]
     fn saved_capture_rejects_an_unbound_asset_alias_uri() {
         let source = source_bundle();
-        let state = br#"{"local_storage":[{"key":"photo","value":"ckd-asset-alias://asset-0001"}],"version":1}"#;
+        let state = br#"{"local_storage":[{"key":"photo","value":"ato-asset-alias://asset-0001"}],"version":1}"#;
         let capture = HostedInstanceCaptureV1 {
             schema: HOSTED_CAPTURE_SCHEMA.to_owned(),
             resources: vec![HostedCaptureResourceV1 {

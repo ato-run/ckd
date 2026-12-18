@@ -772,7 +772,7 @@ pub(super) async fn start_pixel_with_network(
         );
         let assertion =
             keys.issue_readiness_assertion_for_execution(&config.scope, Some(execution))?;
-        let connect_url = format!("http://{}/__ckd/surface", config.surface_listen);
+        let connect_url = format!("http://{}/__ato/surface", config.surface_listen);
         let gateway = NativeSurfaceConfig::Pixel(gateway);
         let probe = NativeSurfaceProbe {
             connect_url: &connect_url,

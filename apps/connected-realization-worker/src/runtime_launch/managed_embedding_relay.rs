@@ -456,7 +456,7 @@ mod tests {
         auth.egress.push(super::super::lease::TcpEgressGrant {
             grant_id: "egr_test".into(),
             binding_id: "network".into(),
-            environment: "CKD_BINDING_NETWORK".into(),
+            environment: "ATO_BINDING_NETWORK".into(),
             service_id: "backend".into(),
             destination_cidr: "1.1.1.1/32".into(),
             ports: vec![443],

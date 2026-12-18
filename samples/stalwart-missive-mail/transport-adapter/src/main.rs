@@ -47,7 +47,7 @@ impl AdapterConfig {
             .unwrap_or_else(|_| DEFAULT_LISTEN.to_owned())
             .parse()
             .context("ADAPTER_LISTEN must be a socket address")?;
-        let socks5 = parse_socks5_endpoint(&required_env("CKD_BINDING_SMTP_EGRESS")?)?;
+        let socks5 = parse_socks5_endpoint(&required_env("ATO_BINDING_SMTP_EGRESS")?)?;
         let target: SocketAddrV4 = required_env("SMTP_RELAY_TARGET")?
             .parse()
             .context("SMTP_RELAY_TARGET must be a numeric IPv4 socket address")?;
@@ -110,7 +110,7 @@ fn positive_usize_env(name: &str, default: usize) -> Result<usize> {
 }
 
 fn parse_socks5_endpoint(value: &str) -> Result<SocketAddrV4> {
-    let url = Url::parse(value).context("CKD_BINDING_SMTP_EGRESS is not a URL")?;
+    let url = Url::parse(value).context("ATO_BINDING_SMTP_EGRESS is not a URL")?;
     ensure!(
         url.scheme() == "socks5",
         "egress Binding must use socks5://"

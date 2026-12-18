@@ -7,7 +7,7 @@ The response bytes are the fixture's frozen identity:
 Source B implements the same response with a different stdlib code path
 (socketserver + raw request parsing), so the two sources are different
 Derivations under the same Contract. The listen port comes from the Runtime's
-existing CKD_ENDPOINT_APP_HTTP_PORT injection, exactly like the known-good
+existing ATO_ENDPOINT_APP_HTTP_PORT injection, exactly like the known-good
 process fixtures.
 """
 
@@ -36,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    port = int(os.environ.get("CKD_ENDPOINT_APP_HTTP_PORT", "8000"))
+    port = int(os.environ.get("ATO_ENDPOINT_APP_HTTP_PORT", "8000"))
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

@@ -345,12 +345,12 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b'hosted portable v2')
-HTTPServer(('127.0.0.1', int(os.environ['CKD_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
+HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), H).serve_forever()
 "#;
 
 const NODE_SERVER: &str = r#"require('http').createServer((req, res) => {
   res.writeHead(200); res.end('hosted portable v2');
-}).listen(Number(process.env.CKD_ENDPOINT_APP_HTTP_PORT), '127.0.0.1');
+}).listen(Number(process.env.ATO_ENDPOINT_APP_HTTP_PORT), '127.0.0.1');
 "#;
 
 struct Hosted {

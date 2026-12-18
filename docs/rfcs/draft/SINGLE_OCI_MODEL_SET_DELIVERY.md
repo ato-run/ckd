@@ -25,9 +25,9 @@ execution path for a selected OCI Model Set route.
 
 Use the existing Data Grant, Runner delivery and cache materialization. Pass
 only granted, verified read-only input directories to oci_data::attach. It
-creates guest paths under /.ckd-data/inputs and CKD_INPUT_PATH_<ID>; the private
+creates guest paths under /.ckd-data/inputs and ATO_INPUT_PATH_<ID>; the private
 cache, credentials and host paths never enter the container. Outputs use the
-existing bounded CKD_OUTPUT_DIR, separate from workspace/state/input mounts,
+existing bounded ATO_OUTPUT_DIR, separate from workspace/state/input mounts,
 and are collected through the existing stop/save path. Native presentation
 and Contract readiness remain separate; this change grants neither devices
 nor Surface capabilities and does not make the CLI local OCI executor deliver

@@ -955,7 +955,7 @@ async fn actual_gui_helper_app_probe_original_k_and_owned_cleanup() {
     let assertion = keys
         .issue_readiness_assertion_for_execution(&scope, Some(execution))
         .unwrap();
-    let url = format!("http://{surface}/__ckd/surface");
+    let url = format!("http://{surface}/__ato/surface");
     let frame = netd::rfb_probe::wait_for_authenticated_gateway_frame(
         netd::rfb_probe::PixelGatewayProbeRequest::new(&url, &origin, assertion.as_str()),
         Duration::from_secs(3),

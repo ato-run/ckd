@@ -11,7 +11,7 @@ import socket
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-BACKEND_PORT = int(os.environ["CKD_ENDPOINT_BACKEND_HTTP_PORT"])
+BACKEND_PORT = int(os.environ["ATO_ENDPOINT_BACKEND_HTTP_PORT"])
 
 
 def get_from_backend(path):
@@ -76,5 +76,5 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-port = int(os.environ["CKD_ENDPOINT_APP_HTTP_PORT"])
+port = int(os.environ["ATO_ENDPOINT_APP_HTTP_PORT"])
 ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

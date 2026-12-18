@@ -53,7 +53,7 @@ fn explicit_consumers_only_receive_their_readonly_inputs_and_independent_outputs
     assert!(!mounts[0].writable);
     assert_eq!(mounts[1].host_path, outputs.join("backend"));
     assert!(mounts[1].writable);
-    assert_eq!(environment["CKD_INPUT_PATH_MODELS"], "/.ckd-data/inputs/0");
+    assert_eq!(environment["ATO_INPUT_PATH_MODELS"], "/.ckd-data/inputs/0");
     mounts.clear();
     environment.clear();
     attach(
@@ -78,7 +78,7 @@ fn explicit_consumers_only_receive_their_readonly_inputs_and_independent_outputs
     .unwrap();
     assert_eq!(mounts.len(), 1);
     assert_eq!(mounts[0].host_path, outputs.join("web"));
-    assert!(!environment.contains_key("CKD_INPUT_PATH_MODELS"));
+    assert!(!environment.contains_key("ATO_INPUT_PATH_MODELS"));
     assert_ne!(mounts[0].host_path, outputs.join("backend"));
     // A second explicit consumer may share the same read-only tree.
     group.services[1].input_ids = Some(vec!["models".into()]);
@@ -124,7 +124,7 @@ fn no_grant_unassigned_missing_or_colliding_inputs_fail_before_output_creation()
     inconsistent.input_id = None;
     check(&group, &make(vec![inconsistent], true));
     let mut inconsistent = input.clone();
-    inconsistent.env_name = "CKD_INPUT_PATH_OTHER".into();
+    inconsistent.env_name = "ATO_INPUT_PATH_OTHER".into();
     check(&group, &make(vec![inconsistent], true));
     group.services[0].input_ids = Some(vec!["a-b".into()]);
     group.services[1].input_ids = Some(vec!["a.b".into()]);
@@ -147,7 +147,7 @@ fn legacy_none_cannot_ignore_any_grant_and_empty_assets_needs_actual_delivery() 
     let ctx = context(root.path()).with_data_grant_present(true);
     assert!(validate(&group, &ctx).is_err());
     let assets = model(root.path(), "assets");
-    assert_eq!(assets.env_name, "CKD_INPUT_ASSETS_DIR");
+    assert_eq!(assets.env_name, "ATO_INPUT_ASSETS_DIR");
     let ctx = ctx.with_read_only_inputs(vec![assets]);
     let mut mounts = vec![];
     attach(

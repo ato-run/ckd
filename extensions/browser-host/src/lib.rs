@@ -978,12 +978,12 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== "native-invoke-request") return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "native-invoke-request",
                       type: "invoke",
@@ -1055,13 +1055,13 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== "timed-out-native-validation") return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
                   const started = performance.now();
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "timed-out-native-validation",
                       type: "validate_document",
@@ -1198,12 +1198,12 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== "fixture-read-request") return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "fixture-read-request",
                       type: "invoke",
@@ -1243,14 +1243,14 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== expectedId) return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
                   const abortedResponse = responseFor("fixture-abort-request");
                   const completedResponse = responseFor("fixture-complete-request");
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "fixture-abort-request",
                       type: "invoke",
@@ -1261,7 +1261,7 @@ mod tests {
                       surface_generation: {generation}
                     }})
                   }}));
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "fixture-complete-request",
                       type: "invoke",
@@ -1425,12 +1425,12 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== "replaced-fixture-request") return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "replaced-fixture-request",
                       type: "invoke",
@@ -1475,12 +1475,12 @@ mod tests {
                     const receive = (event) => {{
                       const value = JSON.parse(String(event.detail));
                       if (value.id !== "document-owner-request") return;
-                      document.removeEventListener("__ckd_webmcp_response_v1", receive, false);
+                      document.removeEventListener("__ato_webmcp_response_v1", receive, false);
                       resolve(value);
                     }};
-                    document.addEventListener("__ckd_webmcp_response_v1", receive, false);
+                    document.addEventListener("__ato_webmcp_response_v1", receive, false);
                   }});
-                  document.dispatchEvent(new CustomEvent("__ckd_webmcp_request_v1", {{
+                  document.dispatchEvent(new CustomEvent("__ato_webmcp_request_v1", {{
                     detail: JSON.stringify({{
                       id: "document-owner-request",
                       type: "invoke",

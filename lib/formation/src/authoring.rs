@@ -748,7 +748,7 @@ pub struct BoundState {
     ///
     /// Absent means yes: the slot is materialized at `mount`, and a host that
     /// cannot bind-mount it refuses the route. `false` says the route locates
-    /// the slot through `CKD_STATE_PATH_<ID>` instead, so a host without a
+    /// the slot through `ATO_STATE_PATH_<ID>` instead, so a host without a
     /// mount namespace (macOS Seatbelt) can hand the workload the real host
     /// path and allow writes to exactly that path.
     ///

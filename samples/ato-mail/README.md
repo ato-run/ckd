@@ -191,11 +191,11 @@ python3 configure_stalwart.py --dry-run   # prints the plan, calls nothing
 
    It ensures: the staging domain, one staging-only test account, a
    `Certificate` whose `certificate` / `privateKey` are **EnvironmentVariable
-   references** to `CKD_BINDING_MAIL_CERT_PEM` / `CKD_BINDING_MAIL_KEY_PEM`
+   references** to `ATO_BINDING_MAIL_CERT_PEM` / `ATO_BINDING_MAIL_KEY_PEM`
    (resolved by Stalwart when it loads TLS, plan G2), the five listeners with
    their TLS start modes, per-listener `overrideProxyTrustedNetworks` for the
    Runner hop (G4), and the relay `MtaRoute` (AUTH username from env, secret as
-   an EnvironmentVariable reference to `CKD_BINDING_RELAY_AUTH`) plus the
+   an EnvironmentVariable reference to `ATO_BINDING_RELAY_AUTH`) plus the
    outbound strategy that keeps local domains local. Listener matching is **by
    port**: the pinned build's bootstrap already binds some of these ports, and a
    second listener cannot bind the same socket.

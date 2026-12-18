@@ -450,7 +450,7 @@ mod tests {
             serde_json::from_slice(&bridged_bundle.manifest_bytes).unwrap();
         assert!(
             manifest["files"]
-                .get("__ckd/browser-runner-bridge-v0.1.2.js")
+                .get("__ato/browser-runner-bridge-v0.1.2.js")
                 .is_some()
         );
         assert!(

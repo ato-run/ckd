@@ -272,7 +272,7 @@ mod tests {
     }
 
     fn request(origin: Option<&str>, assertion: Option<&str>) -> Request {
-        let mut builder = Request::builder().uri("/__ckd/surface");
+        let mut builder = Request::builder().uri("/__ato/surface");
         if let Some(origin) = origin {
             builder = builder.header(ORIGIN, origin);
         }

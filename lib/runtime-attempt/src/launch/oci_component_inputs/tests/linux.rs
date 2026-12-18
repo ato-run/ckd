@@ -26,7 +26,7 @@ const SCRIPT: &str = r#"
 import http.server, os, pathlib, urllib.request
 role=os.environ['MODE']
 if role=='backend':
-    model=pathlib.Path(os.environ['CKD_INPUT_PATH_MODELS'])/'weights/model.bin'
+    model=pathlib.Path(os.environ['ATO_INPUT_PATH_MODELS'])/'weights/model.bin'
     body=b'model:'+model.read_bytes()
     try: model.write_bytes(b'changed')
     except OSError: pass
@@ -35,7 +35,7 @@ else:
     assert not any(k.startswith('CKD_INPUT_') for k in os.environ)
     assert not pathlib.Path('/.ckd-data/inputs').exists()
     body=urllib.request.urlopen('http://backend:8080/',timeout=3).read()+b'|sibling:no-input'
-(pathlib.Path(os.environ['CKD_OUTPUT_DIR'])/'result.txt').write_bytes(body)
+(pathlib.Path(os.environ['ATO_OUTPUT_DIR'])/'result.txt').write_bytes(body)
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.end_headers(); self.wfile.write(body)

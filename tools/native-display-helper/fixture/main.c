@@ -9,7 +9,7 @@
 // Optional ordinary file exchange; a successful key frame depends on the
 // actual input read, failed write, and output copy when these are declared.
 static int exchange_files(void) {
-  const char *inputs=getenv("CKD_INPUT_ASSETS_DIR"), *outputs=getenv("CKD_OUTPUT_DIR");
+  const char *inputs=getenv("ATO_INPUT_ASSETS_DIR"), *outputs=getenv("ATO_OUTPUT_DIR");
   if (!inputs && !outputs) return 0;
   if (!inputs || !outputs) return 1;
   DIR *dir=opendir(inputs); if (!dir) return 1;
