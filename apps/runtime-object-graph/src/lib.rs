@@ -42,7 +42,7 @@ pub const OBJECT_GRAPH_INDEX_VERSION: u32 = 1;
 pub const MAX_RUNTIME_OBJECT_BYTES: u64 = 64 * 1024 * 1024;
 pub const MAX_RUNTIME_GRAPH_BYTES: u64 = 16 * 1024 * 1024 * 1024;
 pub const MAX_RUNTIME_GRAPH_OBJECTS: usize = 10_000;
-const AUTHORING_SEMANTICS_ID: &str = "ato.authoring@1";
+const AUTHORING_SEMANTICS_ID: &str = "ckd.authoring@1";
 const MAX_AUTHORING_STATE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_WORKSPACE_SNAPSHOT_BYTES: u64 = 64 * 1024 * 1024;
 

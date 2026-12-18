@@ -11,8 +11,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub const INPUT_SCHEMA: &str = "ato.formation-reasoning-input/1";
-pub const SESSION_RESPONSE_SCHEMA: &str = "ato.formation-session-response/1";
+pub const INPUT_SCHEMA: &str = "ckd.formation-reasoning-input/1";
+pub const SESSION_RESPONSE_SCHEMA: &str = "ckd.formation-session-response/1";
 
 pub mod session;
 
@@ -330,8 +330,8 @@ fn lowering_capabilities(
                         && e["facts"]["runtime.process"] == "true"
                 })
             });
-    json!({"schema":"ato.formation-lowering-capabilities/5",
-        "runtime_port_operations":{"available":http_operations_bound,"routes":["node","python"],"max_operations":4,"methods":["GET","POST"],"input":"declared Runtime variable references with artifact_embedding:false; current scoped grants only", "target":"assigned frozen logical Port, relative path; no host/query/headers/response capture", "authority":"runtime ato.http@1 execute on the same logical Port in addition to bind", "when":"optional explicit source-backed GET/status guard", "no_automatic_replay":true,"limits":"same original monotonic execution deadline; bounded body and status line"},
+    json!({"schema":"ckd.formation-lowering-capabilities/5",
+        "runtime_port_operations":{"available":http_operations_bound,"routes":["node","python"],"max_operations":4,"methods":["GET","POST"],"input":"declared Runtime variable references with artifact_embedding:false; current scoped grants only", "target":"assigned frozen logical Port, relative path; no host/query/headers/response capture", "authority":"runtime ckd.http@1 execute on the same logical Port in addition to bind", "when":"optional explicit source-backed GET/status guard", "no_automatic_replay":true,"limits":"same original monotonic execution deadline; bounded body and status line"},
         "static_http":{
             "available":toolchains.is_some_and(|t| t.contains_key("node") && t.contains_key("npm")),
             "entrypoint":"source manifest package.json reference",
@@ -349,7 +349,7 @@ fn lowering_capabilities(
             "runtime_network":"isolated internal network; no egress", "state":"explicit isolated writable VOLUME bindings", "variables":"runtime-phase grants only; dependencies/build grants unavailable; no values in D or image"},
         "http_process":{"guest_port":"1..65535","entrypoint":"actual supported source script reference, or frozen package.json for launch_script","argv":"literal arguments after the interpreter/entrypoint or npm run script","launch_script":"source-owned npm script key; frozen manifest hash checked before launch","setup_scripts":"up to four unique source-owned npm script keys; Node launch_script only; execute inside the same Runtime after state/private grants, before launch, under its network/resources/deadline"},
         "network":{"phases":["dependencies","build","runtime"],"inbound_HTTP_requires_egress":false,"within_frozen_ceiling":true},
-        "HTTP_authority":{"protocol":"ato.http@1","operation":"bind","phase":"runtime","resource":"frozen K logical HTTP Port"},
+        "HTTP_authority":{"protocol":"ckd.http@1","operation":"bind","phase":"runtime","resource":"frozen K logical HTTP Port"},
         "native_dependencies":{"supported":true,"toolchains":bound_toolchains,
             "python":{"available":python_bound,"operation":"python_build_requirements","build_dependencies":"exact name/version wheels; source requirements ref","sdist_build":"dedicated build environment in Runtime sandbox","metadata_network":"dependencies","build_network":["denied","scoped_build"],"install":"offline hashed completed wheels"},
             "node":{"available":node_bound && toolchains.is_some_and(|t|t.contains_key("npm")),"operation":"npm_rebuild","after":"npm_ci","packages":"source/lock-owned explicit names","root_lifecycle":"explicit source-owned names","node_gyp_tools":["python","gcc","make"],"headers":"bound Node distribution include/node","ignore_scripts_is_runnable":false},
@@ -364,7 +364,7 @@ fn lowering_capabilities_for(
 ) -> Value {
     let mut capabilities = lowering_capabilities(auth, runtimes);
     if prompt_version != deepseek::PROMPT_VERSION_V13 {
-        capabilities["schema"] = json!("ato.formation-lowering-capabilities/4");
+        capabilities["schema"] = json!("ckd.formation-lowering-capabilities/4");
         capabilities
             .as_object_mut()
             .expect("capability object")
@@ -374,7 +374,7 @@ fn lowering_capabilities_for(
         prompt_version,
         deepseek::PROMPT_VERSION_V12 | deepseek::PROMPT_VERSION_V13
     ) {
-        capabilities["schema"] = json!("ato.formation-lowering-capabilities/3");
+        capabilities["schema"] = json!("ckd.formation-lowering-capabilities/3");
         capabilities["http_process"]
             .as_object_mut()
             .expect("process capability object")
@@ -384,7 +384,7 @@ fn lowering_capabilities_for(
         prompt_version,
         deepseek::PROMPT_VERSION_V8 | deepseek::PROMPT_VERSION_V9 | deepseek::PROMPT_VERSION_V10
     ) {
-        capabilities["schema"] = json!("ato.formation-lowering-capabilities/2");
+        capabilities["schema"] = json!("ckd.formation-lowering-capabilities/2");
         capabilities["static_http"]["omit_fields"] =
             json!(["module", "environment", "state", "variable_bindings"]);
         capabilities["static_http"]
@@ -404,7 +404,7 @@ fn lowering_capabilities_for(
         let object = capabilities.as_object_mut().expect("capability object");
         object.insert(
             "schema".into(),
-            json!("ato.formation-lowering-capabilities/1"),
+            json!("ckd.formation-lowering-capabilities/1"),
         );
         object.remove("native_dependencies");
         object.insert("http_process".into(), json!({"guest_port":"1..65535","entrypoint":"actual supported source script reference","argv":"literal arguments after the interpreter and entrypoint"}));
@@ -718,7 +718,7 @@ mod autonomous_tests {
             std::slice::from_ref(&runtime),
             deepseek::PROMPT_VERSION_V12,
         );
-        assert_eq!(old["schema"], "ato.formation-lowering-capabilities/4");
+        assert_eq!(old["schema"], "ckd.formation-lowering-capabilities/4");
         assert!(old.get("runtime_port_operations").is_none());
         assert!(old["http_process"]["setup_scripts"].is_string());
         let mut offline = runtime.clone();
@@ -763,10 +763,10 @@ mod autonomous_tests {
         assert_eq!(caps["static_http"]["available"], true);
         assert_eq!(caps["static_http"]["guest_port"], 0);
         assert_eq!(caps["network"]["inbound_HTTP_requires_egress"], false);
-        assert_eq!(caps["schema"], "ato.formation-lowering-capabilities/5");
+        assert_eq!(caps["schema"], "ckd.formation-lowering-capabilities/5");
         assert!(caps["http_process"]["setup_scripts"].is_string());
         let legacy = lowering_capabilities_for(&auth, &[], deepseek::PROMPT_VERSION_V11);
-        assert_eq!(legacy["schema"], "ato.formation-lowering-capabilities/3");
+        assert_eq!(legacy["schema"], "ckd.formation-lowering-capabilities/3");
         assert!(legacy["http_process"].get("setup_scripts").is_none());
         assert!(
             !serde_json::to_string(&caps)
@@ -795,7 +795,7 @@ mod autonomous_tests {
             lowering_capabilities(&auth, &[])["source_oci"]["available"],
             false
         );
-        auth.execution_plan.as_mut().unwrap().source_oci=Some(serde_json::from_value(json!({"schema":"ato.source-oci-recipe/1","dockerfile":"Dockerfile","platform":"linux/arm64","base_images":[{"reference":"example/app:1","pinned_digest":format!("sha256:{}","e".repeat(64))}],"build":{"memory_bytes":536870912,"cpu_limit_millis":1000,"pids_limit":128},"build_disk_bytes":536870912,"runtime":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128},"build_timeout_seconds":60,"max_archive_bytes":1048576})).unwrap());
+        auth.execution_plan.as_mut().unwrap().source_oci=Some(serde_json::from_value(json!({"schema":"ckd.source-oci-recipe/1","dockerfile":"Dockerfile","platform":"linux/arm64","base_images":[{"reference":"example/app:1","pinned_digest":format!("sha256:{}","e".repeat(64))}],"build":{"memory_bytes":536870912,"cpu_limit_millis":1000,"pids_limit":128},"build_disk_bytes":536870912,"runtime":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":128},"build_timeout_seconds":60,"max_archive_bytes":1048576})).unwrap());
         let image_key = format!("formation.oci.image.{}", "e".repeat(64));
         let mut runtime = json!({"availability":{"online":true,"health":"ok"},"environments":[{"facts":{"formation.source_oci.bound":"true","formation.source_oci.available":"false","runtime.oci":"false"}}]});
         runtime["environments"][0]["facts"][&image_key] = json!("true");
@@ -833,7 +833,7 @@ mod autonomous_tests {
                 .any(|t| t["name"] == "gcc" && t["bound"] == false)
         );
         let legacy = lowering_capabilities_for(&auth, &[], deepseek::PROMPT_VERSION_V8);
-        assert_eq!(legacy["schema"], "ato.formation-lowering-capabilities/1");
+        assert_eq!(legacy["schema"], "ckd.formation-lowering-capabilities/1");
         assert!(legacy.get("native_dependencies").is_none() && legacy.get("oci_image").is_none());
         assert!(legacy["unsupported_dependency_operations"].is_array());
         let oci = lowering_capabilities_for(&auth, &[], deepseek::PROMPT_VERSION_V9);
@@ -1789,7 +1789,7 @@ impl ReasoningProducer {
             let input: ReasoningInput = serde_json::from_slice(&input_bytes)?;
             let output = BASE64.decode(&record.raw_output_base64)?;
             ensure!(
-                record.schema == "ato.formation-reasoning-step/1"
+                record.schema == "ckd.formation-reasoning-step/1"
                     && input.schema == INPUT_SCHEMA
                     && record.configuration_ref == self.configuration_ref
                     && record.input_sha256 == digest(&input_bytes)
@@ -1944,7 +1944,7 @@ impl ReasoningProducer {
             .transpose()?;
         let actual_calls = self.api.as_ref().map(|api| api.accounting()).transpose()?;
         Ok(
-            json!({"provider_transport":transport,"actual_provider_calls":actual_calls,"schema":"ato.formation-reasoning-accounting/1", "provider":match &self.config {ReasoningProviderConfig::Session(c)=>c.provider.as_str(),ReasoningProviderConfig::Api(_)=>"deepseek"},
+            json!({"provider_transport":transport,"actual_provider_calls":actual_calls,"schema":"ckd.formation-reasoning-accounting/1", "provider":match &self.config {ReasoningProviderConfig::Session(c)=>c.provider.as_str(),ReasoningProviderConfig::Api(_)=>"deepseek"},
             "calls":calls,"call_count":calls.len(),"API_calls":records.iter().filter(|(_,_,r)|r.provider_call.is_some()).count(),
             "session_token_usage":"unknown", "session_cost":"unknown", "session_internal_LLM_calls":"unknown", "agent":match &self.config {ReasoningProviderConfig::Session(c)=>c.agent.as_ref(),_=>None}, "configuration_ref":self.configuration_ref}),
         )
@@ -2358,7 +2358,7 @@ impl ReasoningProducer {
                             error_class: Some(failure.class),
                         };
                         let record = StepRecord {
-                            schema: "ato.formation-reasoning-step/1".into(),
+                            schema: "ckd.formation-reasoning-step/1".into(),
                             configuration_ref: self.configuration_ref.clone(),
                             input_sha256,
                             output_sha256: digest(&[]),
@@ -2581,7 +2581,7 @@ impl ReasoningProducer {
                 }
             }
             let record = StepRecord {
-                schema: "ato.formation-reasoning-step/1".into(),
+                schema: "ckd.formation-reasoning-step/1".into(),
                 configuration_ref: self.configuration_ref.clone(),
                 input_sha256,
                 output_sha256: digest(&raw),

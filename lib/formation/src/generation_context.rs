@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-pub const CONTEXT_SCHEMA: &str = "ato.formation-generation-context/1";
+pub const CONTEXT_SCHEMA: &str = "ckd.formation-generation-context/1";
 pub const MAX_SOURCE_BYTES: usize = 64 * 1024;
 pub const MAX_ENTRY_BYTES: usize = 1024;
 pub const MAX_CONTEXT_BYTES: usize = 16 * 1024;

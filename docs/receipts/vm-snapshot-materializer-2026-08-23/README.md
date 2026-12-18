@@ -15,9 +15,9 @@ Status: implementation verified locally; Linux/KVM and staging acceptance pendin
 
 ## Implemented boundary
 
-- canonical semantic ID: `ato.materialize.vm.snapshot@1`
-- legacy alias retained: `ato.snapshot@1`
-- canonical workspace ID: `ato.materialize.workspace.snapshot@1`
+- canonical semantic ID: `ckd.materialize.vm.snapshot@1`
+- legacy alias retained: `ckd.snapshot@1`
+- canonical workspace ID: `ckd.materialize.workspace.snapshot@1`
 - explicit `RealizationPlanner`; no lexical Materializer selection
 - capability-based, fail-closed VM compatibility
 - existing target computation and sealed RecordFrontier verification

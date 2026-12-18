@@ -1,4 +1,4 @@
-//! `ato workspace` — local orchestration for one multi-app work surface.
+//! `ckd workspace` — local orchestration for one multi-app work surface.
 //!
 //! A workspace is **not** a Capsule: it has no ContractRef and adds no
 //! semantic root. It names digest-pinned capsules, a split layout and the
@@ -18,8 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-pub const WORKSPACE_SCHEMA: &str = "ato.workspace/1";
-pub const WORKSPACE_CHECKPOINT_SCHEMA: &str = "ato.workspace-checkpoint/1";
+pub const WORKSPACE_SCHEMA: &str = "ckd.workspace/1";
+pub const WORKSPACE_CHECKPOINT_SCHEMA: &str = "ckd.workspace-checkpoint/1";
 
 /// At most one pane per split side; keeps layout arithmetic and the shell
 /// tractable without imposing an app-specific limit.
@@ -41,13 +41,13 @@ pub struct WorkspaceArgs {
 pub enum WorkspaceCommand {
     /// Validate a workspace definition and every Capsule it names.
     #[command(
-        after_long_help = "Example: ato workspace inspect ./workspace.toml\nFor a saved session, use ato workspace verify-checkpoint <FILE>."
+        after_long_help = "Example: ckd workspace inspect ./workspace.toml\nFor a saved session, use ckd workspace verify-checkpoint <FILE>."
     )]
     Inspect(InspectArgs),
     /// Verify a saved workspace checkpoint. Create one with open --checkpoint-out.
     #[command(
         visible_alias = "verify-checkpoint",
-        after_long_help = "Save a checkpoint: ato workspace open <WORKSPACE> --checkpoint-out checkpoint.toml\nVerify a checkpoint: ato workspace verify-checkpoint checkpoint.toml\nResume it: ato workspace open <WORKSPACE> --checkpoint checkpoint.toml"
+        after_long_help = "Save a checkpoint: ckd workspace open <WORKSPACE> --checkpoint-out checkpoint.toml\nVerify a checkpoint: ckd workspace verify-checkpoint checkpoint.toml\nResume it: ckd workspace open <WORKSPACE> --checkpoint checkpoint.toml"
     )]
     Checkpoint(CheckpointArgs),
     /// Start the workspace shell and its pane servers on loopback.
@@ -60,12 +60,12 @@ pub enum WorkspaceCommand {
 
 #[derive(Debug, Args)]
 pub struct OpenArgs {
-    /// Workspace file (`ato.workspace/1`).
+    /// Workspace file (`ckd.workspace/1`).
     pub file: PathBuf,
     /// Resume from this workspace checkpoint.
     #[arg(long)]
     pub checkpoint: Option<PathBuf>,
-    /// Write a checkpoint here on stop. Verify the file with `ato workspace verify-checkpoint`.
+    /// Write a checkpoint here on stop. Verify the file with `ckd workspace verify-checkpoint`.
     #[arg(long)]
     pub checkpoint_out: Option<PathBuf>,
     /// Print the shell URL without opening a browser.
@@ -75,7 +75,7 @@ pub struct OpenArgs {
     #[arg(long)]
     pub coordinator: Option<String>,
     /// Bearer token for `--coordinator`.
-    #[arg(long, env = "ATO_COORDINATOR_TOKEN")]
+    #[arg(long, env = "CKD_COORDINATOR_TOKEN")]
     pub token: Option<String>,
     /// Host a Coordinator in this process and serve the panes through it, so
     /// the sample apps can reach the Data Ports bridge.
@@ -90,7 +90,7 @@ pub struct OpenArgs {
 
 #[derive(Debug, Args)]
 pub struct InspectArgs {
-    /// Workspace file (`ato.workspace/1`).
+    /// Workspace file (`ckd.workspace/1`).
     pub file: PathBuf,
     /// Emit one JSON object instead of a human-readable summary.
     #[arg(long)]
@@ -99,7 +99,7 @@ pub struct InspectArgs {
 
 #[derive(Debug, Args)]
 pub struct CheckpointArgs {
-    /// Workspace checkpoint file (`ato.workspace-checkpoint/1`).
+    /// Workspace checkpoint file (`ckd.workspace-checkpoint/1`).
     pub file: PathBuf,
     /// Emit one JSON object instead of a human-readable summary.
     #[arg(long)]
@@ -160,7 +160,7 @@ pub struct WorkspaceCheckpointV1 {
     pub view: WorkspaceViewStateV1,
     /// One entry per pane, sorted by `pane_id`.
     pub pane: Vec<WorkspaceCheckpointPaneV1>,
-    /// Saved DataResource documents (`ato.workspace-data/1`), when the
+    /// Saved DataResource documents (`ckd.workspace-data/1`), when the
     /// workspace was served by a Coordinator. Browser-only panes omit it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data: Option<serde_json::Value>,
@@ -211,8 +211,8 @@ pub struct WorkspaceCheckpointPaneV1 {
     /// Optional receipt of the Run that produced the checkpoint.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub receipt_ref: Option<String>,
-    /// The canonical `ato.portable-instance-snapshot/1` document this pane
-    /// saved. It carries one `ato.browser-instance-state@1` resource whose
+    /// The canonical `ckd.portable-instance-snapshot/1` document this pane
+    /// saved. It carries one `ckd.browser-instance-state@1` resource whose
     /// bytes are stored beside the checkpoint. Local orchestration data,
     /// never K and never a Receipt.
     pub snapshot: serde_json::Value,
@@ -255,7 +255,7 @@ fn declared_data_ports(
     let mut operations_declared = false;
     for entry in &selected.tree.entries {
         match entry.path.as_str() {
-            "ato.data.toml" => {
+            "ckd.data.toml" => {
                 let reference = ato_computation::ContentRef::parse(entry.content_ref.clone())
                     .context("pane data declaration content_ref is invalid")?;
                 declaration = Some(
@@ -264,7 +264,7 @@ fn declared_data_ports(
                         .context("pane data declaration is not readable from the capsule")?,
                 );
             }
-            "ato.operations.yaml" => operations_declared = true,
+            "ckd.operations.yaml" => operations_declared = true,
             _ => {}
         }
     }
@@ -277,22 +277,22 @@ fn declared_data_ports(
         Ok(decoded) => decoded.into_bytes(),
         Err(_) => bytes,
     };
-    let text = String::from_utf8(bytes).context("pane ato.data.toml is not UTF-8")?;
+    let text = String::from_utf8(bytes).context("pane ckd.data.toml is not UTF-8")?;
     let parsed: DataPortDeclarationFile =
-        toml::from_str(&text).context("pane ato.data.toml is not valid TOML")?;
+        toml::from_str(&text).context("pane ckd.data.toml is not valid TOML")?;
     if !matches!(
         parsed.schema.as_str(),
-        "ato.data-ports/1" | "ato.data-ports/2"
+        "ckd.data-ports/1" | "ckd.data-ports/2"
     ) {
         bail!(
-            "pane ato.data.toml declares unsupported schema `{}`",
+            "pane ckd.data.toml declares unsupported schema `{}`",
             parsed.schema
         );
     }
     let mut ports = Vec::with_capacity(parsed.port.len());
     for port in parsed.port {
         if port.name.is_empty() || port.protocol.is_empty() {
-            bail!("pane ato.data.toml has a Port without a name or protocol");
+            bail!("pane ckd.data.toml has a Port without a name or protocol");
         }
         if let Some(scope) = &port.scope
             && !matches!(scope.as_str(), "user" | "instance")
@@ -304,7 +304,7 @@ fn declared_data_ports(
         }
         let _is_required = port.required.unwrap_or(true);
         match (parsed.schema.as_str(), port.access.as_str()) {
-            ("ato.data-ports/2", "operations") => {
+            ("ckd.data-ports/2", "operations") => {
                 if port.operations.is_empty() {
                     bail!(
                         "pane Port `{}` is operation-only but declares no operations",
@@ -312,7 +312,7 @@ fn declared_data_ports(
                     );
                 }
             }
-            ("ato.data-ports/2", other) => bail!(
+            ("ckd.data-ports/2", other) => bail!(
                 "pane Port `{}` declares `{}` access; a /2 Port must be `operations`",
                 port.name,
                 other
@@ -342,11 +342,11 @@ pub struct InspectedPane {
     pub tree_ref: String,
     /// Declared DataResource Ports, e.g. `tasks:todo.board@1:operations`.
     pub data_ports: Vec<String>,
-    /// True when the pane tree carries `ato.operations.yaml`.
+    /// True when the pane tree carries `ckd.operations.yaml`.
     pub operations_declared: bool,
 }
 
-/// Result of `ato workspace inspect`.
+/// Result of `ckd workspace inspect`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InspectedWorkspace {
     pub workspace_digest: String,
@@ -510,8 +510,8 @@ fn validate_instance_id(value: &str) -> Result<()> {
 }
 
 fn validate_saved_data(data: &serde_json::Value) -> Result<()> {
-    if data.get("schema").and_then(serde_json::Value::as_str) != Some("ato.workspace-data/1") {
-        bail!("checkpoint data must declare `schema: ato.workspace-data/1`");
+    if data.get("schema").and_then(serde_json::Value::as_str) != Some("ckd.workspace-data/1") {
+        bail!("checkpoint data must declare `schema: ckd.workspace-data/1`");
     }
     let resources = data
         .get("resources")
@@ -574,7 +574,7 @@ fn validate_captured_snapshot(snapshot: &serde_json::Value, snapshot_ref: &str) 
         serde_json::from_value(snapshot.clone())
             .context("checkpoint pane snapshot must be a valid InstanceSnapshotV1")?;
     if typed.schema != ato_portable_application::instance_snapshot::INSTANCE_SNAPSHOT_SCHEMA {
-        bail!("checkpoint pane snapshot schema must be `ato.portable-instance-snapshot/1`");
+        bail!("checkpoint pane snapshot schema must be `ckd.portable-instance-snapshot/1`");
     }
     if typed.resources.len() != 1
         || typed.resources[0].protocol
@@ -640,14 +640,14 @@ fn validate_relative_path(value: &str) -> Result<()> {
 
 pub fn parse_manifest(text: &str) -> Result<WorkspaceManifestV1> {
     let manifest: WorkspaceManifestV1 =
-        toml::from_str(text).context("workspace file is not valid ato.workspace/1 TOML")?;
+        toml::from_str(text).context("workspace file is not valid ckd.workspace/1 TOML")?;
     manifest.validate()?;
     Ok(manifest)
 }
 
 pub fn parse_checkpoint(text: &str) -> Result<WorkspaceCheckpointV1> {
     let checkpoint: WorkspaceCheckpointV1 = toml::from_str(text)
-        .context("workspace checkpoint is not valid ato.workspace-checkpoint/1 TOML")?;
+        .context("workspace checkpoint is not valid ckd.workspace-checkpoint/1 TOML")?;
     checkpoint.validate()?;
     Ok(checkpoint)
 }
@@ -808,7 +808,7 @@ pub fn write_checkpoint_atomic(path: &Path, checkpoint: &WorkspaceCheckpointV1) 
     }
     let text = toml::to_string(checkpoint).context("failed to encode workspace checkpoint")?;
     let mut temporary = tempfile::Builder::new()
-        .prefix(".ato-workspace-checkpoint-")
+        .prefix(".ckd-workspace-checkpoint-")
         .tempfile_in(parent)
         .with_context(|| {
             format!(
@@ -856,7 +856,7 @@ pub fn save_workspace_checkpoint(
             .strip_prefix("sha256:")
             .with_context(|| format!("snapshot object reference `{reference}` is not sha256"))?;
         let mut temporary = tempfile::Builder::new()
-            .prefix(".ato-workspace-object-")
+            .prefix(".ckd-workspace-object-")
             .tempfile_in(&directory)
             .context("failed to create a temporary snapshot object")?;
         use std::io::Write as _;
@@ -1213,7 +1213,7 @@ pub fn run(args: WorkspaceArgs) -> Result<()> {
     }
 }
 
-const VIEW_STATE_KEY: &str = "ato.workspace.view";
+const VIEW_STATE_KEY: &str = "ckd.workspace.view";
 
 /// The shell's own view state: layout and which pane was active. It is stored
 /// in the shell origin's localStorage (through the static server's state
@@ -1530,7 +1530,7 @@ fn shell_html(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ato workspace</title>
+<title>ckd workspace</title>
 <style>
 html, body {{ height: 100%; margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }}
 body {{ display: flex; flex-direction: column; background: #f2f4f6; }}
@@ -1544,7 +1544,7 @@ divider, .divider {{ flex: 0 0 6px; cursor: {cursor}; background: #dfe3e7; }}
 </style>
 </head>
 <body>
-<header class="bar">ato workspace — drag a divider to change the split; press Ctrl-C or the button to stop{control_button}</header>
+<header class="bar">ckd workspace — drag a divider to change the split; press Ctrl-C or the button to stop{control_button}</header>
 <main id="split" data-direction="{direction}">{body}</main>
 <script>
 (function () {{
@@ -1652,9 +1652,9 @@ struct PaneProvision {
 }
 
 /// The Port the runtime context should default to for a pane: the first Port
-/// the pane's own `ato.data.toml` declares.
+/// the pane's own `ckd.data.toml` declares.
 fn pane_primary_port(directory: &Path) -> String {
-    let declaration = directory.join("ato.data.toml");
+    let declaration = directory.join("ckd.data.toml");
     if let Ok(text) = std::fs::read_to_string(&declaration)
         && let Ok(parsed) = toml::from_str::<DataPortDeclarationFile>(&text)
         && let Some(port) = parsed.port.first()
@@ -1665,23 +1665,23 @@ fn pane_primary_port(directory: &Path) -> String {
 }
 
 fn read_pane_provisions(pane_id: &str, destination: &Path) -> Result<PaneProvision> {
-    let declaration = destination.join("ato.data.toml");
+    let declaration = destination.join("ckd.data.toml");
     let ports = if declaration.is_file() {
         let text = std::fs::read_to_string(&declaration)
-            .with_context(|| format!("pane `{pane_id}` ato.data.toml is not readable"))?;
+            .with_context(|| format!("pane `{pane_id}` ckd.data.toml is not readable"))?;
         let parsed: DataPortDeclarationFile =
-            toml::from_str(&text).context("pane ato.data.toml is not valid TOML")?;
+            toml::from_str(&text).context("pane ckd.data.toml is not valid TOML")?;
         if !matches!(
             parsed.schema.as_str(),
-            "ato.data-ports/1" | "ato.data-ports/2"
+            "ckd.data-ports/1" | "ckd.data-ports/2"
         ) {
-            bail!("pane `{pane_id}` ato.data.toml has an unsupported schema");
+            bail!("pane `{pane_id}` ckd.data.toml has an unsupported schema");
         }
         parsed.port
     } else {
         Vec::new()
     };
-    let operations_file = destination.join("ato.operations.yaml");
+    let operations_file = destination.join("ckd.operations.yaml");
     Ok(PaneProvision {
         pane_id: pane_id.to_owned(),
         ports,
@@ -1721,7 +1721,7 @@ fn save_workspace_now(
             }
         }
         Some(json!({
-            "schema": "ato.workspace-data/1",
+            "schema": "ckd.workspace-data/1",
             "resources": exported.get("resources").cloned().unwrap_or_else(|| json!([])),
         }))
     } else {
@@ -2177,7 +2177,7 @@ mod tests {
                 .unwrap()
                 .file_name()
                 .to_string_lossy()
-                .starts_with(".ato-workspace-checkpoint-")
+                .starts_with(".ckd-workspace-checkpoint-")
         }));
 
         let mut unsorted = checkpoint.clone();

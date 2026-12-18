@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-known-vs-adaptive-100/1",
+  "schema": "ckd.formation-known-vs-adaptive-100/1",
   "baseline_pin": "e494e9375cf1151fc2884d545047dfbdad52c2cc",
   "adaptive_pin": "e494e9375cf1151fc2884d545047dfbdad52c2cc",
   "cohort_same": true,

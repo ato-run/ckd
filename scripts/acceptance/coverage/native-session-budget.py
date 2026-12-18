@@ -57,7 +57,7 @@ def audit(plan, views, unregistered_identifiers=0, requested=None):
     exceeded = {k: {"used": v, "requested": requested.get(k, 0), "max": ceilings[k]}
                 for k, v in totals.items() if v + requested.get(k, 0) > ceilings[k]}
     return {
-        "schema": "ato.native-acceptance-budget-audit/1",
+        "schema": "ckd.native-acceptance-budget-audit/1",
         "measurement_id": plan["measurement_id"],
         "totals": totals, "requested": requested,
         "limits": {k: ceilings[k] for k in totals}, "exceeded": exceeded,

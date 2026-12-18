@@ -49,7 +49,7 @@ not add brand assets to this directory.
 ```toml
 [[contract.observation]]
 id = "surface-root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -75,7 +75,7 @@ SolidCraft's CLI is a one-shot command-line program. Measured on the upstream
   `crates/control` speaks JSON lines over TCP behind a token, and it rejects an
   HTTP request line outright.
 
-The `ato.contract` verifiers this profile binds are `http@1`, `scenario@1` and
+The `ckd.contract` verifiers this profile binds are `http@1`, `scenario@1` and
 `tls@1` — all of which speak HTTP to the route's Port. None of them can observe a
 program that answers on stdout. So this sample can pin the surface, but neither D
 can satisfy that observation today: a Run stops at readiness, and the receipt is
@@ -130,8 +130,8 @@ sys.stdout.write(json.dumps(d, sort_keys=True, separators=(",", ":")) + "\n")' \
   with a Developer ID (Brennen Herbruck, `G5QA5U5X2S`) and notarized.
 
 ```sh
-ato run .tmp/solidcraft.capsule --list-derivations
-ato run .tmp/solidcraft.capsule --derivation <D1 derivation_ref> \
+ckd run .tmp/solidcraft.capsule --list-derivations
+ckd run .tmp/solidcraft.capsule --derivation <D1 derivation_ref> \
   --verification-receipt d1-receipt.json
 ```
 
@@ -158,21 +158,21 @@ are `native_fetch_digest_mismatch`; a changed size is
 - Build: `cargo build --locked --release -p solidcraft-cli`, `content-hash` cache.
   `build_argv` is the fixed cargo vocabulary — there is no shell and no arbitrary
   argument.
-- Entry: `.ato-build/target/release/solidcraft-cli`
+- Entry: `.ckd-build/target/release/solidcraft-cli`
 - Build egress: the builder states it from the Adapter's fixed host set —
   `crates.io:443`, `index.crates.io:443`, `static.crates.io:443` (build phase
   only). The source archive itself is fetched before the sandboxed build.
 
 ```sh
-ato run .tmp/solidcraft.capsule --derivation <D2 derivation_ref> \
+ckd run .tmp/solidcraft.capsule --derivation <D2 derivation_ref> \
   --allow-native-source-build --verification-receipt d2-receipt.json
 ```
 
 The first Run asks for consent before installing the managed toolchain under
-`$ATO_HOME/toolchains/rust/1.95.0-<target>` (no `sudo`, no `PATH` change,
+`$CKD_HOME/toolchains/rust/1.95.0-<target>` (no `sudo`, no `PATH` change,
 child-scoped `CARGO_HOME`/`RUSTUP_HOME`), then fetches, verifies the source digest
 and the commit directory, checks `Cargo.lock`, builds in the Seatbelt sandbox and
-launches. A second Run reuses `$ATO_HOME/cache/native-build/<hash>` and reports
+launches. A second Run reuses `$CKD_HOME/cache/native-build/<hash>` and reports
 `build_cache: hit` without building. A tarball whose commit directory does not
 match is `native_build_source_commit_mismatch`; a `Cargo.lock` that differs is
 refused before building.
@@ -199,16 +199,16 @@ endpoints and attempt ids are not part of K or D.
 
 ## What was verified on this branch, and what was not
 
-Verified locally (macOS, `ato` built from this branch):
+Verified locally (macOS, `ckd` built from this branch):
 
 - The deterministic CLI measurements in the tables above, on the upstream 0.43.0
   binary.
-- `ato pack samples/solidcraft -o .tmp/solidcraft.capsule` succeeds with two
+- `ckd pack samples/solidcraft -o .tmp/solidcraft.capsule` succeeds with two
   Derivations over one `contract_ref`. The exact refs depend on the workspace
   tree, which is part of each Derivation's input, so they are recorded per build
   in `docs/ops/solidcraft-sample-20261116.md` rather than in this file. K's
   `contract_ref` does not move when the workspace or the D set changes.
-- `ato run --list-derivations` prints both candidates over that one
+- `ckd run --list-derivations` prints both candidates over that one
   `contract_ref`, including D1's `download_bytes = 153719917` and D2's build
   egress.
 
@@ -231,9 +231,9 @@ The earlier revision of this sample could only declare the surface, because a
 v2 native Route had no way to observe a program that opens no listening socket.
 That gap is closed: a v2 native Route may now declare a **terminal Surface**
 (`[derivation.native_surface]`), the Adapter owns the PTY, and K is
-`ato.contract.terminal@1` — the CLI must answer one declared exchange. The
+`ckd.contract.terminal@1` — the CLI must answer one declared exchange. The
 Route is launched with its declared argument vector
-(`ato.native.argv = ["mcp","--headless"]`), types the pinned JSON-RPC
+(`ckd.native.argv = ["mcp","--headless"]`), types the pinned JSON-RPC
 `initialize` line, and must frame the reply with `serverInfo` before the
 deadline. The delimiter is chosen so the echoed input cannot produce it, which
 the authoring validation enforces.

@@ -35,7 +35,7 @@ derivation_ref=sha256:5225d942cce5dd41776b40a5ffaf4caf83c831d82718d8b2b178a99cb0
 
 ```
 $ ./target/debug/ato run --list-derivations .tmp/solidcraft.capsule
-{ "schema": "ato.derivation-candidates/1",
+{ "schema": "ckd.derivation-candidates/1",
   "bundle_sha256": "sha256:cf4291fb…",
   "contract_ref": "sha256:fcbcfb8a…",
   "host": { "os": "macos", "arch": "aarch64" },
@@ -69,7 +69,7 @@ closed. `eval` returns the same measurement at a median 14.0 ms.
 
 ## 4. Why the Contract is only a surface declaration
 
-The profile binds `ato.contract.http@1`, `scenario@1` and `tls@1`; each of
+The profile binds `ckd.contract.http@1`, `scenario@1` and `tls@1`; each of
 them speaks HTTP to the route's `app.http` Port. Measured on the upstream CLI:
 
 - `mcp --headless` is stdio JSON-RPC; `lsof -nP -iTCP` during a run lists no
@@ -88,7 +88,7 @@ such a verifier would pin.
 
 ## 5. Integration gap closed to make pack possible
 
-`ato pack` on the two-D sample failed before this branch:
+`ckd pack` on the two-D sample failed before this branch:
 
 ```
 error: compile portable Application from samples/solidcraft: portable application
@@ -96,7 +96,7 @@ profile violation: a native source build declares the build-phase network it req
 ```
 
 `apps/portable-application/src/lib.rs` requires a source route's Derivation to
-state build-phase egress, but `ato.capsule/2` has no author-facing network
+state build-phase egress, but `ckd.capsule/2` has no author-facing network
 declaration (`Derivation` in `lib/formation/src/capsule_toml_v2.rs` is
 `deny_unknown_fields` and has no network field), and
 `build_dynamic_routes_bundle` previously left `requirements.network` empty for
@@ -125,8 +125,8 @@ cargo fmt -p ato-portable-application -- --check               # clean
 
 ## 8. Update 2026-11-16 (later): terminal K, declared argv, two terminal Routes
 
-- `ato.contract.terminal@1` added for v2 native Routes (PR #1838), plus
-  `ato.native.argv` for a bounded, directly-exec'd argument vector (PR #1840).
+- `ckd.contract.terminal@1` added for v2 native Routes (PR #1838), plus
+  `ckd.native.argv` for a bounded, directly-exec'd argument vector (PR #1840).
 - Several terminal Routes may now realize one Contract when they declare the
   same terminal Port and operation set (PR #1842).
 - Re-packed sample: `bundle_sha256=sha256:1f1895ecdcff6a3cedbdc381ea769a6effb70e38d4945897fde8e2afa268e4ee`
@@ -140,10 +140,10 @@ cargo fmt -p ato-portable-application -- --check               # clean
 
 ## 9. staging publish (2026-11-16)
 
-- `ato hub publish`（dev CLI、staging session）で `capsules/ato/solidcraft` を公開。
+- `ckd hub publish`（dev CLI、staging session）で `capsules/ato/solidcraft` を公開。
   digest `sha256:1f1895ecdcff6a3cedbdc381ea769a6effb70e38d4945897fde8e2afa268e4ee`。
 - API detail: `capability_surfaces=["native_terminal"]`、`derivations` 2 件（`sha256:80118875…` / `sha256:97d008d7…`）、
   `requires.platforms=["macos/aarch64"]`、`verification={state:"experimental", successful_runs:0}`。
-- ページ https://stg-app.ato.run/capsules/ato/solidcraft は 200 で描画され、
+- ページ https://stg.openexplore.app/capsules/ato/solidcraft は 200 で描画され、
   「ターミナル」「macos/aarch64」「実験的 / 成功した実行の報告はありません」を表示する。
   成功 Run が 0 なのは**実機未検証だから**であり、run count は成功 Run のみで数える方針どおり。

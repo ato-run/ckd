@@ -19,8 +19,8 @@ use ato_adapter_api::{
 use ato_objects::{RecordCandidate, RecordEnvelope, read_exact_object};
 use serde::{Deserialize, Serialize};
 
-pub const HTTP_ADAPTER_ID: &str = "ato.http@1";
-pub const HTTP_PROTOCOL_ID: &str = "ato.http@1";
+pub const HTTP_ADAPTER_ID: &str = "ckd.http@1";
+pub const HTTP_PROTOCOL_ID: &str = "ckd.http@1";
 pub const HTTP_REQUEST_OPERATION: &str = "request";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

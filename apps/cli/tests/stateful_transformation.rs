@@ -2,16 +2,16 @@
 //! schema, the SAME frozen Contract K.
 //!
 //! ```text
-//! source A (JSON file store) ──ato pack──▶ bundle A
-//!                                          │  K: HTTP root + ato.scenario/1 (crud)
-//!                                          ├──ato run──▶ receipt A (fully satisfied)
+//! source A (JSON file store) ──ckd pack──▶ bundle A
+//!                                          │  K: HTTP root + ckd.scenario/1 (crud)
+//!                                          ├──ckd run──▶ receipt A (fully satisfied)
 //!                                          │
-//! source B (SQLite, different schema) ─ato reform──▶ candidate D_B
-//!                                          └──ato run──▶ receipt B (fully satisfied)
+//! source B (SQLite, different schema) ─ckd reform──▶ candidate D_B
+//!                                          └──ckd run──▶ receipt B (fully satisfied)
 //! ```
 //!
 //! The scenario is the same content-addressed object for both: it is carried
-//! from the frozen bundle by `ato reform`, never re-declared by source B. The
+//! from the frozen bundle by `ckd reform`, never re-declared by source B. The
 //! two sources differ in code organisation and in their internal storage
 //! (JSON object with `id/name/quantity` vs SQLite `users`/`items` tables with
 //! `sku/qty/created_at`), which the scenario cannot see: it only observes HTTP.
@@ -19,9 +19,9 @@
 //! The negative matrix:
 //!
 //! - `source-b-broken` ignores authorization, so the scenario's cleared-cookie
-//!   read returns 200 instead of 401: `ato reform` exits nonzero, the report is
+//!   read returns 200 instead of 401: `ckd reform` exits nonzero, the report is
 //!   rejected, and the kept receipt is `fully_satisfied: false`;
-//! - `source-b-redefines-k` declares a different Contract: `ato reform` refuses
+//! - `source-b-redefines-k` declares a different Contract: `ckd reform` refuses
 //!   with `candidate_contract_mismatch` before writing a candidate bundle.
 //!
 //! Everything needs a Linux Runtime (bubblewrap + the provisioned Python 3.12),
@@ -39,9 +39,9 @@ use assert_cmd::Command;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const EVIDENCE_SCHEMA: &str = "ato.stateful-transformation-evidence/1";
-const SCENARIO_CONTRACT_VERIFIER: &str = "ato.contract.scenario@1";
-const WORKSPACE_PROTOCOL: &str = "ato.workspace@1";
+const EVIDENCE_SCHEMA: &str = "ckd.stateful-transformation-evidence/1";
+const SCENARIO_CONTRACT_VERIFIER: &str = "ckd.contract.scenario@1";
+const WORKSPACE_PROTOCOL: &str = "ckd.workspace@1";
 const SCENARIO_ID: &str = "crud";
 
 fn fixtures() -> PathBuf {
@@ -71,9 +71,9 @@ fn evidence_root() -> PathBuf {
 
 fn ato(home: &Path) -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command
-        .env("ATO_HOME", home)
+        .env("CKD_HOME", home)
         .timeout(Duration::from_secs(240));
     command
 }
@@ -133,8 +133,8 @@ fn pack(home: &Path, source: &Path, output: &Path) {
         .arg("-o")
         .arg(output)
         .output()
-        .expect("run ato pack");
-    assert_success(&packed, "ato pack");
+        .expect("run ckd pack");
+    assert_success(&packed, "ckd pack");
 }
 
 fn run(home: &Path, bundle: &Path, receipt: &Path) -> std::process::Output {
@@ -145,7 +145,7 @@ fn run(home: &Path, bundle: &Path, receipt: &Path) -> std::process::Output {
         .arg("--verification-receipt")
         .arg(receipt)
         .output()
-        .expect("run ato run")
+        .expect("run ckd run")
 }
 
 fn reform(home: &Path, frozen: &Path, source: &Path, out: &Path) -> std::process::Output {
@@ -156,7 +156,7 @@ fn reform(home: &Path, frozen: &Path, source: &Path, out: &Path) -> std::process
         .arg("--out")
         .arg(out)
         .output()
-        .expect("run ato reform")
+        .expect("run ckd reform")
 }
 
 fn observation<'a>(receipt: &'a Value, id: &str) -> &'a Value {
@@ -316,7 +316,7 @@ fn a_stateful_contract_is_satisfied_by_different_code_and_a_different_database_s
     // ── run A: root HTTP + stateful scenario are both satisfied ─────────────
     let receipt_a_path = work.join("receipt-a.json");
     let run_a = run(&home, &bundle_a_path, &receipt_a_path);
-    assert_success(&run_a, "ato run baseline bundle A");
+    assert_success(&run_a, "ckd run baseline bundle A");
     let receipt_a_bytes = fs::read(&receipt_a_path).expect("receipt A");
     let receipt_a_hash = sha256(&receipt_a_bytes);
     let receipt_a = read_json(&receipt_a_path);
@@ -375,7 +375,7 @@ fn a_stateful_contract_is_satisfied_by_different_code_and_a_different_database_s
     // ── reform: source B (different code, SQLite schema) under the frozen K ─
     let out = work.join("out-b");
     let reformed = reform(&home, &bundle_a_path, &fixture("source-b"), &out);
-    assert_success(&reformed, "ato reform bundle A -> source B");
+    assert_success(&reformed, "ckd reform bundle A -> source B");
     let report = read_json(&out.join("report.json"));
     assert_eq!(report["status"], "accepted", "{report}");
     assert_eq!(report["k_preserved"], true, "{report}");
@@ -451,7 +451,7 @@ fn a_stateful_contract_is_satisfied_by_different_code_and_a_different_database_s
     let reform_transcript = scenario_transcript_in(&out);
     assert!(
         reform_transcript.is_file(),
-        "ato reform must keep the scenario transcript: {reform_transcript:?}"
+        "ckd reform must keep the scenario transcript: {reform_transcript:?}"
     );
     let raw_b = read_json(&reform_transcript);
     assert_eq!(

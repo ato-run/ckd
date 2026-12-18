@@ -8,20 +8,20 @@
 #
 # demo for the GPU local-LLM "PocketLLM" (Qwen3-30B-A3B via SGLang) works:
 #
-#   1. (host)   a NIGHTLY ato binary with the SGLang engine (#775)
-#   2. (sudo)   ato runner provision --profile nvidia-cuda
+#   1. (host)   a NIGHTLY ckd binary with the SGLang engine (#775)
+#   2. (sudo)   ckd runner provision --profile nvidia-cuda
 #                 → NVIDIA driver + cuda-toolkit-12-8 + ninja + build-essential
 #                 + the managed sglang[srt]==0.5.9 (cu128) venv
-#   3. (HUMAN)  ato runner login --headless  → approve the device-flow URL
+#   3. (HUMAN)  ckd runner login --headless  → approve the device-flow URL
 #   4. cloudflared HOSTNAME tunnel (systemd) for the runner proxy  (#151 raw-IP fix,
 #                 and it is OUTBOUND → no inbound firewall / security-group rule)
-#   5. ato runner serve (systemd, as ROOT to reuse /root/.ato venv + model)
+#   5. ckd runner serve (systemd, as ROOT to reuse /root/.ckd venv + model)
 #   6. open-webui (systemd) chat UI → localhost:30000/v1  + a 2nd cloudflared tunnel
 #
 # The capsule (ato/pocketllm, repo Koh0920/qwen3-sglang) is ALREADY published —
 # this script does not publish anything. The demo entrypoint is the App Page's
 # autostart URL (/open is retired with no redirect — ato-pwa#241):
-#     https://app.ato.run/a/pocketllm?autostart=1&ref=ato%2Fpocketllm
+#     https://openexplore.app/a/pocketllm?autostart=1&ref=ato%2Fpocketllm
 # and the open-webui tunnel URL is the chat surface.
 #
 # Every validated command below ran on a real RTX A6000 on 2026-06-25.
@@ -52,7 +52,7 @@
 #   --remote-user <name>      non-root login user on the host
 #                             (default: inferred from --host, else "ubuntu")
 #   --cuda-home   <path>      CUDA toolkit prefix          (default: /usr/local/cuda-12.8)
-#   --ato         <path>      ato binary path on the host  (default: auto-detect)
+#   --ato         <path>      ckd binary path on the host  (default: auto-detect)
 #   --ssh-key     <path>      ssh -i identity (optional; else your agent / config)
 #   --skip-provision          assume the host is already provisioned (skip step 2)
 #   --dry-run                 print what each step WOULD do, change nothing
@@ -69,24 +69,24 @@ HOST=""
 DISPLAY_NAME="qwen3-a6000"
 REMOTE_USER=""
 CUDA_HOME_DIR="/usr/local/cuda-12.8"
-ATO_BIN=""
+CKD_BIN=""
 SSH_KEY=""
 SKIP_PROVISION=0
 DRY_RUN=0
 
 # Ports / refs (validated values — change only if the capsule changes).
 SGLANG_PORT=30000          # SGLang OpenAI-compatible API (loopback)
-PROXY_PORT=8080            # ato runner proxy (cloudflared → here) → <slug>.app.ato.run
+PROXY_PORT=8080            # ckd runner proxy (cloudflared → here) → <slug>.app.ato.run
 WEBUI_PORT=8888            # open-webui chat UI (cloudflared → here)
 CAPSULE_REF="ato/pocketllm"
 # /open is retired with no redirect (ato-pwa#241) — the demo entrypoint is the
 # App Page's autostart URL instead: /a/<slug>?autostart=1&ref=<publisher/slug>.
-DEMO_APP_URL="https://app.ato.run/a/${CAPSULE_REF##*/}?autostart=1&ref=${CAPSULE_REF//\//%2F}"
+DEMO_APP_URL="https://openexplore.app/a/${CAPSULE_REF##*/}?autostart=1&ref=${CAPSULE_REF//\//%2F}"
 
 # systemd unit names (idempotent: same names every run).
 UNIT_CF_RUNNER="ato-cf-tunnel"      # cloudflared → runner proxy (PROXY_PORT)
 UNIT_CF_WEBUI="ato-cf-webui"        # cloudflared → open-webui   (WEBUI_PORT)
-UNIT_RUNNER="ato-runner-serve"      # ato runner serve (root)
+UNIT_RUNNER="ato-runner-serve"      # ckd runner serve (root)
 UNIT_WEBUI="ato-webui"              # open-webui serve
 
 # ── Colours / logging ────────────────────────────────────────────────────────
@@ -112,7 +112,7 @@ while [ $# -gt 0 ]; do
     --display-name) DISPLAY_NAME="${2:-}"; shift 2 ;;
     --remote-user)  REMOTE_USER="${2:-}"; shift 2 ;;
     --cuda-home)    CUDA_HOME_DIR="${2:-}"; shift 2 ;;
-    --ato)          ATO_BIN="${2:-}"; shift 2 ;;
+    --ato)          CKD_BIN="${2:-}"; shift 2 ;;
     --ssh-key)      SSH_KEY="${2:-}"; shift 2 ;;
     --skip-provision) SKIP_PROVISION=1; shift ;;
     --dry-run)      DRY_RUN=1; shift ;;
@@ -214,20 +214,20 @@ ok "SSH + passwordless sudo OK"
 OSREL="$(rcap '. /etc/os-release 2>/dev/null && echo "$VERSION_ID"' || true)"
 [ -n "$OSREL" ] && info "Ubuntu ${OSREL}"
 
-# Auto-detect the ato binary if not given (prefer one on PATH, then common spots).
-if [ -z "$ATO_BIN" ]; then
-  ATO_BIN="$(rcap 'command -v ato 2>/dev/null || true')"
-  if [ -z "$ATO_BIN" ]; then
+# Auto-detect the ckd binary if not given (prefer one on PATH, then common spots).
+if [ -z "$CKD_BIN" ]; then
+  CKD_BIN="$(rcap 'command -v ato 2>/dev/null || true')"
+  if [ -z "$CKD_BIN" ]; then
     for c in "/home/${REMOTE_USER}/ato/target/release/ato" "/usr/local/bin/ato" "/home/${REMOTE_USER}/.cargo/bin/ato"; do
-      if [ "$DRY_RUN" != 1 ] && rsh_sh "test -x $c" 2>/dev/null; then ATO_BIN="$c"; break; fi
+      if [ "$DRY_RUN" != 1 ] && rsh_sh "test -x $c" 2>/dev/null; then CKD_BIN="$c"; break; fi
     done
   fi
 fi
-if [ "$DRY_RUN" = 1 ] && [ -z "$ATO_BIN" ]; then ATO_BIN="<auto-detected-on-host>"; fi
-[ -n "$ATO_BIN" ] || die "could not find an ato binary on ${HOST}. Build/fetch a NIGHTLY ato first (see the runbook §1), then pass --ato <path>."
-ok "ato binary: ${ATO_BIN}"
-ATO_VER="$(rcap "$ATO_BIN --version 2>/dev/null" || true)"
-[ -n "$ATO_VER" ] && info "version: ${ATO_VER}"
+if [ "$DRY_RUN" = 1 ] && [ -z "$CKD_BIN" ]; then CKD_BIN="<auto-detected-on-host>"; fi
+[ -n "$CKD_BIN" ] || die "could not find an ckd binary on ${HOST}. Build/fetch a NIGHTLY ckd first (see the runbook §1), then pass --ato <path>."
+ok "ckd binary: ${CKD_BIN}"
+CKD_VER="$(rcap "$CKD_BIN --version 2>/dev/null" || true)"
+[ -n "$CKD_VER" ] && info "version: ${CKD_VER}"
 warn "The SGLang engine is NIGHTLY-only (#775). If the version above is not a nightly/0.7 build, rebuild from the nightly branch (runbook §1) — provision will otherwise lack --profile nvidia-cuda."
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -243,7 +243,7 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
-step "2/8  Provision the GPU host  (sudo ato runner provision --profile nvidia-cuda)"
+step "2/8  Provision the GPU host  (sudo ckd runner provision --profile nvidia-cuda)"
 # ─────────────────────────────────────────────────────────────────────────────
 # Installs the NVIDIA driver, cuda-toolkit-12-8, ninja-build, build-essential,
 # and builds the managed sglang[srt]==0.5.9 (cu128) venv (uv 0.11.24).
@@ -253,13 +253,13 @@ if [ "$SKIP_PROVISION" = 1 ]; then
 else
   # The provision needs CUDA_HOME + nvcc on PATH for the venv build / import smoke.
   PROV_ENV="CUDA_HOME=${CUDA_HOME_DIR} PATH=${CUDA_HOME_DIR}/bin:\$PATH"
-  info "running: sudo env ${PROV_ENV} ${ATO_BIN} runner provision --profile nvidia-cuda"
+  info "running: sudo env ${PROV_ENV} ${CKD_BIN} runner provision --profile nvidia-cuda"
   if [ "$DRY_RUN" = 1 ]; then
-    echo "${YELLOW}[dry-run sudo]${NC} env ${PROV_ENV} ${ATO_BIN} runner provision --profile nvidia-cuda"
+    echo "${YELLOW}[dry-run sudo]${NC} env ${PROV_ENV} ${CKD_BIN} runner provision --profile nvidia-cuda"
   else
     set +e
     ssh "${SSH_OPTS[@]}" "$HOST" -- \
-      "sudo -n env CUDA_HOME=${CUDA_HOME_DIR} PATH=${CUDA_HOME_DIR}/bin:\$PATH ${ATO_BIN} runner provision --profile nvidia-cuda"
+      "sudo -n env CUDA_HOME=${CUDA_HOME_DIR} PATH=${CUDA_HOME_DIR}/bin:\$PATH ${CKD_BIN} runner provision --profile nvidia-cuda"
     prov_rc=$?
     set -e 2>/dev/null || true
     if [ "$prov_rc" -ne 0 ]; then
@@ -268,7 +268,7 @@ else
       human "Driver install needs a reboot. Do, on the host:
        ${BOLD}sudo reboot${NC}
    then wait for it to come back and RESUME the SAME profile:
-       ${BOLD}sudo env CUDA_HOME=${CUDA_HOME_DIR} PATH=${CUDA_HOME_DIR}/bin:\$PATH ${ATO_BIN} runner provision --resume${NC}
+       ${BOLD}sudo env CUDA_HOME=${CUDA_HOME_DIR} PATH=${CUDA_HOME_DIR}/bin:\$PATH ${CKD_BIN} runner provision --resume${NC}
    (--resume reads the profile from the marker — do NOT pass --profile again.)
 
    DRIVER-UPGRADE GOTCHA: if a leftover libnvidia-extra-535 blocks the new driver
@@ -281,17 +281,17 @@ else
   ok "provision complete"
   # Read-only confirmation that the CUDA engine floor is satisfied.
   info "doctor (read-only):"
-  rsh_sh "$ATO_BIN runner doctor --profile nvidia-cuda 2>&1 | sed 's/^/      /'" || \
+  rsh_sh "$CKD_BIN runner doctor --profile nvidia-cuda 2>&1 | sed 's/^/      /'" || \
     warn "doctor reported issues — review above (native_inference_cuda_ready must be ok before a real run)."
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
 step "3/8  Enroll the runner  (HUMAN: approve the device-flow URL)"
 # ─────────────────────────────────────────────────────────────────────────────
-# `ato runner login --headless` prints a device-flow URL; the operator approves
+# `ckd runner login --headless` prints a device-flow URL; the operator approves
 # it in a browser signed in as the DEMO ACCOUNT. We cannot automate the approval.
 # Idempotent: if creds already exist for the login user, we reuse them.
-CREDS_USER="/home/${REMOTE_USER}/.ato/runner/credentials.json"
+CREDS_USER="/home/${REMOTE_USER}/.ckd/runner/credentials.json"
 if rsh_sh "test -s ${CREDS_USER}" 2>/dev/null; then
   ok "runner already enrolled (found ${CREDS_USER}) — reusing. (To re-enroll: delete it and re-run.)"
 else
@@ -299,18 +299,18 @@ else
    signed in to the browser as the DEMO ACCOUNT, then approve the printed URL:
 
        ${BOLD}ssh ${HOST}${NC}
-       ${BOLD}${ATO_BIN} runner login --headless --display-name ${DISPLAY_NAME}${NC}
+       ${BOLD}${CKD_BIN} runner login --headless --display-name ${DISPLAY_NAME}${NC}
 
-   It prints a URL like  https://app.ato.run/runners/device?code=XXXX  →
+   It prints a URL like  https://openexplore.app/runners/device?code=XXXX  →
    open it in the demo-account browser and approve. When it reports success
    (credentials written to ${CREDS_USER}), re-run THIS script to continue."
   die "runner not enrolled yet — do the device-flow login above, then re-run."
 fi
 
 # Copy the enroll creds to /root so the root-run runner reuses the SAME
-# /root/.ato venv + model (the runner must run as ROOT for the GPU + model cache).
-info "copying enroll creds → /root/.ato/runner/ (root runs the runner)"
-rsudo_sh "mkdir -p /root/.ato/runner && cp ${CREDS_USER} /root/.ato/runner/credentials.json && chmod 600 /root/.ato/runner/credentials.json"
+# /root/.ckd venv + model (the runner must run as ROOT for the GPU + model cache).
+info "copying enroll creds → /root/.ckd/runner/ (root runs the runner)"
+rsudo_sh "mkdir -p /root/.ckd/runner && cp ${CREDS_USER} /root/.ckd/runner/credentials.json && chmod 600 /root/.ckd/runner/credentials.json"
 ok "root has the runner credentials"
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -321,7 +321,7 @@ step "4/8  cloudflared HOSTNAME tunnel for the runner proxy  (systemd)"
 # quick tunnel is also OUTBOUND, so NO inbound firewall / security-group rule is
 # needed. Ephemeral URL → systemd-managed, re-read after every (re)start.
 install_unit "$UNIT_CF_RUNNER" "[Unit]
-Description=cloudflared quick tunnel for the ato runner proxy (PocketLLM demo)
+Description=cloudflared quick tunnel for the ckd runner proxy (PocketLLM demo)
 After=network-online.target
 Wants=network-online.target
 
@@ -342,11 +342,11 @@ ok "runner tunnel: ${BOLD}${RUNNER_TUNNEL_URL}${NC}"
 # ─────────────────────────────────────────────────────────────────────────────
 step "5/8  Serve the runner  (systemd, ROOT, CUDA_HOME set)"
 # ─────────────────────────────────────────────────────────────────────────────
-# Root → reuses /root/.ato venv + model. --public-base-url = the tunnel hostname
+# Root → reuses /root/.ckd venv + model. --public-base-url = the tunnel hostname
 # (so <slug>.app.ato.run routes here). CUDA_HOME survives into the sglang JIT.
 # If the tunnel URL changed (ephemeral), this re-points the runner to the new one.
 install_unit "$UNIT_RUNNER" "[Unit]
-Description=ato runner serve (PocketLLM demo, root, native-inference CUDA)
+Description=ckd runner serve (PocketLLM demo, root, native-inference CUDA)
 After=network-online.target ${UNIT_CF_RUNNER}.service
 Wants=network-online.target
 Requires=${UNIT_CF_RUNNER}.service
@@ -356,7 +356,7 @@ Type=simple
 User=root
 Environment=CUDA_HOME=${CUDA_HOME_DIR}
 Environment=PATH=${CUDA_HOME_DIR}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=${ATO_BIN} runner serve --public-base-url ${RUNNER_TUNNEL_URL} --proxy-listen 0.0.0.0:${PROXY_PORT} --max-slots 1
+ExecStart=${CKD_BIN} runner serve --public-base-url ${RUNNER_TUNNEL_URL} --proxy-listen 0.0.0.0:${PROXY_PORT} --max-slots 1
 Restart=always
 RestartSec=5
 
@@ -465,7 +465,7 @@ ${YELLOW}Do NOT${NC} 'pkill -f cloudflared' over SSH (it self-kills your session
 tunnels with: sudo systemctl {status,restart,stop} ${UNIT_CF_RUNNER} ${UNIT_CF_WEBUI}
 
 Verify (on the host):
-  ${ATO_BIN} runner doctor --profile nvidia-cuda      # native_inference_cuda_ready ok
+  ${CKD_BIN} runner doctor --profile nvidia-cuda      # native_inference_cuda_ready ok
   curl -s http://localhost:${SGLANG_PORT}/v1/models    # confirms Qwen3 is the model
   sudo systemctl status ${UNIT_RUNNER} ${UNIT_WEBUI} ${UNIT_CF_RUNNER} ${UNIT_CF_WEBUI}
 

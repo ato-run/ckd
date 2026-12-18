@@ -8,9 +8,9 @@ column is a checklist rather than a rediscovery exercise.
 
 1. Windows x86_64, PowerShell 7 (or Windows PowerShell 5).
 2. Install the released MSI (`ato-cli-x86_64-pc-windows-msvc.msi`) from the
-   matching release; open a new terminal so `PATH` picks up `ato`.
-3. `ato --version` → record the version in the T1 table. If the release does
-   not include the workspace commands (`ato workspace --help` fails), stop: the
+   matching release; open a new terminal so `PATH` picks up `ckd`.
+3. `ckd --version` → record the version in the T1 table. If the release does
+   not include the workspace commands (`ckd workspace --help` fails), stop: the
    90-second acceptance needs a release that contains this work.
 
 ## Bundle
@@ -28,14 +28,14 @@ column is a checklist rather than a rediscovery exercise.
 Record a start timestamp (`Get-Date -Format o`), then:
 
 ```powershell
-ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
+ckd workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
 - Note when the shell URL prints and when the browser shows the three panes.
 - Edit all three panes; press **Checkpoint** (Ctrl-S) then **Stop and save**.
 - Record the elapsed seconds (target: install + open + edit + checkpoint inside
   90 s for the basic acceptance; the per-phase host numbers go in the table).
-- Resume: `ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml --local-data`,
+- Resume: `ckd workspace open workspace.toml --checkpoint workspace.checkpoint.toml --local-data`,
   confirm the calendar shows the task created in the TODO pane and the split is
   restored.
 

@@ -1,7 +1,7 @@
 //! Scenario requirements in the Contract: authoring, binding and rendering.
 //!
 //! A Scenario is a content-addressed Contract requirement. The steps live in an
-//! `ato.scenario/1` object; the Contract carries only its `sha256:` reference in
+//! `ckd.scenario/1` object; the Contract carries only its `sha256:` reference in
 //! the existing `digest` field. These tests pin that shape and the fact that
 //! existing Contracts are untouched.
 
@@ -24,11 +24,11 @@ fn ctx() -> BindingContext<'static> {
 fn route(contract: &str) -> String {
     format!(
         r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -37,14 +37,14 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["python3", "-B", "app.py"]
 cwd = "."
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
@@ -57,7 +57,7 @@ fn scenario_contract() -> String {
     format!(
         r#"[[contract.require]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "{SCENARIO_REF}"
 "#
@@ -91,7 +91,7 @@ fn a_scenario_contract_is_a_different_capsule_than_an_http_only_one() {
     let http_only = route(
         r#"[[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -129,7 +129,7 @@ fn the_v1_grammar_round_trips_a_scenario_requirement() {
     let draft = parse_capsule_toml(&route(&scenario_contract())).expect("parses");
     let rendered = render_capsule_toml(&draft).expect("renders");
     assert!(
-        rendered.contains(r#"use = "ato.contract.scenario@1""#),
+        rendered.contains(r#"use = "ckd.contract.scenario@1""#),
         "{rendered}"
     );
     assert!(rendered.contains(SCENARIO_REF), "{rendered}");

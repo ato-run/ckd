@@ -69,8 +69,8 @@ fn payload(reference: &str, bytes: &str) -> String {
     format!("{{\"bytes\":\"{bytes}\",\"reference\":\"{reference}\"}}")
 }
 
-const PROFILE_V3: &str = "\"ato.portable-application/1\"";
-const PROFILE_V4: &str = "\"ato.portable-application/2\"";
+const PROFILE_V3: &str = "\"ckd.portable-application/1\"";
+const PROFILE_V4: &str = "\"ckd.portable-application/2\"";
 
 /// A v3 index with the given extra/override fields.
 fn v3(fields: &[(&str, String)], derivations: &[String]) -> String {
@@ -185,7 +185,7 @@ fn cases() -> Vec<Case> {
         ("application_ref", format!("\"{}\"", hex('a'))),
         ("derivations", refs(&[hex('c')])),
         ("objects", "[]".to_owned()),
-        ("profile", "\"ato.portable-application/1\"".to_owned()),
+        ("profile", "\"ckd.portable-application/1\"".to_owned()),
         ("root_contract_ref", format!("\"{}\"", hex('b'))),
         ("version", "4".to_owned()),
     ];
@@ -288,7 +288,7 @@ fn cases() -> Vec<Case> {
         ("application_ref", format!("\"{}\"", hex('a'))),
         ("derivations", refs(&[hex('d')])),
         ("objects", format!("[{}]", descriptor(&hex('c'), "blob", None, 0))),
-        ("profile", "\"ato.portable-application/1\"".to_owned()),
+        ("profile", "\"ckd.portable-application/1\"".to_owned()),
         ("root_contract_ref", format!("\"{}\"", hex('c'))),
         ("version", "3".to_owned()),
     ]);
@@ -303,8 +303,8 @@ fn cases() -> Vec<Case> {
     let external_structured = index(&[
         ("application_ref", format!("\"{}\"", hex('c'))),
         ("derivations", refs(&[hex('c')])),
-        ("objects", format!("[{}]", descriptor(&hex('c'), "structured", Some("ato.contract/1"), 0))),
-        ("profile", "\"ato.portable-application/2\"".to_owned()),
+        ("objects", format!("[{}]", descriptor(&hex('c'), "structured", Some("ckd.contract/1"), 0))),
+        ("profile", "\"ckd.portable-application/2\"".to_owned()),
         ("root_contract_ref", format!("\"{}\"", hex('c'))),
         ("version", "4".to_owned()),
     ]);
@@ -345,7 +345,7 @@ fn cases() -> Vec<Case> {
     out.push(Case {
         name: "v2 index with a v3-only field",
         document: format!(
-            "{{\"index\":{{\"objects\":[],\"profile\":\"ato.portable-application/1\",\"root\":\"{}\",\"version\":2}},\"payloads\":[]}}",
+            "{{\"index\":{{\"objects\":[],\"profile\":\"ckd.portable-application/1\",\"root\":\"{}\",\"version\":2}},\"payloads\":[]}}",
             blake3_hex('a')
         ),
         expect: is_json,

@@ -44,7 +44,7 @@ def observed_source_terminal(cell):
     error = (cell/'preflight.stderr.log').read_text()
     if 'source object exceeds archive cap' not in error:
         return None
-    return {'schema':'ato.formation-preflight-observed-source-terminal/1',
+    return {'schema':'ckd.formation-preflight-observed-source-terminal/1',
         'preflight_terminal':{'code':'source_archive_cap_exceeded',
             'stage':'source_transport_preparation',
             'classification_origin':'harness taxonomy of actual untyped core source error',
@@ -236,7 +236,7 @@ class Wave:
         projected = read(cell/'preflight.json')
         require(projected['contract_ref'] == app['contract_ref'], 'K changed')
         cp = self.plan['producer_config']
-        live = {'schema':'ato.formation-exploration-config/1','contract':projected['contract'],
+        live = {'schema':'ckd.formation-exploration-config/1','contract':projected['contract'],
                 'exploration':config['exploration'],'toolchains':config['toolchains'],
                 'provider':cp,'provider_budget':self.plan['producer_budget'],
                 'credential_environment':'DEEPSEEK_API_KEY','decision':self.plan['decision_config'],

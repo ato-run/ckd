@@ -3,7 +3,7 @@
 Status: Current technical reference.
 
 A shorter, user-facing explanation is owned by
-[ato.run Capsule](https://ato.run/docs/capsule/); this page is the technical
+[ato.run Capsule](https://openexplore.app/docs/capsule/); this page is the technical
 model reference.
 
 Continuing the [compiler-error example](computation.md): Alice hits
@@ -22,7 +22,7 @@ the error; see [Computation](computation.md) for the full explanation.
 seal(C42) → Capsule C42
 ```
 
-Alice runs `ato encap` on `C42`, sealing it into a Capsule. A **Capsule is a
+Alice runs `ckd encap` on `C42`, sealing it into a Capsule. A **Capsule is a
 persistent open continuation**: an immutable, addressable Computation point
 that can be preserved, passed, resumed, composed, and forked. "Open" means
 work still remains — Bob can keep debugging; "persistent" means the point can
@@ -40,7 +40,7 @@ resume(Capsule C42) → Run
 fork(Capsule C42) → RunA, RunB
 ```
 
-When Bob runs `ato run build-error.capsule`, resuming `Capsule C42` creates a
+When Bob runs `ckd run build-error.capsule`, resuming `Capsule C42` creates a
 **Run** — an active evaluation. Its head changes as Bob's interactions evolve
 the Computation, moving from `C42` toward `C43`. If Bob and a teammate both
 resume the same Capsule, two Runs develop different futures without

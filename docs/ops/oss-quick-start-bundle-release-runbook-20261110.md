@@ -7,8 +7,8 @@ releases. No release is created by this document.
 ## 1. Build the artifact
 
 - `ato-samples` → Actions → **quick-start bundle** → Run workflow with
-  `version` = the `ato` release tag it was verified against (e.g. `v0.9.0`).
-- The job downloads that same `ato` release, builds the Excalidraw dist, packs
+  `version` = the `ckd` release tag it was verified against (e.g. `v0.9.0`).
+- The job downloads that same `ckd` release, builds the Excalidraw dist, packs
   the capsules, writes `workspace.toml` and `bundle.json`, and runs the
   verification step. If the verification step printed the "no workspace
   commands yet" notice, the release is not ready for this walkthrough — stop.
@@ -23,10 +23,10 @@ releases. No release is created by this document.
 
 ## 3. Attach to a release
 
-- Create an `ato-samples` release with tag **equal to the verified `ato`
+- Create an `ato-samples` release with tag **equal to the verified `ckd`
   version** (decision pending: same tag vs independent sample tag).
 - Attach `ato-oss-quick-start-<version>.tar.gz` and its `.sha256`.
-- Release notes: verified `ato` version/commit, capsule SHA-256 list (the three
+- Release notes: verified `ckd` version/commit, capsule SHA-256 list (the three
   digests `workspace.toml` pins), acceptance host/timings, and a link to
   `docs/guides/quick-start-first-workspace.md`.
 
@@ -35,5 +35,5 @@ releases. No release is created by this document.
 - Update the README/Quick Start links if the tag scheme differs from
   `releases/download/<version>/…`.
 - Record the release URL and the verified CLI version in the program ops doc.
-- Re-run the workflow for the next `ato` release; the bundle must not be reused
+- Re-run the workflow for the next `ckd` release; the bundle must not be reused
   across CLI versions without re-running the acceptance check.

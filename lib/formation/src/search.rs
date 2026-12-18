@@ -13,7 +13,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-pub const SEARCH_SCHEMA: &str = "ato.formation-search-state/1";
+pub const SEARCH_SCHEMA: &str = "ckd.formation-search-state/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

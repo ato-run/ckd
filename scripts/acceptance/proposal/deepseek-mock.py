@@ -16,7 +16,7 @@ class Model(http.server.BaseHTTPRequestHandler):
         assert body['model']=='mock-deepseek-d2' and body['stream'] is False
         assert body['thinking']=={'type':'disabled'} and body['max_tokens']==2048
         assert body['response_format']=={'type':'json_object'}
-        request=json.loads(body['messages'][1]['content']);assert request['schema']=='ato.formation-proposal-request/2'
+        request=json.loads(body['messages'][1]['content']);assert request['schema']=='ckd.formation-proposal-request/2'
         for forbidden in ['source_domain','synthetic-mock-key','archive_digest','capsule_toml','UNRELATED_SECRET']:
             assert forbidden not in json.dumps(request)
         assert sum(len(e['text'].encode()) for e in request['source_context'])<=16384
@@ -24,12 +24,12 @@ class Model(http.server.BaseHTTPRequestHandler):
         for e in request['source_context']:
             assert e['content_sha256']=='sha256:'+c.hashlib.sha256(e['text'].encode()).hexdigest()
         case=self.server.case
-        content=json.dumps({'schema':'ato.formation-proposal/1','proposals':[c.member('good')]})
+        content=json.dumps({'schema':'ckd.formation-proposal/1','proposals':[c.member('good')]})
         if case=='M1':content=''
         if case=='M3':content='```json\n'+content+'\n```'
         if case=='M4':content='x'*16385
-        if case=='M11':content=json.dumps({'schema':'ato.formation-proposal/1','proposals':[{'kind':'propose_derivation','contract':{},'operations':[{'operation':'shell','argv':['echo','escape']}]}]})
-        if case=='M12':content=json.dumps({'schema':'ato.formation-proposal/1','proposals':[c.member('bad'),c.member('good')]})
+        if case=='M11':content=json.dumps({'schema':'ckd.formation-proposal/1','proposals':[{'kind':'propose_derivation','contract':{},'operations':[{'operation':'shell','argv':['echo','escape']}]}]})
+        if case=='M12':content=json.dumps({'schema':'ckd.formation-proposal/1','proposals':[c.member('bad'),c.member('good')]})
         result={'model':'mock-deepseek-d2','choices':[{'finish_reason':'stop','index':0,'message':{'role':'assistant','content':content,'reasoning_content':'PRIVATE_REASONING'}}], 'usage':{'prompt_tokens':321,'completion_tokens':123}}
         if case=='M2':result={'choices':'malformed'}
         if case=='M10':del result['usage']
@@ -53,7 +53,7 @@ def run(case):
     endpoint=f'http://127.0.0.1:{model.server_port}'
     if case=='M8':
         with socket.socket() as s:s.bind(('127.0.0.1',0));endpoint=f'http://127.0.0.1:{s.getsockname()[1]}'
-    item['config']['mock_llm']={'config':{'provider':'deepseek','model':'mock-deepseek-d2','endpoint':endpoint,'prompt_version':'ato.formation-candidate-producer-prompt/1','max_output_tokens':2048,'timeout_ms':1000,'thinking':{'type':'disabled'}},
+    item['config']['mock_llm']={'config':{'provider':'deepseek','model':'mock-deepseek-d2','endpoint':endpoint,'prompt_version':'ckd.formation-candidate-producer-prompt/1','max_output_tokens':2048,'timeout_ms':1000,'thinking':{'type':'disabled'}},
         'budget':{'max_calls':1,'input_token_cap':20000,'output_token_cap':2048,'input_price':1000000,'output_price':1000000,'ceiling_usd_micros':5000000},'journal':str(item['root']/'spend.jsonl')}
     proxy=None;rt=None
     try:

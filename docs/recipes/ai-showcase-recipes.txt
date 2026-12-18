@@ -1,5 +1,5 @@
 # AI / LLM showcase recipes
-# These are ready for demo with ato run
+# These are ready for demo with ckd run
 # Start with flowise or memos for fastest demo
 
 samples/recipes/flowise

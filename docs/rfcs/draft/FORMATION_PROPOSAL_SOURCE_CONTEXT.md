@@ -7,9 +7,9 @@ D2-B updates the receiver from this slice's merged Rust source.
 
 ## Versioning and compatibility
 
-`ato.formation-proposal-request/1`, `ProposalRequest`, fixed producer and their
+`ckd.formation-proposal-request/1`, `ProposalRequest`, fixed producer and their
 serialized fields are unchanged. New `ProposalRequestV2` uses the singleton
-schema `ato.formation-proposal-request/2`, all /1 data fields, and required
+schema `ckd.formation-proposal-request/2`, all /1 data fields, and required
 `source_context`. Unknown/duplicate fields and unsupported schema/entry kinds
 are rejected by typed deserialization. Validation/canonicalization additionally
 requires the owner's authorization. A /2 payload cannot deserialize as /1.

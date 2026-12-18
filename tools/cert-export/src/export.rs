@@ -14,7 +14,7 @@ use crate::allowlist::Entry;
 use crate::cert::{CertFacts, CertInspector, san_covers};
 use crate::time;
 
-pub const META_SCHEMA: &str = "ato.cert-export.meta/1";
+pub const META_SCHEMA: &str = "ckd.cert-export.meta/1";
 pub const CERTIFICATE_FILE: &str = "cert.pem";
 pub const PRIVATE_KEY_FILE: &str = "key.pem";
 pub const META_FILE: &str = "meta.json";

@@ -767,9 +767,9 @@ fn make_browser(plan: &Plan, directory: &Path, attempt_id: &str) -> Option<Brows
     if plan.browser_models.as_ref() != Some(&models) {
         return None;
     }
-    let dir = std::env::var_os("ATO_PUBLICATION_BROWSER_VERIFIER").map(PathBuf::from);
-    let chrome = std::env::var_os("ATO_BROWSER_CHROME_PATH").map(PathBuf::from);
-    let node = std::env::var("ATO_PUBLICATION_NODE").unwrap_or_else(|_| "node".into());
+    let dir = std::env::var_os("CKD_PUBLICATION_BROWSER_VERIFIER").map(PathBuf::from);
+    let chrome = std::env::var_os("CKD_BROWSER_CHROME_PATH").map(PathBuf::from);
+    let node = std::env::var("CKD_PUBLICATION_NODE").unwrap_or_else(|_| "node".into());
     let verifier = browser_verifier_command(dir, &node, chrome, false)
         .ok()
         .flatten()

@@ -105,8 +105,8 @@ mod tests {
     #[test]
     #[ignore = "read-only smoke requires an explicitly selected existing Docker container on Linux"]
     fn selected_existing_container_kernel_reader() {
-        let container = std::env::var("ATO_TEST_EXISTING_CONTAINER_ID").unwrap();
-        let pid = std::env::var("ATO_TEST_EXISTING_CONTAINER_PID").unwrap();
+        let container = std::env::var("CKD_TEST_EXISTING_CONTAINER_ID").unwrap();
+        let pid = std::env::var("CKD_TEST_EXISTING_CONTAINER_PID").unwrap();
         let value =
             observe(&container, &pid).expect("this container's unremapped kernel credentials");
         // This is a reader smoke, not evidence of this app's startup or K.

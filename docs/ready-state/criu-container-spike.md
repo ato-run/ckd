@@ -2,7 +2,7 @@
 
 > Status: **spike (Linux-only, not wired)**. This establishes the CRIU
 > checkpoint/restore *compatibility contract* and a runnable Linux smoke. It is
-> **not** wired into `ato run` / `ato build`, has **no** product path, and is
+> **not** wired into `ckd run` / `ckd build`, has **no** product path, and is
 > **not** brought into the macOS Apple Containerization guest yet — that is a
 > later milestone (Mac M4) gated on this spike.
 
@@ -100,6 +100,6 @@ publishes nothing beyond the loopback healthcheck.
 
 ## Not in this spike
 
-No `ato run` / `ato build` wiring, no Ready-State restore selection, no
+No `ckd run` / `ckd build` wiring, no Ready-State restore selection, no
 `BindingLease` injection, no checkpoint-after-bindings, no macOS Apple
 Containerization CRIU (Mac M4, gated on these Linux results).

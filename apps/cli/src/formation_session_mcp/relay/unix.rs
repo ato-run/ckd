@@ -10,7 +10,7 @@ use std::{
 
 use super::*;
 
-pub(super) const DESCRIPTOR_SCHEMA: &str = "ato.formation-session-unix-relay/2";
+pub(super) const DESCRIPTOR_SCHEMA: &str = "ckd.formation-session-unix-relay/2";
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -494,7 +494,7 @@ mod tests {
         let before = forward(&descriptor, &call("next", json!({})))
             .context("unix next before response")?
             .unwrap();
-        let output = r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
+        let output = r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
         let submit = call(
             "submit",
             json!({"exchange_id":"search_test_r1_s1","input_sha256":digest,"output_json":output}),

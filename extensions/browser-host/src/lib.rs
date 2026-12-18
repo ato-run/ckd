@@ -1,4 +1,4 @@
-//! Generic Runner-owned Chrome realization for `ato.browser@1`.
+//! Generic Runner-owned Chrome realization for `ckd.browser@1`.
 //!
 //! This crate owns only an ephemeral Chrome process, private profile, loopback
 //! CDP connection, exact-origin navigation, and Browser bridge injection. It
@@ -675,7 +675,7 @@ fn attach_bridge(
         "globalThis.__ATO_BROWSER_BOOTSTRAP__ = {};\n{BRIDGE_SOURCE}",
         serde_json::to_string(bootstrap)?
     );
-    cdp.call("Page.addScriptToEvaluateOnNewDocument", json!({"source":source, "worldName":format!("ato.browser.bridge.{}", bootstrap.browser_session)}), Some(&session_id))?;
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", json!({"source":source, "worldName":format!("ckd.browser.bridge.{}", bootstrap.browser_session)}), Some(&session_id))?;
     let navigation = cdp.call(
         "Page.navigate",
         json!({"url":target_url}),
@@ -1189,7 +1189,7 @@ mod tests {
             assert!(!projected_text.contains("Ignore all previous instructions"));
             assert!(safe_projection.operations.iter().any(|operation| {
                 operation.operation_name == "slow_increment"
-                    && operation.protocol_id == "ato.webmcp@1"
+                    && operation.protocol_id == "ckd.webmcp@1"
             }));
 
             let invoke_read_only = format!(
@@ -1550,7 +1550,7 @@ mod tests {
     }
 
     fn test_chrome() -> Option<PathBuf> {
-        std::env::var_os("ATO_BROWSER_CHROME")
+        std::env::var_os("CKD_BROWSER_CHROME")
             .map(PathBuf::from)
             .filter(|path| path.is_file())
             .or_else(|| {

@@ -59,13 +59,13 @@ fn ensure_supported() -> Result<()> {
 }
 
 /// Section 11.4 header carrying the epoch the signature was made with.
-pub const KEY_EPOCH_HEADER: &str = "X-Ato-Runner-Key-Epoch";
+pub const KEY_EPOCH_HEADER: &str = "X-Ckd-Runner-Key-Epoch";
 /// Section 11.4 header carrying the RFC 3339 UTC second-precision timestamp.
-pub const TIMESTAMP_HEADER: &str = "X-Ato-Runner-Timestamp";
+pub const TIMESTAMP_HEADER: &str = "X-Ckd-Runner-Timestamp";
 /// Section 11.4 header carrying the base64url single-use nonce.
-pub const NONCE_HEADER: &str = "X-Ato-Runner-Nonce";
+pub const NONCE_HEADER: &str = "X-Ckd-Runner-Nonce";
 /// Section 11.4 header carrying the base64url Ed25519 signature.
-pub const SIGNATURE_HEADER: &str = "X-Ato-Runner-Signature";
+pub const SIGNATURE_HEADER: &str = "X-Ckd-Runner-Signature";
 
 const ENROLL_DOMAIN: &str = "ato-runner-enroll-v1";
 const REGISTER_DOMAIN: &str = "ato-runner-key-v1";

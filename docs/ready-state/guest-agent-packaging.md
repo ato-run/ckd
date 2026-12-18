@@ -2,7 +2,7 @@
 
 How the Ready-State **guest-agent** (`extensions/providers/snapshot/guest-agent`) is included in a Firecracker
 guest rootfs so it can receive `BindingLease` values over vsock after restore. **PR A is
-packaging only** — no host↔guest vsock delivery yet (that is PR B), no `ato run` behavior
+packaging only** — no host↔guest vsock delivery yet (that is PR B), no `ckd run` behavior
 change, and the default no-binding restore is unchanged.
 
 ## What it is
@@ -16,13 +16,13 @@ means it runs in a minimal rootfs with no libc dependency.
 
 - **Path:** `/usr/local/bin/ato-guest-agent` (stable).
 - **Runs as a foreground process** in the guest.
-- **Transport mode** (`ATO_GUEST_AGENT_MODE`): `stdio` (default) frames control messages
+- **Transport mode** (`CKD_GUEST_AGENT_MODE`): `stdio` (default) frames control messages
   as newline-delimited JSON over stdin/stdout — the same framing used by the in-process
   agent smoke; `vsock` is the production guest transport (identical JSON framing over an
   AF_VSOCK connection), **wired in PR B**. Until then `vsock` exits non-zero rather than
   silently falling back.
 - **Args:** the required binding names (so the agent knows what gates bound-ready).
-- **Test override:** `ATO_BINDINGS_ROOT` points the tmpfs root at a temp dir.
+- **Test override:** `CKD_BINDINGS_ROOT` points the tmpfs root at a temp dir.
 
 The guest init (for a binding-required capsule) launches the agent *before* the workload
 serves, so bindings are present in tmpfs by the time the app reads them. Wiring the init
@@ -36,7 +36,7 @@ scripts/ready-state/package-guest-agent.sh <rootfs.ext4>
 ```
 
 The script cross-builds `guest-agent` for `x86_64-unknown-linux-musl` (override with
-`ATO_GUEST_TARGET`), loop-mounts the rootfs, installs the binary `0755`, and unmounts.
+`CKD_GUEST_TARGET`), loop-mounts the rootfs, installs the binary `0755`, and unmounts.
 Requires the rustup musl target, `sudo` (loopback mount), and `e2fsprogs`.
 
 ## Verifying

@@ -18,8 +18,8 @@ check_ato
 # Automated: install script URL is reachable
 # ---------------------------------------------------------------------------
 test_install_script_reachable() {
-    local url="https://ato.run/install.sh"
-    local out="$ATO_TEST_TMP/install_sh_head.txt"
+    local url="https://openexplore.app/install.sh"
+    local out="$CKD_TEST_TMP/install_sh_head.txt"
     if curl -sfI "$url" -o "$out" --max-time 10 2>&1; then
         local status
         status=$(grep -i "^HTTP/" "$out" | tail -1 | awk '{print $2}')
@@ -34,28 +34,28 @@ test_install_script_reachable() {
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ato --version returns semver
+# Automated: ckd --version returns semver
 # ---------------------------------------------------------------------------
 test_version_format() {
     local ver
-    ver=$(ato --version 2>&1 | head -1)
+    ver=$(ckd --version 2>&1 | head -1)
     if echo "$ver" | grep -qE '[0-9]+\.[0-9]+\.[0-9]+'; then
-        pass "ato --version returns semver ($ver)"
+        pass "ckd --version returns semver ($ver)"
     else
-        fail "ato --version returns semver" "Got: $ver"
+        fail "ckd --version returns semver" "Got: $ver"
     fi
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ~/.ato/ structure exists after install
+# Automated: ~/.ckd/ structure exists after install
 # ---------------------------------------------------------------------------
 test_ato_home_structure() {
     local ato_home
     ato_home="$(ato_home_path)"
     if [ -d "$ato_home" ]; then
-        pass "~/.ato/ directory exists"
+        pass "~/.ckd/ directory exists"
     else
-        fail "~/.ato/ directory exists" "Expected $ato_home to exist after install"
+        fail "~/.ckd/ directory exists" "Expected $ato_home to exist after install"
     fi
 }
 
@@ -63,10 +63,10 @@ test_ato_home_structure() {
 # Human: fresh install on clean machine
 # ---------------------------------------------------------------------------
 test_fresh_install() {
-    checklist "Fresh install on clean machine (no ~/.ato/)" \
-        "On a machine where ato has never been installed, run: curl ato.run/install.sh | sh" \
+    checklist "Fresh install on clean machine (no ~/.ckd/)" \
+        "On a machine where ckd has never been installed, run: curl ato.run/install.sh | sh" \
         "Verify PATH is updated in shell config (.bashrc / .zshrc / fish.config)" \
-        "Open a new terminal and run: ato --version" \
+        "Open a new terminal and run: ckd --version" \
         "Confirm no leftover files in /tmp or unexpected locations" \
         "Repeat on macOS, Linux, and Windows (WSL2)"
 }
@@ -77,12 +77,12 @@ test_fresh_install() {
 test_upgrade() {
     checklist "Upgrade from previous version" \
         "Install the previous release of ato" \
-        "Note current ~/.ato/ layout (ls -la ~/.ato/)" \
-        "Run the upgrade command (curl ato.run/install.sh | sh  OR  ato self-update)" \
-        "Verify ato --version shows the new version" \
-        "Verify ~/.ato/ migration ran (no broken dirs, capsule.lock.json present if applicable)" \
-        "Verify old ato.lock.json capsules still work: ato run <old-capsule-dir>" \
-        "Confirm ato.lock.json → capsule.lock.json migration completed if applicable"
+        "Note current ~/.ckd/ layout (ls -la ~/.ckd/)" \
+        "Run the upgrade command (curl ato.run/install.sh | sh  OR  ckd self-update)" \
+        "Verify ckd --version shows the new version" \
+        "Verify ~/.ckd/ migration ran (no broken dirs, capsule.lock.json present if applicable)" \
+        "Verify old ckd.lock.json capsules still work: ckd run <old-capsule-dir>" \
+        "Confirm ckd.lock.json → capsule.lock.json migration completed if applicable"
 }
 
 # ---------------------------------------------------------------------------
@@ -90,11 +90,11 @@ test_upgrade() {
 # ---------------------------------------------------------------------------
 test_uninstall() {
     checklist "Uninstall — no residue" \
-        "Run the uninstall procedure (ato uninstall or manual rm -rf ~/.ato/)" \
+        "Run the uninstall procedure (ckd uninstall or manual rm -rf ~/.ckd/)" \
         "Confirm no launch agents / systemd units remain active" \
-        "Confirm PATH entries for ato are removed from shell configs" \
+        "Confirm PATH entries for ckd are removed from shell configs" \
         "Confirm /usr/local/bin/ato (or equivalent) is gone" \
-        "Confirm ato --version returns 'not found'"
+        "Confirm ckd --version returns 'not found'"
 }
 
 # ---------------------------------------------------------------------------
@@ -105,7 +105,7 @@ test_offline_install() {
         "Download the release tarball on a connected machine" \
         "Transfer to a machine with no internet (scp / USB)" \
         "Extract and run the install script offline" \
-        "Verify ato --version returns the correct version"
+        "Verify ckd --version returns the correct version"
 }
 
 # ---------------------------------------------------------------------------
@@ -113,7 +113,7 @@ test_offline_install() {
 # ---------------------------------------------------------------------------
 test_multi_version() {
     checklist "Multiple version coexistence" \
-        "Install ato@0.5 to a custom prefix (e.g. ~/.ato-0.5/)" \
+        "Install ato@0.5 to a custom prefix (e.g. ~/.ckd-0.5/)" \
         "Install ato@latest to default prefix" \
         "Run both binaries and confirm each reports its own version" \
         "Confirm they do not corrupt each other's store"

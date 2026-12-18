@@ -1,22 +1,22 @@
-//! Public Capsule Hub client: `ato run capsules/<owner>/<name>` resolution and
-//! `ato hub publish`.
+//! Public Capsule Hub client: `ckd run capsules/<owner>/<name>` resolution and
+//! `ckd hub publish`.
 //!
 //! This is the public registry surface described by the Capsule Hub MVP. It is
 //! deliberately separate from [`crate::hub`], which is the private, end-to-end
-//! encrypted share (`ato share push` / `ato share pull`): nothing here changes
+//! encrypted share (`ckd share push` / `ckd share pull`): nothing here changes
 //! the meaning of a capsulehub link, its fragment key, or the ciphertext store.
 //!
 //! Two orders are fixed by the contract:
 //!
-//! - **Resolution** for `ato run capsules/<owner>/<name>[:tag|@digest]`:
+//! - **Resolution** for `ckd run capsules/<owner>/<name>[:tag|@digest]`:
 //!   `GET /v1/hub/capsules/<owner>/<name>/resolve`, then the returned
 //!   `artifact_path`, then verify the served bytes against the resolved
 //!   `digest` and `size_bytes` *before* anything is executed. Only then are the
-//!   bytes stored under `$ATO_HOME/hub/<hex>.capsule` (0600, fsync, atomic
-//!   rename) and handed to the ordinary `ato run <file.capsule>` path, which
+//!   bytes stored under `$CKD_HOME/hub/<hex>.capsule` (0600, fsync, atomic
+//!   rename) and handed to the ordinary `ckd run <file.capsule>` path, which
 //!   keeps its own validation, execution and receipt behaviour unchanged.
 //! - **Publishing**: validate the bundle with the same local validator that
-//!   admits an `ato run`, then `PUT /v1/hub/capsules/<owner>/<name>` with the
+//!   admits an `ckd run`, then `PUT /v1/hub/capsules/<owner>/<name>` with the
 //!   base64 bundle and its metadata, authenticated by the credential `ato
 //!   login` saved for that API origin.
 //!
@@ -259,7 +259,7 @@ pub fn parse_digest(value: &str) -> Result<String, String> {
     Ok(format!("sha256:{}", hex.to_ascii_lowercase()))
 }
 
-/// Parse `<owner>/<name>` as given to `ato hub publish --name`.
+/// Parse `<owner>/<name>` as given to `ckd hub publish --name`.
 pub fn parse_owner_name(value: &str) -> Result<(String, String)> {
     let (owner, name) = value.split_once('/').ok_or_else(|| {
         hub_error(
@@ -294,7 +294,7 @@ pub struct ResolvedHubCapsule {
     pub digest: String,
     /// The API origin the capsule was resolved from (used for run reporting).
     pub api_url: String,
-    /// `$ATO_HOME/hub/<hex>.capsule`, verified byte-for-byte against `digest`.
+    /// `$CKD_HOME/hub/<hex>.capsule`, verified byte-for-byte against `digest`.
     pub bundle_path: PathBuf,
 }
 
@@ -392,7 +392,7 @@ fn hub_capability_projection(
         PortableRealizationKind::OciContainer | PortableRealizationKind::OciServiceGroup => {
             ("oci", "http")
         }
-        // `ato.native@1` is one desktop artifact: its presentation is the
+        // `ckd.native@1` is one desktop artifact: its presentation is the
         // app's own window, and it declares no terminal/pixel adapter. The
         // platform it was built for is carried by `native_platform`.
         PortableRealizationKind::NativeDesktop => ("native_pixel", "native_pixel"),
@@ -648,7 +648,7 @@ pub struct PublishRequest {
     pub metadata: PublishMetadata,
 }
 
-/// `ato hub publish <file.capsule> --name <owner>/<name>`.
+/// `ckd hub publish <file.capsule> --name <owner>/<name>`.
 #[derive(Debug, Args)]
 pub struct PublishArgs {
     /// Formed `.capsule` bundle to publish.
@@ -686,19 +686,19 @@ pub struct PublishArgs {
     /// Free-form porter credit.
     #[arg(long)]
     pub porter: Option<String>,
-    /// API origin. Same origin as `ato login --api-url`.
-    #[arg(long, env = "ATO_API_URL", default_value = crate::auth_device::DEFAULT_API_URL)]
+    /// API origin. Same origin as `ckd login --api-url`.
+    #[arg(long, env = "CKD_API_URL", default_value = crate::auth_device::DEFAULT_API_URL)]
     pub api_url: String,
-    /// Bearer token. Falls back to `ATO_API_TOKEN`, then to the credential
-    /// saved by `ato login` for this API origin.
-    #[arg(long, env = "ATO_API_TOKEN", hide_env_values = true)]
+    /// Bearer token. Falls back to `CKD_API_TOKEN`, then to the credential
+    /// saved by `ckd login` for this API origin.
+    #[arg(long, env = "CKD_API_TOKEN", hide_env_values = true)]
     pub token: Option<String>,
 }
 
-/// Resolve a Hub reference for `ato run`, if the argument is one.
+/// Resolve a Hub reference for `ckd run`, if the argument is one.
 ///
 /// `capsules/` is a reserved prefix, but a path that actually exists keeps its
-/// old local meaning: `ato run` of a real file must never go to the network.
+/// old local meaning: `ckd run` of a real file must never go to the network.
 pub fn resolve_for_run(
     path: &Path,
     api_url: &str,
@@ -823,7 +823,7 @@ pub(super) fn resolve_for_run_with_progress(
     }))
 }
 
-/// Decide whether a `ato run` argument is a Hub reference.
+/// Decide whether a `ckd run` argument is a Hub reference.
 ///
 /// The reserved prefix loses to a path that exists: a local file keeps its old
 /// meaning, and no request is made for it.
@@ -930,7 +930,7 @@ fn fetch_artifact(
     Ok(bytes)
 }
 
-/// Stream a large resolved bundle into $ATO_HOME/hub/<digest>.capsule.
+/// Stream a large resolved bundle into $CKD_HOME/hub/<digest>.capsule.
 ///
 /// The presigned download URL is minted per call and never cached. A deployment
 /// whose API has no presigned lane (404) or cannot presign (503) falls back to
@@ -1108,7 +1108,7 @@ fn origin_relative_path(value: &str) -> Result<&str> {
     Ok(value)
 }
 
-/// Store verified bytes under `$ATO_HOME/hub/<hex>.capsule`.
+/// Store verified bytes under `$CKD_HOME/hub/<hex>.capsule`.
 ///
 /// An existing file is reused only when it still hashes to `digest`; anything
 /// else in the way of that name is a corrupt cache entry and is replaced. The
@@ -1169,7 +1169,7 @@ fn unix_now_nanos() -> u128 {
         .unwrap_or(0)
 }
 
-/// The API origin, validated the same way `ato login` validates its URL.
+/// The API origin, validated the same way `ckd login` validates its URL.
 pub(super) fn api_base(api_url: &str) -> Result<String> {
     let url = reqwest::Url::parse(api_url).context("invalid API URL")?;
     ensure!(
@@ -1894,7 +1894,7 @@ fn api_failure_code(
         401 => hub_error(
             ERR_UNAUTHORIZED,
             format!(
-                "the API at {base} refused to {action}{subject}{suffix}; run ato login --api-url {base} first"
+                "the API at {base} refused to {action}{subject}{suffix}; run ckd login --api-url {base} first"
             ),
         ),
         403 => hub_error(
@@ -2129,7 +2129,7 @@ mod tests {
 
     /// The committed interop sample's bundle digest.
     const SAMPLE_DIGEST: &str =
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813";
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5";
 
     fn sample_bundle() -> Vec<u8> {
         fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/interop-static.capsule"))
@@ -2292,15 +2292,15 @@ mod tests {
     #[test]
     fn the_api_url_must_be_https_or_loopback() {
         assert_eq!(
-            api_base("https://staging.api.ato.run/").unwrap(),
-            "https://staging.api.ato.run"
+            api_base("https://stg-api.openexplore.app/").unwrap(),
+            "https://stg-api.openexplore.app"
         );
         assert!(api_base("http://127.0.0.1:8787").is_ok());
         assert!(api_base("http://localhost:8787").is_ok());
         for value in [
             "http://api.ato.run",
-            "https://api.ato.run?x=1",
-            "https://api.ato.run#fragment",
+            "https://api.openexplore.app?x=1",
+            "https://api.openexplore.app#fragment",
             "not a url",
         ] {
             assert!(api_base(value).is_err(), "{value}");
@@ -2617,7 +2617,7 @@ mod tests {
     #[test]
     fn a_resolution_the_api_denies_names_its_coded_reason() {
         for (status, code, hint) in [
-            ("401 Unauthorized", ERR_UNAUTHORIZED, Some("ato login")),
+            ("401 Unauthorized", ERR_UNAUTHORIZED, Some("ckd login")),
             ("403 Forbidden", ERR_FORBIDDEN, None),
             ("404 Not Found", ERR_NOT_FOUND, None),
         ] {
@@ -2708,7 +2708,7 @@ mod tests {
         attempt_id: Option<&str>,
     ) -> ContractVerificationReceipt {
         ContractVerificationReceipt {
-            schema: "ato.contract-verification-receipt/1".to_owned(),
+            schema: "ckd.contract-verification-receipt/1".to_owned(),
             bundle_sha256: Some(digest.to_owned()),
             contract_ref: format!("sha256:{}", "1".repeat(64)),
             derivation_ref: format!("sha256:{}", "2".repeat(64)),
@@ -2766,11 +2766,11 @@ mod tests {
         // build happens to produce for a local Static Web Run.
         let resolved = resolved_at("http://127.0.0.1:9");
         for (schema, native) in [
-            ("ato.contract-verification-receipt/1", false),
-            ("ato.contract-verification-receipt/2", false),
-            ("ato.contract-verification-receipt/3", false),
-            ("ato.contract-verification-receipt/4", false),
-            ("ato.contract-verification-receipt/5", true),
+            ("ckd.contract-verification-receipt/1", false),
+            ("ckd.contract-verification-receipt/2", false),
+            ("ckd.contract-verification-receipt/3", false),
+            ("ckd.contract-verification-receipt/4", false),
+            ("ckd.contract-verification-receipt/5", true),
         ] {
             let mut receipt = receipt(SAMPLE_DIGEST, true, Some("attempt-1"));
             receipt.schema = schema.to_owned();
@@ -2842,7 +2842,7 @@ mod tests {
         assert_eq!(body["receipt"]["fully_satisfied"], true);
         assert_eq!(
             body["receipt"]["schema"],
-            "ato.contract-verification-receipt/1"
+            "ckd.contract-verification-receipt/1"
         );
         assert_eq!(body["receipt"]["execution"]["attempt_id"], "attempt-1");
     }
@@ -2868,11 +2868,11 @@ mod tests {
 
     /// The canonical refs of the committed multi-derivation fixture.
     const MULTI_PROCESS_DERIVATION: &str =
-        "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+        "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
     const MULTI_STATIC_DERIVATION: &str =
-        "sha256:5db5b2ba96e84aef2ff2c0e0931e5014ea2e5fb7b400eed8b9b45c40b5755633";
+        "sha256:d7ec76b0ba4297ec5601af2b4d38d5e6b76f91387bc8fa4c2a2ab481b026b3b0";
     const MULTI_CONTRACT: &str =
-        "sha256:94d7bd2900fa01d8b000d1cf095b0f47bfcc279898c830f0542dd53ee99ffdaf";
+        "sha256:c3e779f5dd6be3dfa172054d8f7615dab17413b012d3f0b9f94c9c165068a4d1";
 
     fn capabilities_of(bytes: &[u8]) -> HubCapabilities {
         let formed = crate::hub::validate_formed_bundle_document(bytes)
@@ -3030,11 +3030,11 @@ mod tests {
     /// Terminal adapter. `native_surface` rides an OCI route, so the derived
     /// capability keeps `container = true`.
     const NATIVE_SURFACE_MANIFEST: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -3058,14 +3058,14 @@ version = "1000:1000"
 
 [[derive.step]]
 id = "serve"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 op = "serve"
 argv = ["python3", "pty_app.py"]
 cwd = "."
 
 [derive.native_surface]
 kind = "terminal"
-profile = "ato.terminal-surface.v1"
+profile = "ckd.terminal-surface.v1"
 cols = 120
 rows = 40
 port = "app.native"
@@ -3078,17 +3078,17 @@ probe_timeout_ms = 5000
 
 [[port]]
 id = "app.native"
-use = "ato.pty@1"
+use = "ckd.pty@1"
 from = "serve"
 
 [[port]]
 id = "app.probe"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "serve"
 
 [[contract.require]]
 id = "result"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.probe"
 path = "/result"
 expect = { status = 200, body_digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
@@ -3128,14 +3128,14 @@ expect = { status = 200, body_digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
         let pixel_manifest = NATIVE_SURFACE_MANIFEST
             .replace(
-                "kind = \"terminal\"\nprofile = \"ato.terminal-surface.v1\"\ncols = 120\nrows = 40",
-                "kind = \"pixel_stream\"\nprofile = \"ato.pixel-stream.v1\"\nwidth = 640\nheight = 480",
+                "kind = \"terminal\"\nprofile = \"ckd.terminal-surface.v1\"\ncols = 120\nrows = 40",
+                "kind = \"pixel_stream\"\nprofile = \"ckd.pixel-stream.v1\"\nwidth = 640\nheight = 480",
             )
             .replace(
                 "probe_input = \"go\\n\"\nprobe_output_delimiter = \"END\"\nprobe_max_output_bytes = 4096",
                 "probe_keysyms = [103]\nprobe_max_frame_bytes = 1228800",
             )
-            .replace("use = \"ato.pty@1\"", "use = \"ato.tcp@1\"");
+            .replace("use = \"ckd.pty@1\"", "use = \"ckd.tcp@1\"");
         let directory = native_surface_source(&pixel_manifest);
         let pixel = ato_portable_application::build_native_bundle(
             directory.path(),
@@ -3226,7 +3226,7 @@ expect = { status = 200, body_digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                 "tag": "latest",
                 "digest": SAMPLE_DIGEST,
                 "size_bytes": bytes.len(),
-                "url": "https://stg-app.ato.run/capsules/koh0920/interop-static",
+                "url": "https://stg.openexplore.app/capsules/koh0920/interop-static",
                 "created": true,
             }),
         )]);

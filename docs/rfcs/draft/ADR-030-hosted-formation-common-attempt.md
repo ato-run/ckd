@@ -20,7 +20,7 @@ unpublished artifacts are not covered by the cleanup outcome.
 
 ## Result v2 and receiver-first rollout
 
-The API accepts both `ato.formation-result.v1` and `ato.formation-result.v2` before
+The API accepts both `ckd.formation-result.v1` and `ckd.formation-result.v2` before
 v2 workers are enabled. Existing v1 canonical digests remain unchanged. v2 carries
 canonical Contract/Derivation refs, the common Rust receipt and four independent
 outcomes: seal, runtime_verification, cleanup, publication. Old ProgramIntent and

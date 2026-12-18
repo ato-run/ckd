@@ -20,7 +20,7 @@ enum SessionCommand {
     Next,
     /// Atomically submit exactly one typed output read from stdin.
     Submit {
-        /// Exchange ID returned by `ato form-session ... next`.
+        /// Exchange ID returned by `ckd form-session ... next`.
         #[arg(long)]
         exchange_id: String,
         /// Input SHA-256 returned with that same exchange.

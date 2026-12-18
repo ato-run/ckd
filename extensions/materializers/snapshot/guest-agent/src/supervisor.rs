@@ -716,7 +716,7 @@ impl SupervisorConfig {
         Ok(order)
     }
 
-    /// Load from `path` (default `/etc/ato/supervisor.json`, or `ATO_SUPERVISOR_CONFIG`).
+    /// Load from `path` (default `/etc/ato/supervisor.json`, or `CKD_SUPERVISOR_CONFIG`).
     /// Returns `Ok(None)` when the file is absent — a no-supervisor (v1.0) capsule.
     pub fn load(path: &Path) -> Result<Option<Self>, String> {
         match std::fs::read_to_string(path) {
@@ -814,9 +814,9 @@ pub fn plan_spawn_service(
     })
 }
 
-/// The service-logs directory (`$ATO_SERVICE_LOG_DIR`, else `/tmp/ato/services`).
+/// The service-logs directory (`$CKD_SERVICE_LOG_DIR`, else `/tmp/ato/services`).
 pub fn service_log_dir() -> PathBuf {
-    match std::env::var("ATO_SERVICE_LOG_DIR") {
+    match std::env::var("CKD_SERVICE_LOG_DIR") {
         Ok(d) if !d.trim().is_empty() => PathBuf::from(d),
         _ => PathBuf::from("/tmp/ato/services"),
     }
@@ -1173,9 +1173,9 @@ impl ReadinessProbe for TcpReadinessProbe {
 }
 
 /// Default budget (ms) to wait for a dependency to become ready before failing the
-/// group. `ATO_READINESS_TIMEOUT_MS` overrides; clamped ≥ 1s.
+/// group. `CKD_READINESS_TIMEOUT_MS` overrides; clamped ≥ 1s.
 fn default_readiness_timeout() -> Duration {
-    let ms = std::env::var("ATO_READINESS_TIMEOUT_MS")
+    let ms = std::env::var("CKD_READINESS_TIMEOUT_MS")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .map(|v| v.max(1_000))
@@ -1183,12 +1183,12 @@ fn default_readiness_timeout() -> Duration {
     Duration::from_millis(ms)
 }
 
-/// Phase 6: the execution phase this boot is running under. `ATO_EXEC_PHASE`
+/// Phase 6: the execution phase this boot is running under. `CKD_EXEC_PHASE`
 /// (`seal_once`|`restore`|`run`) selects it; anything else (incl. unset) is `run`,
 /// so a capsule with no run_once tasks is unaffected. Tests set the phase directly
 /// via [`Supervisor::with_phase`] rather than the env (no cross-test env races).
 fn default_exec_phase() -> ExecPhase {
-    match std::env::var("ATO_EXEC_PHASE")
+    match std::env::var("CKD_EXEC_PHASE")
         .ok()
         .as_deref()
         .map(str::trim)
@@ -1266,7 +1266,7 @@ impl<W: Workload> Supervisor<W> {
     }
 
     /// Phase 6: set the execution phase (gates which run_once tasks execute).
-    /// Chainable. Production reads it from `ATO_EXEC_PHASE`; tests set it here.
+    /// Chainable. Production reads it from `CKD_EXEC_PHASE`; tests set it here.
     pub fn with_phase(mut self, phase: ExecPhase) -> Self {
         self.phase = phase;
         self
@@ -1526,10 +1526,10 @@ impl<W: Workload> Supervisor<W> {
     }
 }
 
-/// The default supervisor config path inside the guest (`ATO_SUPERVISOR_CONFIG`
+/// The default supervisor config path inside the guest (`CKD_SUPERVISOR_CONFIG`
 /// overrides for tests).
 pub fn config_path() -> PathBuf {
-    match std::env::var("ATO_SUPERVISOR_CONFIG") {
+    match std::env::var("CKD_SUPERVISOR_CONFIG") {
         Ok(p) if !p.is_empty() => PathBuf::from(p),
         _ => PathBuf::from("/etc/ato/supervisor.json"),
     }
@@ -1537,7 +1537,7 @@ pub fn config_path() -> PathBuf {
 
 /// The bindings root the supervisor reads values from (matches the delivery sink).
 pub fn bindings_root() -> PathBuf {
-    match std::env::var("ATO_BINDINGS_ROOT") {
+    match std::env::var("CKD_BINDINGS_ROOT") {
         Ok(r) if !r.is_empty() => PathBuf::from(r),
         _ => PathBuf::from(DEFAULT_BINDINGS_ROOT),
     }

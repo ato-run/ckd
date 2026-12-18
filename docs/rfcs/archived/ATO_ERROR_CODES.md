@@ -14,7 +14,7 @@
 - 媒体: stderr JSONL（1行1イベント）
 - 最低必須フィールド:
   - `level`: `fatal` | `error` | `warn` | `info`
-  - `code`: `ATO_ERR_*`
+  - `code`: `CKD_ERR_*`
   - `message`: 人間可読の短文
 - 推奨フィールド:
   - `resource`: 例 `network`, `filesystem`, `sandbox`, `lockfile`
@@ -26,7 +26,7 @@
 ```json
 {
   "level": "fatal",
-  "code": "ATO_ERR_POLICY_VIOLATION",
+  "code": "CKD_ERR_POLICY_VIOLATION",
   "message": "Network access denied",
   "resource": "network",
   "target": "api.evil.com"
@@ -35,7 +35,7 @@
 
 ## 3. 命名規約
 
-- 形式: `ATO_ERR_<DOMAIN>_<DETAIL>`
+- 形式: `CKD_ERR_<DOMAIN>_<DETAIL>`
 - DOMAIN は以下のいずれかを使用する:
   - `POLICY`
   - `PROVISIONING`
@@ -53,12 +53,12 @@
 
 ## 5. 初期コード一覧
 
-- `ATO_ERR_POLICY_VIOLATION`
-- `ATO_ERR_PROVISIONING_LOCK_INCOMPLETE`
-- `ATO_ERR_PROVISIONING_TLS_TRUST`
-- `ATO_ERR_STORAGE_NO_SPACE`
-- `ATO_ERR_COMPAT_HARDWARE`
-- `ATO_ERR_LOCKFILE_TAMPERED`
+- `CKD_ERR_POLICY_VIOLATION`
+- `CKD_ERR_PROVISIONING_LOCK_INCOMPLETE`
+- `CKD_ERR_PROVISIONING_TLS_TRUST`
+- `CKD_ERR_STORAGE_NO_SPACE`
+- `CKD_ERR_COMPAT_HARDWARE`
+- `CKD_ERR_LOCKFILE_TAMPERED`
 
 ## 6. 運用ルール
 

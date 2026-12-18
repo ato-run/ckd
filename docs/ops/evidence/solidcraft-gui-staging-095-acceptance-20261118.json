@@ -1,8 +1,8 @@
 {
-  "schema": "ato.ops.solidcraft-gui-staging-acceptance/1",
+  "schema": "ckd.ops.solidcraft-gui-staging-acceptance/1",
   "status": "passed",
   "recorded_at": "2026-11-17T17:15:20.435288+00:00",
-  "scope": "macOS arm64; fresh HOME, ATO_HOME, Cargo/Rustup and XDG directories on the existing M1 host. OS and Xcode CLT were not reinstalled. CLI-local GUI, not hosted or Windows acceptance.",
+  "scope": "macOS arm64; fresh HOME, CKD_HOME, Cargo/Rustup and XDG directories on the existing M1 host. OS and Xcode CLT were not reinstalled. CLI-local GUI, not hosted or Windows acceptance.",
   "installed_cli": {
     "cli": {
       "version": "0.9.5-stg",
@@ -58,7 +58,7 @@
   },
   "environment_projection": {
     "HOME": "<isolated-root>/home",
-    "ATO_HOME": "<isolated-root>/ato-home",
+    "CKD_HOME": "<isolated-root>/ato-home",
     "XDG_CONFIG_HOME": "<isolated-root>/config",
     "XDG_CACHE_HOME": "<isolated-root>/cache",
     "CARGO_HOME": "<isolated-root>/cargo",
@@ -68,8 +68,8 @@
     "LANG": "en_US.UTF-8",
     "TERM": "dumb",
     "SHELL": "/bin/zsh",
-    "ATO_API_URL": "https://staging.api.ato.run",
-    "ATO_SKIP_CARGO_FALLBACK": "1"
+    "CKD_API_URL": "https://stg-api.openexplore.app",
+    "CKD_SKIP_CARGO_FALLBACK": "1"
   },
   "runs": [
     {
@@ -151,7 +151,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -245,7 +245,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -334,7 +334,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -432,7 +432,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -522,7 +522,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/5",
+        "schema": "ckd.contract-verification-receipt/5",
         "target": {
           "kind": "cli-local"
         }
@@ -540,7 +540,7 @@
         "changed length to 50 mm and committed with Enter",
         "saved in Instance home",
         "normal quit",
-        "ato app start",
+        "ckd app start",
         "reopened saved model; parameters 50 x 30 x 10 mm"
       ],
       "model_file": "<isolated-root>/d1/ato-home/instances/linst_9968d1d89fbd1a236633f25cc08cce11c295877af903bc83414e656fecf20e14/state/home/cad-50x30x10.sc",
@@ -558,7 +558,7 @@
         "saved in Instance home",
         "normal quit",
         "second fresh Instance proved cache hit and was closed",
-        "ato app start of saved Instance",
+        "ckd app start of saved Instance",
         "reopened saved model; parameters 50 x 30 x 10 mm"
       ],
       "model_file": "<isolated-root>/d2/ato-home/instances/linst_68695154650845da0ae1246d3bbbcd27dbe2237346f476c06f3674f98492f8a4/state/home/cad-50x30x10.sc",

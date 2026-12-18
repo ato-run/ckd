@@ -45,7 +45,7 @@ fn main() -> Result<()> {
         .verify_tree_digest(None, limits)?;
     let closure = verified.closure_ref("")?.as_str().to_owned();
     let tree = verified.materialize(&root.join("inventory-tree"), "", limits)?;
-    let mut record = json!({"schema":"ato.formation-workspace-acceptance/1","model_calls":0,
+    let mut record = json!({"schema":"ckd.formation-workspace-acceptance/1","model_calls":0,
         "candidate_producer":"fixed","closure_ref":closure,"network":args[5],"selection":selection});
     let facts = match inventory(&tree) {
         Ok(facts) => facts,

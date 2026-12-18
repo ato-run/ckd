@@ -27,9 +27,9 @@ Verified against `main` at commit `06820ce`:
 |---|---|---|
 | Omnibar URL entry | `ato-desktop/src/ui/chrome/mod.rs:19-48` accepts capsule URLs and dispatches `NavigateToUrl` via `state/mod.rs:1799` | `ato.run/s/<name>@<rev>` share-URL form is not yet recognized by `normalize_capsule_handle` |
 | Modal infra | `ato-desktop/src/ui/modals/mod.rs` exists; `config_form` modal already lives there | No confirmation-modal variant yet — pattern is documented and reusable |
-| Manifest metadata fetch | `ato inspect` emits structured JSON (`InspectRequirementsResult` in `crates/ato-cli/src/cli/commands/inspect.rs:37`) | Desktop does not yet call `ato inspect` to populate a preview |
-| `ato run <url>` resolution | Accepts `<publisher>/<slug>[@<version>]`, `github.com/...`, local paths | `ato.run/s/...` share URLs not natively resolved |
-| `ato encap` / `decap` / `publish` | **None ship** — `ls crates/ato-cli/src/cli/commands/` confirms | Hard blocker for design Steps 4, 5, 6, 7 |
+| Manifest metadata fetch | `ckd inspect` emits structured JSON (`InspectRequirementsResult` in `crates/ato-cli/src/cli/commands/inspect.rs:37`) | Desktop does not yet call `ckd inspect` to populate a preview |
+| `ckd run <url>` resolution | Accepts `<publisher>/<slug>[@<version>]`, `github.com/...`, local paths | `ato.run/s/...` share URLs not natively resolved |
+| `ckd encap` / `decap` / `publish` | **None ship** — `ls crates/ato-cli/src/cli/commands/` confirms | Hard blocker for design Steps 4, 5, 6, 7 |
 | `state.workspace` (persistent FS) | Schema validated (`StateKind::Filesystem` + `StateDurability::Persistent`); `--state-bindings` flag wired in `RunArgs` | Auto-mount into Desktop sessions incomplete; no `attach = "auto"` codepath end-to-end yet |
 
 **Implication:** the Try-flow (Steps 1–3) is achievable with mostly UX
@@ -47,8 +47,8 @@ A: scaffold      ← done (initial commit in sub-repo)
 B: tutorial-app  ← unblocked
 C: try-flow E2E  ← unblocked (needs Desktop modal + URL form work)
 ─────────── handoff barrier (encap/decap/publish CLI work) ─────────
-D: step 4        ← needs `ato encap` / `ato decap`
-E: share wizard  ← needs `ato publish` + manifest scaffolder
+D: step 4        ← needs `ckd encap` / `ckd decap`
+E: share wizard  ← needs `ckd publish` + manifest scaffolder
 F: polish        ← i18n, animation, metrics
 ```
 
@@ -68,7 +68,7 @@ F: polish        ← i18n, animation, metrics
 
 ### Phase B — `tutorial-app` UI capsule
 
-Goal: a working UI shell that runs locally (`ato run ./apps/tutorial-app`)
+Goal: a working UI shell that runs locally (`ckd run ./apps/tutorial-app`)
 and renders the seven step cards. No Desktop integration yet — the user
 still uses CLI commands directly.
 
@@ -77,7 +77,7 @@ Tasks:
 1. **Shell HTML/CSS** — single page, seven step cards, no SPA framework
    (per design §6: Deno + raw HTML/CSS).
 2. **WebSocket-backed log streamer** — when the page asks "run step N",
-   the server `Deno.Command`s `ato run <step-url>` and pipes stdout/stderr
+   the server `Deno.Command`s `ckd run <step-url>` and pipes stdout/stderr
    over a WebSocket to the page.
 3. **Persistent progress** — `tutorial-progress.json` in `Deno.cwd()`,
    read on boot, written on each step completion. Schema:
@@ -87,11 +87,11 @@ Tasks:
    File lands inside the `state.workspace` FS once Phase D of the plan
    wires `attach = "auto"`. Until then the tutorial works fine — the
    file lives in cwd and is picked up on the next run.
-4. **Local-mode URL rewrite** — when `ATO_TUTORIAL_LOCAL=1`, the Run
+4. **Local-mode URL rewrite** — when `CKD_TUTORIAL_LOCAL=1`, the Run
    handler maps `ato.run/s/tutorial-stepN@r1` → `./apps/tutorial-stepN`.
    Lets the tutorial be developed without a published version.
-5. **Validation** — `ato inspect preview ./apps/tutorial-app` produces a
-   non-error JSON; `ato run ./apps/tutorial-app` serves on `:3000`.
+5. **Validation** — `ckd inspect preview ./apps/tutorial-app` produces a
+   non-error JSON; `ckd run ./apps/tutorial-app` serves on `:3000`.
 
 Files to write inside `samples/tutorial/apps/tutorial-app/`:
 - `src/index.html`
@@ -101,7 +101,7 @@ Files to write inside `samples/tutorial/apps/tutorial-app/`:
 - `src/progress.ts` (JSON I/O)
 - `src/url_resolver.ts` (local-mode rewrite)
 
-Phase B has zero changes to the parent ato repo. It's pure tutorial
+Phase B has zero changes to the parent ckd repo. It's pure tutorial
 content work.
 
 ### Phase C — Try-flow E2E in ato-desktop
@@ -149,7 +149,7 @@ struct CapsuleConfirmRequest {
 }
 ```
 
-Populated by calling `ato inspect <url> --json` in the background as
+Populated by calling `ckd inspect <url> --json` in the background as
 soon as the omnibar URL parses successfully. Until inspect resolves,
 the modal can show a skeleton with the URL only.
 
@@ -172,7 +172,7 @@ struct).
 #### C.4 — Inspect-driven preview pre-fetch
 
 When the omnibar resolves a URL but the user has not yet confirmed,
-spawn `ato inspect <url> --json` (background `tokio::process::Command`).
+spawn `ckd inspect <url> --json` (background `tokio::process::Command`).
 Cache the result keyed by canonical URL for 60 s. The modal blocks on
 this future the first time, then pulls from cache.
 
@@ -191,13 +191,13 @@ land the new code in its own submodule under `state/` not the root.
 
 ### Phase D — Step 4 (encap → URL → decap)
 
-**Blocked on `ato encap` and `ato decap` not existing.** These are
+**Blocked on `ckd encap` and `ckd decap` not existing.** These are
 separate workstreams. Tutorial Step 4 is just the user-facing
 description; the actual mechanism needs:
 
-1. `ato encap <path>` — packages a directory into a deterministic
+1. `ckd encap <path>` — packages a directory into a deterministic
    blob, signs, returns a `capsule://` URL. (Likely `crates/ato-cli/src/cli/commands/encap.rs`.)
-2. `ato decap <url>` — inverse: fetches and unpacks for inspection.
+2. `ckd decap <url>` — inverse: fetches and unpacks for inspection.
 
 The tutorial UI's "Run Step 4" button shells out to these. Until they
 exist, the step card stays in a "coming soon" state with a link to the
@@ -205,13 +205,13 @@ parent issue. **Do not block Phases B/C on this.**
 
 ### Phase E — Share-flow (Steps 5–7)
 
-**Blocked on `ato publish` not existing.** Step 5–7 require:
+**Blocked on `ckd publish` not existing.** Step 5–7 require:
 
 1. **Step 5: capsule.toml wizard.** Lives in the tutorial UI. Reads
    user answers, writes a manifest. No CLI dependency.
-2. **Step 6: `ato inspect preview` integration.** Already exists; the
+2. **Step 6: `ckd inspect preview` integration.** Already exists; the
    wizard runs it and renders the JSON output as a structured panel.
-3. **Step 7: `ato publish`.** Hard blocker. Needs OIDC sign + Store
+3. **Step 7: `ckd publish`.** Hard blocker. Needs OIDC sign + Store
    upload paths in ato-cli that don't exist today.
 
 Step 5 alone can ship as a partial Phase E once Phase B/C are green —
@@ -234,7 +234,7 @@ From design §7 ("未決事項"):
 | Risk | Mitigation |
 |---|---|
 | Adding 300+ LOC to `state/mod.rs` (already 5,079 LOC) | Scope new state into `state/capsule_confirm.rs` submodule from day one; or land the audit's Top-3 #1 split first |
-| `ato inspect` taking >1 s on cold cache makes the modal feel sluggish | Phase C.4 prefetch + 60 s memoization; skeleton modal during the first inspect call |
+| `ckd inspect` taking >1 s on cold cache makes the modal feel sluggish | Phase C.4 prefetch + 60 s memoization; skeleton modal during the first inspect call |
 | Tutorial capsules get out of sync with `schema_version` bumps | The sub-repo at `samples/tutorial/` becomes part of the parent's CI matrix once the submodule is wired — `cargo test --test cli_tests` should add a "validate every sub-repo capsule.toml" step |
 | Submodule wire-up forgotten on fresh clones | Document in parent `README.md` and add `git submodule update --init` to the bootstrap script |
 | Step 4 UX shows "coming soon" too long, breaks the narrative | Acceptable for v0.1; the design explicitly puts Try-flow ahead of Share-flow because Share is the longer-tail audience |
@@ -262,7 +262,7 @@ starting point.
 
 ## 4. Out of scope for this plan
 
-- The `ato encap` / `decap` / `publish` CLI commands (separate RFCs).
+- The `ckd encap` / `decap` / `publish` CLI commands (separate RFCs).
 - Persistent-workspace auto-mount completion (separate Phase 10 work
   per `docs/TODO.md`).
 - Tutorial content in languages other than the design's example text.

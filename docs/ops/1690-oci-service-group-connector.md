@@ -28,14 +28,14 @@ below.
 
 Host: macOS 15.8.1, arm64, Docker Desktop 29.1.3 (daemon `aarch64`,
 `OperatingSystem: Docker Desktop`). Worktree `.tmp/issue1690/wt-b`,
-`ATO_HOME` inside the worktree.
+`CKD_HOME` inside the worktree.
 
 ```sh
-ato pack samples/oci-service-group-proof -o .tmp/1690/oci.capsule
-ato run  .tmp/1690/oci.capsule --no-open --verification-receipt .tmp/1690/mac.json
+ckd pack samples/oci-service-group-proof -o .tmp/1690/oci.capsule
+ckd run  .tmp/1690/oci.capsule --no-open --verification-receipt .tmp/1690/mac.json
 ```
 
-`ato pack` (exit 0; the bundle is immutable and this host is not part of it):
+`ckd pack` (exit 0; the bundle is immutable and this host is not part of it):
 
 ```text
 bundle_sha256=sha256:2c88d86cc1c10039a9454b57ad0962986fabb0aa951970af9567c6b4dcb0a902
@@ -46,8 +46,8 @@ capability reason=docker_bridge_unreachable_vm message=the daemon runs in a VM (
 capability warning=platform_emulated message=linux/amd64 runs through emulation on this host (…); it works and it is slower, so the receipt records the emulation rather than refusing the Run
 ```
 
-`ato run` (exit 0) wrote `.tmp/1690/mac.json` (schema
-`ato.contract-verification-receipt/4`):
+`ckd run` (exit 0) wrote `.tmp/1690/mac.json` (schema
+`ckd.contract-verification-receipt/4`):
 
 ```json
 {
@@ -117,10 +117,10 @@ relay mounts:  (none)
 ```
 
 The state `data` slot is a read-write bind from the Run's own scratch, which
-`ato pack` proved is inside Docker Desktop's shared directories. `ato run` is
+`ckd pack` proved is inside Docker Desktop's shared directories. `ckd run` is
 ephemeral: the Run's scratch (and with it the state directory) is removed when
 the Run stops. A durable seal belongs to the Instance lifecycle
-(`ato app`/local Instance), not to `ato run`; that path was not re-verified
+(`ckd app`/local Instance), not to `ckd run`; that path was not re-verified
 here.
 
 ### After stop
@@ -136,11 +136,11 @@ architecture and relay binary, so keeping it only saves a `docker load`.
 
 ## Preflight with the host unable to run the route (Phase B, condition E)
 
-Each of the three cases below makes `ato pack` **succeed** (exit 0) and report
-`runnable=no` with a reason; `ato run` fails before realizing anything, with the
+Each of the three cases below makes `ckd pack` **succeed** (exit 0) and report
+`runnable=no` with a reason; `ckd run` fails before realizing anything, with the
 same code and an action.
 
-| Situation | `ato pack` | `ato run` |
+| Situation | `ckd pack` | `ckd run` |
 |---|---|---|
 | Docker stopped / socket missing (`DOCKER_HOST=unix:///nonexistent/docker.sock`) | `runnable=no reason=docker_daemon_unreachable` | fails before realize: "… no daemon answered (…); start Docker Desktop or Docker Engine and re-run" |
 | Docker CLI absent (`PATH=/usr/bin:/bin`) | `runnable=no reason=docker_binary_missing` | fails before realize: "the docker CLI is not on PATH, so no container route can run here; install Docker …" |
@@ -177,7 +177,7 @@ The binaries are committed because the CLI embeds them with `include_bytes!`.
 ## 日本語要約
 
 - macOS + Docker Desktop で `samples/oci-service-group-proof` を
-  `ato pack` → `ato run` し、`fully_satisfied = true`、2 サービスの
+  `ckd pack` → `ckd run` し、`fully_satisfied = true`、2 サービスの
   container_id と image、`connector = relay`、relay の digest と
   container_id、`platform_emulated = true` を receipt（schema /4）で確認した。
 - 内部 Port は host に公開されていない（`docker port` は空、
@@ -185,8 +185,8 @@ The binaries are committed because the CLI embeds them with `include_bytes!`.
   host 側の listener は Surface の `127.0.0.1` だけ。
 - 停止後にコンテナも network も残らない。relay image は content-addressed
   なので保持する。
-- Docker 停止・CLI 無し・remote context の 3 ケースで、`ato pack` は成功し
-  理由付きで `runnable=no` を表示、`ato run` は realize 前に具体的な対処付きで
+- Docker 停止・CLI 無し・remote context の 3 ケースで、`ckd pack` は成功し
+  理由付きで `runnable=no` を表示、`ckd run` は realize 前に具体的な対処付きで
   失敗する。
 - Linux native Docker での同一 bundle 実行は、検証機に docker が無く
   ディスクも満杯のため **未検証**。
@@ -266,12 +266,12 @@ Linux Docker daemon and pins the macOS identity:
 direct E2E ok: bundle=sha256:2c88d86cc1c10039a9454b57ad0962986fabb0aa951970af9567c6b4dcb0a902
                contract=sha256:68228e9bf2bcadc375cc70747bb23e672290a1a16774d2ed6df387488db5e529
                derivation=sha256:a6ff45c1fb10cb349003b0703a0b4fdf7633879a7af361b9e04997514108148c
-               schema="ato.contract-verification-receipt/1"
+               schema="ckd.contract-verification-receipt/1"
 ```
 
 Same bundle bytes, same `ContractRef`, same `DerivationRef`; the receipt is the
 pre-/4 schema because a direct Run records no connector. The CI Linux job runs
-it with `ATO_REQUIRE_DOCKER_E2E=1`, so a runner without Docker fails instead of
+it with `CKD_REQUIRE_DOCKER_E2E=1`, so a runner without Docker fails instead of
 skipping.
 
 ## macOS acceptance, re-run after the fixes
@@ -281,7 +281,7 @@ with remapped paths), so the acceptance was re-run after each:
 
 ```text
 fully_satisfied: true
-schema: ato.contract-verification-receipt/4
+schema: ckd.contract-verification-receipt/4
 connector: relay
 relay_image_digest: sha256:3e66ad944f585ee3a547dfd6db569e2c05383cbca66b1ba1639e10fa1620f0cd
 ```

@@ -12,4 +12,4 @@
   A counterfactual copy without that symlink reached Level 3 on x86_64 (typed K PASS); see
   `docs/ops/formation-p0-benchmark-2026-09-23.md`.
 
-Use: `ato form <searxng checkout> --runtime-network --route benchmarks/formation/p0/searxng/capsule.toml …`
+Use: `ckd form <searxng checkout> --runtime-network --route benchmarks/formation/p0/searxng/capsule.toml …`

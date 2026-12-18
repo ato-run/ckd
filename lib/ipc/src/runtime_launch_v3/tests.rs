@@ -30,11 +30,11 @@ fn canonical_bytes_are_the_fixture_bytes() {
     for (fixture, digest) in [
         (
             VOLUME_FIXTURE,
-            "sha256:66083630ebc016f975488316a87a6f714c2e2647245d745e3ff7406243e370ce",
+            "sha256:a8b6028839b04106b9093b158f38b1eb5a70913bb107144bd9c7bd5cf99c7a79",
         ),
         (
             SEEDED_FIXTURE,
-            "sha256:acb0c5090650de00dfd1e5f9a570aa86d947bbc88ed5a2d2bf105097c2a38ed5",
+            "sha256:c93f7f56ff874b66c2c2c75162da2d965ef985ecb2381ed74d95550acf291316",
         ),
     ] {
         let spec = RuntimeLaunchSpecV3::parse(fixture).expect("fixture is valid");
@@ -75,7 +75,7 @@ fn a_revision_backed_group_is_untouched_by_v3() {
     assert_eq!(parsed.runner_volume("data"), None);
     assert_eq!(
         parsed.canonical_digest().unwrap(),
-        "sha256:0b31af7926415dc9b94027c83af2bb77812fe86f960450e9d55525a8b5afbdb1"
+        "sha256:4eb0e2a3162846a72d24cae9becb22cf14dfae27e6dc39522e05eadd7e51e85d"
     );
 }
 
@@ -114,7 +114,7 @@ fn only_a_strict_volume_ref_is_accepted() {
         let error = refused(|spec| backing(spec).volume_ref = bad.to_owned());
         assert_eq!(
             error.code(),
-            "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+            "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
         );
     }
     assert!(is_volume_ref("svol_01M2SVCGR0VP000000000000V1"));
@@ -125,19 +125,19 @@ fn volume_invariants_are_refused() {
     let code = |error: RuntimeLaunchSpecError| error.code();
     assert_eq!(
         code(refused(|spec| backing(spec).capacity_bytes = 0)),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     assert_eq!(
         code(refused(|spec| {
             backing(spec).initialize_from_revision_ref = Some("../seed".to_owned())
         })),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     assert_eq!(
         code(refused(
             |spec| spec.state_attachments[0].access = StateAccessV1::ReadOnly
         )),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     // A v3 spec without a volume would be a v2 spec under another name.
     let error = refused(|spec| {
@@ -149,7 +149,7 @@ fn volume_invariants_are_refused() {
     });
     assert_eq!(
         code(error),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME"
     );
     // Group rules still apply through the view.
     let error = refused(|spec| {
@@ -158,7 +158,7 @@ fn volume_invariants_are_refused() {
     });
     assert_eq!(
         code(error),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT"
     );
 }
 

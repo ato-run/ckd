@@ -64,7 +64,7 @@ impl Target {
 
     fn command(&self) -> String {
         match self {
-            Self::Local { path } => format!("ato run {}", display_path_argument(path)),
+            Self::Local { path } => format!("ckd run {}", display_path_argument(path)),
             Self::Hub {
                 name,
                 selector,
@@ -72,7 +72,7 @@ impl Target {
             } => {
                 let reference = format!("{name}{selector}");
                 format!(
-                    "ato run {} --api-url {}",
+                    "ckd run {} --api-url {}",
                     display_path_argument(Path::new(&reference)),
                     display_path_argument(Path::new(api))
                 )
@@ -246,7 +246,7 @@ pub(super) fn select(args: &RunArgs) -> Result<Selection> {
         };
         let Some(action) = action else {
             bail!(
-                "Data {id} still awaits a decision. Use ato app recover {id} <save|discard>, or start with --fresh"
+                "Data {id} still awaits a decision. Use ckd app recover {id} <save|discard>, or start with --fresh"
             );
         };
         selected.apply_policy(&draft, action)?;
@@ -422,7 +422,7 @@ impl LockedEntry {
 
     pub(super) fn pending_message(&self, draft: &Draft) {
         eprintln!(
-            "Kept undecided local data {} at {}. Use ato app recover {} <save|discard> after the Run has stopped.",
+            "Kept undecided local data {} at {}. Use ckd app recover {} <save|discard> after the Run has stopped.",
             self.id,
             draft.path.display(),
             self.id
@@ -445,7 +445,7 @@ impl LockedEntry {
             ExitPolicy::Save => {
                 ensure!(
                     !self.entry.discarding,
-                    "Deletion already started. Retry with ato app recover {} discard",
+                    "Deletion already started. Retry with ckd app recover {} discard",
                     self.id
                 );
                 seal_snapshot(draft)
@@ -476,7 +476,7 @@ impl LockedEntry {
                     self.entry.target.command(),
                     self.id
                 );
-                println!("See saved data with ato app storage.");
+                println!("See saved data with ckd app storage.");
             }
             ExitPolicy::Discard => {
                 self.entry.discarding = true;
@@ -603,7 +603,7 @@ pub(super) fn remove(id: &str) -> Result<()> {
     let entry = open(id)?;
     ensure!(
         entry.entry.pending.is_none(),
-        "Resolve pending work first with ato app recover {id} <save|discard>"
+        "Resolve pending work first with ckd app recover {id} <save|discard>"
     );
     fs::remove_dir_all(&entry.root)
         .with_context(|| format!("Could not finish deleting data {id}"))?;
@@ -612,7 +612,7 @@ pub(super) fn remove(id: &str) -> Result<()> {
 }
 
 pub(super) fn storage() -> Result<()> {
-    println!("Data saved or held by ato run:");
+    println!("Data saved or held by ckd run:");
     let mut total = 0u64;
     for (id, entry) in entries()? {
         let bytes = tree_bytes(&root()?.join("entries").join(&id))?;
@@ -631,9 +631,9 @@ pub(super) fn storage() -> Result<()> {
         cache_files()?.iter().map(|(_, bytes)| *bytes).sum::<u64>()
     );
     println!(
-        "Delete saved data with ato app data-remove <DATA_ID>. Resolve pending data with ato app recover <DATA_ID> <save|discard>."
+        "Delete saved data with ckd app data-remove <DATA_ID>. Resolve pending data with ckd app recover <DATA_ID> <save|discard>."
     );
-    println!("Clear downloaded bundles with ato app cache-clear.");
+    println!("Clear downloaded bundles with ckd app cache-clear.");
     Ok(())
 }
 
@@ -694,12 +694,12 @@ fn entries() -> Result<Vec<(String, Entry)>> {
 }
 
 fn open(id: &str) -> Result<LockedEntry> {
-    ensure!(is_hex(id, 32), "Invalid data ID. See ato app storage");
+    ensure!(is_hex(id, 32), "Invalid data ID. See ckd app storage");
     let lock = entry_lock(id)?;
     let directory = root()?.join("entries").join(id);
     ensure!(
         fs::symlink_metadata(&directory).is_ok_and(|metadata| metadata.is_dir()),
-        "No local data with ID {id}. See ato app storage"
+        "No local data with ID {id}. See ckd app storage"
     );
     let entry = read_entry(&directory)?.with_context(|| {
         format!(

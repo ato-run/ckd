@@ -8,7 +8,7 @@ Last updated: 2026-08-23
 
 The object transport client sends a reachable content-addressed Capsule graph
 to ato.run without first producing a base64 `.capsule` envelope. The portable
-small-bundle format remains supported by `ato encap`; `ato upload` is the large
+small-bundle format remains supported by `ckd encap`; `ckd upload` is the large
 object lane.
 
 Identity remains layered:
@@ -45,19 +45,19 @@ verified `ObjectResolver`; a size or digest mismatch aborts before PUT.
 ## CLI
 
 ```text
-ato upload <selector> \
-  --api-url https://staging.api.ato.run \
-  --materialize ato.materialize.vm.snapshot@1 \
+ckd upload <selector> \
+  --api-url https://stg-api.openexplore.app \
+  --materialize ckd.materialize.vm.snapshot@1 \
   --visibility private \
   --receipt object-upload-receipt.json
 ```
 
-Authentication is supplied through `ATO_API_TOKEN` or `--auth-token`.
-`ATO_API_URL` may supply the base URL. There is deliberately no production
+Authentication is supplied through `CKD_API_TOKEN` or `--auth-token`.
+`CKD_API_URL` may supply the base URL. There is deliberately no production
 default. Non-local HTTP, URLs with paths/queries/fragments, and empty tokens
 fail closed.
 
-`ato upload` reuses the same Materializer encode/verify boundary as `encap` but
+`ckd upload` reuses the same Materializer encode/verify boundary as `encap` but
 does not create a `.capsule` byte envelope. A Materializer that cannot capture
 the selected active Realization returns its own error; the uploader never
 falls back to another Materializer.
@@ -115,7 +115,7 @@ receipt.
 
 ## Compatibility and migration boundary
 
-`ato encap` and `ato run <file.capsule>` retain the legacy/small local transport.
+`ckd encap` and `ckd run <file.capsule>` retain the legacy/small local transport.
 The new client consumes the additive server API from ato-api PR C1. Legacy
 importer restacking is a later PR: it may call this client boundary, but it may
 not convert an old Snapshot id or old VM byte digest into a current

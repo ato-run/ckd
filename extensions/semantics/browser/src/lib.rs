@@ -22,7 +22,7 @@ use std::sync::{Arc, Condvar, Mutex, RwLock};
 use std::time::Duration;
 use thiserror::Error;
 
-pub const BROWSER_COMPUTATION_SEMANTICS_ID: &str = "ato.browser.computation@1";
+pub const BROWSER_COMPUTATION_SEMANTICS_ID: &str = "ckd.browser.computation@1";
 
 /// Browser residuals contain no further object links. Registering this
 /// extractor still makes the residual an explicit, validated part of a graph
@@ -154,7 +154,7 @@ impl Semantics for BrowserComputationSemantics {
             .get(port)
             .ok_or_else(|| SemanticError::new("Browser input names no boundary port"))?;
         if definition.protocol.as_str() != BROWSER_PROTOCOL_ID {
-            return Err(SemanticError::new("Browser input must use ato.browser@1"));
+            return Err(SemanticError::new("Browser input must use ckd.browser@1"));
         }
         let event = decode_event(payload.as_bytes())
             .map_err(|error| SemanticError::new(error.to_string()))?;
@@ -240,16 +240,16 @@ impl ProtocolSemantics for BrowserProtocolSemantics {
         _role: &RoleId,
         _payload: &ProtocolPayload,
     ) -> Result<(), ProtocolError> {
-        Err(ProtocolError::new("ato.browser@1 has no output operation"))
+        Err(ProtocolError::new("ckd.browser@1 has no output operation"))
     }
 }
 
 /// Internal checkpoint which makes the Browser Materialization ContentRef an
-/// explicit residual fact. It is neither an `ato.browser@1` operation nor a
+/// explicit residual fact. It is neither an `ckd.browser@1` operation nor a
 /// Record. The successor remains a normal Kernel-sealed Computation.
 pub fn checkpoint_offer(state_ref: ContentRef) -> TransitionOffer {
     TransitionOffer::selected(
-        ato_kernel::ChoiceId::new(format!("ato.browser.checkpoint@1:{state_ref}")),
+        ato_kernel::ChoiceId::new(format!("ckd.browser.checkpoint@1:{state_ref}")),
         Action::Tau,
     )
 }
@@ -265,7 +265,7 @@ fn checkpoint_step(
         .ok_or_else(|| SemanticError::new("Browser checkpoint requires an explicit choice"))?;
     let state_ref = choice
         .as_str()
-        .strip_prefix("ato.browser.checkpoint@1:")
+        .strip_prefix("ckd.browser.checkpoint@1:")
         .ok_or_else(|| SemanticError::new("Browser Tau transition is not a checkpoint"))?;
     ContentRef::parse(state_ref).map_err(|error| SemanticError::new(error.to_string()))?;
     let mut next =
@@ -557,7 +557,7 @@ where
             )),
             None => {
                 // Browser input semantics accept every already-validated
-                // ato.browser@1 event at every Browser frontier. Validate at
+                // ckd.browser@1 event at every Browser frontier. Validate at
                 // the current head before allowing the physical handler to run
                 // without the commit sequencer.
                 self.authority.validate_offer(&offer).and_then(|()| {

@@ -62,7 +62,7 @@ The complete user-facing model has five elements:
 The governing sentence is:
 
 > Ato resolves `capsule.toml` into a resolved-target-specific Execution
-> Identity and may save its booted state as a Snapshot. `ato run` restores a
+> Identity and may save its booted state as a Snapshot. `ckd run` restores a
 > compatible Snapshot or cold-reconstructs the same execution contract,
 > attaches External State, and starts a Session.
 
@@ -80,7 +80,7 @@ wire contract and the migration rules in section 16.3.
 
 - The five-element Capsule v1 execution model.
 - The sole exact execution identity and its canonical hash boundary.
-- The role of `ato.lock.json` as a serialization of the resolved contract.
+- The role of `ckd.lock.json` as a serialization of the resolved contract.
 - The minimum Capsule v1 authoring surface needed by this model.
 - Snapshot identity, compatibility, selection, capture, and acceptance.
 - External State boundaries and Session Receipt requirements.
@@ -105,7 +105,7 @@ wire contract and the migration rules in section 16.3.
 capsule.toml
     | resolve / build
     v
-ato.lock.json
+ckd.lock.json
   resolved execution contract
     | canonical hash
     v
@@ -269,7 +269,7 @@ Only the identity-bearing resolved contract is hashed:
 execution_id =
   "blake3:" + hex(
     BLAKE3(
-      UTF8("ato.execution-contract/v1")
+      UTF8("ckd.execution-contract/v1")
       || 0x00
       || JCS(lock.execution_contract)
     )
@@ -278,7 +278,7 @@ execution_id =
 
 Requirements:
 
-- `ato.execution-contract/v1` is the domain separator and contract version.
+- `ckd.execution-contract/v1` is the domain separator and contract version.
 - JCS canonicalization MUST use the project-pinned implementation and test
   vectors.
 - The hash input MUST NOT contain `execution_id` itself.
@@ -288,7 +288,7 @@ Requirements:
   MUST NOT change the digest.
 
 BLAKE3, JCS, the domain separator, and the identity-bearing projection boundary
-are normative for `ato.execution-contract/v1`.
+are normative for `ckd.execution-contract/v1`.
 
 Every identity-bearing content digest MUST use a typed canonical representation:
 
@@ -296,7 +296,7 @@ Every identity-bearing content digest MUST use a typed canonical representation:
 ContentDigest = <allowed algorithm> ":" <exact-length lowercase hex>
 ```
 
-`ato.execution-contract/v1` permits BLAKE3-256 and SHA-256 content digests.
+`ckd.execution-contract/v1` permits BLAKE3-256 and SHA-256 content digests.
 Each carries exactly 32 digest bytes. Empty strings, mutable references such as
 `latest`, placeholders such as `unknown`, uppercase hex, wrong lengths, and
 unknown algorithms MUST be rejected before an Execution Identity is issued.
@@ -338,7 +338,7 @@ gate before returning sealed metadata.
 ## 5. The canonical lock — `capsule.lock`
 
 > **Amendment (2026-07-24): canonical file name.** This section originally
-> fixed the canonical lock file name as `ato.lock.json`. That name reads as
+> fixed the canonical lock file name as `ckd.lock.json`. That name reads as
 > Ato-global tool state, while the artifact is the Capsule-specific canonical
 > lock derived from one `capsule.toml`. The canonical name is now
 > **`capsule.lock`**, restoring the authored/derived pairing:
@@ -355,7 +355,7 @@ gate before returning sealed metadata.
 > the manifest root by `resolve_existing_lockfile_path` before this
 > amendment. That read path is **retired in the same change**: `capsule.lock`
 > is canonical-only from this amendment onward. Legacy compatibility reads
-> remain only for `.ato/derived/capsule.lock.json` and a root
+> remain only for `.ckd/derived/capsule.lock.json` and a root
 > `capsule.lock.json`. A root `capsule.lock` that fails canonical-lock
 > parsing is a hard error with a regenerate hint — never content-sniffed
 > into the legacy parser.
@@ -368,23 +368,23 @@ gate before returning sealed metadata.
 >
 > ```text
 > capsule.lock exists                    → canonical input
-> only ato.lock.json exists              → deprecated canonical alias:
+> only ckd.lock.json exists              → deprecated canonical alias:
 >                                          read-compatible, rename warning
-> capsule.lock AND ato.lock.json exist   → fail closed (no automatic
+> capsule.lock AND ckd.lock.json exist   → fail closed (no automatic
 >                                          authority choice; split-brain must
 >                                          be resolved by the author)
 > capsule.lock.json exists               → legacy compatibility lock only
 > ```
 >
 > Writers emit **only** `capsule.lock` from this amendment onward; new
-> `ato.lock.json` files MUST NOT be produced. The rename changes no
+> `ckd.lock.json` files MUST NOT be produced. The rename changes no
 > identity: `lock_id`, `execution_id`, `capsule_program_id`, and signature
 > payloads are file-name-independent, and a lock's bytes are identical under
 > either file name. Internal code renames accompany this amendment
 > (`AtoLock` → `CapsuleLock`, module `ato_lock` → `capsule_lock`,
-> `ATO_LOCK_FILE_NAME` → `CAPSULE_LOCK_FILE_NAME`; the pre-existing legacy
+> `CKD_LOCK_FILE_NAME` → `CAPSULE_LOCK_FILE_NAME`; the pre-existing legacy
 > `lockfile::CapsuleLock` type is renamed `LegacyCapsuleLock` first to free
-> the name). References to `ato.lock.json` elsewhere in this document and in
+> the name). References to `ckd.lock.json` elsewhere in this document and in
 > other accepted documents are historical and mean the canonical lock.
 
 The canonical lock is not a sixth domain concept and is not hashed as an
@@ -395,9 +395,9 @@ Conceptually:
 
 ```json
 {
-  "schema": "ato.lock/v1",
+  "schema": "ckd.lock/v1",
   "execution_contract": {
-    "schema": "ato.execution-contract/v1",
+    "schema": "ckd.execution-contract/v1",
     "source": {},
     "target": {},
     "runtime": {},
@@ -530,7 +530,7 @@ The conceptual v1 Snapshot Manifest contains:
 
 ```text
 SnapshotManifest
-  schema = "ato.snapshot-manifest/v1"
+  schema = "ckd.snapshot-manifest/v1"
   execution_id                  required
   compatibility_contract
   memory_layer_refs
@@ -549,7 +549,7 @@ SnapshotManifest
 snapshot_id =
   "blake3:" + hex(
     BLAKE3(
-      UTF8("ato.snapshot-manifest/v1")
+      UTF8("ckd.snapshot-manifest/v1")
       || 0x00
       || JCS(snapshot_manifest_without_snapshot_id)
     )
@@ -610,7 +610,7 @@ content-addressed envelope:
 
 ```text
 ArtifactEnvelopeV1
-  schema = "ato.snapshot-artifact-envelope/v1"
+  schema = "ckd.snapshot-artifact-envelope/v1"
   legacy_manifest_id
   snapshot_manifest_schema
   snapshot_manifest_id
@@ -631,8 +631,8 @@ backend.
 
 Hash algorithm prefixes are not schema discriminators. In particular,
 `blake3:` MUST NOT imply Capsule v1. Producers, artifacts, and leases use the
-explicit schemas `ato.execution-contract/v1`, `ato.snapshot-manifest/v1`, and
-`ato.snapshot-artifact-envelope/v1`. Missing schema metadata selects only the
+explicit schemas `ckd.execution-contract/v1`, `ckd.snapshot-manifest/v1`, and
+`ckd.snapshot-artifact-envelope/v1`. Missing schema metadata selects only the
 legacy verification path; partial or unknown schema metadata fails closed.
 
 ### 7.8 Local Snapshot Store
@@ -833,28 +833,28 @@ State generation changes do not change `execution_id`.
 
 ## 10. Commands
 
-### 10.1 `ato build`
+### 10.1 `ckd build`
 
 ```text
 read capsule.toml
   -> resolve target, runtime, and dependencies
   -> build dependency and application outputs
   -> compute actual immutable output digests
-  -> finalize ato.lock.json execution_contract
+  -> finalize ckd.lock.json execution_contract
   -> compute Execution Identity
   -> optionally launch and capture candidate Snapshots
   -> validate candidates through disposable restores
   -> return Execution Identity and any accepted Snapshot
 ```
 
-`ato build` MUST return a valid Execution Identity even when Snapshot creation
+`ckd build` MUST return a valid Execution Identity even when Snapshot creation
 is unsupported or no candidate is accepted.
 
 An implementation MUST NOT publish a shared Snapshot without a
 Capsule-authored `seal_at` contract or an explicitly trusted platform-supplied
 equivalent.
 
-### 10.2 `ato run`
+### 10.2 `ckd run`
 
 ```text
 resolve or load Execution Identity
@@ -972,7 +972,7 @@ internal plans, records, or materialization types.
 10. Runtime-specific differences are recorded in the Session Receipt rather
     than promoted to new identity types.
 11. Validation effects occur only in a disposable Session and overlay.
-12. `ato.lock.json` metadata outside `execution_contract` does not affect
+12. `ckd.lock.json` metadata outside `execution_contract` does not affect
     `execution_id`.
 
 ## 16. Compatibility and migration
@@ -1001,15 +1001,15 @@ This specification supersedes that model:
 
 ### 16.3 Current Ready-State manifest
 
-The current `ato.ready-state/v1` `ReadyStateManifest` carries both
+The current `ckd.ready-state/v1` `ReadyStateManifest` carries both
 `capsule_manifest_hash` and an optional `execution_id`. Capsule v1 introduces a
-new `ato.snapshot-manifest/v1` wire schema rather than making a field required
+new `ckd.snapshot-manifest/v1` wire schema rather than making a field required
 inside the legacy schema:
 
-- legacy `ato.ready-state/v1` Snapshots remain deserializable for inspection and
+- legacy `ckd.ready-state/v1` Snapshots remain deserializable for inspection and
   explicit migration, including artifacts without `execution_id`
 - legacy Snapshots without `execution_id` are never eligible for v1 exact lookup
-- `execution_id` is required by the `ato.snapshot-manifest/v1` type and validator
+- `execution_id` is required by the `ckd.snapshot-manifest/v1` type and validator
 - `capsule_manifest_hash` is removed from compatibility selection and may remain
   only as capture provenance
 - `runner_class_id` is replaced or generalized by the compatibility contract
@@ -1020,10 +1020,10 @@ inside the legacy schema:
 The runtime MUST NOT silently reinterpret a legacy manifest as a v1 manifest.
 Migration creates a new immutable manifest and therefore a new `snapshot_id`.
 Consequently, a v1 lock with only a legacy Ready-State artifact is not runnable
-until an explicit rebuild produces and accepts `ato.snapshot-manifest/v1`.
+until an explicit rebuild produces and accepts `ckd.snapshot-manifest/v1`.
 Connected-Runner transport MUST carry `snapshot-manifest-v1.json` and
 `artifact-envelope-v1.json` when its lease explicitly declares
-`execution_identity_schema = "ato.execution-contract/v1"`; either file's
+`execution_identity_schema = "ckd.execution-contract/v1"`; either file's
 absence is an artifact-verification failure before restore. A BLAKE3 ID without
 that schema remains legacy. Historical IDs MAY use the legacy runner path only
 while that path independently verifies the lease execution ID, sealed backend

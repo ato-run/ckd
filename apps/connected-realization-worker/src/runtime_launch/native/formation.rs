@@ -286,7 +286,7 @@ fn admit_native_policy(network: ato_runtime_attempt::build_sandbox::NetworkPolic
 
 impl CandidateRealizer for NativePortableRealizer<'_> {
     fn native_surface_binding(&self) -> Option<(&str, &str)> {
-        Some(("ato.pixel-stream.v1", &self.selected))
+        Some(("ckd.pixel-stream.v1", &self.selected))
     }
 
     fn admit(&self, _profile: &RuntimeProfile) -> Option<AttemptFailure> {

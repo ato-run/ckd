@@ -18,8 +18,8 @@ eligibility → build → boot → verify → snapshot → seal → no-secret sc
 Binary: `snapshot`'s `store_bench`.
 
 ```sh
-sudo -E env ATO_READY_STATE_BENCH=1 ATO_FC_BIN=~/bin/firecracker ATO_FC_KERNEL=~/bin/vmlinux \
-  ATO_FC_WORK=/tmp/ato-fc-store ATO_FC_ROOTFS_READONLY=1 \
+sudo -E env CKD_READY_STATE_BENCH=1 CKD_FC_BIN=~/bin/firecracker CKD_FC_KERNEL=~/bin/vmlinux \
+  CKD_FC_WORK=/tmp/ato-fc-store CKD_FC_ROOTFS_READONLY=1 \
   target/release/store_bench --capsules capsules.json --iterations 5 --out out/
 ```
 

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.scenario/1",
+  "schema": "ckd.scenario/1",
   "verifier_version": 1,
   "isolation": { "fresh_instance": true, "network": "candidate-only" },
   "limits": { "step_timeout_ms": 5000, "total_timeout_ms": 60000, "max_body_bytes": 1048576 },

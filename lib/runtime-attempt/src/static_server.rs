@@ -1,5 +1,5 @@
 //! A loopback static server over an already-verified route table: request
-//! path to file and media type. Used by `ato run` for a static application
+//! path to file and media type. Used by `ckd run` for a static application
 //! and by a Formation attempt to observe a static candidate over real HTTP.
 //! The caller vouches for every file; this only answers requests.
 
@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use serde::Deserialize;
-/// Loopback-only static realization used by `ato run`.
+/// Loopback-only static realization used by `ckd run`.
 pub struct StaticApplicationServer {
     address: SocketAddr,
     running: Arc<AtomicBool>,

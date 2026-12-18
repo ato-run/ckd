@@ -1,5 +1,5 @@
 //! Desktop machine-interface DTOs for inspecting the active Run of a Capsule
-//! project. These are the wire types the Tauri shell uses to ask the `ato` CLI
+//! project. These are the wire types the Tauri shell uses to ask the `ckd` CLI
 //! for the current Run state and its presentation surfaces.
 //!
 //! The shape is deliberately presentation-oriented and CLI-owned: the CLI is
@@ -66,7 +66,7 @@ mod tests {
             status: DesktopRunStatus::Active,
             surfaces: vec![DesktopSurfaceView::Web {
                 url: "http://127.0.0.1:8000".to_owned(),
-                profile: "ato.web-surface.v1".to_owned(),
+                profile: "ckd.web-surface.v1".to_owned(),
             }],
         };
         let json = serde_json::to_string(&view).unwrap();
@@ -105,7 +105,7 @@ mod tests {
     fn surface_kind_is_a_tagged_union() {
         let surface = DesktopSurfaceView::Web {
             url: "http://127.0.0.1:8000".to_owned(),
-            profile: "ato.web-surface.v1".to_owned(),
+            profile: "ckd.web-surface.v1".to_owned(),
         };
         let json = serde_json::to_string(&surface).unwrap();
         assert!(json.contains("\"kind\":\"web\""));

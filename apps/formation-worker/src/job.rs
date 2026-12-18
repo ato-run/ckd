@@ -381,7 +381,7 @@ pub fn run_claimed_job_with_ledger(
             .context("private Formation requires bounded worker resources")?;
     }
     // ── schema routing ──────────────────────────────────────────────────────
-    // `ato.capsule/2` has a frontend of its own: it declares a portable
+    // `ckd.capsule/2` has a frontend of its own: it declares a portable
     // application instead of intent to plan. Reading only the discriminator
     // keeps the v1 path below byte-for-byte identical, and a document that
     // declares an unknown schema still reaches the v1 parser, which refuses it
@@ -851,7 +851,7 @@ pub(crate) fn persist_hosted_outcome(
     use std::io::Write;
     std::fs::create_dir_all(root)?;
     let bytes = serde_json::to_vec_pretty(
-        &serde_json::json!({ "schema":"ato.hosted-formation-outcome/1", "attempt":attempt, "outcomes":outcomes }),
+        &serde_json::json!({ "schema":"ckd.hosted-formation-outcome/1", "attempt":attempt, "outcomes":outcomes }),
     )?;
     let mut pending = tempfile::NamedTempFile::new_in(root)?;
     pending.write_all(&bytes)?;
@@ -944,7 +944,7 @@ fn compose_result(
     let formation_key = format!("v2:{inputs_digest}");
 
     let mut result = serde_json::json!({
-        "protocol": "ato.formation-result.v2",
+        "protocol": "ckd.formation-result.v2",
         "job_id": attempt.job_id,
         "attempt_id": attempt.attempt_id,
         "attempt_fence": attempt.attempt_fence,
@@ -962,8 +962,8 @@ fn compose_result(
             // Per lane: a consumer that reached for the wrong reader would
             // find a tar where it expected a bundle, and say so unhelpfully.
             "media_type": match plan.lane {
-                Lane::PythonProcess | Lane::Process => "application/vnd.ato.process-workspace.v1+tar",
-                Lane::StaticWeb => "application/vnd.ato.static-web-bundle.v1",
+                Lane::PythonProcess | Lane::Process => "application/vnd.ckd.process-workspace.v1+tar",
+                Lane::StaticWeb => "application/vnd.ckd.static-web-bundle.v1",
             },
             "digest": materialization_ref,
             "size_bytes": size_bytes,
@@ -979,7 +979,7 @@ fn compose_result(
         "readiness_contracts": readiness_contracts,
         "state_slot_declarations": planned.derivation.state.iter().filter(|_| plan.lane.is_process()).map(|slot| serde_json::json!({
             "state_key": slot.id, "mount_target": slot.mount,
-            "access": "read_write", "protocol": "ato.state.filesystem@1",
+            "access": "read_write", "protocol": "ckd.state.filesystem@1",
         })).collect::<Vec<_>>(),
         "binding_requirements": [],
         "provenance": {
@@ -1091,28 +1091,28 @@ mod result_v2_readiness_tests {
     use super::*;
 
     const PROCESS_ROUTE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/app/server.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"

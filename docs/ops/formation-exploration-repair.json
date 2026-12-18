@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-repair-ledger/1",
+  "schema": "ckd.formation-exploration-repair-ledger/1",
   "scope": "bounded upstream repair pilots; not 100-app remeasurement",
   "original_100": {
     "baseline_typed_K": 7,
@@ -30,16 +30,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
         "derivation": {
@@ -48,14 +48,14 @@
             {
               "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "app",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
           "requirements": {
@@ -63,7 +63,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ],
@@ -78,7 +78,7 @@
           "runtimes": {
             "node": "22.14.0"
           },
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
@@ -90,7 +90,7 @@
               "id": "check-toolchain",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -104,7 +104,7 @@
               "id": "dependencies-1",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -116,14 +116,14 @@
               "id": "build-2",
               "network": "scoped-build",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "cwd": ".",
               "entry": "index.html",
               "id": "app",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "root": "build",
               "source": "workspace",
               "spa_fallback": false
@@ -162,7 +162,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -174,7 +174,7 @@
           {
             "operation": "bind",
             "phase": "runtime",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "resource": "app.http"
           }
         ],
@@ -295,7 +295,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -449,7 +449,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -538,14 +538,14 @@
                 {
                   "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
                 {
                   "from": "app",
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "requirements": {
@@ -553,7 +553,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ],
@@ -568,7 +568,7 @@
               "runtimes": {
                 "node": "22.14.0"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -580,7 +580,7 @@
                   "id": "check-toolchain",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -594,7 +594,7 @@
                   "id": "dependencies-1",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -606,14 +606,14 @@
                   "id": "build-2",
                   "network": "scoped-build",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "cwd": ".",
                   "entry": "index.html",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.browser@1",
+                  "protocol": "ckd.browser@1",
                   "root": "build",
                   "source": "workspace",
                   "spa_fallback": false
@@ -670,14 +670,14 @@
                 {
                   "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
                 {
                   "from": "app",
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "requirements": {
@@ -685,7 +685,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ],
@@ -700,7 +700,7 @@
               "runtimes": {
                 "node": "22.14.0"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -712,7 +712,7 @@
                   "id": "check-toolchain",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -726,7 +726,7 @@
                   "id": "dependencies-1",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -738,14 +738,14 @@
                   "id": "build-2",
                   "network": "scoped-build",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "cwd": ".",
                   "entry": "index.html",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.browser@1",
+                  "protocol": "ckd.browser@1",
                   "root": "build",
                   "source": "workspace",
                   "spa_fallback": false
@@ -773,9 +773,9 @@
             "estimated_cost_usd_micros": 2911,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7505,
               "output_tokens": 549
@@ -789,9 +789,9 @@
             "estimated_cost_usd_micros": 2369,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7774,
               "output_tokens": 30
@@ -805,9 +805,9 @@
             "estimated_cost_usd_micros": 2995,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7774,
               "output_tokens": 551
@@ -911,25 +911,25 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "read"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "write"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "create"
                     }
@@ -1084,25 +1084,25 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "read"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "write"
                     },
                     {
                       "phase": "runtime",
-                      "protocol": "ato.state.filesystem@1",
+                      "protocol": "ckd.state.filesystem@1",
                       "resource": "app.data",
                       "operation": "create"
                     }
@@ -1185,9 +1185,9 @@
             "estimated_cost_usd_micros": 3259,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7713,
               "output_tokens": 787
@@ -1201,9 +1201,9 @@
             "estimated_cost_usd_micros": 2354,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7720,
               "output_tokens": 31
@@ -1217,9 +1217,9 @@
             "estimated_cost_usd_micros": 2774,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7720,
               "output_tokens": 381
@@ -1257,16 +1257,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
         "derivation": {
@@ -1275,14 +1275,14 @@
             {
               "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "app",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
           "requirements": {
@@ -1290,7 +1290,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ],
@@ -1305,7 +1305,7 @@
           "runtimes": {
             "node": "22.14.0"
           },
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
@@ -1317,7 +1317,7 @@
               "id": "check-toolchain",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -1331,7 +1331,7 @@
               "id": "dependencies-1",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -1343,14 +1343,14 @@
               "id": "build-2",
               "network": "scoped-build",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "cwd": ".",
               "entry": "index.html",
               "id": "app",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "root": "build",
               "source": "workspace",
               "spa_fallback": false
@@ -1389,7 +1389,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1401,7 +1401,7 @@
           {
             "operation": "bind",
             "phase": "runtime",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "resource": "app.http"
           }
         ],
@@ -1551,7 +1551,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -1657,7 +1657,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -1765,7 +1765,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -1874,14 +1874,14 @@
                 {
                   "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
                 {
                   "from": "app",
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "requirements": {
@@ -1889,7 +1889,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ],
@@ -1904,7 +1904,7 @@
               "runtimes": {
                 "node": "22.14.0"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -1916,7 +1916,7 @@
                   "id": "check-toolchain",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -1930,7 +1930,7 @@
                   "id": "dependencies-1",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -1942,14 +1942,14 @@
                   "id": "build-2",
                   "network": "scoped-build",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "cwd": ".",
                   "entry": "index.html",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.browser@1",
+                  "protocol": "ckd.browser@1",
                   "root": "build",
                   "source": "workspace",
                   "spa_fallback": false
@@ -1983,9 +1983,9 @@
             "estimated_cost_usd_micros": 2981,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7679,
               "output_tokens": 564
@@ -1999,9 +1999,9 @@
             "estimated_cost_usd_micros": 3198,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7684,
               "output_tokens": 743
@@ -2015,9 +2015,9 @@
             "estimated_cost_usd_micros": 3186,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7684,
               "output_tokens": 733
@@ -2126,7 +2126,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -2299,9 +2299,9 @@
             "estimated_cost_usd_micros": 3014,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7507,
               "output_tokens": 634
@@ -2315,9 +2315,9 @@
             "estimated_cost_usd_micros": 2289,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7512,
               "output_tokens": 29
@@ -2331,9 +2331,9 @@
             "estimated_cost_usd_micros": 3163,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7512,
               "output_tokens": 757
@@ -2371,16 +2371,16 @@
               "path": "/",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             },
             {
               "digest": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "source-identity",
               "input": "workspace",
-              "verifier": "ato.contract.workspace@1"
+              "verifier": "ckd.contract.workspace@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "contract_ref": "sha256:6b2244326026e073d2c7d485434bb4d31d72fc43f06a3bc829c3dbfc6b1666d1",
         "derivation": {
@@ -2389,14 +2389,14 @@
             {
               "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
               "id": "workspace",
-              "protocol": "ato.workspace@1"
+              "protocol": "ckd.workspace@1"
             }
           ],
           "ports": [
             {
               "from": "app",
               "id": "app.http",
-              "protocol": "ato.http@1"
+              "protocol": "ckd.http@1"
             }
           ],
           "requirements": {
@@ -2404,7 +2404,7 @@
               {
                 "operation": "bind",
                 "phase": "runtime",
-                "protocol": "ato.http@1",
+                "protocol": "ckd.http@1",
                 "resource": "app.http"
               }
             ],
@@ -2419,7 +2419,7 @@
           "runtimes": {
             "node": "22.14.0"
           },
-          "schema": "ato.derivation/1",
+          "schema": "ckd.derivation/1",
           "state": [],
           "steps": [
             {
@@ -2431,7 +2431,7 @@
               "id": "check-toolchain",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -2445,7 +2445,7 @@
               "id": "dependencies-1",
               "network": "scoped-dependencies",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "argv": [
@@ -2457,14 +2457,14 @@
               "id": "build-2",
               "network": "scoped-build",
               "op": "exec",
-              "protocol": "ato.process@1"
+              "protocol": "ckd.process@1"
             },
             {
               "cwd": ".",
               "entry": "index.html",
               "id": "app",
               "op": "serve",
-              "protocol": "ato.browser@1",
+              "protocol": "ckd.browser@1",
               "root": "build",
               "source": "workspace",
               "spa_fallback": false
@@ -2503,7 +2503,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -2515,7 +2515,7 @@
           {
             "operation": "bind",
             "phase": "runtime",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "resource": "app.http"
           }
         ],
@@ -2643,7 +2643,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -2747,7 +2747,7 @@
                   "authority": [
                     {
                       "phase": "runtime",
-                      "protocol": "ato.http@1",
+                      "protocol": "ckd.http@1",
                       "resource": "app.http",
                       "operation": "bind"
                     }
@@ -2888,14 +2888,14 @@
                 {
                   "content_ref": "sha256:f259299562bb6ae802c07948dc4c8e364a77b3149ae85704e95ecdc39ad2901c",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
                 {
                   "from": "app",
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "requirements": {
@@ -2903,7 +2903,7 @@
                   {
                     "operation": "bind",
                     "phase": "runtime",
-                    "protocol": "ato.http@1",
+                    "protocol": "ckd.http@1",
                     "resource": "app.http"
                   }
                 ],
@@ -2918,7 +2918,7 @@
               "runtimes": {
                 "node": "22.14.0"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -2930,7 +2930,7 @@
                   "id": "check-toolchain",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -2944,7 +2944,7 @@
                   "id": "dependencies-1",
                   "network": "scoped-dependencies",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "argv": [
@@ -2956,14 +2956,14 @@
                   "id": "build-2",
                   "network": "scoped-build",
                   "op": "exec",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 },
                 {
                   "cwd": ".",
                   "entry": "index.html",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.browser@1",
+                  "protocol": "ckd.browser@1",
                   "root": "build",
                   "source": "workspace",
                   "spa_fallback": false
@@ -3006,9 +3006,9 @@
             "estimated_cost_usd_micros": 3023,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7507,
               "output_tokens": 641
@@ -3022,9 +3022,9 @@
             "estimated_cost_usd_micros": 3178,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7663,
               "output_tokens": 732
@@ -3038,9 +3038,9 @@
             "estimated_cost_usd_micros": 2336,
             "kind": "llm",
             "model": "deepseek-flash",
-            "prompt_version": "ato.formation-candidate-producer-prompt/4",
+            "prompt_version": "ckd.formation-candidate-producer-prompt/4",
             "provider": "deepseek",
-            "schema": "ato.formation-proposal-provenance/1",
+            "schema": "ckd.formation-proposal-provenance/1",
             "usage": {
               "input_tokens": 7673,
               "output_tokens": 28

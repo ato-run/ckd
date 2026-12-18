@@ -62,7 +62,7 @@ mod publication;
 pub mod source_handoff;
 mod source_oci_exploration;
 
-pub const PROTOCOL: &str = "ato.runtime-network/0";
+pub const PROTOCOL: &str = "ckd.runtime-network/0";
 /// The one execution environment a host advertises in Phase 1: itself.
 pub const NATIVE_ENVIRONMENT: &str = "native";
 /// Largest source archive a request carries inline.
@@ -177,7 +177,7 @@ pub struct LegacySourceTicket {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum BuildRecordRetention {
-    #[serde(rename = "ato.build-record/1")]
+    #[serde(rename = "ckd.build-record/1")]
     V1,
 }
 
@@ -980,7 +980,7 @@ pub fn serve_generation(
         None
     };
     if let Some(context) = submission.generation_context_for(&raw["failures"], &raw["evidence"])? {
-        point.schema = "ato.formation-generation-point/2".into();
+        point.schema = "ckd.formation-generation-point/2".into();
         point.context = Some(context);
     }
     let Ok(claim) = client.claim_generation(satisfy_id, point.revision) else {
@@ -1825,7 +1825,7 @@ impl Client {
         let request = self
             .http
             .get(self.url(&format!("/attempts/{attempt_id}/{kind}")))
-            .header("x-ato-attempt-fence", fence)
+            .header("x-ckd-attempt-fence", fence)
             .timeout(SOURCE_TRANSFER_TIMEOUT);
         let response = self.http.execute(self.prepare(request)?)?;
         anyhow::ensure!(
@@ -3420,7 +3420,7 @@ impl Client {
                     self.send(
                         self.http
                             .put(self.url(&format!("{path}/{id}/content")))
-                            .header("x-ato-attempt-fence", ticket.fence)
+                            .header("x-ckd-attempt-fence", ticket.fence)
                             .timeout(SOURCE_TRANSFER_TIMEOUT)
                             .body(prepared.bytes.clone()),
                     )
@@ -3430,7 +3430,7 @@ impl Client {
                     self.send(
                         self.http
                             .post(self.url(&format!("{path}/{id}/finalize")))
-                            .header("x-ato-attempt-fence", ticket.fence)
+                            .header("x-ckd-attempt-fence", ticket.fence)
                             .timeout(SOURCE_TRANSFER_TIMEOUT),
                     )?
                     .context("missing retained finalization")

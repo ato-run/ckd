@@ -14,7 +14,7 @@ use ato_cert_export::cert::{CertInspector, OpensslCli};
 use ato_cert_export::export::{self, Action, Thresholds};
 
 fn openssl() -> Option<PathBuf> {
-    if let Ok(configured) = std::env::var("ATO_CERT_EXPORT_OPENSSL") {
+    if let Ok(configured) = std::env::var("CKD_CERT_EXPORT_OPENSSL") {
         return Some(PathBuf::from(configured));
     }
     std::env::var_os("PATH").and_then(|paths| {
@@ -349,7 +349,7 @@ fn the_cli_check_prints_a_plan_without_key_material() {
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(!stdout.contains("BEGIN"), "{stdout}");
     let plan: serde_json::Value = serde_json::from_str(stdout.trim()).unwrap();
-    assert_eq!(plan["schema"], "ato.certificate-binding-plan/1");
+    assert_eq!(plan["schema"], "ckd.certificate-binding-plan/1");
     assert_eq!(plan["action"], "check");
     assert_eq!(plan["instance_id"], "i_test");
     assert_eq!(plan["domain"], "mail.example.test");
@@ -393,7 +393,7 @@ fn the_cli_prints_the_binding_update_payload_it_was_asked_for() {
         .find_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
         .expect("plan line on stderr");
     assert_eq!(plan["action"], "created");
-    assert_eq!(payload["schema"], "ato.certificate-binding-update/1");
+    assert_eq!(payload["schema"], "ckd.certificate-binding-update/1");
     assert_eq!(payload["expected_generation"], 4);
     assert_eq!(
         payload["path"],

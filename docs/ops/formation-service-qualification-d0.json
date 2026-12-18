@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-service-qualification-d0/2",
+  "schema": "ckd.formation-service-qualification-d0/2",
   "wave": "6b-D0",
   "base": "461fa78cd871ccf376267b1115dcf46a54b13019",
   "input": "the 41 non-success sources with a preregistered service/process shape in formation-coverage-50 (same pinned archives; nothing re-fetched)",
@@ -147,7 +147,7 @@
     "Dockerfile CMD/EXPOSE is container (OCI Adapter) metadata, not a native launch/port declaration"
   ],
   "correction": {
-    "previous_schema": "ato.formation-service-qualification-d0/1 (d7375c68)",
+    "previous_schema": "ckd.formation-service-qualification-d0/1 (d7375c68)",
     "error": "runtime_in_current_catalog was derived from free text and was true for 17 uncatalogued Go/PHP/Rust/Ruby/JVM/.NET sources (27/41 claimed)",
     "extraction_gap_fixed": "declared Python constraints in setup.py/poetry (SearXNG, changedetection.io, PdfDing, Shynet) were previously recorded as unpinned"
   },

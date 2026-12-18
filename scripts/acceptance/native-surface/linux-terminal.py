@@ -75,14 +75,14 @@ def main():
         "/bin/sh", "-c", "stty -echo; echo $$ > child.pid; printf 'INITIAL-PROMPT\\n'; "
         "while IFS= read -r line; do case \"$line\" in "
         "size) stty size;; *) printf 'EXECUTED:%s\\n' \"$line\";; esac; done"]}))
-    environment = dict(os.environ, ATO_GUEST_AGENT_MODE="stdio", ATO_SUPERVISOR_CONFIG=str(config),
-        ATO_BINDINGS_ROOT=str(root / "bindings"), ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET=str(endpoint))
+    environment = dict(os.environ, CKD_GUEST_AGENT_MODE="stdio", CKD_SUPERVISOR_CONFIG=str(config),
+        CKD_BINDINGS_ROOT=str(root / "bindings"), CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET=str(endpoint))
     execution = {"run_id": "run-native-acceptance", "lease_id": "lease-native-acceptance",
                  "runner_id": "runner-native-acceptance"}
     key = os.urandom(32).hex()
     def token(**changes):
         return pixel.assertion(key, execution=execution, surface="native-terminal",
-                               kid="ato.runner-surface@1", **changes)
+                               kid="ckd.runner-surface@1", **changes)
     gateway = None
     client = None
     started = time.monotonic()
@@ -98,7 +98,7 @@ def main():
                 value = {"execution": execution, "session_id": "native-acceptance",
                     "surface_id": "native-terminal", "listen_addr": "127.0.0.1:16000",
                     "connect_url": "http://127.0.0.1:16000/", "origin": "http://localhost:5173",
-                    "assertion_keys": {"ato.runner-surface@1": key}, "idle_timeout_secs": idle,
+                    "assertion_keys": {"ckd.runner-surface@1": key}, "idle_timeout_secs": idle,
                     "readiness_timeout_secs": 5,
                     "target": {"kind": "terminal", "firecracker_vsock_uds": str(endpoint)}}
                 if args.application_probe:
@@ -127,17 +127,17 @@ def main():
             rejected = [token(expired=True), token(session="foreign-session")]
             for field in execution:
                 rejected.append(pixel.assertion(key, execution=dict(execution, **{field: "foreign"}),
-                    surface="native-terminal", kid="ato.runner-surface@1"))
-            rejected.append(pixel.assertion(key, surface="native-terminal", kid="ato.runner-surface@1"))
+                    surface="native-terminal", kid="ckd.runner-surface@1"))
+            rejected.append(pixel.assertion(key, surface="native-terminal", kid="ckd.runner-surface@1"))
             for signed in rejected:
                 try:
-                    candidate = pixel.WebSocketSocket(16000, signed, "ato.terminal.v1")
+                    candidate = pixel.WebSocketSocket(16000, signed, "ckd.terminal.v1")
                     candidate.close()
                     raise AssertionError("invalid execution assertion admitted")
                 except pixel.UpgradeRejected as error:
                     assert "401" in str(error), str(error)
             accepted = token()
-            client = pixel.WebSocketSocket(16000, accepted, "ato.terminal.v1")
+            client = pixel.WebSocketSocket(16000, accepted, "ckd.terminal.v1")
             initial = ready(client)
             control(client, type="resize", cols=80, rows=24)
             if not args.application_probe:
@@ -152,12 +152,12 @@ def main():
             client = None
             time.sleep(0.1)
             try:
-                candidate = pixel.WebSocketSocket(16000, accepted, "ato.terminal.v1")
+                candidate = pixel.WebSocketSocket(16000, accepted, "ckd.terminal.v1")
                 candidate.close()
                 raise AssertionError("replayed assertion admitted")
             except pixel.UpgradeRejected as error:
                 assert "401" in str(error)
-            client = pixel.WebSocketSocket(16000, token(), "ato.terminal.v1")
+            client = pixel.WebSocketSocket(16000, token(), "ckd.terminal.v1")
             reconnect = ready(client)
             assert (reconnect["cols"], reconnect["rows"]) == (120, 40), reconnect
             control(client, type="resize", cols=120, rows=40)

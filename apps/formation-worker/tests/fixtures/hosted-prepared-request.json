@@ -1,14 +1,14 @@
 {
-  "protocol": "ato.runtime-network/0",
+  "protocol": "ckd.runtime-network/0",
   "search_id": "search_123",
-  "contract_ref": "sha256:4616a05545d066eb6d91bff8978ab742d720a2b61817afce8e8d46e87a2dd0b0",
-  "base_contract_ref": "sha256:4616a05545d066eb6d91bff8978ab742d720a2b61817afce8e8d46e87a2dd0b0",
+  "contract_ref": "sha256:902cd40e0bd9dac0a88d4c2f4e2abaabc9dac08bbd63fe4d0a152dbd015cee7a",
+  "base_contract_ref": "sha256:902cd40e0bd9dac0a88d4c2f4e2abaabc9dac08bbd63fe4d0a152dbd015cee7a",
   "base_contract": {
-    "schema": "ato.contract/1",
+    "schema": "ckd.contract/1",
     "requirements": [
       {
         "id": "root",
-        "verifier": "ato.contract.http@1",
+        "verifier": "ckd.contract.http@1",
         "port": "app.http",
         "method": "GET",
         "path": "/health",
@@ -20,10 +20,10 @@
     "content_ref": "sha256:ae9747eee7321058334239479e6b03e9eaec253e1e024b4800656de06b072f53",
     "archive_bytes": 232,
     "archive_digest": "sha256:ae9747eee7321058334239479e6b03e9eaec253e1e024b4800656de06b072f53",
-    "closure_ref": "sha256:7b373bd83a9efeee6f588bd5b2fdc939175aebed67815e4488ca9c3b9598f5a1"
+    "closure_ref": "sha256:9b027703874bc80621906a98a88aefa05af4541ec228f6b16c591a7a023adf84"
   },
   "initial_source": {
-    "closure_ref": "sha256:7b373bd83a9efeee6f588bd5b2fdc939175aebed67815e4488ca9c3b9598f5a1",
+    "closure_ref": "sha256:9b027703874bc80621906a98a88aefa05af4541ec228f6b16c591a7a023adf84",
     "archive_digest": "sha256:ae9747eee7321058334239479e6b03e9eaec253e1e024b4800656de06b072f53"
   },
   "authorized_derivations": [],
@@ -76,7 +76,7 @@
       "max_provider_cost_usd_micros": 113664,
       "max_provider_input_tokens": 32768,
       "max_provider_output_tokens": 1024,
-      "provider_configuration_ref": "sha256:6ecfc6f9deb7b97ad48d6f49a2959c9ce238c2917b349427ad9b480184162022",
+      "provider_configuration_ref": "sha256:258dd8beadd7cc73d3504e8ee25a25e90c8d584e2e2eb150821660eaedffff2e",
       "provider_budget_binding_ref": "sha256:d6a2c6132e48bfef2b55ee28bec93d06d536498015a5033c778d25ffaa58b299"
     }
   },

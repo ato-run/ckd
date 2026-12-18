@@ -67,7 +67,7 @@ pub(crate) mod zip;
 /// Whether this Run may install a managed toolchain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum ToolchainConsent {
-    /// The user approved installing under `@@ATO_HOME`.
+    /// The user approved installing under `@@CKD_HOME`.
     Approved,
     /// The user was asked and did not approve.
     #[default]

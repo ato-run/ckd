@@ -70,9 +70,9 @@ and receipt:
 
 | Entry | Realizer | Status |
 |---|---|---|
-| Local Formation (`ato form`) | `FormationRealizer` (build from source) | on the common attempt (2a/2b) |
+| Local Formation (`ckd form`) | `FormationRealizer` (build from source) | on the common attempt (2a/2b) |
 | Runtime Network ticket | `FormationRealizer` | on the common attempt (2a/2b) |
-| CLI Run, LocalProcess `.capsule` (`ato run`, `ato app start`) | `PortableBundleExecutor` (unpack, no build) | on the common attempt (2c) |
+| CLI Run, LocalProcess `.capsule` (`ckd run`, `ckd app start`) | `PortableBundleExecutor` (unpack, no build) | on the common attempt (2c) |
 | CLI Run, StaticWeb `.capsule` | `PortableBundleExecutor` | on the common attempt (2c) |
 | CLI Run, OCI container and OCI service group | `PortableBundleExecutor` → common `OciCandidate` | on the common attempt (2e-c) |
 | Hosted Formation job (`run_claimed_job`) | — | previous path, artifact-only `verify()`; moves in 2d |

@@ -40,7 +40,7 @@ def build_reply(
     references = (*thread.references, thread.last_rfc_message_id)
     message["References"] = " ".join(dict.fromkeys(references))
     message["Message-ID"] = make_msgid(idstring=outbox_key, domain="support.ato.run")
-    message["X-Ato-Outbox-ID"] = outbox_key
+    message["X-Ckd-Outbox-ID"] = outbox_key
     message.set_content(text)
     if html:
         message.add_alternative(html, subtype="html")

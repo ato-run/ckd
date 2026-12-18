@@ -2,7 +2,7 @@
 //!
 //! The packer is a library function (`ato_portable_application::build_static_bundle`);
 //! these tests guard the thin CLI surface only: it must consume the current
-//! `ato.capsule/1` static route grammar, produce a deterministic wire v3
+//! `ckd.capsule/1` static route grammar, produce a deterministic wire v3
 //! bundle, and refuse inputs the packer would refuse.
 
 use std::fs;
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use assert_cmd::Command;
 
 fn ato() -> Command {
-    Command::cargo_bin("ato").expect("the ato binary is built for integration tests")
+    Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests")
 }
 
 fn sample() -> PathBuf {
@@ -152,20 +152,20 @@ fn packs_a_single_html_source_from_a_preset_and_runs_it() {
         String::from_utf8_lossy(&packed.stderr)
     );
     assert!(capsule.exists(), "the packed bundle exists");
-    // `ato run --no-open` is the existing static-web end-to-end: the Run
+    // `ckd run --no-open` is the existing static-web end-to-end: the Run
     // observes the app over real loopback HTTP and writes the Contract
     // receipt. The preset's root observation must be a real 200, not a claim.
     let home = root.path().join("home");
     let receipt_path = root.path().join("receipt.json");
     let run = ato()
-        .env("ATO_HOME", &home)
+        .env("CKD_HOME", &home)
         .arg("run")
         .arg(&capsule)
         .arg("--no-open")
         .arg("--verification-receipt")
         .arg(&receipt_path)
         .output()
-        .expect("ato run runs");
+        .expect("ckd run runs");
     assert!(
         run.status.success(),
         "the packed preset app must run: stdout={} stderr={}",
@@ -291,7 +291,7 @@ fn local_formation_prints_a_working_static_preview_command() {
     .unwrap();
     fs::write(source.join("style.css"), "h1 { color: blue }").unwrap();
     let formed = ato()
-        .env("ATO_HOME", &home)
+        .env("CKD_HOME", &home)
         .arg("form")
         .arg(&source)
         .arg("--out")
@@ -307,10 +307,10 @@ fn local_formation_prints_a_working_static_preview_command() {
         .find_map(|line| line.strip_prefix("Preview it with: "))
         .unwrap();
     let mut preview = ProcessCommand::new("/bin/sh")
-        .env("ATO_HOME", &home)
+        .env("CKD_HOME", &home)
         .env(
             "PATH",
-            Path::new(env!("CARGO_BIN_EXE_ato")).parent().unwrap(),
+            Path::new(env!("CARGO_BIN_EXE_ckd")).parent().unwrap(),
         )
         .args(["-c", &format!("exec {command} --no-open")])
         .stdout(Stdio::piped())
@@ -370,7 +370,7 @@ fn local_formation_prints_a_working_static_preview_command() {
         .path();
     fs::write(blob, "tampered").unwrap();
     let refused = ato()
-        .env("ATO_HOME", home)
+        .env("CKD_HOME", home)
         .args(["form-preview", "--no-open"])
         .arg(artifact)
         .output()

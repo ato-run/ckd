@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-node-static-workspace-remeasurement/1",
+  "schema": "ckd.formation-node-static-workspace-remeasurement/1",
   "execution_sha": "c9500b37c91f6844f68b07cf1633d21144674dde",
   "base": {
     "pr": 1440,

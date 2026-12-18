@@ -5,7 +5,7 @@ Date: 2026-09-16
 
 ## Decision
 
-`ato.portable-application/1` keeps `CapsuleId = ContractRef`. A Python
+`ckd.portable-application/1` keeps `CapsuleId = ContractRef`. A Python
 process and an OCI container are alternative Derivations of that Contract,
 not new Capsule or Application kinds. Runtime facts such as executable path,
 PID, container ID, image availability, endpoint, Run, lease, and attempt are
@@ -14,17 +14,17 @@ receipt evidence and never inputs to `ContractRef`.
 This draft adds versioned descriptors without changing the meaning or digest
 of existing objects:
 
-- `ato.application/2` describes a logical Surface by Port and initial path.
+- `ckd.application/2` describes a logical Surface by Port and initial path.
   It does not require a static artifact or a file matching an HTTP path.
-- `ato.portable-tree/2` permits general immutable workspace files while
+- `ckd.portable-tree/2` permits general immutable workspace files while
   retaining path, size, media type, and content digest validation.
-- `ato.process@1` selects the generic process Adapter. Its Derivation declares
+- `ckd.process@1` selects the generic process Adapter. Its Derivation declares
   runtime constraints, argv, cwd, environment, workspace input, and HTTP Port.
-- `ato.oci@1` selects the Runner-owned OCI Adapter. Its Derivation declares a
+- `ckd.oci@1` selects the Runner-owned OCI Adapter. Its Derivation declares a
   digest-pinned image, platform, resource limits, argv, environment, read-only
   workspace input, and HTTP Port.
 
-Existing `ato.application/1`, `ato.portable-tree/1`, and Static Web behavior
+Existing `ckd.application/1`, `ckd.portable-tree/1`, and Static Web behavior
 remain valid and retain their prior digests.
 
 ## Four boundaries

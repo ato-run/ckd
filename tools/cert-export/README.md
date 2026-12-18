@@ -48,7 +48,7 @@ Root-owned, `0600`, absolute paths. Whitespace separates fields; `#` starts a
 comment. The header line is mandatory.
 
 ```text
-allowlist = "ato.cert-export.allowlist/1"
+allowlist = "ckd.cert-export.allowlist/1"
 # instance_id   domain        certificate                   private key                   cert-binding    key-binding
 i_01J8ZQ0K      mail.ato.run  /srv/certs/mail.ato.run.crt   /srv/certs/mail.ato.run.key   mail_cert_pem   mail_key_pem
 ```
@@ -119,6 +119,6 @@ openssl output parsing, calendar arithmetic, validation thresholds, change
 detection, payload shape) with a fake inspector. `tests/openssl_pair.rs`
 generates its fixtures per run under `tools/cert-export/.tmp/`: no private key
 is committed, and every certificate is valid relative to the moment the test
-runs. When no `openssl` is on `PATH` (set `ATO_CERT_EXPORT_OPENSSL` to choose
+runs. When no `openssl` is on `PATH` (set `CKD_CERT_EXPORT_OPENSSL` to choose
 one), those tests print a skip instead of passing silently. They are
 `#[cfg(unix)]`.

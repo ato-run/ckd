@@ -33,7 +33,7 @@ fn canonical_bytes_are_the_fixture_bytes() {
     // exact bytes for the same group.
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:0b31af7926415dc9b94027c83af2bb77812fe86f960450e9d55525a8b5afbdb1"
+        "sha256:4eb0e2a3162846a72d24cae9becb22cf14dfae27e6dc39522e05eadd7e51e85d"
     );
 }
 
@@ -55,11 +55,11 @@ fn the_versioned_parser_dispatches_on_protocol_and_refuses_the_unknown() {
     );
     let unknown = GROUP_FIXTURE.replace(
         RUNTIME_LAUNCH_SPEC_V2_PROTOCOL,
-        "ato.runtime-launch-spec.v999",
+        "ckd.runtime-launch-spec.v999",
     );
     assert_eq!(
         RuntimeLaunchSpec::parse(&unknown).unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
     );
 }
 
@@ -70,13 +70,13 @@ fn a_v1_parser_fails_closed_on_a_group() {
         RuntimeLaunchSpecV1::parse(GROUP_FIXTURE)
             .unwrap_err()
             .code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
     );
     let mut spec = group();
     spec.protocol = RUNTIME_LAUNCH_SPEC_V1_PROTOCOL.to_owned();
     assert_eq!(
         spec.validate().unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION"
     );
 }
 
@@ -254,7 +254,7 @@ fn every_group_invariant_is_enforced() {
         let error = refused(mutate);
         assert_eq!(
             error.code(),
-            format!("ATO_ERR_RUNTIME_LAUNCH_SPEC_{code}"),
+            format!("CKD_ERR_RUNTIME_LAUNCH_SPEC_{code}"),
             "{name}"
         );
     }
@@ -270,7 +270,7 @@ fn a_group_payload_never_carries_a_secret_value() {
     );
     assert_eq!(
         RuntimeLaunchSpecV2::parse(&tampered).unwrap_err().code(),
-        "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
+        "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD"
     );
 }
 
@@ -297,7 +297,7 @@ fn explicit_user_golden_fixture_has_stable_canonical_bytes_and_digest() {
     assert_eq!(spec.canonical_bytes().unwrap(), raw.trim_end().as_bytes());
     assert_eq!(
         spec.canonical_digest().unwrap(),
-        "sha256:600851a1424991898e9c46786d7fbeedce86e47379eb8ffa0eab09a6c3c2a733"
+        "sha256:a08b7bf59b18f1877eb01de707eab663080cd06c2a702d9a28c6deac3026842a"
     );
 }
 
@@ -330,7 +330,7 @@ fn component_assignment_preserves_legacy_bytes_and_distinguishes_explicit_empty(
     );
     assert_eq!(
         assigned.canonical_digest().unwrap(),
-        "sha256:c38b591b70fb2e101908948bec01daa5d9677f02dfb1d8474e01c10fe89ffdcd"
+        "sha256:14b51be960a79b42ec0e1fc9c305a7e6900312275a9020ab311d37ed7ff966b2"
     );
     let parsed = RuntimeLaunchSpecV2::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
     assert_eq!(parsed.service_group().services[1].input_ids, Some(vec![]));

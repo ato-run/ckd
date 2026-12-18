@@ -29,7 +29,7 @@ use tokio::sync::watch;
 use crate::http::{ApiState, handle_relay_data_request};
 use crate::{Coordinator, RelayReceipt};
 
-pub const RELAY_ENVELOPE_SCHEMA: &str = "ato.relay-envelope/1";
+pub const RELAY_ENVELOPE_SCHEMA: &str = "ckd.relay-envelope/1";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RelayRequest {
@@ -232,7 +232,7 @@ fn constant_time_eq(left: &[u8; 32], right: &[u8; 32]) -> bool {
 fn request_digest(request: &RelayRequest) -> String {
     use sha2::{Digest, Sha256};
     let mut hasher = Sha256::new();
-    hasher.update(b"ato.relay-request/1");
+    hasher.update(b"ckd.relay-request/1");
     hasher.update([0]);
     hasher.update(request.origin_epoch.to_le_bytes());
     hasher.update([0]);
@@ -819,7 +819,7 @@ mod tests {
     async fn refuses_a_malformed_envelope() {
         let origin = origin();
         let mut envelope = request("GET", "/v1/data-resources", "");
-        envelope.schema = "ato.relay-envelope/2".into();
+        envelope.schema = "ckd.relay-envelope/2".into();
         assert_eq!(origin.handle(envelope).await.status, 400);
         let mut envelope = request("GET", "/v1/data-resources", "");
         envelope.request_id.clear();

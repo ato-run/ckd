@@ -32,7 +32,7 @@ fn fixture() -> (
     (
         d,
         FunctionalAcceptanceV1 {
-            schema: "ato.functional-http-acceptance/1".into(),
+            schema: "ckd.functional-http-acceptance/1".into(),
             variables: vec![variable],
             operations: vec![operation],
         },

@@ -128,7 +128,7 @@ fn build_image_tar(binary: &[u8], architecture: &str) -> Result<(Vec<u8>, String
             "type": "layers",
             "diff_ids": [format!("sha256:{diff_id}")]
         },
-        "history": [{"created_by": "ato oci relay"}]
+        "history": [{"created_by": "ckd oci relay"}]
     });
     let config_bytes = serde_json::to_vec(&config)?;
     let image_id = sha256_hex(&config_bytes);
@@ -264,14 +264,14 @@ impl DaemonRelay {
             "--pids-limit".to_owned(),
             "64".to_owned(),
             "--label".to_owned(),
-            "ato.role=oci-relay".to_owned(),
+            "ckd.role=oci-relay".to_owned(),
             "--log-driver".to_owned(),
             "none".to_owned(),
             image.reference.clone(),
             "--connect-timeout-ms".to_owned(),
             "10000".to_owned(),
         ];
-        if std::env::var_os("ATO_OCI_RELAY_TRACE").is_some() {
+        if std::env::var_os("CKD_OCI_RELAY_TRACE").is_some() {
             arguments.push("--log-frames".to_owned());
         }
         for destination in destinations {
@@ -606,8 +606,8 @@ fn spawn_stderr_drain(mut stderr: impl Read + Send + 'static, kept: Arc<Mutex<St
                     Ok(0) => return,
                     Ok(read) => {
                         let text = String::from_utf8_lossy(&buffer[..read]).into_owned();
-                        if std::env::var_os("ATO_OCI_RELAY_TRACE").is_some() {
-                            eprint!("[ato oci relay] {text}");
+                        if std::env::var_os("CKD_OCI_RELAY_TRACE").is_some() {
+                            eprint!("[ckd oci relay] {text}");
                         }
                         if let Ok(mut kept) = kept.lock()
                             && kept.len() < RELAY_STDERR_MAX

@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Messenger"
@@ -6,12 +6,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/lib/databag"
 access = "read-write"
 
@@ -20,7 +20,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "app-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -29,7 +29,7 @@ body_digest = "sha256:6689cbee895548c5f47e38ff0ec5ecf3729246138bd3438df1c0ad0809
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["run"]
 cwd = "."
 guest_port = 7000

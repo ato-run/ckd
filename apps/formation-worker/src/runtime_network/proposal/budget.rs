@@ -65,7 +65,7 @@ pub fn accounting_from_snapshot(
                 "request":call.request,"transport":call.transport}));
     }
     Ok(
-        serde_json::json!({"schema":"ato.provider-call-accounting/1", "calls":calls,
+        serde_json::json!({"schema":"ckd.provider-call-accounting/1", "calls":calls,
             "reserved_call_slots":snapshot.cells.len(),
             "remaining_call_slots":plan.max_calls.saturating_sub(snapshot.cells.len() as u32),
             "estimated_cost_usd_micros":spent,"unsettled_reservation_usd_micros":unsettled,

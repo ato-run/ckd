@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-supplemental-UNKNOWN-acceptance/1",
+  "schema": "ckd.formation-supplemental-UNKNOWN-acceptance/1",
   "measurement_id": "formation-native-real-unknown-20261005-05",
   "purpose": "real UNKNOWN recovery only",
   "bounds": {
@@ -44,7 +44,7 @@
     "initial_Native_alive_at_UNKNOWN": true
   },
   "reconciliation": {
-    "schema": "ato.native-real-UNKNOWN-reconnect/1",
+    "schema": "ckd.native-real-UNKNOWN-reconnect/1",
     "measurement_id": "formation-native-real-unknown-20261005-05",
     "passed": true,
     "same_search": true,
@@ -179,7 +179,7 @@
       ]
     },
     "adjudication": {
-      "schema": "ato.native-private-scan-adjudication/1",
+      "schema": "ckd.native-private-scan-adjudication/1",
       "measurement_id": "formation-native-real-unknown-20261005-05",
       "finding": "legacy fixture owner identifier coincides with a frozen public prompt vocabulary word",
       "raw_scan_preserved": true,

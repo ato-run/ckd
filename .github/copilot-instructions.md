@@ -55,7 +55,7 @@ Never perform a capability without an explicit grant. `Safe by default` from the
 ### Unix socket path convention
 
 ```
-~/.ato/run/ato-desktop-{pid}.sock
+~/.ckd/run/ato-desktop-{pid}.sock
 ```
 
 Use a PID-qualified path to avoid socket collisions when multiple instances run concurrently.
@@ -129,7 +129,7 @@ If the answer to all three is "no", don't add it.
 | CDP (Chrome DevTools Protocol) | WKWebView/WebKitGTK have no CDP | JS injection via `with_initialization_script` |
 | `evaluate_script_with_callback` before `PageLoadEvent::Finished` | Silent callback drop | Guard with `PageLoadEvent::Finished` check |
 | `Arc<Mutex<T>>` for UI state | Bypasses GPUI's change tracking | `Entity<T>` |
-| Secrets in source code | Security violation | `~/.ato/keys/`, env vars, Cloudflare secrets |
+| Secrets in source code | Security violation | `~/.ckd/keys/`, env vars, Cloudflare secrets |
 | Writing to `/tmp` | AGENTS.md rule | `.tmp/` in cwd |
 | `console.log` in production WebView | Leaks to DevTools of end user | `tracing::debug!` on Rust side; guard with `devtools_debug_enabled()` |
 

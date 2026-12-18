@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Native process group"
@@ -6,7 +6,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -14,7 +14,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "surface"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/healthz"
 status = 200
@@ -22,7 +22,7 @@ body_digest = "sha256:4b3d04d4ad537d122a3e0efb6f60c3b2700a00c24972ee31a989c25730
 
 [[contract.observation]]
 id = "through-proxy"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
@@ -34,7 +34,7 @@ body_digest = "sha256:61f5c9794034f1c3d13776c08abcda0672ddad9fb2b9f9c0523b045b42
 # body so K does not depend on the operating system.
 [[contract.observation]]
 id = "external-egress-denied"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/egress"
 status = 200
@@ -42,7 +42,7 @@ body_digest = "sha256:ad9c44baa1b750f4391d73516cd9d55019fbf44f552efde461f9965d59
 
 [[derivation]]
 id = "native-group"
-use = "ato.process@1"
+use = "ckd.process@1"
 runtimes = {}
 
 [[derivation.service]]

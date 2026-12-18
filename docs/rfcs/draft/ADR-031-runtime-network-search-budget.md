@@ -25,7 +25,7 @@ across every request of the search and is never restored.
 
 ### Budget fields
 
-`SatisfyRequest.budget`, internal wire `ato.runtime-network/0`:
+`SatisfyRequest.budget`, internal wire `ckd.runtime-network/0`:
 
 | Field | Meaning | Hard ceiling |
 |---|---|---|
@@ -240,7 +240,7 @@ changes:
   - the frozen limits
   - `deadline_at`
   - `used` and `reserved` for attempts, transfer, expanded and stored bytes
-  - `budget_version = 'ato.runtime-network.search-budget/0'`
+  - `budget_version = 'ckd.runtime-network.search-budget/0'`
 - It adds per-attempt `reserved_*` and `charged_*` columns to
   `satisfy_attempts`.
 - It recreates the `satisfy_requests` creation trigger, so that
@@ -258,7 +258,7 @@ Searches created before the migration are backfilled with `budget_version =
 
 ## Wire and deployment
 
-This is a coordinated change to the internal `ato.runtime-network/0`
+This is a coordinated change to the internal `ckd.runtime-network/0`
 protocol:
 
 - `SatisfyRequest.budget` gains fields.

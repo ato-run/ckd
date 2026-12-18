@@ -12,7 +12,7 @@ names and redeemed short-token/baseURL pair. Direct TCP egress for that service
 is rejected before any network/workload creation. Existing Runner/Lease/Run
 identity and sealed Binding authority are reused, without a new auth/table/root.
 
-The issuer requires `network=ato.managed-embedding@1`; old Runners cannot be
+The issuer requires `network=ckd.managed-embedding@1`; old Runners cannot be
 selected. The Runner advertises it only with existing OCI/network controls.
 A relay owns the existing per-service `create_egress` internal bridge and fixed
 1080 listener, using the already enforced default-deny host firewall. Only its

@@ -20,7 +20,7 @@ Codexは`agents/openai.yaml`の`allow_implicit_invocation: false`、Claude Code�
 
 ## OwnerからのNative Session起動
 
-`scripts/native-session.py`は既存Searchへ接続するNative clientである。Sourceを起動せず、Dやreceiptを作らない。Ownerが既存`ato form --session-bridge`で開始した接続を指定すると、元の状態・agent binding・deadlineを確認し、公開Skill packageと限定Unix relayを用意して製品のSkillを明示呼び出しする。応答JSONの手渡しは不要である。対応を実測したmacOSのCodex 0.160.0／Claude Code 2.1.288に限定し、別versionやOSは開始を拒否する。
+`scripts/native-session.py`は既存Searchへ接続するNative clientである。Sourceを起動せず、Dやreceiptを作らない。Ownerが既存`ckd form --session-bridge`で開始した接続を指定すると、元の状態・agent binding・deadlineを確認し、公開Skill packageと限定Unix relayを用意して製品のSkillを明示呼び出しする。応答JSONの手渡しは不要である。対応を実測したmacOSのCodex 0.160.0／Claude Code 2.1.288に限定し、別versionやOSは開始を拒否する。
 
 ```sh
 python3 skills/ato-formation-explore/scripts/native-session.py \

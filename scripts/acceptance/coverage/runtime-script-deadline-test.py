@@ -29,8 +29,8 @@ const fs=require('node:fs');
 const script=process.argv[3];
 fs.appendFileSync(process.env.OWNED_LOG,JSON.stringify({script,
   private_variable_present:process.env.PRIVATE_VARIABLE==='owned fixture value',
-  deadline_exposed:process.env.ATO_FORMATION_EXECUTION_DEADLINE_MS!==undefined,
-  remaining_exposed:process.env.ATO_FORMATION_EXECUTION_REMAINING_MS!==undefined})+'\\n');
+  deadline_exposed:process.env.CKD_FORMATION_EXECUTION_DEADLINE_MS!==undefined,
+  remaining_exposed:process.env.CKD_FORMATION_EXECUTION_REMAINING_MS!==undefined})+'\\n');
 if(script==='setup')setTimeout(()=>{},Number(process.env.SETUP_DELAY_MS||0));
 ''')
     fake_npm.chmod(0o700)
@@ -40,11 +40,11 @@ if(script==='setup')setTimeout(()=>{},Number(process.env.SETUP_DELAY_MS||0));
     fault.write_text("const original=Date.now;setTimeout(()=>{Date.now=()=>original()-100000;},20);\n")
     def run(name,deadline=None,remaining=None,delay=0,rollback=False):
         log=root/(name+'.jsonl')
-        env={k:v for k,v in os.environ.items() if k not in ('ATO_FORMATION_EXECUTION_DEADLINE_MS','ATO_FORMATION_EXECUTION_REMAINING_MS','NODE_OPTIONS')}
+        env={k:v for k,v in os.environ.items() if k not in ('CKD_FORMATION_EXECUTION_DEADLINE_MS','CKD_FORMATION_EXECUTION_REMAINING_MS','NODE_OPTIONS')}
         env.update({'OWNED_LOG':str(log),'PRIVATE_VARIABLE':'owned fixture value','SETUP_DELAY_MS':str(delay),
                     'TMPDIR':str(root)})
-        if deadline is not None:env['ATO_FORMATION_EXECUTION_DEADLINE_MS']=str(deadline)
-        if remaining is not None:env['ATO_FORMATION_EXECUTION_REMAINING_MS']=str(remaining)
+        if deadline is not None:env['CKD_FORMATION_EXECUTION_DEADLINE_MS']=str(deadline)
+        if remaining is not None:env['CKD_FORMATION_EXECUTION_REMAINING_MS']=str(remaining)
         command=[NODE]+(['--require',str(fault)]if rollback else[])+['-e',SCRIPT.read_text(),json.dumps(plan)]
         p=subprocess.run(command,cwd=root,env=env,capture_output=True,text=True,timeout=5)
         calls=[json.loads(line)for line in log.read_text().splitlines()]if log.exists()else[]

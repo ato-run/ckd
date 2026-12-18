@@ -24,7 +24,7 @@
   `npm run build` (89 static pages, 1 Journal page).
 - Staging (`api 17840516-c942-4fc3-bf13-ff86952f3a34`,
   `pwa 67cc632e-13df-48f2-a2d2-8bab518095ff`), real Chrome:
-  - `/workspace` → `https://stg-app.ato.run/?view=my-apps`.
+  - `/workspace` → `https://stg.openexplore.app/?view=my-apps`.
   - `.header-workspace-button` count 0.
   - Tabs: `個人`, `Ato`, `Ato QA Workspace`.
   - `Ato` tab entries: Task Board, Calendar, Memos, Studio, Runners, GitHub;
@@ -48,7 +48,7 @@ Library screen itself:
 - Validation: typecheck, `homeScreen.dom.test.tsx` + `WorkspacesPanel` +
   `GalleryHeader` → 3 files / 55 tests; `npm run build` (89 static pages).
 - Staging `pwa d114017c-54c2-40fd-838b-8b1a24fa29f9`, real Chrome:
-  - `/workspace` → `https://stg-app.ato.run/?view=my-apps`.
+  - `/workspace` → `https://stg.openexplore.app/?view=my-apps`.
   - Tabs: 個人 / Ato / Ato QA Workspace.
   - Personal grid: 32 tiles (the normal My Apps screen).
   - `Ato` tab: **the same grid element** with 6 tiles — Task Board, Calendar,

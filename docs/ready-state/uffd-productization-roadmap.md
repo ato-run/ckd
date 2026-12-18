@@ -3,14 +3,14 @@
 > Status: **roadmap / acceptance — docs-only, no code, no behavior change.** Fixes
 > the U7–U16 execution plan and per-phase acceptance for taking the U0–U6 UFFD spike
 > (#852, merged + hardware-validated) toward a CLI-previewable, benchmarkable,
-> placement-selectable feature — **without** touching the default `ato run` path.
+> placement-selectable feature — **without** touching the default `ckd run` path.
 > This refines the phase model in [`uffd-productization-plan.md`](./uffd-productization-plan.md)
-> (P0–P5) into ten reviewable slices. **`ato run` default behavior does not change in
+> (P0–P5) into ten reviewable slices. **`ckd run` default behavior does not change in
 > any phase below.**
 
 ## Discipline (whole track — non-negotiable)
 
-- **`ato run` default stays the File path.** UFFD only via explicit preview flags.
+- **`ckd run` default stays the File path.** UFFD only via explicit preview flags.
 - **No-binding capsules only.** Any capsule requiring `secrets` / `bindings` /
   `external` capabilities stays **fail-closed** until Phase 8 `BindingLease` (#863).
 - **No post-bind snapshot / checkpoint / re-seal.**
@@ -41,11 +41,11 @@ on an unstable receipt or a flaky suite), then the CLI-preview slices, then U16.
 
 | # | issue | phase (plan) | one-line | acceptance |
 |---|---|---|---|---|
-| U7 | #874 | audit | spike audit / test isolation | default File path confirmed unchanged (all `ATO_FC_UFFD*` unset); flaky suite split into single-test invocations; gate-eligible vs not-eligible UFFD tests listed |
+| U7 | #874 | audit | spike audit / test isolation | default File path confirmed unchanged (all `CKD_FC_UFFD*` unset); flaky suite split into single-test invocations; gate-eligible vs not-eligible UFFD tests listed |
 | U8 | #875 | schema | stable `UffdRestoreReceipt` | versioned, frozen receipt; File + UFFD emit comparable fields (`time_to_health`, `page_faults`, `prefetch_pages`, `bytes_copied`, `remote_chunks`) |
 | U9 | #876 | bench | benchmark harness/command | one command runs File / UFFD-demand / UFFD-hotset / UFFD-remote on one no-binding capsule → JSON + markdown comparison |
 | U10 | #877 | **P0** | CLI diagnostics only | receipt prints `mem_backend_would_select` + reason; **zero behavior change** (still restores via File) |
-| U11 | #878 | P2 | local UFFD preview command | `ato run --experimental-uffd`: no-binding + local-CAS only; unsupported host fail-closed; default unchanged |
+| U11 | #878 | P2 | local UFFD preview command | `ckd run --experimental-uffd`: no-binding + local-CAS only; unsupported host fail-closed; default unchanged |
 | U12 | #879 | P3 | hotset profile persistence | profiles keyed by `capsule_manifest_hash` + `runner_class_id` + **memory_image_hash**; a mismatched profile is never applied (test proves no guest-memory corruption) |
 | U13 | #880 | — | failure hardening (product path) | page-server crash → teardown; CAS **miss** and CAS **corrupt** → fail-closed **by different mechanisms** (see below); timeout → teardown; no orphan VM/tap/overlay/pid in the product path |
 | U14 | #881 | P1 | placement contract dry-run | UFFD selectability computed from `BackendCapabilities` + `RunnerClass` and recorded; **no auto-selection**; no behavior change |

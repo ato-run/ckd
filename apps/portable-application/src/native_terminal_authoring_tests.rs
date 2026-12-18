@@ -1,4 +1,4 @@
-//! The producer end: an `ato.capsule/1` route that declares a Terminal
+//! The producer end: an `ckd.capsule/1` route that declares a Terminal
 //! `native_surface` compiled into the wire v3 bundle the hosted validator
 //! imports. The validator report — not this crate's own opinion — is what says
 //! the bundle is a native OCI route, so these tests read it.
@@ -11,11 +11,11 @@ const IMAGE: &str = "docker.io/library/python@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaa
 const BODY_DIGEST: &str = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
 const MANIFEST: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -39,14 +39,14 @@ version = "1000:1000"
 
 [[derive.step]]
 id = "serve"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 op = "serve"
 argv = ["python3", "pty_app.py"]
 cwd = "."
 
 [derive.native_surface]
 kind = "terminal"
-profile = "ato.terminal-surface.v1"
+profile = "ckd.terminal-surface.v1"
 cols = 120
 rows = 40
 port = "app.native"
@@ -59,17 +59,17 @@ probe_timeout_ms = 5000
 
 [[port]]
 id = "app.native"
-use = "ato.pty@1"
+use = "ckd.pty@1"
 from = "serve"
 
 [[port]]
 id = "app.probe"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "serve"
 
 [[contract.require]]
 id = "result"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.probe"
 path = "/result"
 expect = { status = 200, body_digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
@@ -94,9 +94,9 @@ fn build(dir: &Path) -> (Vec<u8>, PortableApplicationBundle) {
 #[test]
 fn a_pixel_declaration_produces_a_validated_native_bundle() {
     let manifest = MANIFEST
-        .replace("kind = \"terminal\"\nprofile = \"ato.terminal-surface.v1\"\ncols = 120\nrows = 40", "kind = \"pixel_stream\"\nprofile = \"ato.pixel-stream.v1\"\nwidth = 640\nheight = 480")
+        .replace("kind = \"terminal\"\nprofile = \"ckd.terminal-surface.v1\"\ncols = 120\nrows = 40", "kind = \"pixel_stream\"\nprofile = \"ckd.pixel-stream.v1\"\nwidth = 640\nheight = 480")
         .replace("probe_input = \"go\\n\"\nprobe_output_delimiter = \"END\"\nprobe_max_output_bytes = 4096", "probe_keysyms = [103]\nprobe_max_frame_bytes = 1228800")
-        .replace("use = \"ato.pty@1\"", "use = \"ato.tcp@1\"");
+        .replace("use = \"ckd.pty@1\"", "use = \"ckd.tcp@1\"");
     let dir = source(&manifest);
     let path = dir.path().join(CAPSULE_FILE_NAME);
     assert!(build_native_terminal_bundle(dir.path(), &path, "Pixel").is_err());
@@ -189,7 +189,7 @@ fn a_declared_terminal_surface_becomes_a_native_oci_bundle_the_validator_names()
             .unwrap()
             .surface
             .profile(),
-        "ato.terminal-surface.v1"
+        "ckd.terminal-surface.v1"
     );
     assert!(
         route
@@ -235,7 +235,7 @@ fn a_declared_terminal_surface_becomes_a_native_oci_bundle_the_validator_names()
     else {
         panic!("expected a Terminal session surface, got {session:?}");
     };
-    assert_eq!(profile, "ato.terminal-surface.v1");
+    assert_eq!(profile, "ckd.terminal-surface.v1");
     assert_eq!(surface_id, "main");
 
     // Authoring input never becomes artifact content.
@@ -260,7 +260,7 @@ fn a_route_without_a_native_surface_is_not_emitted_by_this_producer() {
     let text = MANIFEST.replace(
         r#"[derive.native_surface]
 kind = "terminal"
-profile = "ato.terminal-surface.v1"
+profile = "ckd.terminal-surface.v1"
 cols = 120
 rows = 40
 port = "app.native"

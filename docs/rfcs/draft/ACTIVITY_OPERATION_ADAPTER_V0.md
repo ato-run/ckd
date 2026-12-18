@@ -5,7 +5,7 @@ Status: Draft
 The Browser Protocol/Adapter contract used by this Activity projection is the
 experimental extension defined in
 `BROWSER_PROTOCOL_ADAPTER_EXTENSION_V0.md`. This RFC does not promote
-`ato.browser@1` to the accepted built-in Adapter set.
+`ckd.browser@1` to the accepted built-in Adapter set.
 
 ## Decision
 
@@ -22,14 +22,14 @@ authorized the Controller binding. WebMCP is one physical producer of Browser
 operations. It is not a Core protocol enum and its draft consumer API does not
 escape the Browser compatibility bridge.
 
-The existing `ato.browser@1` ingress remains authoritative for Browser
+The existing `ckd.browser@1` ingress remains authoritative for Browser
 application operations:
 
 ```text
 Controller request
 -> Activity Room authorization and Actor single-flight
 -> connected realization worker
--> ato.browser@1 live operation / physical ACK
+-> ckd.browser@1 live operation / physical ACK
 -> RunEvolutionAuthority commit
 -> Runner-issued run_sequence
 -> Activity operation receipt
@@ -61,7 +61,7 @@ The actor-scoped descriptor fields are:
 
 The Browser Adapter always offers the fixed compatibility operations
 `browser_pointer`, `browser_keyboard`, `browser_click`, and
-`browser_scroll_to` with source `browser` and protocol `ato.browser@1`.
+`browser_scroll_to` with source `browser` and protocol `ckd.browser@1`.
 Page-offered tools have source `webmcp` and are exposed through
 `list_operations`; they never become dynamically registered Activity MCP
 tools.
@@ -77,7 +77,7 @@ epoch is never selected automatically.
 
 ## Activity Room wire extension
 
-These messages extend `ato.activity.room@1` without changing existing
+These messages extend `ckd.activity.room@1` without changing existing
 participant input or media messages.
 
 Runner to Room:
@@ -154,7 +154,7 @@ The Browser Host injects two distinct scripts:
 1. A credential-free consumer compatibility script in the page main world.
    It selects exactly one producer: `document.modelContext`, the deprecated
    compatibility alias, or the deterministic fixture producer, in that order.
-2. The existing credential-bearing `ato.browser@1` bridge in an isolated
+2. The existing credential-bearing `ckd.browser@1` bridge in an isolated
    world. It cannot directly depend on main-world expando visibility and uses
    a narrow DOM-event request/ack bridge.
 
@@ -190,7 +190,7 @@ Read-only operations and mutations by another Actor are not fenced by that
 Actor-level gate. Browser physical handlers from different Actors may overlap.
 The Adapter's single ACK demultiplexer assigns a monotonic settlement ticket,
 then the Browser ingress commits in ticket order from the current Run head.
-This Browser-only path relies on `ato.browser@1` external input being
+This Browser-only path relies on `ckd.browser@1` external input being
 head-independent and derivable at every valid Browser frontier; generic Kernel
 semantics retain apply-before-commit.
 

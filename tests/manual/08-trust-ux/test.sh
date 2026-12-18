@@ -48,7 +48,7 @@ test_revocation_feed_reachable() {
 # ---------------------------------------------------------------------------
 test_tofu_prompt_shown() {
     # Publish a brand-new capsule, then run it on a clean trust store
-    local tmp_dir="$ATO_TEST_TMP/tofu-capsule"
+    local tmp_dir="$CKD_TEST_TMP/tofu-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -58,10 +58,10 @@ type = "app"
 run = "python3 -c 'print(\"trust ok\")'"
 runtime = "source/python"
 EOF
-    local out="$ATO_TEST_TMP/tofu_prompt.txt"
+    local out="$CKD_TEST_TMP/tofu_prompt.txt"
     provision_python_capsule "$tmp_dir"
     # Pipe 'n' to decline TOFU — we just want to confirm the prompt appears
-    printf "n\n" | CAPSULE_ALLOW_UNSAFE=1 timeout 20 ato run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 || true
+    printf "n\n" | CAPSULE_ALLOW_UNSAFE=1 timeout 20 ckd run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 || true
 
     if grep -qi "trust\|fingerprint\|publisher\|confirm\|first time" "$out"; then
         pass "TOFU prompt appears for untrusted capsule"
@@ -82,10 +82,10 @@ EOF
 # ---------------------------------------------------------------------------
 test_fingerprint_mismatch_not_silent() {
     # This is hard to automate fully without a real MITM; check that the code path exists
-    local out="$ATO_TEST_TMP/fp_mismatch.txt"
-    # Run ato with a deliberately incorrect fingerprint flag (if supported)
-    if run_cmd 10 "$out" ato run --expected-fingerprint "sha256:0000000000000000000000000000000000000000000000000000000000000000" . 2>/dev/null; then
-        fail "Fingerprint mismatch warning" "ato ran successfully with incorrect fingerprint (should fail)"
+    local out="$CKD_TEST_TMP/fp_mismatch.txt"
+    # Run ckd with a deliberately incorrect fingerprint flag (if supported)
+    if run_cmd 10 "$out" ckd run --expected-fingerprint "sha256:0000000000000000000000000000000000000000000000000000000000000000" . 2>/dev/null; then
+        fail "Fingerprint mismatch warning" "ckd ran successfully with incorrect fingerprint (should fail)"
     else
         if grep -qi "fingerprint\|mismatch\|tamper\|verification\|does not match" "$out"; then
             pass "Fingerprint mismatch produces a clear error message"
@@ -113,11 +113,11 @@ test_tofu_first_run_ux() {
 # ---------------------------------------------------------------------------
 test_petname() {
     checklist "Petname (friendly alias) assignment" \
-        "After trusting a publisher, run: ato trust petname <fingerprint> 'My AI vendor'" \
+        "After trusting a publisher, run: ckd trust petname <fingerprint> 'My AI vendor'" \
         "Subsequent TOFU prompts show 'My AI vendor' instead of raw fingerprint" \
-        "Petname is visible in: ato trust list" \
-        "Petname can be updated: ato trust petname <fp> 'New Name'" \
-        "Petname persists across ato restarts"
+        "Petname is visible in: ckd trust list" \
+        "Petname can be updated: ckd trust petname <fp> 'New Name'" \
+        "Petname persists across ckd restarts"
 }
 
 # ---------------------------------------------------------------------------
@@ -126,7 +126,7 @@ test_petname() {
 test_key_rotation() {
     checklist "Publisher key rotation — old and new key both trusted temporarily" \
         "Publisher rotates their signing key" \
-        "ato detects both old and new key for the same publisher identity" \
+        "ckd detects both old and new key for the same publisher identity" \
         "Capsules signed by OLD key still run during rotation window" \
         "Capsules signed by NEW key also run" \
         "After rotation window expires, OLD key capsules prompt for re-trust or are blocked"
@@ -138,8 +138,8 @@ test_key_rotation() {
 test_revocation_enforcement() {
     checklist "Revocation — capsule signed by revoked key is blocked" \
         "Obtain a capsule signed by a key that is in the revocation feed" \
-        "Run: ato run <revoked-capsule>" \
-        "ato blocks the capsule with a clear revocation message" \
+        "Run: ckd run <revoked-capsule>" \
+        "ckd blocks the capsule with a clear revocation message" \
         "Message names the revoked fingerprint and links to more info" \
         "capsule does NOT run even if user has previously trusted that key"
 }
@@ -151,9 +151,9 @@ test_offline_revocation() {
     checklist "Offline revocation behavior (time-limited trust)" \
         "Disconnect from the internet" \
         "Run a capsule whose revocation status cannot be checked" \
-        "Confirm ato uses cached revocation data if available" \
+        "Confirm ckd uses cached revocation data if available" \
         "Confirm ato's behavior matches the configured offline-trust policy (e.g. 'allow for Xh')" \
-        "Reconnect — ato re-checks revocation feed on next run"
+        "Reconnect — ckd re-checks revocation feed on next run"
 }
 
 # ---------------------------------------------------------------------------
@@ -161,9 +161,9 @@ test_offline_revocation() {
 # ---------------------------------------------------------------------------
 test_trust_store_migration() {
     checklist "Trust store export and import (machine migration)" \
-        "Run: ato trust export > trust-backup.json" \
+        "Run: ckd trust export > trust-backup.json" \
         "Copy trust-backup.json to a new machine" \
-        "Run: ato trust import trust-backup.json on new machine" \
+        "Run: ckd trust import trust-backup.json on new machine" \
         "Trusted publishers from old machine are now trusted on new machine" \
         "Petnames are preserved after import" \
         "No duplicate entries after import"

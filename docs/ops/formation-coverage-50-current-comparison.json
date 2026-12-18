@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-50-current-comparison/1",
+  "schema": "ckd.formation-coverage-50-current-comparison/1",
   "historical_pin": "c4c285f3e9a751975286ccd78ba49e76e483fa83",
   "current_pin": "e494e9375cf1151fc2884d545047dfbdad52c2cc",
   "source_identity_unchanged": true,

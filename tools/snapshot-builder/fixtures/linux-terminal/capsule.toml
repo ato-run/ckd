@@ -13,4 +13,4 @@ readiness_probe = { http_get = "/health", port = "18080" }
 
 [targets.terminal.surface]
 kind = "terminal"
-profiles = ["ato.terminal-surface.v1"]
+profiles = ["ckd.terminal-surface.v1"]

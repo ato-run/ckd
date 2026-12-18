@@ -500,7 +500,7 @@ pub struct ServiceEgress {
     pub expected_secret_value: Option<String>,
 }
 
-/// Start an `ato.runtime-launch-spec.v2` OCI service group: one `--internal`
+/// Start an `ckd.runtime-launch-spec.v2` OCI service group: one `--internal`
 /// network per Run, one container per service in authored order, each after
 /// its own readiness; only the Surface Endpoint is forwarded to the host.
 /// Each service receives only its own public environment, secrets, state
@@ -934,7 +934,7 @@ mod tests {
         .unwrap();
         raw["realization"]["services"][0]["state_keys"] = serde_json::json!([]);
         raw["state_attachments"] = serde_json::json!([]);
-        raw["protocol"] = serde_json::json!("ato.runtime-launch-spec.v2");
+        raw["protocol"] = serde_json::json!("ckd.runtime-launch-spec.v2");
         raw["realization"]["services"][0]["secret_grants"] = serde_json::json!([
             {"name":"OPENAI_API_KEY","grant_ref":"portable-binding:key"},
             {"name":"OPENAI_BASE_URL","grant_ref":"portable-binding:url"}
@@ -1029,7 +1029,7 @@ mod tests {
         .expect("context");
         let adapter_spec = container_oci_spec(&spec, oci, &context, BTreeMap::new()).expect("spec");
         assert_eq!(adapter_spec.working_dir, "/opt/app");
-        assert_eq!(adapter_spec.workspace_mount_path, "/.ato-workspace");
+        assert_eq!(adapter_spec.workspace_mount_path, "/.ckd-workspace");
         assert_eq!(adapter_spec.argv, ["python3", "server.py"]);
         assert_eq!(adapter_spec.mounts.len(), 1);
         assert_eq!(adapter_spec.mounts[0].guest_path, "/opt/app/server-data");
@@ -1059,15 +1059,15 @@ mod tests {
         assert_eq!(data_spec.mounts.len(), 4);
         assert_eq!(
             data_spec.environment["ATO_INPUT_ASSETS_DIR"],
-            "/.ato-data/inputs/0"
+            "/.ckd-data/inputs/0"
         );
         assert_eq!(
             data_spec.environment["ATO_OUTPUT_DIR"],
-            "/.ato-data/outputs"
+            "/.ckd-data/outputs"
         );
         assert_eq!(
             data_spec.environment["ATO_INPUT_PATH_MODELS"],
-            "/.ato-data/inputs/1"
+            "/.ckd-data/inputs/1"
         );
         assert!(
             !data_spec.mounts[1].writable
@@ -1112,7 +1112,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    #[ignore = "requires native Linux Docker and ATO_OCI_DATA_TEST_IMAGE pinned Python"]
+    #[ignore = "requires native Linux Docker and CKD_OCI_DATA_TEST_IMAGE pinned Python"]
     fn delivered_files_are_read_only_and_outputs_survive_owned_container_stop() {
         use crate::data_plane::{
             GrantedOutputs, LeaseData, ModelCache, ModelSetEntry, ModelSetManifest, save_outputs,
@@ -1121,13 +1121,13 @@ mod tests {
         use ato_ipc::runtime_launch::LaunchRealizationV1;
         use sha2::{Digest, Sha256};
         use std::os::unix::fs::MetadataExt;
-        let boundary = if std::env::var("ATO_OCI_DATA_TEST_HOST_BOUNDARY").as_deref() == Ok("1") {
+        let boundary = if std::env::var("CKD_OCI_DATA_TEST_HOST_BOUNDARY").as_deref() == Ok("1") {
             let boundary = super::super::host_boundary::HostBoundary {
-                uid: std::env::var("ATO_OCI_DATA_WORKLOAD_UID")
+                uid: std::env::var("CKD_OCI_DATA_WORKLOAD_UID")
                     .unwrap()
                     .parse()
                     .unwrap(),
-                gid: std::env::var("ATO_OCI_DATA_WORKLOAD_GID")
+                gid: std::env::var("CKD_OCI_DATA_WORKLOAD_GID")
                     .unwrap()
                     .parse()
                     .unwrap(),
@@ -1137,7 +1137,7 @@ mod tests {
         } else {
             None
         };
-        let image = std::env::var("ATO_OCI_DATA_TEST_IMAGE").unwrap();
+        let image = std::env::var("CKD_OCI_DATA_TEST_IMAGE").unwrap();
         let root = crate::launch::test_temp_dir();
         let workspace = root.path().join("workspace");
         let assets = root.path().join("assets");
@@ -1164,7 +1164,7 @@ mod tests {
         cache
             .materialize(
                 &ModelSetManifest {
-                    schema: "ato.model-set/1".into(),
+                    schema: "ckd.model-set/1".into(),
                     objects: vec![entry.clone()],
                 },
                 &models,
@@ -1410,7 +1410,7 @@ time.sleep(30)
     fn partial_group_readiness_failure_retains_unconfirmed_stop() {
         use std::os::unix::fs::PermissionsExt;
         use std::process::Command;
-        const CHILD: &str = "ATO_TEST_PARTIAL_GROUP_ROOT";
+        const CHILD: &str = "CKD_TEST_PARTIAL_GROUP_ROOT";
         if let Some(root) = std::env::var_os(CHILD) {
             let root = PathBuf::from(root);
             let network = OciNetwork::create("hardening-1405", &BTreeMap::new()).unwrap();
@@ -1484,11 +1484,11 @@ time.sleep(30)
         std::fs::create_dir(&bin).unwrap();
         let wrapper = bin.join("docker");
         std::fs::write(&wrapper, r#"#!/bin/sh
-if [ -f "$ATO_TEST_PARTIAL_GROUP_ROOT/inject" ] && [ "$1" = inspect ] && [ "$3" = '{{.State.Running}}|{{.State.ExitCode}}' ] && [ "$4" = "$(cat "$ATO_TEST_PARTIAL_GROUP_ROOT/id-first")" ]; then
+if [ -f "$CKD_TEST_PARTIAL_GROUP_ROOT/inject" ] && [ "$1" = inspect ] && [ "$3" = '{{.State.Running}}|{{.State.ExitCode}}' ] && [ "$4" = "$(cat "$CKD_TEST_PARTIAL_GROUP_ROOT/id-first")" ]; then
     echo 'injected state inspection failure for first container' >&2
     exit 1
 fi
-exec "$ATO_TEST_REAL_DOCKER" "$@"
+exec "$CKD_TEST_REAL_DOCKER" "$@"
 "#).unwrap();
         std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
         let result = Command::new(std::env::current_exe().unwrap())
@@ -1499,7 +1499,7 @@ exec "$ATO_TEST_REAL_DOCKER" "$@"
                 "--nocapture",
             ])
             .env(CHILD, root.path())
-            .env("ATO_TEST_REAL_DOCKER", &real)
+            .env("CKD_TEST_REAL_DOCKER", &real)
             .env(
                 "PATH",
                 format!("{}:{}", bin.display(), std::env::var("PATH").unwrap()),

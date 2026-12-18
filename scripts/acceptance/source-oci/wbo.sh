@@ -2,7 +2,7 @@
 # WBO: the approved isolated online build and runs of its saved artifact.
 # Expectations are fixed in docs/ops/formation-wbo-expectations.json.
 #
-# usage: sudo wbo.sh ATO_BIN OUT_ROOT RUN_USER WBO_ARCHIVE [FROZEN_BASE_DIR]
+# usage: sudo wbo.sh CKD_BIN OUT_ROOT RUN_USER WBO_ARCHIVE [FROZEN_BASE_DIR]
 #   FROZEN_BASE_DIR: an earlier run holding base-node.tar and 1-acquire.txt;
 #   the base is then reused and not acquired again.
 set -euo pipefail
@@ -53,7 +53,7 @@ echo "base root=$ROOT moved=$MOVED build_egress_budget=$REMAINING" | tee -a "$OU
 
 # 2. The build (A).
 cat > "$OUT/request.json" <<JSON
-{"schema":"ato.source-oci-request/1","title":"WBO","source_archive":"$OUT/wbo-source.tar.gz",
+{"schema":"ckd.source-oci-request/1","title":"WBO","source_archive":"$OUT/wbo-source.tar.gz",
  "source_archive_sha256":"sha256:8af51caaa6b8434a06e7a41753ae54381ba1595c362050e8c1d1836dfd604d65",
  "dockerfile":"Dockerfile","platform":"linux/amd64",
  "base_images":[{"reference":"node:24-alpine","pinned_digest":"$ROOT","archive":"$OUT/base-node.tar","archive_sha256":"$BASE_SHA"}],

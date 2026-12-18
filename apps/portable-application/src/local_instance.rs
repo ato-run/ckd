@@ -28,10 +28,10 @@ use crate::state_continuity::{
 };
 use crate::{bundle_sha256, validate_bundle_for_derivation};
 
-pub const LOCAL_APPLICATION_SCHEMA: &str = "ato.local-application/1";
-pub const LOCAL_INSTANCE_SCHEMA: &str = "ato.local-instance/1";
-pub const LOCAL_INSTANCE_RUN_SCHEMA: &str = "ato.local-instance-run/1";
-pub const LOCAL_RESTORED_SNAPSHOT_SCHEMA: &str = "ato.local-restored-instance-snapshot/1";
+pub const LOCAL_APPLICATION_SCHEMA: &str = "ckd.local-application/1";
+pub const LOCAL_INSTANCE_SCHEMA: &str = "ckd.local-instance/1";
+pub const LOCAL_INSTANCE_RUN_SCHEMA: &str = "ckd.local-instance-run/1";
+pub const LOCAL_RESTORED_SNAPSHOT_SCHEMA: &str = "ckd.local-restored-instance-snapshot/1";
 
 static LOCAL_ID_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -234,7 +234,7 @@ pub struct LocalRunStopUnconfirmed {
 
 pub const LOCAL_RUN_STOP_PENDING_FILE: &str = "stop-pending.json";
 
-pub const LOCAL_RUN_STOP_UNCONFIRMED_SCHEMA: &str = "ato.local-run-stop-unconfirmed/1";
+pub const LOCAL_RUN_STOP_UNCONFIRMED_SCHEMA: &str = "ckd.local-run-stop-unconfirmed/1";
 pub const LOCAL_RUN_STOP_UNCONFIRMED_FILE: &str = "stop-unconfirmed.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2335,7 +2335,7 @@ mod tests {
         bundle_with_browser_snapshot()
     }
 
-    /// A saved bundle whose resource is `ato.data.json@1` — not deliverable to
+    /// A saved bundle whose resource is `ckd.data.json@1` — not deliverable to
     /// any v0 route, so a restore through it must be refused by name.
     fn bundle_with_data_json_snapshot() -> Vec<u8> {
         let (_, source) = build_static_bundle(&fixture_root(), "fixture").unwrap();
@@ -3071,7 +3071,7 @@ mod tests {
         write_and_save_filesystem_state(&store, &first.instance_id, "notes.sqlite", b"one");
         let saved = store.export_instance(&first.instance_id).unwrap();
 
-        let unsupported = bundle_with_snapshot_schema(&saved, "ato.portable-instance-snapshot/2");
+        let unsupported = bundle_with_snapshot_schema(&saved, "ckd.portable-instance-snapshot/2");
         let error = store.import(&unsupported, Some(&process_ref)).unwrap_err();
 
         assert_eq!(

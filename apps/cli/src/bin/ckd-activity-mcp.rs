@@ -12,7 +12,7 @@ use clap::Parser;
 )]
 struct Args {
     /// Path to a mode-0600 Activity connection JSON file.
-    #[arg(long, env = "ATO_ACTIVITY_CONNECTION_FILE", value_name = "PATH")]
+    #[arg(long, env = "CKD_ACTIVITY_CONNECTION_FILE", value_name = "PATH")]
     connection_file: PathBuf,
 }
 

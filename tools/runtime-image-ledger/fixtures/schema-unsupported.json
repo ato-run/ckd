@@ -1,5 +1,5 @@
 {
-  "schema": "ato.runtime-image-inventory/2",
+  "schema": "ckd.runtime-image-inventory/2",
   "images": [
     {
       "image_digest": "sha256:259e8f0a0c3ec4e94df6b990e36f76a33224b8623f3dcde609c972729b3ba0d5",

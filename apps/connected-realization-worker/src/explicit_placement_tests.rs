@@ -58,14 +58,14 @@ fn explicit_runtime_placement_operator_flag_is_opt_in() {
 }
 #[test]
 fn explicit_runtime_placement_environment_is_operator_configuration() {
-    const CHILD: &str = "ATO_EXPLICIT_PLACEMENT_ENV_CHILD";
+    const CHILD: &str = "CKD_EXPLICIT_PLACEMENT_ENV_CHILD";
     if std::env::var_os(CHILD).is_some() {
         assert!(config().require_explicit_runtime_placement);
         return;
     }
     let status=std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact","explicit_placement_tests::explicit_runtime_placement_environment_is_operator_configuration"])
-        .env(CHILD,"1").env("ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT","true")
+        .env(CHILD,"1").env("CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT","true")
         .status().unwrap();
     assert!(status.success());
 }
@@ -260,13 +260,13 @@ fn both_entries_refuse_before_storage_preparing_directory_or_network_side_effect
 #[ignore = "requires explicit API-produced existing claim-envelope fixture"]
 fn api_produced_explicit_assignment_envelope_validates_without_execution() {
     let path =
-        std::env::var_os("ATO_EXPLICIT_PLACEMENT_TEST_ENVELOPE").expect("explicit fixture path");
+        std::env::var_os("CKD_EXPLICIT_PLACEMENT_TEST_ENVELOPE").expect("explicit fixture path");
     let bytes = fs::read(path).unwrap();
     assert!(bytes.len() <= 1024 * 1024);
     let lease: ClaimedLease = serde_json::from_slice(&bytes).unwrap();
     validate_lease(&lease, SystemTime::now()).unwrap();
     let mut cfg = config();
-    cfg.runner_id = std::env::var("ATO_EXPLICIT_PLACEMENT_TEST_RUNNER_ID").unwrap();
+    cfg.runner_id = std::env::var("CKD_EXPLICIT_PLACEMENT_TEST_RUNNER_ID").unwrap();
     cfg.require_explicit_runtime_placement = true;
     validate_explicit_runner_placement(&cfg, &lease.command).unwrap();
     let LeaseCommand::RuntimeLaunch(command) = lease.command else {

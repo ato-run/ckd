@@ -37,8 +37,8 @@ pub use protocol::{
 };
 pub use transport::BrowserRuntimeBootstrap;
 
-pub const BROWSER_ADAPTER_ID: &str = "ato.browser@1";
-pub const BROWSER_PROTOCOL_ID: &str = "ato.browser@1";
+pub const BROWSER_ADAPTER_ID: &str = "ckd.browser@1";
+pub const BROWSER_PROTOCOL_ID: &str = "ckd.browser@1";
 pub const BROWSER_KEYBOARD_OPERATION: &str = "keyboard";
 pub const BROWSER_POINTER_OPERATION: &str = "pointer";
 pub const BROWSER_CLICK_OPERATION: &str = "click";

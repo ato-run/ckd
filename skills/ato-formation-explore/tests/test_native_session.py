@@ -15,7 +15,7 @@ SPEC.loader.exec_module(NATIVE)
 
 class NativeAdmissionTests(unittest.TestCase):
     def test_owner_confirmation_requires_measured_complete_isolation(self):
-        proof = {"schema": "ato.formation-producer-isolation-os-fixture/1",
+        proof = {"schema": "ckd.formation-producer-isolation-os-fixture/1",
                  "private_fixture_class_count": 8,
                  "model_policy_sha256": "a" * 64,
                  "checks": {key: True for key in NATIVE.ISOLATION.BOUNDARY_CHECKS}}

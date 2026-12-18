@@ -2,7 +2,7 @@
 
 **ステータス:** Draft  
 **目的:** Ato の理想的な local storage / lifecycle / state transition model を、単一 CAS と root-based retention に基づいて定義する。  
-**対象:** `ato install`, `ato run`, `preview`, `promote`, `pin`, `uninstall`, `gc`。  
+**対象:** `ckd install`, `ckd run`, `preview`, `promote`, `pin`, `uninstall`, `gc`。  
 **非対象:** 既存実装との互換レイヤ、段階移行手順、UI 詳細、ネットワーク API 詳細。
 
 ## 1. 要約
@@ -73,7 +73,7 @@ Ato が扱う状態は次の 5 層に分かれる。
 ## 4. 理想ディレクトリ構成
 
 ```text
-~/.ato/
+~/.ckd/
 ├── objects/                         # 物理実体の唯一の正本
 │   ├── blobs/
 │   │   └── sha256/...
@@ -259,7 +259,7 @@ resolve
 - materialize しない
 - launch しない
 
-### 8.2 `ato install`
+### 8.2 `ckd install`
 
 - resolve
 - 不足 object を `objects/` へ取得
@@ -269,7 +269,7 @@ resolve
 - `gcroots/installed/...` を作る
 - install 完了は「installed root が張られた状態」
 
-### 8.3 `ato run`
+### 8.3 `ckd run`
 
 - resolve
 - 不足 object を取得
@@ -305,7 +305,7 @@ resolve
 - install の有無とは独立
 - pin は retention policy の追加であり object copy ではない
 
-### 8.7 `ato uninstall`
+### 8.7 `ckd uninstall`
 
 - `gcroots/installed/...` を削除する
 - object を即削除しない

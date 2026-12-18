@@ -21,9 +21,9 @@ use crate::{
     structured, validate_all_derivations,
 };
 
-pub const INSTANCE_SNAPSHOT_SCHEMA: &str = "ato.portable-instance-snapshot/1";
-pub const BROWSER_INSTANCE_STATE_PROTOCOL: &str = "ato.browser-instance-state@1";
-pub const DATA_JSON_PROTOCOL: &str = "ato.data.json@1";
+pub const INSTANCE_SNAPSHOT_SCHEMA: &str = "ckd.portable-instance-snapshot/1";
+pub const BROWSER_INSTANCE_STATE_PROTOCOL: &str = "ckd.browser-instance-state@1";
+pub const DATA_JSON_PROTOCOL: &str = "ckd.data.json@1";
 pub const ASSET_ALIAS_URI_PREFIX: &str = "ato-asset-alias://";
 const MAX_DATA_JSON_BYTES: usize = 1024 * 1024;
 const MAX_BROWSER_STATE_BYTES: usize = 16 * 1024 * 1024;
@@ -59,7 +59,7 @@ pub struct InstanceSnapshotResourceV1 {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InstanceSnapshotSaveV1 {
-    /// Stable identifier of the save format, e.g. `ato.state.filesystem@1`.
+    /// Stable identifier of the save format, e.g. `ckd.state.filesystem@1`.
     pub format: String,
     /// The version of `format` the bytes were written as.
     pub version: u32,

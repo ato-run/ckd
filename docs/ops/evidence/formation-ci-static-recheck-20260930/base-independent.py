@@ -19,7 +19,7 @@ with (root / 'base-package-clean.log').open('x') as output:
                    stderr=subprocess.STDOUT, check=True)
 fresh = root / '.tmp/base-2'
 fresh.mkdir(parents=True)
-env.update(TMPDIR=str(fresh), ATO_HOME=str(fresh / 'ato-home'))
+env.update(TMPDIR=str(fresh), CKD_HOME=str(fresh / 'ato-home'))
 command = [cargo, '+stable', 'test', '--offline', '--locked', '-p',
            'ato-portable-application', '--lib', data['test'], '--', '--exact',
            '--nocapture', '--test-threads=1']

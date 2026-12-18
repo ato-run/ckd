@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-append/1",
+  "schema": "ckd.formation-coverage-append/1",
   "appends_to": "docs/ops/formation-coverage-50.json (unchanged; this file only adds later evidence)",
   "path": "source -> OCI (6b-D2 and its online follow-up)",
   "entries": [

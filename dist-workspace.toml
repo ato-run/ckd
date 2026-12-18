@@ -5,7 +5,7 @@
 # The `packages = ["ato-cli"]` line is the load-bearing scope filter:
 # without it, cargo-dist would pick up every workspace member and try
 # to publish artifacts for them.
-# The `ato-cli` package ships both the `ckd` CLI and its compatible `ato`
+# The `ato-cli` package ships the `ckd` CLI
 # executable into the Homebrew Formula, shell installer, and CLI MSI installer.
 #
 # `v*` tags trigger cargo-dist's release.yml.

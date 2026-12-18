@@ -21,7 +21,7 @@ use ato_adapter_oci::{OciOwner, OwnedResourceScanner, StopBudget, StopOutcome};
 use ato_ipc::runtime_launch::LifecycleV1;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_JOURNAL_SCHEMA: &str = "ato.runner-run-journal/1";
+pub const RUN_JOURNAL_SCHEMA: &str = "ckd.runner-run-journal/1";
 
 static SLOT_RECOVERED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -360,7 +360,7 @@ pub enum LeaseLiveness {
 /// `<lease_root>/owner.json` — written the moment a slot claims the
 /// directory, before any resource exists. On a shared work root it is the
 /// ONLY evidence of which slot owns a leftover: lease ids carry no slot.
-pub const LEASE_OWNER_SCHEMA: &str = "ato.runner-lease-owner/1";
+pub const LEASE_OWNER_SCHEMA: &str = "ckd.runner-lease-owner/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

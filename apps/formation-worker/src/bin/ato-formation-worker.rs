@@ -19,7 +19,7 @@
 //! | `--expect-version` | refuse to serve unless the binary reports this version |
 //! | `--expect-digest` | refuse to serve unless the binary's sha256 is this |
 //!
-//! The token is `ATO_FORMATION_TOKEN`.
+//! The token is `CKD_FORMATION_TOKEN`.
 //!
 //! ## Non-claiming exit codes
 //!
@@ -81,10 +81,10 @@ impl BuildIdentity {
     fn compiled() -> Self {
         Self {
             version: env!("CARGO_PKG_VERSION"),
-            commit: env!("ATO_BUILD_COMMIT"),
-            dirty: env!("ATO_BUILD_DIRTY"),
-            build_id: env!("ATO_BUILD_ID"),
-            rustc: env!("ATO_BUILD_RUSTC"),
+            commit: env!("CKD_BUILD_COMMIT"),
+            dirty: env!("CKD_BUILD_DIRTY"),
+            build_id: env!("CKD_BUILD_ID"),
+            rustc: env!("CKD_BUILD_RUSTC"),
         }
     }
 
@@ -472,7 +472,7 @@ fn source_archive_one(args: &[String]) -> Result<()> {
         .to_owned();
     let root = PathBuf::from(flag(args, "--work-root").context("--work-root is required")?);
     let worker_id = flag(args, "--worker-id").unwrap_or("formation-source-archive");
-    let token = std::env::var("ATO_FORMATION_TOKEN").context("ATO_FORMATION_TOKEN is required")?;
+    let token = std::env::var("CKD_FORMATION_TOKEN").context("CKD_FORMATION_TOKEN is required")?;
     let api =
         ato_formation_worker::source_archive::SourceArchiveApi::new(base.clone(), token.clone())?;
     let fetcher = PinnedSourceFetcher::new(base, token)?;
@@ -539,8 +539,8 @@ fn serve(args: &[String]) -> Result<()> {
     let expect_digest = flag(args, "--expect-digest");
     let queue = queue_mode(args)?;
     let source_only = queue == QueueMode::SourceOnly;
-    let token = std::env::var("ATO_FORMATION_TOKEN")
-        .map_err(|_| anyhow!("ATO_FORMATION_TOKEN is required"))?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
 
     // First line in the journal, before anything can fail. The deployment
     // record pairs this with the binary's SHA-256; together they answer "what
@@ -1039,8 +1039,8 @@ fn run_one(args: &[String]) -> Result<()> {
     let capsule_revision_id = need("--capsule-revision-id")?;
     let work_root = PathBuf::from(need("--work-root")?);
     let worker_id = flag(args, "--worker-id").unwrap_or("formation-worker");
-    let token = std::env::var("ATO_FORMATION_TOKEN")
-        .map_err(|_| anyhow!("ATO_FORMATION_TOKEN is required"))?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
 
     // Refuse BEFORE claiming: a job this worker cannot contain should not
     // consume an attempt fence on its way to failing.

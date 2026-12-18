@@ -10,7 +10,7 @@ Recipe for shipping a working `vX.Y.Z` from `ato-run/ato`.
 
 ## What "released correctly" means
 
-After you finish, `curl -fsSL https://ato.run/install.sh | sh` on a clean macOS host must install `ato`, `nacelle`, **and** the Desktop bundle without a single 404. The single source of truth for that is the GitHub Release for the tag — every asset that `install.sh` may probe must live on the **published** release, not on a draft.
+After you finish, `curl -fsSL https://openexplore.app/install.sh | sh` on a clean macOS host must install `ckd`, `nacelle`, **and** the Desktop bundle without a single 404. The single source of truth for that is the GitHub Release for the tag — every asset that `install.sh` may probe must live on the **published** release, not on a draft.
 
 Expected asset count when everything succeeds: **30**.
 - 11 `ato-cli-*` (4 platform tar.xz + sha256 + windows .msi + .zip + their sha256 + `ato-cli.rb`)
@@ -128,7 +128,7 @@ frontend dist missing at .../crates/ato-desktop/frontend/dist
 
 **Cause**: `crates/ato-desktop/build.rs` panics if `frontend/dist` is absent.
 
-**Fix**: workflow already has the right steps on `main` (commit `8545aa7` — `ci(desktop-release): build frontend dist before bundling`). Each platform job runs Setup Node 20 → pnpm@10.15.0 → `pnpm install --frozen-lockfile && pnpm run build` in `crates/ato-desktop/frontend/` before the bundle step. If a future change reverts those steps, restore them; do **not** add `ATO_DESKTOP_SKIP_FRONTEND_BUILD=1` as a workaround — that ships an empty `host_panels` to users.
+**Fix**: workflow already has the right steps on `main` (commit `8545aa7` — `ci(desktop-release): build frontend dist before bundling`). Each platform job runs Setup Node 20 → pnpm@10.15.0 → `pnpm install --frozen-lockfile && pnpm run build` in `crates/ato-desktop/frontend/` before the bundle step. If a future change reverts those steps, restore them; do **not** add `CKD_DESKTOP_SKIP_FRONTEND_BUILD=1` as a workaround — that ships an empty `host_panels` to users.
 
 ### Failure 2 — cargo-dist `host`: HTTP 403 "Resource not accessible by integration"
 
@@ -241,7 +241,7 @@ git push origin vX.Y.Z               # re-arm CI
    ```
 3. **Smoke test installer end-to-end** on a clean machine:
    ```sh
-   curl -fsSL https://ato.run/install.sh | sh
+   curl -fsSL https://openexplore.app/install.sh | sh
    # expect: ato + nacelle + Ato Desktop installed, no 404 lines
    ```
 4. **Homebrew tap updated**: `brew install ato-run/ato/ato-cli` should resolve to the new version. `publish-homebrew-formula` runs as part of cargo-dist `release.yml` and auto-PRs the tap repo (`ato-run/homebrew-ato`).

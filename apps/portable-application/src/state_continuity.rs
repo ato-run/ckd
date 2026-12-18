@@ -237,7 +237,7 @@ pub fn saved_state_slots(snapshot: &InstanceSnapshotV1) -> Vec<SavedStateSlot> {
 /// A resource whose protocol is not a state slot the Derivation declares is not
 /// delivered by magic: only the static surface receives browser state and
 /// Assets, a dynamic route receives its declared filesystem slots, and a
-/// `ato.data.json@1` resource is not delivered to any v0 route. Anything
+/// `ckd.data.json@1` resource is not delivered to any v0 route. Anything
 /// undeliverable is refused by name instead of being restored and ignored.
 pub fn check_state_delivery(
     snapshot: &InstanceSnapshotV1,
@@ -638,12 +638,12 @@ mod tests {
     #[test]
     fn an_unknown_saved_data_schema_is_a_named_refusal() {
         let mut snapshot = legacy_snapshot("data", b"saved bytes");
-        snapshot.schema = "ato.portable-instance-snapshot/2".to_owned();
+        snapshot.schema = "ckd.portable-instance-snapshot/2".to_owned();
 
         let refusal = validate_saved_data(&snapshot).unwrap_err();
 
         assert_eq!(refusal.code, STATE_CODE_SNAPSHOT_SCHEMA_UNKNOWN);
-        assert!(refusal.detail.contains("ato.portable-instance-snapshot/2"));
+        assert!(refusal.detail.contains("ckd.portable-instance-snapshot/2"));
     }
 
     #[test]

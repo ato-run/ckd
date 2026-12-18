@@ -336,7 +336,7 @@ mod tests {
     #[test]
     fn the_command_reenters_the_shim_drops_the_user_and_runs_the_workload() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         std::fs::create_dir_all(&state).unwrap();
         let context = context(workspace.path(), &state, StateAccessV1::ReadWrite);
         let command = host_boundary_command(
@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn the_policy_is_read_only_for_the_workspace_and_writable_only_where_declared() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         let scratch = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(&state).unwrap();
 
@@ -422,7 +422,7 @@ mod tests {
     #[test]
     fn a_delivered_model_set_is_readable_and_never_writable() {
         let workspace = tempfile::tempdir().unwrap();
-        let state = workspace.path().join(".ato/state/data");
+        let state = workspace.path().join(".ckd/state/data");
         let inputs = tempfile::tempdir().unwrap();
         let scratch = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(&state).unwrap();

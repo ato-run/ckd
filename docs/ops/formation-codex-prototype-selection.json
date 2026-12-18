@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-codex-prototype-selection/1",
+  "schema": "ckd.formation-codex-prototype-selection/1",
   "status": "source and cases preregistered; exact executable/config pins required before execution",
   "base_ato_head": "7b9ecedd3a17653c754da7708b7d5c3aae627f2f",
   "live_main": "e494e9375cf1151fc2884d545047dfbdad52c2cc",

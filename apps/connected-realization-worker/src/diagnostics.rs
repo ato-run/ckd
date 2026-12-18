@@ -10,7 +10,7 @@ use crate::{
     IsolationMode, SurfacePublication, WorkerConfig, device_key, host_capabilities, host_resources,
 };
 
-pub const OPEN_COMPUTE_VERSION: &str = "ato.open-compute/1";
+pub const OPEN_COMPUTE_VERSION: &str = "ckd.open-compute/1";
 
 #[derive(Parser)]
 #[command(about = "Measure this host without registering or starting a workload")]
@@ -22,27 +22,27 @@ pub struct DoctorArgs {
     /// use. Same flag and environment variable as the worker.
     #[arg(
         long,
-        env = "ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT",
+        env = "CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT",
         default_value_t = false
     )]
     require_explicit_runtime_placement: bool,
     /// Runner-local volume root the worker would use. Doctor checks access
     /// without creating it.
-    #[arg(long, env = "ATO_RUNNER_STATE_VOLUME_ROOT")]
+    #[arg(long, env = "CKD_RUNNER_STATE_VOLUME_ROOT")]
     state_volume_root: Option<PathBuf>,
     /// Bearer credential file the worker would use. The device key sits beside
     /// it; without this flag doctor looks beside the default work-root file.
-    #[arg(long, env = "ATO_RUNNER_CREDENTIALS_FILE")]
+    #[arg(long, env = "CKD_RUNNER_CREDENTIALS_FILE")]
     runner_credentials_file: Option<PathBuf>,
     /// Public origin this slot's ingress serves the Surface from. Same flag and
     /// environment variable as the worker; unset means a loopback-only Surface.
-    #[arg(long, env = "ATO_RUNNER_PUBLIC_BASE_URL")]
+    #[arg(long, env = "CKD_RUNNER_PUBLIC_BASE_URL")]
     public_base_url: Option<String>,
     /// Surface listener the worker would publish. Same flag and environment
     /// variable as the worker.
     #[arg(
         long,
-        env = "ATO_RUNTIME_SURFACE_LISTEN",
+        env = "CKD_RUNTIME_SURFACE_LISTEN",
         default_value = "127.0.0.1:8420"
     )]
     surface_listen: SocketAddr,
@@ -51,7 +51,7 @@ pub struct DoctorArgs {
     /// public base URL.
     #[arg(
         long,
-        env = "ATO_RUNNER_ISOLATION",
+        env = "CKD_RUNNER_ISOLATION",
         value_enum,
         default_value_t = IsolationMode::Namespace
     )]

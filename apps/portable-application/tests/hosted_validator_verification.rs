@@ -11,7 +11,7 @@
 //! API and acks a receipt; nothing here starts, stops or cleans up a
 //! candidate on the validator's behalf.
 //!
-//! Set `ATO_HOSTED_VALIDATOR_FIXTURE_OUT=<dir>` to write each case's
+//! Set `CKD_HOSTED_VALIDATOR_FIXTURE_OUT=<dir>` to write each case's
 //! normalized outcome, for comparing two builds of the validator.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -113,7 +113,7 @@ fn start_process(root: &Path) -> Candidate {
         let probe = TcpListener::bind("127.0.0.1:0").unwrap();
         probe.local_addr().unwrap().port()
     };
-    if let Some(shim) = std::env::var_os("ATO_HOSTED_PROCESS_SHIM") {
+    if let Some(shim) = std::env::var_os("CKD_HOSTED_PROCESS_SHIM") {
         use ato_ipc::runtime_launch::*;
         use ato_runtime_attempt::launch::{process_executor::*, resolved::*};
         let mut spec = RuntimeLaunchSpecV1::parse(include_str!(
@@ -431,7 +431,7 @@ fn route(
     let fenced = || {
         request
             .headers
-            .get("x-ato-validation-claim-id")
+            .get("x-ckd-validation-claim-id")
             .map(String::as_str)
             != Some(claim_id)
     };
@@ -452,7 +452,7 @@ fn route(
             if fenced() {
                 return (409, "application/json", br#"{"error":"fenced"}"#.to_vec());
             }
-            (200, "application/vnd.ato.capsule", hosted.bundle.clone())
+            (200, "application/vnd.ckd.capsule", hosted.bundle.clone())
         }
         ("GET", path) if path == format!("{job_path}/observe") => {
             if fenced() {
@@ -836,7 +836,7 @@ fn run_case(name: &str, fixture: &Fixture, served: Served, shape: JobShape) -> C
 
 /// The case as a comparable document: volatile endpoints replaced.
 fn write_normalized(name: &str, result: &CaseResult) {
-    let Some(dir) = std::env::var_os("ATO_HOSTED_VALIDATOR_FIXTURE_OUT") else {
+    let Some(dir) = std::env::var_os("CKD_HOSTED_VALIDATOR_FIXTURE_OUT") else {
         return;
     };
     let mut receipt = result.receipt.clone();
@@ -913,7 +913,7 @@ fn assert_hosted_receipt(fixture: &Fixture, result: &CaseResult, name: &str) -> 
         execution_keys.is_subset(&HOSTED_EXECUTION_KEYS.iter().copied().collect()),
         "{execution_keys:?}"
     );
-    assert_eq!(receipt["schema"], "ato.contract-verification-receipt/1");
+    assert_eq!(receipt["schema"], "ckd.contract-verification-receipt/1");
     assert_eq!(receipt["target"], json!({ "kind": "ato-run-hosted" }));
     assert_eq!(receipt["bundle_sha256"], bundle_sha256(&fixture.bytes));
     assert_eq!(receipt["contract_ref"], fixture.route.contract_ref.as_str());
@@ -971,7 +971,7 @@ fn assert_hosted_receipt(fixture: &Fixture, result: &CaseResult, name: &str) -> 
         .contract
         .requirements
         .iter()
-        .filter(|requirement| requirement.verifier == "ato.contract.http@1")
+        .filter(|requirement| requirement.verifier == "ckd.contract.http@1")
         .map(|requirement| {
             (
                 requirement.port.as_deref().unwrap(),

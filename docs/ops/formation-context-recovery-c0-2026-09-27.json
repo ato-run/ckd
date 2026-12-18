@@ -1,7 +1,7 @@
 {
-  "schema": "ato.formation-context-recovery-offline/1",
+  "schema": "ckd.formation-context-recovery-offline/1",
   "base_sha": "c9fc25fea5ed474c3d24ab64750645190b0f608a",
-  "context_schema": "ato.formation-generation-context/2",
+  "context_schema": "ckd.formation-generation-context/2",
   "model_calls": 0,
   "runtime_acceptance_reruns": 0,
   "efficacy_claim": false,

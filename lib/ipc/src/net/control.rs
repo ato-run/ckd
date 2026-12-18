@@ -10,7 +10,7 @@
 //! ## Transport
 //!
 //! Newline-delimited JSON over a local control transport. Unix uses the
-//! canonical `${ATO_HOME}/run/netd.sock` Unix-domain socket; Windows uses the
+//! canonical `${CKD_HOME}/run/netd.sock` Unix-domain socket; Windows uses the
 //! well-known `\\.\pipe\ato-netd-control` named pipe. The wire types
 //! ([`Request`], [`Response`], [`StatusReport`], [`Error`], etc.) stay shared
 //! across both transports.
@@ -19,13 +19,13 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-const ENV_ATO_HOME: &str = "ATO_HOME";
+const ENV_ATO_HOME: &str = "CKD_HOME";
 
-/// Resolve the canonical `ATO_HOME` root.
+/// Resolve the canonical `CKD_HOME` root.
 ///
-/// Mirrors the path resolution used by every other ato binary: honour the
-/// `ATO_HOME` environment variable (absolutizing a relative value against the
-/// current working directory), otherwise fall back to `~/.ato`.
+/// Mirrors the path resolution used by every other ckd binary: honour the
+/// `CKD_HOME` environment variable (absolutizing a relative value against the
+/// current working directory), otherwise fall back to `~/.ckd`.
 ///
 /// This is intentionally dependency-light (only `dirs`) so the wire crate
 /// stays free of the runtime / CLI dependency graph.
@@ -38,7 +38,7 @@ pub fn ato_home_dir() -> Result<PathBuf, Error> {
             }
             let cwd = std::env::current_dir().map_err(|err| Error::PathResolve {
                 message: format!(
-                    "failed to resolve relative ATO_HOME against current directory: {err}"
+                    "failed to resolve relative CKD_HOME against current directory: {err}"
                 ),
             })?;
             return Ok(cwd.join(path));
@@ -48,11 +48,11 @@ pub fn ato_home_dir() -> Result<PathBuf, Error> {
     let home = dirs::home_dir().ok_or_else(|| Error::PathResolve {
         message: "failed to determine home directory".to_string(),
     })?;
-    Ok(home.join(".ato"))
+    Ok(home.join(".ckd"))
 }
 
 /// Default path of the `ato-netd` control endpoint. On Unix this is the
-/// canonical socket path inside `ATO_HOME`; on Windows this is the
+/// canonical socket path inside `CKD_HOME`; on Windows this is the
 /// well-known local named-pipe path used by `ato-netd`.
 #[cfg(unix)]
 pub fn default_socket_path() -> Result<PathBuf, Error> {
@@ -175,7 +175,7 @@ pub enum Request {
     /// The daemon binds `127.0.0.1:<port>` and proxies all HTTP,
     /// SSE, long-poll, and WebSocket traffic to `upstream_url`. The
     /// assigned port is persisted to
-    /// `${ATO_HOME}/state/netd/stable_origin_ports.json` so that the
+    /// `${CKD_HOME}/state/netd/stable_origin_ports.json` so that the
     /// same key always gets the same port across daemon restarts.
     RegisterIngress {
         /// Opaque string that identifies this route persistently. Same
@@ -257,7 +257,7 @@ pub enum ResponseResult {
 /// Information about a registered ingress route, returned by
 /// `RegisterIngress`. The port is stable: same key always maps to the
 /// same port across daemon restarts (persisted to
-/// `${ATO_HOME}/state/netd/stable_origin_ports.json`).
+/// `${CKD_HOME}/state/netd/stable_origin_ports.json`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct IngressInfo {
     /// The `127.0.0.1` port the daemon is listening on for this route.

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.static-web-manifest/v1",
+  "schema": "ckd.static-web-manifest/v1",
   "materialization_id": "mat_fixture",
   "entry_path": "index.html",
   "routing": { "spa_fallback": true },
@@ -27,6 +27,6 @@
   },
   "security": {
     "connect_src": ["https://api.example.com:8443", "wss://socket.example.net"],
-    "frame_ancestors": ["https://ato.run", "https://app.ato.run", "https://staging.store.ato.run", "https://stg-app.ato.run"]
+    "frame_ancestors": ["https://ato.run", "https://openexplore.app", "https://staging.store.ato.run", "https://stg.openexplore.app"]
   }
 }

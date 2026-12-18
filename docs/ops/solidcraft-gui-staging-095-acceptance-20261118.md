@@ -6,12 +6,12 @@ Status: Current — **合格**。公開 installer から D1/D2 の GUI 起動、
 
 従来の terminal route は GUI をインストールする経路ではなかった。今回の GUI カプセルは同じ SolidCraft 0.43.0 に対して、D1 を公式署名済み DMG、D2 を固定ソースからの GUI ビルドとして宣言する。
 GUI の Contract は旧 terminal Contract と別で、初回 D1/D2 は同一の GUI Contract を使う。
-`ato app install` は永続 Instance を作り、取得・検証・起動する。保存データは表示された `Saved data (home)` 内に置き、`ato app start` で再起動する。`ato run` は一時実行のまま。
+`ckd app install` は永続 Instance を作り、取得・検証・起動する。保存データは表示された `Saved data (home)` 内に置き、`ckd app start` で再起動する。`ckd run` は一時実行のまま。
 
 - ato [#1898](https://github.com/ato-run/ato/pull/1898) → [#1899](https://github.com/ato-run/ato/pull/1899): local-window Adapter、DMG materializer、永続 GUI lifecycle、ソース GUI の署名付きローカル app wrapper。
 - ato-pwa [#1047](https://github.com/ato-run/ato-pwa/pull/1047) → [#1050](https://github.com/ato-run/ato-pwa/pull/1050): staging installer を 0.9.5-stg に固定。
 - [v0.9.5-stg](https://github.com/ato-run/ato/releases/tag/v0.9.5-stg) は prerelease / latest=false。macOS arm64 のみ。[公開 workflow](https://github.com/ato-run/ato/actions/runs/44122895749) 成功。
-- [staging Hub](https://stg-app.ato.run/capsules/ato/solidcraft) に GUI bundle、各 D の実測に基づく所要時間・依存関係・保存手順を反映。
+- [staging Hub](https://stg.openexplore.app/capsules/ato/solidcraft) に GUI bundle、各 D の実測に基づく所要時間・依存関係・保存手順を反映。
 
 ## 固定した配備
 
@@ -36,10 +36,10 @@ GitHub の自動 PWA deploy は billing/spending-limit エラーでステップ�
 
 ## クリーン環境と CAD の受け入れ
 
-既存 Apple M1 / macOS ホスト上で HOME、ATO_HOME、XDG、Cargo/Rustup home、TMPDIR を新規作成した。PATH は新規 bin と OS 標準に限定。既存 CLI、認証、Rust、Cargo registry、native cache を再利用していない。OS・Xcode Command Line Tools の再インストールではない。D1/D2 は別々の空の ATO_HOME から始めた。初回準備は並行しており、時間は実機受け入れ時の経過時間で、専有環境の性能ベンチマークではない。
-公開 `https://stg-app.ato.run/install.sh` を変更せず `--cli-only --no-modify-path` で実行し、7.174 秒・exit 0。公開 archive の hash、GitHub asset digest、実際にインストールした binary を照合した。
+既存 Apple M1 / macOS ホスト上で HOME、CKD_HOME、XDG、Cargo/Rustup home、TMPDIR を新規作成した。PATH は新規 bin と OS 標準に限定。既存 CLI、認証、Rust、Cargo registry、native cache を再利用していない。OS・Xcode Command Line Tools の再インストールではない。D1/D2 は別々の空の CKD_HOME から始めた。初回準備は並行しており、時間は実機受け入れ時の経過時間で、専有環境の性能ベンチマークではない。
+公開 `https://stg.openexplore.app/install.sh` を変更せず `--cli-only --no-modify-path` で実行し、7.174 秒・exit 0。公開 archive の hash、GitHub asset digest、実際にインストールした binary を照合した。
 
-両 D で、実際の GUI から直方体を **40 × 30 × 10 mm** で作成し、パラメータを編集して **50 × 30 × 10 mm** に変更した。Instance の保存領域に `.sc` を保存し、通常終了後に `ato app start` で起動。保存した立体と三つの寸法を再確認した。
+両 D で、実際の GUI から直方体を **40 × 30 × 10 mm** で作成し、パラメータを編集して **50 × 30 × 10 mm** に変更した。Instance の保存領域に `.sc` を保存し、通常終了後に `ckd app start` で起動。保存した立体と三つの寸法を再確認した。
 
 | Run | 起動までの実測 | source build cache | 署名 / local override | fully_satisfied |
 | --- | --- | --- | --- | --- |

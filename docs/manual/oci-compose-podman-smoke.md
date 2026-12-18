@@ -1,9 +1,9 @@
 # OCI Compose → Podman: Manual Smoke Verification
 
-> **Historical manual test.** The `ato run . --oci-compose` path and referenced
+> **Historical manual test.** The `ckd run . --oci-compose` path and referenced
 > crate layout are not part of the current CLI.
 
-This document covers manual verification of the `ato run . --oci-compose` path
+This document covers manual verification of the `ckd run . --oci-compose` path
 against a real Podman instance, complementing the automated fake-provider unit
 tests in `crates/ato-cli/src/adapters/runtime/executors/oci_compose_runner.rs`.
 
@@ -16,7 +16,7 @@ tests in `crates/ato-cli/src/adapters/runtime/executors/oci_compose_runner.rs`.
 | Podman ≥ 4.x installed | `podman --version` |
 | macOS: Podman machine running | `podman machine start` |
 | Linux: rootless Podman configured | `podman info --format '{{.Host.Security.Rootless}}'` → `true` |
-| `ato` CLI built from source | `cargo build -p ato-cli` |
+| `ckd` CLI built from source | `cargo build -p ato-cli` |
 
 ---
 
@@ -26,7 +26,7 @@ An `#[ignore]` integration test is provided in `oci_compose_runner.rs`.
 Enable it with:
 
 ```sh
-ATO_TEST_REAL_PODMAN=1 cargo test -p ato-cli real_podman -- --ignored --nocapture
+CKD_TEST_REAL_PODMAN=1 cargo test -p ato-cli real_podman -- --ignored --nocapture
 ```
 
 The test:
@@ -84,8 +84,8 @@ cargo build -p ato-cli
 ### 3. Run with --oci-compose
 
 ```sh
-ATO_CLI=target/debug/ato  # or `ato` if installed
-$ATO_CLI run /tmp/blinko-smoke --oci-compose
+CKD_CLI=target/debug/ato  # or `ckd` if installed
+$CKD_CLI run /tmp/blinko-smoke --oci-compose
 ```
 
 ### Expected output
@@ -124,7 +124,7 @@ Expected: only the `blinko` container has a host port binding.
 ### 6. Cleanup
 
 ```sh
-$ATO_CLI run /tmp/blinko-smoke --oci-compose --cleanup  # if cleanup flag is wired
+$CKD_CLI run /tmp/blinko-smoke --oci-compose --cleanup  # if cleanup flag is wired
 # or manually:
 podman stop $(podman ps -q)
 podman rm $(podman ps -aq)
@@ -160,7 +160,7 @@ podman volume prune -f  # only if pg_data should be removed
 
 ## Lock persistence behavior (PR 10.6)
 
-From PR 10.6 onward, `ato.oci.lock.json` is written to the project directory
+From PR 10.6 onward, `ckd.oci.lock.json` is written to the project directory
 after image digest resolution.
 
 ### First run (no lock)
@@ -172,10 +172,10 @@ after image digest resolution.
 ✅ [postgres] Resolved: sha256:abcdef12345...
 🔍 [blinko] Resolving image digest: blinkospace/blinko:latest
 ✅ [blinko] Resolved: sha256:deadbeef678...
-🔒 Lock written: ato.oci.lock.json
+🔒 Lock written: ckd.oci.lock.json
 ```
 
-`ato.oci.lock.json` is created in the project directory.
+`ckd.oci.lock.json` is created in the project directory.
 
 ### Second run (lock present and fresh)
 
@@ -184,7 +184,7 @@ after image digest resolution.
 🔧 Services: postgres, blinko
 ♻️  [postgres] Reusing lock: postgres:16-alpine → sha256:abcdef12345...
 ♻️  [blinko] Reusing lock: blinkospace/blinko:latest → sha256:deadbeef678...
-🔒 Lock written: ato.oci.lock.json
+🔒 Lock written: ckd.oci.lock.json
 ```
 
 No provider round-trip for either service. Execution identity is unchanged.

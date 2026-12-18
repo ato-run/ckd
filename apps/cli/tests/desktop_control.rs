@@ -10,8 +10,8 @@ use assert_cmd::prelude::*;
 static NETWORK_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn ato(ato_home: &Path) -> Command {
-    let mut command = Command::new(assert_cmd::cargo::cargo_bin!("ato"));
-    command.env("ATO_HOME", ato_home);
+    let mut command = Command::new(assert_cmd::cargo::cargo_bin!("ckd"));
+    command.env("CKD_HOME", ato_home);
     command
 }
 
@@ -36,26 +36,26 @@ cwd = "."
 
 [[adapter]]
 target = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 
 [[adapter]]
 target = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 
 [[port]]
 id = "app.http"
 node = "app"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 
 [[adapter]]
 port = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 listen = "127.0.0.1:{listen_port}"
 upstream = "127.0.0.1:{upstream_port}"
 
 [encap]
-materializers = ["ato.replay@1"]
+materializers = ["ckd.replay@1"]
 "#,
         ),
     )

@@ -7,9 +7,9 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-pub const CONNECTION_SCHEMA: &str = "ato.formation-session-connection/2";
-pub const VIEW_SCHEMA: &str = "ato.formation-session-view/1";
-pub const INPUT_PROJECTION_SCHEMA: &str = "ato.formation-session-public-input/1";
+pub const CONNECTION_SCHEMA: &str = "ckd.formation-session-connection/2";
+pub const VIEW_SCHEMA: &str = "ckd.formation-session-view/1";
+pub const INPUT_PROJECTION_SCHEMA: &str = "ckd.formation-session-public-input/1";
 const FRAME_CAP: usize = 96 * 1024;
 
 // Owner metadata is valid for the owner API, but its free text is not public
@@ -101,7 +101,7 @@ fn public_variable(value: &Value, input: &ReasoningInput) -> Option<Value> {
 /// arbitrary toolchain/source-OCI prefixes are never an information boundary.
 fn catalog_fact_allowlist(input: &ReasoningInput) -> BTreeMap<String, &'static str> {
     let mut facts = BTreeMap::new();
-    if input.request.operation_catalog.schema != "ato.formation-operation-catalog/1" {
+    if input.request.operation_catalog.schema != "ckd.formation-operation-catalog/1" {
         return facts;
     }
     for domain in &input.request.operation_catalog.operations {
@@ -869,7 +869,7 @@ impl ReasoningProducer {
         }
         let raw = self.saved_session_response(name, bytes, input, true)?;
         let record = StepRecord {
-            schema: "ato.formation-reasoning-step/1".into(),
+            schema: "ckd.formation-reasoning-step/1".into(),
             configuration_ref: self.configuration_ref.clone(),
             input_sha256: digest(bytes),
             output_sha256: digest(&raw),
@@ -1170,10 +1170,10 @@ mod tests {
             "source_identity":{"archive_digest":format!("sha256:{}","b".repeat(64)),"closure_ref":"closure-test"},
             "inventory":[],"projection":[],"rounds_remaining":3,"calls_remaining":6,
             "inspections_remaining":4,"inspection_source_bytes_remaining":65536,"inspection_feedback":[],
-            "request":{"schema":"ato.formation-proposal-request/2","search_id":"search_test","round_seq":1,
-                "frozen_contract":{"schema":"ato.contract/1","requirements":[{"id":"root","verifier":"ato.contract.http@1","port":"app.http","method":"GET","path":"/","status":200}]},
+            "request":{"schema":"ckd.formation-proposal-request/2","search_id":"search_test","round_seq":1,
+                "frozen_contract":{"schema":"ckd.contract/1","requirements":[{"id":"root","verifier":"ckd.contract.http@1","port":"app.http","method":"GET","path":"/","status":200}]},
                 "runtime_constraint":{"kind":"any"},"known_derivations":[],"failure_evidence":[],"inspection_evidence":[],
-                "operation_catalog":{"schema":"ato.formation-operation-catalog/1","operations":[]},
+                "operation_catalog":{"schema":"ckd.formation-operation-catalog/1","operations":[]},
                 "remaining_budget":{"rounds_remaining":3,"max_proposals":1,"timeout_ms":30000,"attempts_remaining":3},"source_context":[]}});
         let bytes = serde_jcs::to_vec(&input)?;
         let _: ReasoningInput = serde_json::from_slice(&bytes)?;
@@ -1187,7 +1187,7 @@ mod tests {
         Ok((root, producer, digest(&bytes)))
     }
     fn output() -> Box<serde_json::value::RawValue> {
-        serde_json::value::to_raw_value(&json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"insufficient_source"}]})).unwrap()
+        serde_json::value::to_raw_value(&json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"insufficient_source"}]})).unwrap()
     }
     fn projection_fixture(producer: &ReasoningProducer) -> Result<(Vec<u8>, String)> {
         let path = producer.directory.join("r001_s001.input.json");
@@ -1205,7 +1205,7 @@ mod tests {
                 "artifact_embedding":false,"temporary":false},
             "applications":[application],"reuse":"this_formation","formation_id":"search_test",
             "expires_at_ms":2000},"revoked_at_ms":null}]);
-        let recipe = json!({"schema":"ato.source-oci-recipe/1","dockerfile":"Dockerfile",
+        let recipe = json!({"schema":"ckd.source-oci-recipe/1","dockerfile":"Dockerfile",
             "platform":"linux/amd64","base_images":[{"reference":"example.invalid/image:fixed",
                 "pinned_digest":format!("sha256:{}","d".repeat(64))}],
             "build":{"memory_bytes":268435456,"cpu_limit_millis":1000,"pids_limit":64},
@@ -1460,7 +1460,7 @@ mod tests {
             },
         )?;
         let conflicting =
-            serde_json::value::to_raw_value(&json!({"schema":"ato.formation-proposal/1",
+            serde_json::value::to_raw_value(&json!({"schema":"ckd.formation-proposal/1",
             "proposals":[{"kind":"unsupported","reason":"no_progress"}]}))?;
         assert!(
             restored
@@ -1585,7 +1585,7 @@ mod tests {
                 "duplicate" => std::fs::write(
                     &response_path,
                     format!(
-                        r#"{{"schema":"{}","input_sha256":"{}","exchange_id":"search_test_r1_s1","output":{{"schema":"ato.formation-proposal/1","proposals":[{{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}}]}}}}"#,
+                        r#"{{"schema":"{}","input_sha256":"{}","exchange_id":"search_test_r1_s1","output":{{"schema":"ckd.formation-proposal/1","proposals":[{{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}}]}}}}"#,
                         SESSION_RESPONSE_SCHEMA, input_digest
                     ),
                 )?,
@@ -1722,7 +1722,7 @@ mod tests {
             },
         )?;
         let changed = serde_json::value::to_raw_value(
-            &json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}),
+            &json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}),
         )?;
         assert!(
             restored
@@ -1957,7 +1957,7 @@ mod tests {
             assert!(p.session_view("search_test", 1000, 10, &progress, true)?["input"].is_null());
         }
         let duplicate: Box<serde_json::value::RawValue> = serde_json::from_str(
-            r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}]}"#,
+            r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}]}"#,
         )?;
         assert!(
             p.submit_session_response(

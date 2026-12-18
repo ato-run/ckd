@@ -1,4 +1,4 @@
-//! `ato version` is the only way to learn which commit an `ato` artifact was
+//! `ckd version` is the only way to learn which commit an `ckd` artifact was
 //! built from. Desktop assembly's SHA-coherence invariant — support crates,
 //! bundled Runner and requested `ato_sha` all one revision — rests on it, so
 //! these tests guard the contract rather than the formatting.
@@ -7,7 +7,7 @@ use assert_cmd::Command;
 use serde_json::Value;
 
 fn ato() -> Command {
-    Command::cargo_bin("ato").expect("the ato binary is built for integration tests")
+    Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests")
 }
 
 /// Schema: every field the assembly contract reads must be present and a string.
@@ -16,8 +16,8 @@ fn version_json_carries_the_full_build_identity() {
     let output = ato()
         .args(["version", "--json"])
         .output()
-        .expect("ato version --json runs");
-    assert!(output.status.success(), "ato version --json must succeed");
+        .expect("ckd version --json runs");
+    assert!(output.status.success(), "ckd version --json must succeed");
 
     let value: Value =
         serde_json::from_slice(&output.stdout).expect("stdout must be a single JSON object");
@@ -45,7 +45,7 @@ fn version_json_carries_the_full_build_identity() {
 
 /// Propagation: the SHA the build was given is the SHA the binary reports.
 ///
-/// The build resolves `ATO_BUILD_GIT_SHA` first precisely so a source tree
+/// The build resolves `CKD_BUILD_GIT_SHA` first precisely so a source tree
 /// without `.git` (a published crate, a vendored copy, a shallow CI checkout)
 /// can still produce an identifiable binary. If that override did not reach the
 /// binary, assembly could pin a revision and ship something else.
@@ -64,7 +64,7 @@ fn the_reported_commit_is_the_commit_the_build_was_given() {
     );
 
     // Whatever the build embedded, `version` and `version --json` must agree.
-    let human = ato().arg("version").output().expect("ato version runs");
+    let human = ato().arg("version").output().expect("ckd version runs");
     let text = String::from_utf8(human.stdout).expect("utf-8");
     assert!(
         text.contains(commit),
@@ -76,11 +76,11 @@ fn the_reported_commit_is_the_commit_the_build_was_given() {
 /// shape, and the profile must be reported honestly.
 #[test]
 fn the_release_path_keeps_version_stable_and_reports_its_profile() {
-    let output = ato().arg("--version").output().expect("ato --version runs");
+    let output = ato().arg("--version").output().expect("ckd --version runs");
     let text = String::from_utf8(output.stdout).expect("utf-8");
     assert_eq!(
         text.trim(),
-        format!("ato {}", env!("CARGO_PKG_VERSION")),
+        format!("ckd {}", env!("CARGO_PKG_VERSION")),
         "--version must stay the plain release-line string"
     );
 
@@ -106,13 +106,13 @@ fn build_identity_of_this_binary() -> Value {
     let output = ato()
         .args(["version", "--json"])
         .output()
-        .expect("ato version --json runs");
+        .expect("ckd version --json runs");
     serde_json::from_slice(&output.stdout).expect("valid JSON")
 }
 
 #[test]
 fn unknown_command_does_not_suggest_internal_reentry() {
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_ato"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_ckd"))
         .arg("status")
         .output()
         .unwrap();

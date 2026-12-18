@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-merge-review-evidence/1",
+  "schema": "ckd.formation-merge-review-evidence/1",
   "ato_test_code": "a1e5f8d8f51d16de6f8c7b94378af94fa15d1c15",
   "ato_comparison_main": "6b3133c36da8cbca84c118669b3fadd9c96c25f7",
   "api_head": "fcbdf8881f3e61bfed7ca4375b9e937adad29d65",

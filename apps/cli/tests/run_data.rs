@@ -9,8 +9,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 fn ato(home: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_ato"));
-    command.env("ATO_HOME", home);
+    let mut command = Command::new(env!("CARGO_BIN_EXE_ckd"));
+    command.env("CKD_HOME", home);
     command.stdin(Stdio::null());
     command
 }

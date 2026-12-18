@@ -1271,7 +1271,7 @@ async fn handle_exec_v1_shell(envelope: ExecEnvelope) -> Result<()> {
         .await
         .map_err(|e| anyhow::anyhow!("shell launch failed: {e}"))?;
 
-    // Non-interactive shell workloads (e.g. `ato run <share-url>` → `sh -lc "python main.py"`)
+    // Non-interactive shell workloads (e.g. `ckd run <share-url>` → `sh -lc "python main.py"`)
     // run via launch_direct on macOS / launch_with_bubblewrap on linux, both of which spawn the
     // child with piped stdout/stderr. Without explicit forwarding + wait, nacelle returns
     // exit 0 before the child produces any output and the piped FDs are dropped when nacelle

@@ -1,4 +1,4 @@
-//! `ato.formation-job.v1` and `ato.formation-result.v1` — the Formation wire
+//! `ckd.formation-job.v1` and `ckd.formation-result.v1` — the Formation wire
 //! contract.
 //!
 //! Formation turns a pinned source into a canonical ComputeSchema and an
@@ -42,8 +42,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-pub const FORMATION_JOB_V1_PROTOCOL: &str = "ato.formation-job.v1";
-pub const FORMATION_RESULT_V1_PROTOCOL: &str = "ato.formation-result.v1";
+pub const FORMATION_JOB_V1_PROTOCOL: &str = "ckd.formation-job.v1";
+pub const FORMATION_RESULT_V1_PROTOCOL: &str = "ckd.formation-result.v1";
 
 /// Field names a Formation payload may never contain, at any depth.
 ///
@@ -86,10 +86,10 @@ impl FormationError {
     /// A stable code, so a caller can branch without matching on prose.
     pub fn code(&self) -> &'static str {
         match self {
-            Self::UnsupportedVersion { .. } => "ATO_ERR_FORMATION_UNSUPPORTED_VERSION",
-            Self::Forbidden { .. } => "ATO_ERR_FORMATION_FORBIDDEN_FIELD",
+            Self::UnsupportedVersion { .. } => "CKD_ERR_FORMATION_UNSUPPORTED_VERSION",
+            Self::Forbidden { .. } => "CKD_ERR_FORMATION_FORBIDDEN_FIELD",
             Self::Invalid { code, .. } => code,
-            Self::Malformed(_) => "ATO_ERR_FORMATION_MALFORMED",
+            Self::Malformed(_) => "CKD_ERR_FORMATION_MALFORMED",
         }
     }
 }
@@ -180,8 +180,8 @@ pub enum RequestedOutputV1 {
     /// Source-only physical output. No application build, Contract seal,
     /// ComputeSchema or runtime launch is authorized by this request.
     SourceArchive,
-    /// A sealed `ato.capsule/2` source compiled by the shared bundle builder
-    /// into one `ato.portable-application/1` wire v3 bundle. Additive: v1 jobs
+    /// A sealed `ckd.capsule/2` source compiled by the shared bundle builder
+    /// into one `ckd.portable-application/1` wire v3 bundle. Additive: v1 jobs
     /// never request it, and its absence leaves their bytes unchanged.
     PortableApplication,
 }
@@ -316,8 +316,8 @@ pub enum MaterializationKindV1 {
     StaticWeb,
     ProcessWorkspace,
     Oci,
-    /// One `ato.portable-application/1` wire v3 bundle
-    /// (`application/vnd.ato.portable-application.v3`).
+    /// One `ckd.portable-application/1` wire v3 bundle
+    /// (`application/vnd.ckd.portable-application.v3`).
     PortableApplication,
 }
 
@@ -584,7 +584,7 @@ impl FormationTargetV1 {
     fn validate(&self) -> Result<(), FormationError> {
         if self.triple.trim().is_empty() {
             return Err(invalid(
-                "ATO_ERR_FORMATION_TARGET_INVALID",
+                "CKD_ERR_FORMATION_TARGET_INVALID",
                 "target triple is empty",
             ));
         }
@@ -593,7 +593,7 @@ impl FormationTargetV1 {
             || self.workspace_guest_root.ends_with("/..")
         {
             return Err(invalid(
-                "ATO_ERR_FORMATION_TARGET_INVALID",
+                "CKD_ERR_FORMATION_TARGET_INVALID",
                 format!(
                     "workspace_guest_root {:?} must be an absolute, traversal-free guest path",
                     self.workspace_guest_root
@@ -617,17 +617,17 @@ impl FormationJobV1 {
             });
         }
         if self.job_id.trim().is_empty() {
-            return Err(invalid("ATO_ERR_FORMATION_JOB_INVALID", "job_id is empty"));
+            return Err(invalid("CKD_ERR_FORMATION_JOB_INVALID", "job_id is empty"));
         }
         if self.request_idempotency_key.len() < 8 {
             return Err(invalid(
-                "ATO_ERR_FORMATION_JOB_INVALID",
+                "CKD_ERR_FORMATION_JOB_INVALID",
                 "request_idempotency_key is too short to deduplicate anything",
             ));
         }
         if self.requested_outputs.is_empty() {
             return Err(invalid(
-                "ATO_ERR_FORMATION_JOB_INVALID",
+                "CKD_ERR_FORMATION_JOB_INVALID",
                 "a job that requests no output has nothing to produce",
             ));
         }
@@ -642,7 +642,7 @@ impl FormationJobV1 {
                 || self.policy.network != FormationNetworkPolicyV1::Denied)
         {
             return Err(invalid(
-                "ATO_ERR_FORMATION_JOB_INVALID",
+                "CKD_ERR_FORMATION_JOB_INVALID",
                 "source_archive requires one GitHub source-only output, no authoring or public publication",
             ));
         }
@@ -653,7 +653,7 @@ impl FormationJobV1 {
             // Reserved in the vocabulary, refused in this build. Accepting it
             // and producing nothing would be worse than saying so.
             return Err(invalid(
-                "ATO_ERR_FORMATION_OUTPUT_UNSUPPORTED",
+                "CKD_ERR_FORMATION_OUTPUT_UNSUPPORTED",
                 "oci_image is reserved but not produced by this build (P5)",
             ));
         }
@@ -662,7 +662,7 @@ impl FormationJobV1 {
             FormationSourceV1::GitHub(source) => {
                 if source.owner.trim().is_empty() || source.repository.trim().is_empty() {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         "GitHub source needs an owner and a repository",
                     ));
                 }
@@ -670,7 +670,7 @@ impl FormationJobV1 {
                     // A short SHA is ambiguous, and ambiguity in an identity is
                     // a collision waiting to be found.
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_NOT_PINNED",
+                        "CKD_ERR_FORMATION_SOURCE_NOT_PINNED",
                         format!(
                             "resolved_commit_sha {:?} is not a full commit id",
                             source.resolved_commit_sha
@@ -679,7 +679,7 @@ impl FormationJobV1 {
                 }
                 if !is_contained_subdirectory(&source.subdirectory) {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         format!(
                             "subdirectory {:?} escapes the repository",
                             source.subdirectory
@@ -690,7 +690,7 @@ impl FormationJobV1 {
             FormationSourceV1::UploadedArchive(source) => {
                 if !is_content_address(&source.expected_archive_digest) {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         "expected_archive_digest is not a content address",
                     ));
                 }
@@ -698,13 +698,13 @@ impl FormationJobV1 {
                     && !is_content_address(tree)
                 {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         "expected_source_tree_digest is not a content address",
                     ));
                 }
                 if !is_contained_subdirectory(&source.subdirectory) {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         format!("subdirectory {:?} escapes the archive", source.subdirectory),
                     ));
                 }
@@ -712,7 +712,7 @@ impl FormationJobV1 {
             FormationSourceV1::ExistingSourceClosure(source) => {
                 if !is_content_address(&source.source_closure_ref) {
                     return Err(invalid(
-                        "ATO_ERR_FORMATION_SOURCE_INVALID",
+                        "CKD_ERR_FORMATION_SOURCE_INVALID",
                         "source_closure_ref is not a content address",
                     ));
                 }
@@ -723,7 +723,7 @@ impl FormationJobV1 {
 
         if self.policy.policy_version.trim().is_empty() {
             return Err(invalid(
-                "ATO_ERR_FORMATION_POLICY_INVALID",
+                "CKD_ERR_FORMATION_POLICY_INVALID",
                 "policy_version is empty; the rules a build ran under are part of its identity",
             ));
         }
@@ -734,7 +734,7 @@ impl FormationJobV1 {
             && self.policy.network == FormationNetworkPolicyV1::DependencyResolution
         {
             return Err(invalid(
-                "ATO_ERR_FORMATION_POLICY_UNSAFE",
+                "CKD_ERR_FORMATION_POLICY_UNSAFE",
                 "publish_enabled with dependency_resolution network is refused: this build cannot \
                  confine a networked untrusted source (ADR-018)",
             ));
@@ -784,7 +784,7 @@ impl FormationResultV1 {
         ] {
             if !is_content_address(value) {
                 return Err(invalid(
-                    "ATO_ERR_FORMATION_RESULT_INVALID",
+                    "CKD_ERR_FORMATION_RESULT_INVALID",
                     format!("{label} is not a content address"),
                 ));
             }
@@ -793,14 +793,14 @@ impl FormationResultV1 {
             && root.trim().is_empty()
         {
             return Err(invalid(
-                "ATO_ERR_FORMATION_RESULT_INVALID",
+                "CKD_ERR_FORMATION_RESULT_INVALID",
                 "root_computation_ref is present but empty; omit it instead",
             ));
         }
 
         if self.status == FormationStatusV1::Succeeded && self.materializations.is_empty() {
             return Err(invalid(
-                "ATO_ERR_FORMATION_RESULT_INVALID",
+                "CKD_ERR_FORMATION_RESULT_INVALID",
                 "a succeeded Formation produced no materialization",
             ));
         }
@@ -809,7 +809,7 @@ impl FormationResultV1 {
                 || !is_content_address(&materialization.digest)
             {
                 return Err(invalid(
-                    "ATO_ERR_FORMATION_RESULT_INVALID",
+                    "CKD_ERR_FORMATION_RESULT_INVALID",
                     "materialization is not content-addressed",
                 ));
             }
@@ -833,7 +833,7 @@ impl FormationResultV1 {
             };
             if !produced.contains(&named.as_str()) {
                 return Err(invalid(
-                    "ATO_ERR_FORMATION_RESULT_INVALID",
+                    "CKD_ERR_FORMATION_RESULT_INVALID",
                     format!(
                         "realization candidate names {named:?}, which this result did not produce"
                     ),
@@ -853,7 +853,7 @@ impl FormationResultV1 {
                 && !self.exported_ports.iter().any(|port| &port.name == name)
             {
                 return Err(invalid(
-                    "ATO_ERR_FORMATION_RESULT_INVALID",
+                    "CKD_ERR_FORMATION_RESULT_INVALID",
                     format!("readiness names port {name:?}, which is not exported"),
                 ));
             }
@@ -865,7 +865,7 @@ impl FormationResultV1 {
                 || slot.mount_target.ends_with("/..")
             {
                 return Err(invalid(
-                    "ATO_ERR_FORMATION_RESULT_INVALID",
+                    "CKD_ERR_FORMATION_RESULT_INVALID",
                     format!(
                         "state slot {:?} has mount target {:?}, which is not an absolute, \
                          traversal-free guest path",
@@ -902,9 +902,9 @@ fn sha256_ref(bytes: &[u8]) -> String {
     format!("sha256:{:x}", Sha256::digest(bytes))
 }
 
-/// Media type of the sealed `ato.portable-application/1` wire v3 bundle a
+/// Media type of the sealed `ckd.portable-application/1` wire v3 bundle a
 /// `portable_application` materialization carries.
-pub const PORTABLE_APPLICATION_MEDIA_TYPE: &str = "application/vnd.ato.portable-application.v3";
+pub const PORTABLE_APPLICATION_MEDIA_TYPE: &str = "application/vnd.ckd.portable-application.v3";
 
 /// The only portable-application bundle profile this build emits or accepts.
-pub const PORTABLE_APPLICATION_PROFILE: &str = "ato.portable-application/1";
+pub const PORTABLE_APPLICATION_PROFILE: &str = "ckd.portable-application/1";

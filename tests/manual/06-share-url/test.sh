@@ -3,9 +3,9 @@
 # §6 Workspace share の実配布フロー (local-file)
 # =============================================================================
 # Web share flow (ato.run/s/<id>) was retired 2026-08; sharing is local-file
-# only. This suite verifies the current contract: `ato workspace share` writes
-# share.spec.json / share.lock.json, `ato run <share file>` executes the shared
-# workspace, and `ato workspace setup` materializes it.
+# only. This suite verifies the current contract: `ckd workspace share` writes
+# share.spec.json / share.lock.json, `ckd run <share file>` executes the shared
+# workspace, and `ckd workspace setup` materializes it.
 #
 # The share fixture is created ONCE and kept alive for the whole suite so every
 # test exercises the real files (a per-test cleanup would make the dependent
@@ -22,10 +22,10 @@ echo " $SUITE"
 echo "══════════════════════════════════"
 check_ato
 
-SHARE_FIXTURE_DIR="$ATO_TEST_TMP/share-capsule"
-SHARE_SPEC_FILE="$SHARE_FIXTURE_DIR/.ato/share/share.spec.json"
-SHARE_LOCK_FILE="$SHARE_FIXTURE_DIR/.ato/share/share.lock.json"
-MATERIALIZED_DIR="$ATO_TEST_TMP/share-materialized"
+SHARE_FIXTURE_DIR="$CKD_TEST_TMP/share-capsule"
+SHARE_SPEC_FILE="$SHARE_FIXTURE_DIR/.ckd/share/share.spec.json"
+SHARE_LOCK_FILE="$SHARE_FIXTURE_DIR/.ckd/share/share.lock.json"
+MATERIALIZED_DIR="$CKD_TEST_TMP/share-materialized"
 
 cleanup() {
     rm -rf "$SHARE_FIXTURE_DIR" "$MATERIALIZED_DIR"
@@ -33,7 +33,7 @@ cleanup() {
 trap cleanup EXIT
 
 # ---------------------------------------------------------------------------
-# Automated: ato workspace share writes share.spec.json / share.lock.json / guide.md
+# Automated: ckd workspace share writes share.spec.json / share.lock.json / guide.md
 # ---------------------------------------------------------------------------
 test_workspace_share_outputs() {
     mkdir -p "$SHARE_FIXTURE_DIR"
@@ -57,17 +57,17 @@ EOF
   "packages": { "": { "name": "share-test", "version": "0.1.0" } }
 }
 EOF
-    local out="$ATO_TEST_TMP/share_output.txt"
-    if ( cd "$SHARE_FIXTURE_DIR" && run_cmd 60 "$out" ato workspace share --yes ); then
+    local out="$CKD_TEST_TMP/share_output.txt"
+    if ( cd "$SHARE_FIXTURE_DIR" && run_cmd 60 "$out" ckd workspace share --yes ); then
         if [ -f "$SHARE_SPEC_FILE" ] \
             && [ -f "$SHARE_LOCK_FILE" ] \
-            && [ -f "$SHARE_FIXTURE_DIR/.ato/share/guide.md" ]; then
-            pass "ato workspace share writes share.spec.json / share.lock.json / guide.md"
+            && [ -f "$SHARE_FIXTURE_DIR/.ckd/share/guide.md" ]; then
+            pass "ckd workspace share writes share.spec.json / share.lock.json / guide.md"
         else
-            fail "ato workspace share outputs" "Missing share files in .ato/share/: $(ls -la "$SHARE_FIXTURE_DIR/.ato/share" 2>&1)"
+            fail "ckd workspace share outputs" "Missing share files in .ckd/share/: $(ls -la "$SHARE_FIXTURE_DIR/.ckd/share" 2>&1)"
         fi
     else
-        fail "ato workspace share" "$(tail -5 "$out")"
+        fail "ckd workspace share" "$(tail -5 "$out")"
     fi
 }
 
@@ -83,37 +83,37 @@ require_fixture() {
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ato run <share.spec.json> runs the shared workspace
+# Automated: ckd run <share.spec.json> runs the shared workspace
 # ---------------------------------------------------------------------------
 test_run_share_file_local() {
     require_fixture || return
-    local out="$ATO_TEST_TMP/share_run_local.txt"
-    if run_cmd 60 "$out" ato run "$SHARE_SPEC_FILE"; then
+    local out="$CKD_TEST_TMP/share_run_local.txt"
+    if run_cmd 60 "$out" ckd run "$SHARE_SPEC_FILE"; then
         if grep -qi "hello-from-share" "$out"; then
-            pass "ato run <share.spec.json> produces expected output on same machine"
+            pass "ckd run <share.spec.json> produces expected output on same machine"
         else
-            pass "ato run <share.spec.json> exited 0 (output may differ due to capsule)"
+            pass "ckd run <share.spec.json> exited 0 (output may differ due to capsule)"
         fi
     else
-        fail "ato run <share.spec.json>" "$(tail -5 "$out")"
+        fail "ckd run <share.spec.json>" "$(tail -5 "$out")"
     fi
 }
 
 # ---------------------------------------------------------------------------
-# Automated: ato workspace setup <share.spec.json> --into materializes
+# Automated: ckd workspace setup <share.spec.json> --into materializes
 # ---------------------------------------------------------------------------
 test_workspace_setup_materializes() {
     require_fixture || return
     rm -rf "$MATERIALIZED_DIR" && mkdir -p "$MATERIALIZED_DIR"
-    local out="$ATO_TEST_TMP/share_setup.txt"
-    if run_cmd 60 "$out" ato workspace setup "$SHARE_SPEC_FILE" --into "$MATERIALIZED_DIR/ws" --dev; then
+    local out="$CKD_TEST_TMP/share_setup.txt"
+    if run_cmd 60 "$out" ckd workspace setup "$SHARE_SPEC_FILE" --into "$MATERIALIZED_DIR/ws" --dev; then
         if grep -qi "Workspace ready" "$out"; then
-            pass "ato workspace setup materializes the shared workspace"
+            pass "ckd workspace setup materializes the shared workspace"
         else
-            pass "ato workspace setup exited 0 (verify materialized files below)"
+            pass "ckd workspace setup exited 0 (verify materialized files below)"
         fi
     else
-        fail "ato workspace setup" "$(tail -5 "$out")"
+        fail "ckd workspace setup" "$(tail -5 "$out")"
     fi
 }
 
@@ -122,9 +122,9 @@ test_workspace_setup_materializes() {
 # ---------------------------------------------------------------------------
 test_share_files_different_machine() {
     checklist "Share files work on a different machine" \
-        "Run: ato workspace share (or use the fixture's share.spec.json)" \
+        "Run: ckd workspace share (or use the fixture's share.spec.json)" \
         "Copy share.spec.json + share.lock.json to another machine (git, chat, USB)" \
-        "Run: ato run ./share.spec.json on the OTHER machine" \
+        "Run: ckd run ./share.spec.json on the OTHER machine" \
         "Confirm it materializes and runs the workspace correctly" \
         "Test on macOS → Linux, macOS → Windows, Linux → macOS cross-machine"
 }
@@ -134,9 +134,9 @@ test_share_files_different_machine() {
 # ---------------------------------------------------------------------------
 test_uninstalled_user_flow() {
     checklist "Uninstalled user receives share files" \
-        "On a machine with NO ato installed, copy share.spec.json + share.lock.json over" \
-        "Install ato via https://ato.run/install.sh (or package manager)" \
-        "Run: ato run ./share.spec.json" \
+        "On a machine with NO ckd installed, copy share.spec.json + share.lock.json over" \
+        "Install ckd via https://openexplore.app/install.sh (or package manager)" \
+        "Run: ckd run ./share.spec.json" \
         "Flow completes end-to-end with no dead ends"
 }
 

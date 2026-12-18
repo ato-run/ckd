@@ -52,6 +52,7 @@ pub fn validate(requirements: &[VariableRequirement]) -> Result<(), &'static str
             || r.name.starts_with("LD_")
             || r.name.starts_with("DYLD_")
             || r.name.starts_with("ATO_")
+            || r.name.starts_with("CKD_")
             || matches!(
                 r.name.as_str(),
                 "PATH"

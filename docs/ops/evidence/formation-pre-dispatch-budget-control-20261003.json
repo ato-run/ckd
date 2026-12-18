@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-pre-dispatch-call-budget-control/1",
+  "schema": "ckd.formation-pre-dispatch-call-budget-control/1",
   "pins": {
     "execution_code_pin": "da7c452c1dcd6011399d2e12c7cb47e653e40ccd",
     "API_pin": "9b483d4a7df9aa2370636bd1b60c2fbcda98320b",
@@ -24,7 +24,7 @@
   "search_id": "search_79476bdf41eefb072c0604b5dd702e73",
   "K": "sha256:76dff85cd1fb7f9b7b9942de9eba6ece2c88957bd1b227191a33c2a564a73956",
   "search_budget": {
-    "budget_version": "ato.runtime-network.search-budget/0",
+    "budget_version": "ckd.runtime-network.search-budget/0",
     "mode": "first_pass",
     "created_at": "2026-10-03T04:33:55.537Z",
     "deadline_at": "2026-10-03T04:34:55.537Z",

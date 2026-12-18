@@ -8,7 +8,7 @@ The following changes are bounded repairs for a separate small OSS pilot;
 they do not reinterpret the historical measurement.
 
 - Optional `static_output` in `execution_plan@1` connects a Node source-owned
-  build to the existing `ato.browser@1` serving adapter. Entrypoint is a verified
+  build to the existing `ckd.browser@1` serving adapter. Entrypoint is a verified
   package.json ref; the output is workspace-relative. No process argv, module,
   state or environment accompanies that serving route. Frozen K and explicit
   port bind requirements remain authoritative. This makes a buildable frontend

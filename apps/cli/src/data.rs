@@ -1,4 +1,4 @@
-//! `ato data` — read and write DataResources on a Coordinator.
+//! `ckd data` — read and write DataResources on a Coordinator.
 //!
 //! The same JSON contract is served by the hosted API and by the selfhost
 //! SQLite Coordinator (`ato-coordinator`). This surface is deliberately thin:
@@ -28,7 +28,7 @@ pub enum DataCommand {
     Health(CoordinatorArgs),
     /// Inspect or create Resources.
     #[command(
-        after_long_help = "List IDs: ato data resource list\nInspect a result: ato data resource inspect <RESOURCE_ID>\nUse the same --coordinator for both commands."
+        after_long_help = "List IDs: ckd data resource list\nInspect a result: ckd data resource inspect <RESOURCE_ID>\nUse the same --coordinator for both commands."
     )]
     Resource {
         #[command(subcommand)]
@@ -41,7 +41,7 @@ pub enum DataCommand {
     },
     /// Bind a Resource to a Port and use the binding.
     #[command(
-        after_long_help = "Find binding and Instance IDs on this Coordinator: ato data binding list\nFilter by a returned Instance ID: ato data binding list --instance <INSTANCE_ID>\nRead a returned binding: ato data binding document <BINDING_ID>"
+        after_long_help = "Find binding and Instance IDs on this Coordinator: ckd data binding list\nFilter by a returned Instance ID: ckd data binding list --instance <INSTANCE_ID>\nRead a returned binding: ckd data binding document <BINDING_ID>"
     )]
     Binding {
         #[command(subcommand)]
@@ -49,7 +49,7 @@ pub enum DataCommand {
     },
     /// Register a Protocol operation with its publisher.
     #[command(
-        after_long_help = "Discover Protocol names: ato data protocol list\nFilter registrations: ato data protocol list --protocol todo.board@1"
+        after_long_help = "Discover Protocol names: ckd data protocol list\nFilter registrations: ckd data protocol list --protocol todo.board@1"
     )]
     Protocol {
         #[command(subcommand)]
@@ -66,19 +66,19 @@ pub struct CoordinatorArgs {
     /// Coordinator base URL (hosted API or selfhost Coordinator).
     #[arg(
         long,
-        env = "ATO_COORDINATOR_URL",
+        env = "CKD_COORDINATOR_URL",
         default_value = "http://127.0.0.1:8788"
     )]
     pub coordinator: String,
     /// Bearer token for the Coordinator. When omitted, the token stored by
-    /// ato login for the same API origin is used, so the CLI and the PWA act
+    /// ckd login for the same API origin is used, so the CLI and the PWA act
     /// as the same identity.
-    #[arg(long, env = "ATO_COORDINATOR_TOKEN", hide_env_values = true)]
+    #[arg(long, env = "CKD_COORDINATOR_TOKEN", hide_env_values = true)]
     pub token: Option<String>,
     /// First-party Origin to present. The hosted API's DataResource routes are
     /// fenced to first-party origins; Desktop's local Coordinator trusts
     /// `tauri://localhost`, the hosted PWA its app origin.
-    #[arg(long, env = "ATO_COORDINATOR_ORIGIN")]
+    #[arg(long, env = "CKD_COORDINATOR_ORIGIN")]
     pub origin: Option<String>,
     /// Emit the raw JSON response instead of a human-readable summary.
     #[arg(long)]
@@ -91,14 +91,14 @@ pub enum ResourceCommand {
     List(CoordinatorArgs),
     /// Read one Resource, including its document.
     Inspect {
-        /// ID from `ato data resource list` on this Coordinator.
+        /// ID from `ckd data resource list` on this Coordinator.
         resource_id: String,
         #[command(flatten)]
         coordinator: CoordinatorArgs,
     },
     /// Export one Resource's document with its digest to a JSON file.
     Export {
-        /// ID from `ato data resource list` on this Coordinator.
+        /// ID from `ckd data resource list` on this Coordinator.
         resource_id: String,
         #[arg(long)]
         out: PathBuf,
@@ -143,7 +143,7 @@ pub enum ResourceCommand {
     /// Create a Resource.
     Create {
         /// Protocol label, e.g. `todo.board@1`.
-        #[arg(long, default_value = "ato.data.json@1")]
+        #[arg(long, default_value = "ckd.data.json@1")]
         protocol: String,
         #[arg(long)]
         display_name: Option<String>,
@@ -159,7 +159,7 @@ pub enum ResourceCommand {
 pub enum OperationCommand {
     /// Commit a document under compare-and-set, exactly once per operation id.
     Invoke {
-        /// ID from `ato data resource list` on this Coordinator.
+        /// ID from `ckd data resource list` on this Coordinator.
         resource_id: String,
         #[arg(long)]
         operation_id: String,
@@ -179,7 +179,7 @@ pub enum OperationCommand {
 pub enum BindingCommand {
     /// List bindings (optionally only one app instance's).
     List {
-        /// Coordinator-side Instance ID from an unfiltered `ato data binding list`.
+        /// Coordinator-side Instance ID from an unfiltered `ckd data binding list`.
         #[arg(long)]
         instance: Option<String>,
         #[command(flatten)]
@@ -187,12 +187,12 @@ pub enum BindingCommand {
     },
     /// Bind a Resource to a Port. `--access operations` is operation-only.
     Create {
-        /// ID from `ato data resource list` on this Coordinator.
+        /// ID from `ckd data resource list` on this Coordinator.
         resource_id: String,
         /// The logical Port name expected by the app.
         #[arg(long)]
         port: String,
-        /// Port Protocol, including its version. See `ato data protocol list`.
+        /// Port Protocol, including its version. See `ckd data protocol list`.
         #[arg(long)]
         protocol: String,
         #[arg(long, default_value = "read")]
@@ -201,7 +201,7 @@ pub enum BindingCommand {
         #[arg(long, value_delimiter = ',')]
         operations: Vec<String>,
         /// Coordinator-side Instance ID from the serving app's record or
-        /// an existing row in `ato data binding list`. Omit for an owner-level binding.
+        /// an existing row in `ckd data binding list`. Omit for an owner-level binding.
         #[arg(long)]
         instance_id: Option<String>,
         #[command(flatten)]
@@ -209,14 +209,14 @@ pub enum BindingCommand {
     },
     /// Read the document through a binding (refused for operation-only).
     Document {
-        /// ID from `ato data binding list` on this Coordinator.
+        /// ID from `ckd data binding list` on this Coordinator.
         binding_id: String,
         #[command(flatten)]
         coordinator: CoordinatorArgs,
     },
     /// Invoke an operation through a binding.
     Invoke {
-        /// ID from `ato data binding list` on this Coordinator.
+        /// ID from `ckd data binding list` on this Coordinator.
         binding_id: String,
         #[arg(long)]
         operation: String,
@@ -237,7 +237,7 @@ pub enum BindingCommand {
     },
     /// Revoke a binding.
     Revoke {
-        /// ID from `ato data binding list` on this Coordinator.
+        /// ID from `ckd data binding list` on this Coordinator.
         binding_id: String,
         #[command(flatten)]
         coordinator: CoordinatorArgs,
@@ -280,7 +280,7 @@ pub enum ProtocolCommand {
         #[command(flatten)]
         coordinator: CoordinatorArgs,
     },
-    /// Register every operation declared in an `ato.operations.yaml` file.
+    /// Register every operation declared in an `ckd.operations.yaml` file.
     ///
     /// The file stays the source of truth for the Port's operations: each
     /// `operation` is registered with its module source and export name, and
@@ -526,7 +526,7 @@ fn health(coordinator: &CoordinatorArgs) -> Result<()> {
         let status = response.status();
         token.with_context(|| format!("Reached the Coordinator at {origin}, but could not load its credential (HTTP {status})"))?;
         bail!(
-            "Reached the Coordinator at {origin}, but it refused access (HTTP {status}). Check the Coordinator credential or run `ato login --api-url {origin}`"
+            "Reached the Coordinator at {origin}, but it refused access (HTTP {status}). Check the Coordinator credential or run `ckd login --api-url {origin}`"
         );
     }
     let value = decode_response(response)
@@ -642,8 +642,8 @@ fn inspect(coordinator: &CoordinatorArgs, resource_id: &str) -> Result<()> {
     Ok(())
 }
 
-const EXPORT_SCHEMA: &str = "ato.data.export/v1";
-const EXPORT_SET_SCHEMA: &str = "ato.data.export-set/v1";
+const EXPORT_SCHEMA: &str = "ckd.data.export/v1";
+const EXPORT_SET_SCHEMA: &str = "ckd.data.export-set/v1";
 const SAVED_STATE_METADATA: &str = "metadata.json";
 const SAVED_STATE_DATA: &str = "data.json";
 
@@ -1481,7 +1481,7 @@ struct PlannedOperation {
     export: String,
 }
 
-/// Read an `ato.operations.yaml` (`ato.operations/v2`) declaration and plan
+/// Read an `ckd.operations.yaml` (`ckd.operations/v2`) declaration and plan
 /// one registration per operation. The declaration is the source of truth: the
 /// module path is resolved next to the file and the Port protocol must match.
 fn plan_operations(file: &Path, protocol: &str) -> Result<Vec<PlannedOperation>> {
@@ -1489,9 +1489,9 @@ fn plan_operations(file: &Path, protocol: &str) -> Result<Vec<PlannedOperation>>
         .with_context(|| format!("failed to read the operations file {}", file.display()))?;
     let value: Value = serde_yaml_ng::from_str(&text)
         .with_context(|| format!("{} is not valid YAML", file.display()))?;
-    if value.get("schema").and_then(Value::as_str) != Some("ato.operations/v2") {
+    if value.get("schema").and_then(Value::as_str) != Some("ckd.operations/v2") {
         bail!(
-            "{} must declare `schema: ato.operations/v2` (v1 declarations have no data-port operations)",
+            "{} must declare `schema: ckd.operations/v2` (v1 declarations have no data-port operations)",
             file.display()
         );
     }
@@ -1576,7 +1576,7 @@ fn plan_operations(file: &Path, protocol: &str) -> Result<Vec<PlannedOperation>>
     Ok(planned)
 }
 
-/// Register every operation an `ato.operations.yaml` declares (CLI-shared).
+/// Register every operation an `ckd.operations.yaml` declares (CLI-shared).
 pub(crate) fn register_all_declaration(
     coordinator: &CoordinatorArgs,
     file: &Path,
@@ -1864,18 +1864,18 @@ mod tests {
     use std::path::Path;
 
     fn operations_file(directory: &Path, text: &str) -> std::path::PathBuf {
-        let path = directory.join("ato.operations.yaml");
+        let path = directory.join("ckd.operations.yaml");
         std::fs::write(&path, text).unwrap();
         path
     }
 
-    const VALID: &str = r#"schema: ato.operations/v2
+    const VALID: &str = r#"schema: ckd.operations/v2
 operations:
   - id: todo_list_due_dates
     semantics: observation
     execution:
       kind: state_transform
-      use: ato.javascript@1
+      use: ckd.javascript@1
       module: ./src/operations/todo.js
       export: listDueDates
     state:
@@ -1887,7 +1887,7 @@ operations:
     semantics: evolution
     execution:
       kind: state_transform
-      use: ato.javascript@1
+      use: ckd.javascript@1
       module: ./src/operations/todo.js
       export: createTodo
     state:
@@ -1916,12 +1916,12 @@ operations:
     #[test]
     fn declarations_that_cannot_be_registered_faithfully_are_refused() {
         let directory = tempfile::tempdir().unwrap();
-        let v1 = VALID.replace("ato.operations/v2", "ato.operations/v1");
+        let v1 = VALID.replace("ckd.operations/v2", "ckd.operations/v1");
         assert!(
             plan_operations(&operations_file(directory.path(), &v1), "todo.board@1")
                 .unwrap_err()
                 .to_string()
-                .contains("ato.operations/v2")
+                .contains("ckd.operations/v2")
         );
         let mismatch = VALID.replace("protocol: todo.board@1", "protocol: other.board@1");
         assert!(

@@ -9,14 +9,14 @@ ROOT = Path(__file__).resolve().parents[3]
 PLAN = ROOT / 'docs/ops/formation-efficacy-e2-plan.json'
 CANARY = 'EFFICACY_E2_PRIVATE_CANARY'
 ARM_IDENTITY = {
-    'A': (0, 'deterministic-selector-v2', 'efficacy-selector/2', 'ato.formation-generation-context/2'),
-    'B': (1, 'jev-1.13.0', 'ato.formation-generation-prompt/2', 'ato.formation-generation-context/1'),
-    'C': (1, 'jev-1.13.0', 'ato.formation-generation-prompt/3', 'ato.formation-generation-context/2'),
-    'oracle': (0, 'fixed', 'acceptance/1', 'ato.formation-generation-context/1'),
+    'A': (0, 'deterministic-selector-v2', 'efficacy-selector/2', 'ckd.formation-generation-context/2'),
+    'B': (1, 'jev-1.13.0', 'ckd.formation-generation-prompt/2', 'ckd.formation-generation-context/1'),
+    'C': (1, 'jev-1.13.0', 'ckd.formation-generation-prompt/3', 'ckd.formation-generation-context/2'),
+    'oracle': (0, 'fixed', 'acceptance/1', 'ckd.formation-generation-context/1'),
 }
 ARTIFACT_NAMES = ('requester', 'runtime', 'wasm')
 ORACLE_EXPECTED_RESULTS = frozenset(('verified_pass', 'verified_k_fail', 'terminal_not_observable'))
-ORACLE_RESULT_SCHEMA = 'ato.formation-efficacy-e2-oracle/2'
+ORACLE_RESULT_SCHEMA = 'ckd.formation-efficacy-e2-oracle/2'
 
 
 def sha256(path):

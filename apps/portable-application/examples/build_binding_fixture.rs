@@ -53,7 +53,7 @@ fn main() -> Result<()> {
         filesystem_state: None,
         bindings: vec![ApplicationBindingV1 {
             id: "service".to_owned(),
-            protocol: "ato.http-api@1".to_owned(),
+            protocol: "ckd.http-api@1".to_owned(),
             required: true,
         }],
         requirements: vec![PortableHttpRequirementSpec {

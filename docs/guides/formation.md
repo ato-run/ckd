@@ -9,16 +9,16 @@ alone does not establish that Contract.
 
 ## Package explicit portable input
 
-Use `ato pack <source-dir> -o <output.capsule>` for reviewed
+Use `ckd pack <source-dir> -o <output.capsule>` for reviewed
 [portable authoring v2](../rfcs/draft/PORTABLE_APPLICATION_AUTHORING_V2.md)
-input declaring `schema = "ato.capsule/2"`. The
+input declaring `schema = "ckd.capsule/2"`. The
 [Getting Started guide](getting-started.md) separates running a supplied static
 bundle from packaging the current authored process example. The current
-`pack` frontend does not accept the older `ato.capsule/1` source grammar.
+`pack` frontend does not accept the older `ckd.capsule/1` source grammar.
 Reuse the [authored example](../../samples/portable-multi-process-authored/capsule.toml)
 and the v2 input reference rather than mixing fields from historical samples.
 
-Run the resulting bundle with `ato run <bundle> --no-open
+Run the resulting bundle with `ckd run <bundle> --no-open
 --verification-receipt <receipt.json>`. If it declares multiple Ds, supply
 `--derivation <declared-sha256-ref>` explicitly. Missing runtimes, incompatible
 platforms and absent permissions are admission failures, not proof of bundle
@@ -26,7 +26,7 @@ tampering. Never place a secret into an immutable manifest or evidence file.
 
 ## Local source Formation
 
-`ato form` is a separate source-candidate workflow. Inspect `ato form --help`
+`ckd form` is a separate source-candidate workflow. Inspect `ckd form --help`
 in the same binary you will execute. A local invocation can keep scratch and
 output under the checkout:
 
@@ -44,7 +44,7 @@ do not infer permission for them from a local invocation.
 
 ## Hosted source and existing bundles
 
-Hosted Formation of `ato.capsule/2` sources uses the
+Hosted Formation of `ckd.capsule/2` sources uses the
 [shared portable builder and attempt](../architecture/hosted-formation-capsule-v2.md).
 Source intake, formation, result publication and Hosted Run acceptance are
 separate gates. Their presence in code does not prove current deployment or

@@ -41,7 +41,7 @@ fn transport(port: u16) -> HttpRelayTransport {
 
 fn next_body(request_id: &str) -> String {
     let envelope = format!(
-        "{{\"schema\":\"ato.relay-envelope/1\",\"request_id\":\"{request_id}\",\"origin_epoch\":1,\"method\":\"POST\",\"path\":\"/v1/data-resources\",\"body\":\"{{}}\",\"authorization\":\"Bearer data-token\"}}"
+        "{{\"schema\":\"ckd.relay-envelope/1\",\"request_id\":\"{request_id}\",\"origin_epoch\":1,\"method\":\"POST\",\"path\":\"/v1/data-resources\",\"body\":\"{{}}\",\"authorization\":\"Bearer data-token\"}}"
     );
     format!(
         "{{\"request_id\":\"{request_id}\",\"origin_epoch\":1,\"envelope\":{}}}",

@@ -258,9 +258,9 @@ struct BrowserModels {
 
 fn browser_models(interactive: bool) -> Result<BrowserModels> {
     let ollama_judge = match (
-        std::env::var("ATO_OLLAMA_JUDGE_URL").ok(),
-        std::env::var("ATO_OLLAMA_JUDGE_MODEL").ok(),
-        std::env::var("ATO_OLLAMA_JUDGE_DIGEST").ok(),
+        std::env::var("CKD_OLLAMA_JUDGE_URL").ok(),
+        std::env::var("CKD_OLLAMA_JUDGE_MODEL").ok(),
+        std::env::var("CKD_OLLAMA_JUDGE_DIGEST").ok(),
     ) {
         (None, None, None) => None,
         (Some(url), Some(model), Some(digest)) if interactive => {
@@ -274,11 +274,11 @@ fn browser_models(interactive: bool) -> Result<BrowserModels> {
         browser_driver: if interactive {
             "structured_mcp_operator".into()
         } else {
-            std::env::var("ATO_BROWSER_AGENT_MODEL")
+            std::env::var("CKD_BROWSER_AGENT_MODEL")
                 .unwrap_or_else(|_| "deepseek/deepseek-flash".into())
         },
         judge: ollama_judge.as_ref().map_or_else(
-            || std::env::var("ATO_JEV_MODEL").unwrap_or_else(|_| "jev-1.13.0".into()),
+            || std::env::var("CKD_JEV_MODEL").unwrap_or_else(|_| "jev-1.13.0".into()),
             OllamaJudgeConfig::identity,
         ),
         ollama_judge,
@@ -491,7 +491,7 @@ fn prepare(store: &Store, workspace: &Path, mut request: Prepare) -> Result<Valu
                 "Use the execution routes declared by the authored manifest"
             );
             let document: toml::Value = toml::from_str(&fs::read_to_string(&manifest)?)?;
-            if document.get("schema").and_then(toml::Value::as_str) == Some("ato.capsule/2") {
+            if document.get("schema").and_then(toml::Value::as_str) == Some("ckd.capsule/2") {
                 build_authored_bundle_v2(&path)?.0
             } else {
                 build_static_bundle(
@@ -701,7 +701,7 @@ fn static_manifest(checks: &[HttpCheck]) -> Result<String> {
         let path = toml::Value::String(check.path.clone());
         writeln!(
             manifest,
-            "\n[[contract.require]]\nid = {id}\nuse = \"ato.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = {path}\n[contract.require.expect]\nstatus = {}",
+            "\n[[contract.require]]\nid = {id}\nuse = \"ckd.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = {path}\n[contract.require.expect]\nstatus = {}",
             check.status
         )?;
         if let Some(digest) = &check.body_sha256 {
@@ -836,7 +836,7 @@ fn cancel(store: &Store, id: &str) -> Result<Value> {
 
 fn report_ref(entry: &Entry) -> Result<String> {
     Ok(bundle_sha256(&serde_jcs::to_vec(&json!({
-        "schema":"ato.publication-report/1", "preparation_id":entry.id, "plan":entry.plan, "attempts":entry.attempts
+        "schema":"ckd.publication-report/1", "preparation_id":entry.id, "plan":entry.plan, "attempts":entry.attempts
     }))?))
 }
 
@@ -857,7 +857,7 @@ fn view(entry: &Entry) -> Result<Value> {
     let approval_command = if entry.phase == Phase::Ready && entry.approval.is_none() {
         report.as_ref().map(|reference| {
             [
-                "ato",
+                "ckd",
                 "publish",
                 "approve",
                 &entry.id,
@@ -886,7 +886,7 @@ fn view(entry: &Entry) -> Result<Value> {
         );
         if entry.phase == Phase::Prepared && entry.native_artifact_authorization.is_none() {
             result["native_authorization_command"] =
-                json!(["ato", "publish", "authorize-native", &entry.id]);
+                json!(["ckd", "publish", "authorize-native", &entry.id]);
         }
         if entry.publication.is_some()
             && entry
@@ -1019,14 +1019,14 @@ fn commit(store: &Store, args: ReportId) -> Result<Value> {
             .approval
             .as_ref()
             .is_some_and(|approval| approval.report_ref == args.report_ref),
-        "Approve this report with ato publish approve from a user-operated terminal"
+        "Approve this report with ckd publish approve from a user-operated terminal"
     );
     if entry.phase == Phase::Published {
         return view(&entry);
     }
     if let Destination::Public { api_url, .. } = &entry.plan.destination {
         crate::auth_device::resolve_token(None, api_url).context(
-            "Authenticate with ato login --api-url using the API URL in the approved report",
+            "Authenticate with ckd login --api-url using the API URL in the approved report",
         )?;
     }
     let bytes = store.artifact(&entry)?;
@@ -1051,8 +1051,8 @@ fn commit(store: &Store, args: ReportId) -> Result<Value> {
 
 fn public_recipient(reference: &str, api_url: &str, derivation: &str) -> Value {
     json!({
-        "command":"ato run", "reference":reference, "api_url":api_url, "derivation":derivation,
-        "argv":["ato","run",reference,"--api-url",api_url,"--derivation",derivation]
+        "command":"ckd run", "reference":reference, "api_url":api_url, "derivation":derivation,
+        "argv":["ckd","run",reference,"--api-url",api_url,"--derivation",derivation]
     })
 }
 
@@ -1082,9 +1082,9 @@ fn upload(
             let url = hub::push_pinned_bytes(bytes, hub_url, *allow_loopback_http, store.root())?;
             Ok(json!({"kind":"link", "private_link":url,
             "recipient":{"derivation":derivation,"commands":[
-                if *allow_loopback_http { "ato share pull <link> --allow-loopback-http -o app.capsule" }
-                else { "ato share pull <link> -o app.capsule" },
-                &format!("ato run ./app.capsule --derivation {derivation}")
+                if *allow_loopback_http { "ckd share pull <link> --allow-loopback-http -o app.capsule" }
+                else { "ckd share pull <link> -o app.capsule" },
+                &format!("ckd run ./app.capsule --derivation {derivation}")
             ]}}))
         }
     }

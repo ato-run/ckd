@@ -50,8 +50,8 @@ fn prepared(edit: impl FnOnce(&Path)) -> (tempfile::TempDir, Submission) {
     std::fs::create_dir(&source).unwrap();
     std::fs::write(source.join("app.py"), "SOURCE_SECRET_CANARY").unwrap();
     edit(&source);
-    let k = serde_json::from_value(json!({"schema":"ato.contract/1","requirements":[{
-        "id":"health","verifier":"ato.contract.http@1","port":"app.http","method":"GET","path":"/health","status":200}]})).unwrap();
+    let k = serde_json::from_value(json!({"schema":"ckd.contract/1","requirements":[{
+        "id":"health","verifier":"ckd.contract.http@1","port":"app.http","method":"GET","path":"/health","status":200}]})).unwrap();
     let submission = prepare_submission_inner(
         &source,
         &[],
@@ -86,7 +86,7 @@ fn status(sub: &Submission) -> Value {
     },"proposal_point":{"round_seq":1,"revision":1,"claimed":false},"proposal_round":{"round_seq":1,"status":"open"}})
 }
 fn output() -> ProducerOutput {
-    ProducerOutput::new(br#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"entry"}]}]}"#.to_vec(),ProducerProvenance {provider:"fixed".into(),model:None}).unwrap()
+    ProducerOutput::new(br#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"python_http_process@1","entrypoint_id":"entry"}]}]}"#.to_vec(),ProducerProvenance {provider:"fixed".into(),model:None}).unwrap()
 }
 fn completed(sub: &Submission) -> Value {
     let mut status = status(sub);
@@ -338,14 +338,14 @@ fn prompt_v1_bytes_stay_pinned_and_v2_names_the_workspace_operation() {
     use super::deepseek::*;
     assert_eq!(
         prompt_sha256(),
-        "sha256:a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50"
+        "sha256:05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2"
     );
     assert!(!PROMPT.contains("node_static_workspace@1"));
     assert!(PROMPT_V2.contains("node_static_workspace@1"));
     assert!(PROMPT_V2.contains("never a path or package name"));
     assert_eq!(prompt_for(PROMPT_VERSION_V2), Some(PROMPT_V2));
     assert_eq!(
-        prompt_for("ato.formation-candidate-producer-prompt/3"),
+        prompt_for("ckd.formation-candidate-producer-prompt/3"),
         Some(PROMPT_V3)
     );
 }
@@ -583,7 +583,7 @@ fn session_inspection_is_inside_one_round_and_restart_reuses_the_final_answer() 
                     .any(|e| e.logical_id == "entry")
             );
             let output = if step == 1 {
-                json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"invalid-reason"}]})
+                json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"invalid-reason"}]})
             } else if step == 2 {
                 assert!(!input.inspection_feedback.is_empty());
                 let source = input
@@ -591,7 +591,7 @@ fn session_inspection_is_inside_one_round_and_restart_reuses_the_final_answer() 
                     .iter()
                     .find(|s| s.source_relative_path == "src/requirements.txt")
                     .unwrap();
-                json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"inspect_source","sources":[source.reference]}]})
+                json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"inspect_source","sources":[source.reference]}]})
             } else {
                 assert!(
                     input
@@ -608,7 +608,7 @@ fn session_inspection_is_inside_one_round_and_restart_reuses_the_final_answer() 
                     .iter()
                     .find(|s| s.source_relative_path == "app.py")
                     .unwrap();
-                json!({"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"execution_plan@1","plan":{
+                json!({"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"execution_plan@1","plan":{
                     "runtime":{"name":"python","version":"3.12.7"},"entrypoint":entry.reference,"argv":[],"cwd":".","guest_port":8000,
                     "dependencies":[],"build_scripts":[],"requirements":{},"basis":[],"unknowns":[]}}]}]})
             };
@@ -758,7 +758,7 @@ fn original_github_wrapper_archive_reaches_search_without_retar_or_semantic_rela
     let k = request.base_contract.clone();
     let frozen = frozen_request(&request).unwrap().canonical_bytes().unwrap();
     let job:ato_ipc::formation::FormationJobV1=serde_json::from_value(json!({
-        "protocol":"ato.formation-job.v1","job_id":"fjob_wrapper_search","request_idempotency_key":"wrapper-search-explicit",
+        "protocol":"ckd.formation-job.v1","job_id":"fjob_wrapper_search","request_idempotency_key":"wrapper-search-explicit",
         "source":{"kind":"uploaded_archive","archive_ref":"formation-source-archive:fjob_source","expected_archive_digest":digest,"expected_source_tree_digest":tree,"subdirectory":""},
         "requested_outputs":["process_workspace"],"target":{"triple":"x86_64-linux-gnu","workspace_guest_root":"/app"},"policy":{"policy_version":"formation-v1","network":"denied","publish_enabled":false}
     })).unwrap();
@@ -959,7 +959,7 @@ fn source_exploration_intake_requires_measured_tree_and_network_denial() {
     let (root, template) = prepared(|_| {});
     let (file, bytes, digest, tree, closure) = raw_github_source(root.path());
     let mut job:ato_ipc::formation::FormationJobV1=serde_json::from_value(json!({
-        "protocol":"ato.formation-job.v1","job_id":"fjob_wrapper_search","request_idempotency_key":"wrapper-search-explicit",
+        "protocol":"ckd.formation-job.v1","job_id":"fjob_wrapper_search","request_idempotency_key":"wrapper-search-explicit",
         "source":{"kind":"uploaded_archive","archive_ref":"formation-source-archive:fjob_source","expected_archive_digest":digest,"expected_source_tree_digest":tree,"subdirectory":""},
         "requested_outputs":["process_workspace"],"target":{"triple":"x86_64-linux-gnu","workspace_guest_root":"/app"},"policy":{"policy_version":"formation-v1","network":"denied","publish_enabled":false}
     })).unwrap();

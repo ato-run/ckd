@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-OSS100-progress/1",
+  "schema": "ckd.formation-OSS100-progress/1",
   "measurement_id": "formation-v0-OSS100-native-20261006-01",
   "complete": true,
   "cohort_size": 100,
@@ -119,7 +119,7 @@
   "SDK_reported_tokens_are_not_call_count_or_invoice": true,
   "results": [
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 1,
       "name": "Excalidraw",
@@ -222,7 +222,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 2,
       "name": "WBO",
@@ -238,7 +238,7 @@
       "old_UNKNOWN_record_unchanged": true
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 3,
       "name": "Uptime Kuma",
@@ -311,7 +311,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 4,
       "name": "FreshRSS",
@@ -425,7 +425,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 5,
       "name": "linkding",
@@ -523,7 +523,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 6,
       "name": "SearXNG",
@@ -633,7 +633,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 7,
       "name": "changedetection.io",
@@ -723,7 +723,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 8,
       "name": "Etherpad",
@@ -837,7 +837,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 9,
       "name": "Miniflux",
@@ -949,7 +949,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 10,
       "name": "Gitea",
@@ -1063,7 +1063,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 11,
       "name": "Vikunja",
@@ -1174,7 +1174,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 12,
       "name": "Mealie",
@@ -1277,7 +1277,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 13,
       "name": "HedgeDoc",
@@ -1380,7 +1380,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 14,
       "name": "Actual Budget",
@@ -1464,7 +1464,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 15,
       "name": "JupyterLab",
@@ -1559,7 +1559,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 16,
       "name": "LibreChat",
@@ -1643,7 +1643,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 17,
       "name": "ComfyUI",
@@ -1742,7 +1742,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 18,
       "name": "PdfDing",
@@ -1826,7 +1826,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 19,
       "name": "Grist core",
@@ -1929,7 +1929,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 20,
       "name": "File Browser",
@@ -2052,7 +2052,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 21,
       "name": "2048",
@@ -2126,7 +2126,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 22,
       "name": "reveal.js",
@@ -2200,7 +2200,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 23,
       "name": "CyberChef",
@@ -2299,7 +2299,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 24,
       "name": "IT-Tools",
@@ -2418,7 +2418,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 25,
       "name": "Squoosh",
@@ -2517,7 +2517,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 26,
       "name": "Hoppscotch",
@@ -2628,7 +2628,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 27,
       "name": "Wiki.js",
@@ -2727,7 +2727,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 28,
       "name": "Kutt",
@@ -2838,7 +2838,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 29,
       "name": "Umami",
@@ -2937,7 +2937,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 30,
       "name": "Ghost",
@@ -3056,7 +3056,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 31,
       "name": "Radicale",
@@ -3163,7 +3163,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 32,
       "name": "Calibre-Web",
@@ -3270,7 +3270,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 33,
       "name": "Shynet",
@@ -3373,7 +3373,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 34,
       "name": "text-generation-webui",
@@ -3488,7 +3488,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 35,
       "name": "PrivateGPT",
@@ -3591,7 +3591,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 36,
       "name": "Gotify",
@@ -3720,7 +3720,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 37,
       "name": "Navidrome",
@@ -3823,7 +3823,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 38,
       "name": "PocketBase",
@@ -3926,7 +3926,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 39,
       "name": "Glance",
@@ -4029,7 +4029,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 40,
       "name": "Shiori",
@@ -4144,7 +4144,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 41,
       "name": "Vaultwarden",
@@ -4243,7 +4243,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 42,
       "name": "Lemmy",
@@ -4366,7 +4366,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 43,
       "name": "Paperless-ngx",
@@ -4465,7 +4465,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 44,
       "name": "Mastodon",
@@ -4506,7 +4506,7 @@
       "fresh_context": true,
       "known_D_seeded": false,
       "Source_admission_rejection": {
-        "schema": "ato.formation-Source-provenance-admission/1",
+        "schema": "ckd.formation-Source-provenance-admission/1",
         "kind": "preregistered_license_digest_mismatch",
         "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
         "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -4535,7 +4535,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 45,
       "name": "Linkwarden",
@@ -4642,7 +4642,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 46,
       "name": "NetBox",
@@ -4757,7 +4757,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 47,
       "name": "BookStack",
@@ -4868,7 +4868,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 48,
       "name": "Firefly III",
@@ -4987,7 +4987,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 49,
       "name": "OpenRefine",
@@ -5082,7 +5082,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 50,
       "name": "Jellyfin",
@@ -5185,7 +5185,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 51,
       "name": "A Dark Room",
@@ -5288,7 +5288,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 52,
       "name": "Hextris",
@@ -5362,7 +5362,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 53,
       "name": "0h h1",
@@ -5436,7 +5436,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 54,
       "name": "0h n0",
@@ -5510,7 +5510,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 55,
       "name": "Emoji search",
@@ -5584,7 +5584,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 56,
       "name": "AudioMass",
@@ -5691,7 +5691,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 57,
       "name": "SVGOMG",
@@ -5790,7 +5790,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 58,
       "name": "quiver",
@@ -5905,7 +5905,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 59,
       "name": "hello wordl",
@@ -6003,7 +6003,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 60,
       "name": "diagrams.net",
@@ -6110,7 +6110,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 61,
       "name": "Node-RED",
@@ -6209,7 +6209,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 62,
       "name": "SillyTavern",
@@ -6290,7 +6290,7 @@
           "evidence": [
             {
               "code": "no_justified_requirement_reduction",
-              "detail": "Attempt 01M4700GG36WT8ENTSAXWAM6X3 passed K with D sha256:1cbb5db28dae4b1c09f2492bd096a05c2cc0195104ceb7f2c33c766673f8479b. Its requirements are already minimal: registry.npmjs.org:443 in dependencies is needed for npm ci of the lockfile; runtime ato.http@1 bind on app.http is required by K; app.data read/write/create backs --dataRoot/--configPath where config and DATA_ROOT/_webpack output are written. No strict subset is evidenced, so the unchanged D is not resubmitted.",
+              "detail": "Attempt 01M4700GG36WT8ENTSAXWAM6X3 passed K with D sha256:1cbb5db28dae4b1c09f2492bd096a05c2cc0195104ceb7f2c33c766673f8479b. Its requirements are already minimal: registry.npmjs.org:443 in dependencies is needed for npm ci of the lockfile; runtime ckd.http@1 bind on app.http is required by K; app.data read/write/create backs --dataRoot/--configPath where config and DATA_ROOT/_webpack output are written. No strict subset is evidenced, so the unchanged D is not resubmitted.",
               "source": {
                 "digest": "sha256:ed61aed24c3779b13d95b46a53a190463fc072bdca746dff7170cb4db02c36fc",
                 "file_id": "f_1fb26bc12ac780c7ad732573"
@@ -6315,7 +6315,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 63,
       "name": "Dockge",
@@ -6406,7 +6406,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 64,
       "name": "Wekan",
@@ -6533,7 +6533,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 65,
       "name": "Homepage",
@@ -6644,7 +6644,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 66,
       "name": "Audiobookshelf",
@@ -6751,7 +6751,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 67,
       "name": "Misskey",
@@ -6854,7 +6854,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 68,
       "name": "SilverBullet",
@@ -6973,7 +6973,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 69,
       "name": "copyparty",
@@ -7072,7 +7072,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 70,
       "name": "Healthchecks",
@@ -7183,7 +7183,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 71,
       "name": "ArchiveBox",
@@ -7286,7 +7286,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 72,
       "name": "Whoogle",
@@ -7409,7 +7409,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 73,
       "name": "Superset",
@@ -7450,7 +7450,7 @@
       "fresh_context": true,
       "known_D_seeded": false,
       "Source_admission_preflight": {
-        "schema": "ato.formation-Source-admission-cap/1",
+        "schema": "ckd.formation-Source-admission-cap/1",
         "immutable_Source_Rust_verified": true,
         "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
         "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -7482,7 +7482,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 74,
       "name": "Datasette",
@@ -7597,7 +7597,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 75,
       "name": "Home Assistant",
@@ -7700,7 +7700,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 76,
       "name": "mitmproxy",
@@ -7768,7 +7768,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 77,
       "name": "Memos",
@@ -7876,7 +7876,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 78,
       "name": "Gatus",
@@ -7948,7 +7948,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 79,
       "name": "MinIO",
@@ -8057,7 +8057,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 80,
       "name": "AdGuard Home",
@@ -8174,7 +8174,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 81,
       "name": "Beszel",
@@ -8275,7 +8275,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 82,
       "name": "Sonic",
@@ -8392,7 +8392,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 83,
       "name": "RustDesk Server",
@@ -8493,7 +8493,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 84,
       "name": "Atuin",
@@ -8610,7 +8610,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 85,
       "name": "Redlib",
@@ -8711,7 +8711,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 86,
       "name": "wallabag",
@@ -8836,7 +8836,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 87,
       "name": "Lychee",
@@ -8937,7 +8937,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 88,
       "name": "grocy",
@@ -9050,7 +9050,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 89,
       "name": "FOSSBilling",
@@ -9147,7 +9147,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 90,
       "name": "Discourse",
@@ -9260,7 +9260,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 91,
       "name": "Huginn",
@@ -9369,7 +9369,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 92,
       "name": "Redmine",
@@ -9482,7 +9482,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 93,
       "name": "Jenkins",
@@ -9550,7 +9550,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 94,
       "name": "Zeppelin",
@@ -9620,7 +9620,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 95,
       "name": "NiFi",
@@ -9694,7 +9694,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 96,
       "name": "Guacamole",
@@ -9769,7 +9769,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 97,
       "name": "Kavita",
@@ -9843,7 +9843,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 98,
       "name": "Jackett",
@@ -9918,7 +9918,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 99,
       "name": "Radarr",
@@ -9992,7 +9992,7 @@
       "source_programs_on_owner_host": 0
     },
     {
-      "schema": "ato.formation-OSS100-cell-result/1",
+      "schema": "ckd.formation-OSS100-cell-result/1",
       "measurement_id": "formation-v0-OSS100-native-20261006-01",
       "index": 100,
       "name": "Sonarr",
@@ -10079,7 +10079,7 @@
   },
   "wave_gates": [
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -10183,7 +10183,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 8,
@@ -10212,7 +10212,7 @@
       "at_ms": 1791226285262
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -10496,7 +10496,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 26,
@@ -10525,7 +10525,7 @@
       "at_ms": 1791230428477
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -10958,7 +10958,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -10986,7 +10986,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 43,
@@ -11015,7 +11015,7 @@
       "at_ms": 1791233343889
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -11469,7 +11469,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -11686,7 +11686,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 64,
@@ -11715,7 +11715,7 @@
       "at_ms": 1791237936067
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -11796,7 +11796,7 @@
       ],
       "Source_admission_caps_without_Search": [
         {
-          "schema": "ato.formation-Source-admission-cap/1",
+          "schema": "ckd.formation-Source-admission-cap/1",
           "immutable_Source_Rust_verified": true,
           "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
           "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -12200,7 +12200,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -12507,7 +12507,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 78,
@@ -12536,7 +12536,7 @@
       "at_ms": 1791241092360
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -12619,7 +12619,7 @@
       ],
       "Source_admission_caps_without_Search": [
         {
-          "schema": "ato.formation-Source-admission-cap/1",
+          "schema": "ckd.formation-Source-admission-cap/1",
           "immutable_Source_Rust_verified": true,
           "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
           "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -13023,7 +13023,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -13348,7 +13348,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 80,
@@ -13377,7 +13377,7 @@
       "at_ms": 1791243014566
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -13475,7 +13475,7 @@
       ],
       "Source_admission_caps_without_Search": [
         {
-          "schema": "ato.formation-Source-admission-cap/1",
+          "schema": "ckd.formation-Source-admission-cap/1",
           "immutable_Source_Rust_verified": true,
           "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
           "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -13879,7 +13879,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -14339,7 +14339,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 95,
@@ -14368,7 +14368,7 @@
       "at_ms": 1791246151627
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         1,
         2,
@@ -14467,7 +14467,7 @@
       ],
       "Source_admission_caps_without_Search": [
         {
-          "schema": "ato.formation-Source-admission-cap/1",
+          "schema": "ckd.formation-Source-admission-cap/1",
           "immutable_Source_Rust_verified": true,
           "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
           "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -14871,7 +14871,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -15340,7 +15340,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 96,
@@ -15369,7 +15369,7 @@
       "at_ms": 1791247242988
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         11,
         12,
@@ -15682,7 +15682,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 40,
@@ -15711,7 +15711,7 @@
       "at_ms": 1791232475200
     },
     {
-      "schema": "ato.formation-OSS100-wave-gate/1",
+      "schema": "ckd.formation-OSS100-wave-gate/1",
       "indices": [
         41,
         42,
@@ -15776,7 +15776,7 @@
       ],
       "Source_admission_caps_without_Search": [
         {
-          "schema": "ato.formation-Source-admission-cap/1",
+          "schema": "ckd.formation-Source-admission-cap/1",
           "immutable_Source_Rust_verified": true,
           "archive_sha256": "25545f2d19086cfb2820fd21738ab236f257369b5e2e6aed136a69faa0a17107",
           "source_closure_ref": "sha256:4c2e6fd829ab62891f6d8241a3fc95e7acdba5d32bb2239a0c7589905017a338",
@@ -15829,7 +15829,7 @@
           {
             "index": 44,
             "Source_admission_rejection_before_Search": {
-              "schema": "ato.formation-Source-provenance-admission/1",
+              "schema": "ckd.formation-Source-provenance-admission/1",
               "kind": "preregistered_license_digest_mismatch",
               "archive_sha256": "e4a7a3a320de567061c7885a228e596d084a5c95e7aa46acc7e070a8af27cc24",
               "source_closure_ref": "sha256:c7887c15d66b4f1fe92913776cef405160c97ac96bdec8c85a5b021bb269f44e",
@@ -16358,7 +16358,7 @@
         "disk_floor_bytes": 21474836480
       },
       "aggregate_campaign_audit": {
-        "schema": "ato.native-acceptance-start-admission/1",
+        "schema": "ckd.native-acceptance-start-admission/1",
         "measurement_id": "formation-v0-OSS100-native-20261006-01",
         "used": {
           "D_rounds": 96,

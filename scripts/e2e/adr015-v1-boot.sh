@@ -4,7 +4,7 @@
 # One run answers the whole question:
 #
 #   real repository
-#   → ato build v1  (recipe producer → bootable rootfs → filesystem.view_digest
+#   → ckd build v1  (recipe producer → bootable rootfs → filesystem.view_digest
 #                    → mint → capsule.lock atomic persist → trusted-load)
 #   → KVM guest boot
 #   → exact argv exec
@@ -32,19 +32,19 @@
 # versions, digests, paths inside the fixture, and pass/fail.
 set -euo pipefail
 
-ATO_BIN="${1:-$(command -v ato || true)}"
+CKD_BIN="${1:-$(command -v ato || true)}"
 REPO="${2:-}"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 note() { echo "== $* =="; }
 
-[[ -n "$ATO_BIN" ]] || fail "usage: $0 /path/to/ato [/path/to/repo]"
-if [[ "$ATO_BIN" == */* ]]; then
-  ATO_BIN="$(cd "$(dirname "$ATO_BIN")" && pwd)/$(basename "$ATO_BIN")"
+[[ -n "$CKD_BIN" ]] || fail "usage: $0 /path/to/ato [/path/to/repo]"
+if [[ "$CKD_BIN" == */* ]]; then
+  CKD_BIN="$(cd "$(dirname "$CKD_BIN")" && pwd)/$(basename "$CKD_BIN")"
 else
-  ATO_BIN="$(command -v "$ATO_BIN")"
+  CKD_BIN="$(command -v "$CKD_BIN")"
 fi
-[[ -x "$ATO_BIN" ]] || fail "not executable: $ATO_BIN"
+[[ -x "$CKD_BIN" ]] || fail "not executable: $CKD_BIN"
 
 [[ "$(uname -s)" == "Linux" ]] || fail "step 6 needs Linux: mke2fs and KVM are under test"
 [[ "$(id -u)" == "0" ]] || fail "run as root: 'docker export | tar -x' must restore ownership"
@@ -60,7 +60,7 @@ printf 'kernel       %s\n'  "$KERNEL"
 printf 'docker       %s\n'  "$DOCKER_VERSION"
 printf 'e2fsprogs    %s\n'  "$E2FS_VERSION"
 printf '/dev/kvm     %s\n'  "$KVM"
-printf 'ato          %s\n'  "$("$ATO_BIN" --version 2>&1 | head -1)"
+printf 'ato          %s\n'  "$("$CKD_BIN" --version 2>&1 | head -1)"
 [[ "$KVM" == "present" ]] || fail "/dev/kvm is absent; the boot half cannot run here"
 
 # The decoder the guest uses, run here over crafted input. This capsule has no
@@ -190,10 +190,10 @@ run_build() {
   cp -a "$FIXTURE" "$dir"
   # A fresh copy each time so neither build sees the other's capsule.lock as a
   # pre-existing control file — the withheld set is identity-bearing.
-  ( cd "$dir" && "$ATO_BIN" --json build . ) >"$WORK/$label.out" 2>"$WORK/$label.err" || {
+  ( cd "$dir" && "$CKD_BIN" --json build . ) >"$WORK/$label.out" 2>"$WORK/$label.err" || {
     echo "--- stdout ---"; cat "$WORK/$label.out"
     echo "--- stderr ---"; cat "$WORK/$label.err"
-    fail "ato build ($label) failed"
+    fail "ckd build ($label) failed"
   }
   python3 - "$WORK/$label.out" <<'PYEOF' >"$WORK/$label.facts"
 import json, sys
@@ -280,21 +280,21 @@ printf 'guest image            %s\n' "$IMG_ONE"
 BOOT_RESULT="not-run"; READY_RESULT="not-run"
 OBSERVED_ARGV="unknown"; OBSERVED_CWD="unknown"
 
-if [[ -n "${ATO_STEP6_BOOT_CMD:-}" ]]; then
+if [[ -n "${CKD_STEP6_BOOT_CMD:-}" ]]; then
   # An explicit launcher wins: the harness on a given host knows how to boot a
   # rootfs there better than this script does. It receives the image path and
-  # must expose the guest's port 8080 on the host as $ATO_STEP6_GUEST_URL.
-  note "booting via ATO_STEP6_BOOT_CMD"
-  ATO_STEP6_IMAGE="$IMG_ONE" bash -c "$ATO_STEP6_BOOT_CMD" &
+  # must expose the guest's port 8080 on the host as $CKD_STEP6_GUEST_URL.
+  note "booting via CKD_STEP6_BOOT_CMD"
+  CKD_STEP6_IMAGE="$IMG_ONE" bash -c "$CKD_STEP6_BOOT_CMD" &
   BOOT_PID=$!
   trap 'kill "$BOOT_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
-  GUEST_URL="${ATO_STEP6_GUEST_URL:-http://127.0.0.1:8080/}"
+  GUEST_URL="${CKD_STEP6_GUEST_URL:-http://127.0.0.1:8080/}"
 else
   fail "no launcher configured.
 
-Set ATO_STEP6_BOOT_CMD to a command that boots \$ATO_STEP6_IMAGE under
+Set CKD_STEP6_BOOT_CMD to a command that boots \$CKD_STEP6_IMAGE under
 firecracker on this host and exposes the guest's :8080, and optionally
-ATO_STEP6_GUEST_URL (default http://127.0.0.1:8080/). Everything above this
+CKD_STEP6_GUEST_URL (default http://127.0.0.1:8080/). Everything above this
 point has already passed — build, identity across two builds, and the published
 lock — so re-running with a launcher set resumes exactly here.
 

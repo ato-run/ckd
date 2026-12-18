@@ -27,8 +27,8 @@ fn sample() -> PathBuf {
 }
 
 fn ato(home: &Path) -> AtoCommand {
-    let mut command = AtoCommand::cargo_bin("ato").expect("the ato binary is built");
-    command.env("ATO_HOME", home);
+    let mut command = AtoCommand::cargo_bin("ckd").expect("the ckd binary is built");
+    command.env("CKD_HOME", home);
     command.timeout(Duration::from_secs(120));
     command
 }

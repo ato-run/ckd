@@ -78,7 +78,7 @@ AFTER_HASH=$(xwd -display "$DISPLAY" -root -silent | sha256sum | cut -d ' ' -f 1
 # resumed watchdog detects a dead listener within ~1s and rebinds, inside the
 # gateway readiness probe's retry window. Transitions are logged to
 # /dev/console for restore forensics. Clipboard/file-transfer/audio stay
-# disabled at the client and gateway (the ato.pixel-stream.v1 capability set).
+# disabled at the client and gateway (the ckd.pixel-stream.v1 capability set).
 rfb_listener_up() {
   (exec 3<>/dev/tcp/127.0.0.1/5900) 2>/dev/null || return 1
   exec 3>&- 3<&-
@@ -110,8 +110,8 @@ watch_rfb_server() {
 watch_rfb_server &
 VNC_PID=$!
 
-ATO_PIXEL_APP_PID="$APP_PID" \
-ATO_PIXEL_WINDOW_ID="$WINDOW_ID" \
+CKD_PIXEL_APP_PID="$APP_PID" \
+CKD_PIXEL_WINDOW_ID="$WINDOW_ID" \
   /opt/ato-pixel-fixture/health.py &
 HEALTH_PID=$!
 

@@ -62,7 +62,7 @@ fn is_sha256_ref(value: &str) -> bool {
     })
 }
 
-/// A certificate serial as `ato.contract.tls@1` evidence states it: the DER
+/// A certificate serial as `ckd.contract.tls@1` evidence states it: the DER
 /// INTEGER content as lowercase hex bytes, no separators.
 fn is_serial_hex(value: &str) -> bool {
     !value.is_empty()
@@ -116,7 +116,7 @@ pub fn accept_receipt(
     {
         return Err(reject(
             "receipt_tls_evidence_schema",
-            "certificate evidence requires ato.contract-verification-receipt/3, /4 or /5",
+            "certificate evidence requires ckd.contract-verification-receipt/3, /4 or /5",
         ));
     }
     // Connector evidence is exactly what /4 exists for. An older schema that
@@ -133,7 +133,7 @@ pub fn accept_receipt(
     {
         return Err(reject(
             "receipt_connector_evidence_schema",
-            "connector evidence requires ato.contract-verification-receipt/4 or /5",
+            "connector evidence requires ckd.contract-verification-receipt/4 or /5",
         ));
     }
     // Native execution evidence is exactly what /5 exists for.
@@ -144,7 +144,7 @@ pub fn accept_receipt(
     if carries_native && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5 {
         return Err(reject(
             "receipt_native_evidence_schema",
-            "native execution evidence requires ato.contract-verification-receipt/5",
+            "native execution evidence requires ckd.contract-verification-receipt/5",
         ));
     }
     if receipt.contract_ref != assignment.contract_ref {
@@ -610,7 +610,7 @@ mod tests {
 
     fn contract() -> BoundContract {
         BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![
                 BoundRequirement {
                     id: "root".to_owned(),
@@ -863,7 +863,7 @@ mod tests {
 
     fn scenario_contract() -> BoundContract {
         BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "crud".to_owned(),
                 verifier: SCENARIO_CONTRACT_VERIFIER.to_owned(),

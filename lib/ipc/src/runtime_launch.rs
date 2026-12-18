@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 /// Wire discriminator. A Runner that does not recognise it must refuse the
 /// launch rather than guess, so an older Runner can never silently ignore a
 /// field a newer control plane depended on.
-pub const RUNTIME_LAUNCH_SPEC_V1_PROTOCOL: &str = "ato.runtime-launch-spec.v1";
+pub const RUNTIME_LAUNCH_SPEC_V1_PROTOCOL: &str = "ckd.runtime-launch-spec.v1";
 
 /// `runner_leases.command_json` envelope kind carrying this spec. It rides in
 /// the EXISTING dispatch envelope beside `run_capsule` and the activity
@@ -73,25 +73,25 @@ pub enum RuntimeLaunchSpecError {
 }
 
 impl RuntimeLaunchSpecError {
-    /// Stable `ATO_ERR_*` code for logs, receipts and API responses.
+    /// Stable `CKD_ERR_*` code for logs, receipts and API responses.
     pub fn code(&self) -> &'static str {
         match self {
-            Self::UnsupportedVersion { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION",
-            Self::EmptyArgv => "ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV",
-            Self::InvalidCwd { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD",
-            Self::EnvConflict { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT",
-            Self::MountConflict { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT",
-            Self::StateKeyConflict { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT",
-            Self::InvalidMountTarget { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET",
-            Self::InvalidReadiness { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS",
-            Self::ForbiddenField { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD",
-            Self::EndpointConflict { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_ENDPOINT_CONFLICT",
-            Self::EmptyIdentity { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY",
-            Self::InvalidImageDigest { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST",
-            Self::InvalidEndpoint { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT",
-            Self::InvalidLifecycle { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE",
-            Self::InvalidServiceGroup { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_SERVICE_GROUP",
-            Self::InvalidStateVolume { .. } => "ATO_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME",
+            Self::UnsupportedVersion { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION",
+            Self::EmptyArgv => "CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_ARGV",
+            Self::InvalidCwd { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_CWD",
+            Self::EnvConflict { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_ENV_CONFLICT",
+            Self::MountConflict { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_MOUNT_CONFLICT",
+            Self::StateKeyConflict { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_STATE_KEY_CONFLICT",
+            Self::InvalidMountTarget { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_MOUNT_TARGET",
+            Self::InvalidReadiness { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_READINESS",
+            Self::ForbiddenField { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD",
+            Self::EndpointConflict { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_ENDPOINT_CONFLICT",
+            Self::EmptyIdentity { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_EMPTY_IDENTITY",
+            Self::InvalidImageDigest { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_IMAGE_DIGEST",
+            Self::InvalidEndpoint { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_ENDPOINT",
+            Self::InvalidLifecycle { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_LIFECYCLE",
+            Self::InvalidServiceGroup { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_SERVICE_GROUP",
+            Self::InvalidStateVolume { .. } => "CKD_ERR_RUNTIME_LAUNCH_SPEC_INVALID_STATE_VOLUME",
         }
     }
 }

@@ -14,7 +14,7 @@ source-only producer exists.
 
 The current Formation worker already verifies acquired archives with
 `FileVerifiedArchive` before source selection/planning. The existing
-`ato.formation-result.v2.source_evidence` path is used for these actual observations;
+`ckd.formation-result.v2.source_evidence` path is used for these actual observations;
 no new receipt schema, storage table, semantic root, sidecar, fetch or build is
 introduced to measure them.
 
@@ -27,7 +27,7 @@ The result contains its existing job/attempt/fence and `source_closure_ref`.
   rechecked by the existing file verifier (and the declared expected archive digest
   when present).
 - `tree_digest`: the existing measured full source tree digest.
-- `resolver_contract_version`: the actual `ato.source-resolver.v1` or `.v2`.
+- `resolver_contract_version`: the actual `ckd.source-resolver.v1` or `.v2`.
 - `subdirectory`: the exact selected relative application path, separate from
   the full-tree digest.
 - `observed_file_count` and `observed_uncompressed_bytes`: an optional paired
@@ -53,7 +53,7 @@ Source success cannot publish a failed application Contract.
 
 ## Resolver and storage boundaries
 
-The historical `ato.capsule-program-source-projection/v1` defines another tree
+The historical `ckd.capsule-program-source-projection/v1` defines another tree
 projection. Current measurements must not be relabelled with that spelling.
 The old API validator currently admits only the historical literal; deploy the
 receiver extension for the actual current resolvers and paired counters before
@@ -64,7 +64,7 @@ unchanged.
 GitHub acquisition currently yields raw codeload tar.gz bytes. The current
 Formation worker does not upload those bytes to `source-archives/`. A result is
 therefore measured source evidence, not proof of an owned persisted archive or
-an `ato.source-archive/v1` materialization. API identity-only/materialization-null
+an `ckd.source-archive/v1` materialization. API identity-only/materialization-null
 is correct unless real stored bytes are separately confirmed.
 
 Remaining execution work is a source-only path through existing authorized

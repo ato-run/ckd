@@ -30,7 +30,7 @@ by appearing in a later receiver response.
 
 ## Request projection and call grant
 
-`ato.formation-proposal-request/1` contains search ID, frozen K, Runtime
+`ckd.formation-proposal-request/1` contains search ID, frozen K, Runtime
 constraint, known D refs, bounded enum failure/inspection summaries, opaque-ID
 OperationCatalog and remaining attempt/proposal allowance. It contains no
 source text/bytes, private paths or source-domain map, Binding values, raw

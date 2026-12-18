@@ -238,7 +238,7 @@ impl Drop for PtySession {
         // A session nobody stopped explicitly is still this process's: it is
         // terminated here so nothing outlives the handle.
         if let Err(error) = self.stop() {
-            eprintln!("[ato pty] {error}");
+            eprintln!("[ckd pty] {error}");
         }
     }
 }

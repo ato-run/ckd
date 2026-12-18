@@ -6,7 +6,7 @@ use std::process::{Command, Output};
 use serde_json::Value;
 
 fn ato() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_ato"))
+    Command::new(env!("CARGO_BIN_EXE_ckd"))
 }
 
 fn assert_success(output: Output) -> String {
@@ -91,7 +91,7 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     fs::write(&capsule, bytes).unwrap();
     let declarations = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["run", "--list-bindings", "--json"])
             .arg(&capsule)
             .output()
@@ -99,13 +99,13 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     );
     let bindings: Vec<Value> = serde_json::from_str(&declarations).unwrap();
     assert!(bindings.iter().any(|binding| {
-        binding == &serde_json::json!({"id":"relay_auth","protocol":"ato.secret@1","required":true})
+        binding == &serde_json::json!({"id":"relay_auth","protocol":"ckd.secret@1","required":true})
     }));
     assert!(!root.path().join("cache").exists());
 
     let metadata = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["app", "import"])
             .arg(capsule)
             .output()
@@ -115,7 +115,7 @@ fn declared_connections_can_be_found_for_a_bundle_and_an_installed_app() {
     let id = instance["instance_id"].as_str().unwrap();
     let installed = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["app", "start", id, "--list-bindings"])
             .output()
             .unwrap(),
@@ -145,12 +145,12 @@ fn run_refuses_an_incompatible_container_before_requesting_bindings() {
             "[contract]",
             r#"[[binding]]
 id = "admin_password"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "site_name"
-protocol = "ato.config@1"
+protocol = "ckd.config@1"
 required = true
 
 [contract]"#,
@@ -171,7 +171,7 @@ case "$1 $2" in
   "info --format")
     printf '%s\n' '{"OSType":"linux","Architecture":"x86_64","OperatingSystem":"Test Linux","SecurityOptions":["name=rootless"]}'
     ;;
-  *) printf '%s\n' "$1" >> "$ATO_TEST_DOCKER_MUTATIONS"; exit 1 ;;
+  *) printf '%s\n' "$1" >> "$CKD_TEST_DOCKER_MUTATIONS"; exit 1 ;;
 esac
 "#,
     )
@@ -183,8 +183,8 @@ esac
         let mut command = ato();
         command
             .env("PATH", root.path())
-            .env("ATO_HOME", &home)
-            .env("ATO_TEST_DOCKER_MUTATIONS", &mutations)
+            .env("CKD_HOME", &home)
+            .env("CKD_TEST_DOCKER_MUTATIONS", &mutations)
             .env_remove("DOCKER_HOST")
             .env_remove("DOCKER_CONTEXT")
             .arg("run")
@@ -224,7 +224,7 @@ fn hub_connection_failure_has_a_short_default_and_verbose_details() {
 
     for verbose in [false, true] {
         let mut command = ato();
-        command.env("ATO_HOME", root.path()).args([
+        command.env("CKD_HOME", root.path()).args([
             "run",
             "capsules/example/missing",
             "--api-url",
@@ -277,8 +277,8 @@ fn form_inspection_preserves_the_scriptable_json_document() {
 #[test]
 fn usage_errors_offer_relevant_public_commands() {
     for (args, expected) in [
-        (&["status"][..], "ato app list"),
-        (&["doctor"][..], "ato data health"),
+        (&["status"][..], "ckd app list"),
+        (&["doctor"][..], "ckd data health"),
         (&["hub", "search"][..], "https://ato.run/capsules"),
         (&["ap"][..], "subcommand exists: 'app'"),
     ] {
@@ -298,7 +298,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
     let file = root.path().join("test app.capsule");
     fs::copy(sample("interop-multi-derivation.capsule"), &file).unwrap();
     let output = ato()
-        .env("ATO_HOME", root.path())
+        .env("CKD_HOME", root.path())
         .args(["run", "--derivation", "help"])
         .arg(&file)
         .output()
@@ -307,7 +307,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
     let error = String::from_utf8_lossy(&output.stderr);
     let routes = assert_success(
         ato()
-            .env("ATO_HOME", root.path())
+            .env("CKD_HOME", root.path())
             .args(["run", "--list-derivations", "--json"])
             .arg(&file)
             .output()
@@ -321,7 +321,7 @@ fn undeclared_route_error_lists_actual_references_and_the_next_command() {
         );
     }
     assert!(
-        error.contains(&format!("ato run '{}' --list-derivations", file.display())),
+        error.contains(&format!("ckd run '{}' --list-derivations", file.display())),
         "{error}"
     );
 }

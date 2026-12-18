@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-kutt-source-result-product-acceptance/1",
+  "schema": "ckd.formation-kutt-source-result-product-acceptance/1",
   "measurement_id": "formation-kutt-source-result-product-20261005-01",
   "environment": "isolated full product API Miniflare, original acceptance D1/R2 copy, real Linux aarch64 Runtime; not staging",
   "pins": {
@@ -21,7 +21,7 @@
     "permission": "functional_verification_required",
     "retained_ref": "sha256:38fb931522ff9f1feb0f70bd93f45bbf674e93fb2f46af7bf74fc68559e868a6",
     "runtime_id": "local",
-    "schema": "ato.formation-source-result-view/1",
+    "schema": "ckd.formation-source-result-view/1",
     "search_id": "search_8bcf155bb690432792c7a631806cbe4a",
     "source_closure_ref": "sha256:dfaadb8c7df176e72ef6900df8d33b752c2afdafb4b2317752ec647e1a0e5145",
     "source_result_ref": "sha256:ba4193a23b602d3ea760a177f256ea924603c5747005e3fba8b12bbbcc852deb",
@@ -46,7 +46,7 @@
   ],
   "source_instance_created": false,
   "private_dispatch_namespace_created": false,
-  "owner_approval": "ato form-verify --authorize-functional-verification, typed bounded plans, each functional Search max_attempts=1/deadline=900s",
+  "owner_approval": "ckd form-verify --authorize-functional-verification, typed bounded plans, each functional Search max_attempts=1/deadline=900s",
   "runs": [
     {
       "label": "A-final",
@@ -94,7 +94,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -287,7 +287,7 @@
       "report_sha256": "148be68195050c818b9a49be97df19599e9390067a481108198225d9ec86ec06",
       "ACK_sha256": "11a49f853eb8befe94fef278d487125cd20930b9e41c4c0934394443e7f00878",
       "search_budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-04T22:31:08.695Z",
         "deadline_at": "2026-10-04T22:46:08.695Z",
@@ -364,7 +364,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -525,7 +525,7 @@
       "report_sha256": "2f69c6a45a6654d39f6fb8e50b0981ac36b058098278398a94a29b6b51c3de45",
       "ACK_sha256": "11a49f853eb8befe94fef278d487125cd20930b9e41c4c0934394443e7f00878",
       "search_budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-04T22:33:58.786Z",
         "deadline_at": "2026-10-04T22:48:58.786Z",

@@ -10,7 +10,7 @@ Status: Current（正式 CLI 0.9.4 公開・クリーンインストールから
 
 - [v0.9.4](https://github.com/ato-run/ato/releases/tag/v0.9.4) をstableとして公開。CLI commit `6b252a89f7d5abaed8b075fb6d6409f60c5ea3df`、release / clean。
 - macOS arm64/x64、Linux arm64/x64、Windows x64の配布とHomebrew更新が成功。native受け入れを実行したhostはM1 / macOS 15.8.1。
-- stg公開installerを空のHOME/ATO_HOME/Cargo/Rust/cacheへ導入し、D1 71.818秒、D2初回 1345.616秒、D2再実行 83.448秒で完了。
+- stg公開installerを空のHOME/CKD_HOME/Cargo/Rust/cacheへ導入し、D1 71.818秒、D2初回 1345.616秒、D2再実行 83.448秒で完了。
   同一K・別D・全receipt fully_satisfied=true。D2再実行のcache hitはmanifest/artifactと再ビルドなしの証跡で確認した。
 - API/PWAはstagingのみ。API `b7c5caf512c521650bf57a0b5e8d51c883c3c0fe` / Worker `63c3f0b9-142c-4496-b5c1-76bb9f46f434`、
   PWA `176f1eeb1b54057e9e692532b2d7277a57e79813` / Worker `b092255a-1615-47f9-8b55-a2ce77f2aeb5`。検証前後で不変。
@@ -28,11 +28,11 @@ stgの既定installerも0.9.4を取得する。正式版のGitHub installerも�
 stgの配布入口:
 
 ```sh
-curl -fsSL https://stg-app.ato.run/install.sh | sh -s -- --cli-only
+curl -fsSL https://stg.openexplore.app/install.sh | sh -s -- --cli-only
 "$HOME/.local/bin/ato" version --json
 ```
 
-stagingの公開Capsuleを実行する際は `ATO_API_URL=https://staging.api.ato.run` とdigest/Derivationを明示する。
+stagingの公開Capsuleを実行する際は `CKD_API_URL=https://stg-api.openexplore.app` とdigest/Derivationを明示する。
 D2のみ `--allow-native-source-build --allow-unsigned-native` を渡す。全argvは正式版の証跡JSONに記録した。
 
 ## 1. 目的（この作業が完了したと言える条件）
@@ -52,10 +52,10 @@ D2のみ `--allow-native-source-build --allow-unsigned-native` を渡す。全ar
 | --- | --- | --- |
 | ato-api | #1287/#1288 | 公式 publisher 限定 1GB publish（migration 0419、presigned R2、complete 検証、sweep） |
 | ato-api | #1289/#1290, #1291/#1292 | 大容量 publish の受け入れ記録と再現スクリプト |
-| ato | #1824/#1825 | `ato.native@1` の remote digest 参照・Source-backed Native D・managed Rust toolchain・Adapter 監査 |
+| ato | #1824/#1825 | `ckd.native@1` の remote digest 参照・Source-backed Native D・managed Rust toolchain・Adapter 監査 |
 | ato | #1830/#1831 | remote native artifact の zip 展開 |
-| ato | #1838/#1839 | v2 native terminal 観測（probe port 不要、`ato.contract.terminal@1`、`lib/pty-host`） |
-| ato | #1840/#1841 | 宣言 argv（`ato.native.argv`、16/256B/printable、直接 exec） |
+| ato | #1838/#1839 | v2 native terminal 観測（probe port 不要、`ckd.contract.terminal@1`、`lib/pty-host`） |
+| ato | #1840/#1841 | 宣言 argv（`ckd.native.argv`、16/256B/printable、直接 exec） |
 | ato | #1842/#1843 | 複数 terminal route が同一 Contract を実現 |
 | ato | #1844/#1845 | SolidCraft 2D サンプル（`samples/solidcraft`） |
 | ato | #1846/#1847 | staging 公開記録 |
@@ -80,7 +80,7 @@ D2のみ `--allow-native-source-build --allow-unsigned-native` を渡す。全ar
 - 大容量 publish: `scripts/staging/capsule_hub_m2_large_publish_e2e.sh` が **11/11 pass**
 - `capsules/ato/solidcraft` 公開済み: digest `sha256:1f1895ec…`、2 derivations、`native_terminal`、`macos/aarch64`、
   `verification=experimental / 0 runs`
-- `https://stg-app.ato.run/capsules/ato/solidcraft` は 200 で「実行方法」2 行を表示
+- `https://stg.openexplore.app/capsules/ato/solidcraft` は 200 で「実行方法」2 行を表示
   （Worker `ato-pwa-staging` / version `7f4a720c-cad9-4098-a43d-1985348c2816`、source `origin/stg`）
 - D1 は M1 実機で **成功**（`ok: pre-built Derivation ran`）
 
@@ -106,9 +106,9 @@ D2のみ `--allow-native-source-build --allow-unsigned-native` を渡す。全ar
 
 - 公開 CLI: [v0.9.4-stg](https://github.com/ato-run/ato/releases/tag/v0.9.4-stg)（macOS arm64、prerelease / latest=false）。
   source は stg `6b16e9e3998c4f4477461aa372fb2d314cadc6e0`、release build / git_dirty=false。
-- 公開 installer: `https://stg-app.ato.run/install.sh`。PWA source `69316be2e92ea3fb77f1ce56338fad6fbadfa051`、
+- 公開 installer: `https://stg.openexplore.app/install.sh`。PWA source `69316be2e92ea3fb77f1ce56338fad6fbadfa051`、
   Worker `53d5fb21-9efa-4cbf-b3b3-22df151697f2`。この時点ではstagingの既定版だけ0.9.4-stgに固定した（現在は§0の0.9.4）。
-- 新規 HOME / ATO_HOME / Rust / Cargo / cache から install → D1 → D2 → D2 cache hit が成功。
+- 新規 HOME / CKD_HOME / Rust / Cargo / cache から install → D1 → D2 → D2 cache hit が成功。
   生ログと元 receipt は workspace `.tmp/sc-094-d2j3x07i/`、全手順 exit 0、lease 解放済み。
   詳細は `apps/ato/docs/ops/solidcraft-staging-094-acceptance-20261117.md`。
 - この検証時点では stable latest は v0.9.3 のまま。本番 installer の bytes 不変を確認。本番配備は行っていない。
@@ -120,8 +120,8 @@ D2のみ `--allow-native-source-build --allow-unsigned-native` を渡す。全ar
 - ユーザー用 CLI: `apps/ato/.worktrees/m2-streaming/target/debug/ato`（上記 dev から再ビルド）。
 - 修正後の再検証: `.tmp/solidcraft-verify-scratch-20261117-1530/`（m2-terminal 内）。
   D1・D2・D2 再実行は全件 `fully_satisfied=true`、二回目の cache hit も検証済み（16:01:28 JST 終了、exit 0）。
-- managed toolchain / Cargo registry の carry-over は `ATO_TEST_REUSE_ENV_ROOT=1` と
-  `ATO_TEST_ENV_ROOT` で明示。Run の source/target は新規作成している。
+- managed toolchain / Cargo registry の carry-over は `CKD_TEST_REUSE_ENV_ROOT=1` と
+  `CKD_TEST_ENV_ROOT` で明示。Run の source/target は新規作成している。
 - 初回失敗のビルド成果物は cache に登録されていない。元の失敗した target は診断保存後に削除。
 - 調査ログ: 同 worktree の `.tmp/resolver-fix/`。`acceptance-approved.log`、
   `approved-run-metadata.json`、`initial-linker-diagnostics.json`、`linker-scratch-probe.json` を参照。
@@ -143,11 +143,11 @@ bundle と refs:
 公開版の入口（macOS arm64）:
 
 ```sh
-curl -fsSL https://stg-app.ato.run/install.sh | sh -s -- --cli-only
+curl -fsSL https://stg.openexplore.app/install.sh | sh -s -- --cli-only
 "$HOME/.local/bin/ato" version --json
 ```
 
-実測ではこれを空のユーザーディレクトリへ導入し、API origin を `https://staging.api.ato.run` に固定、
+実測ではこれを空のユーザーディレクトリへ導入し、API origin を `https://stg-api.openexplore.app` に固定、
 上記 bundle の digest 固定参照と各 Derivation を明示して実行した。
 現行の全argv・環境条件・結果は `apps/ato/docs/ops/evidence/solidcraft-stable-094-acceptance-20261117.json`。
 D2 には `--allow-native-source-build --allow-unsigned-native` が必要。D1 には署名 override を渡さない。
@@ -160,7 +160,7 @@ ATO="$HOME/.local/bin/ato" \
   scripts/acceptance/verify-solidcraft-native.sh
 ```
 
-既定では新しい `.tmp/solidcraft-verify-<UTC時刻>-<PID>/` と ATO_HOME を使う。
+既定では新しい `.tmp/solidcraft-verify-<UTC時刻>-<PID>/` と CKD_HOME を使う。
 pack → list → D1 → D2（source build と local signature override を明示）→ D2 再実行 → receipt/cache 検査。
 D1 には署名 override を渡さない。全成功時に三つの receipt と `cache-evidence.json` を保存する。
 
@@ -212,7 +212,7 @@ D1 には署名 override を渡さない。全成功時に三つの receipt と 
   full workspace 初回失敗分は短い path と逐次実行で全件再検証済み。元の全体コマンド成功とは表現しない。
 - 引き継ぎ時にあったCIのformation整形・README first-example・Linux PTY lint・Windows Unix APIの失敗は正式版向け変更で解消。
   feature head34a7e6577の3 OS CLI/ClippyとRust workspace matrixは成功。取り消した重複runは成功扱いにしない。
-- staging origin は `https://staging.api.ato.run`。credential は origin に対応するものだけを使い、値をログに出さない。
+- staging origin は `https://stg-api.openexplore.app`。credential は origin に対応するものだけを使い、値をログに出さない。
 - staging lease は `apps/ato-api/.tmp/hub-mvp/ato-api/scripts/staging-deploy-locked.mjs` で取得・解放する。
   他者のleaseを削除しない。0.9.4-stg検証ではPWAのみstaging配備した。その後、Hub情報追加でAPIとmigration0420をstagingへ反映した（§0）。
 - Node の Cloudflare 接続が特定の解決 IP で timeout した。今回だけの DNS preload を `.tmp/resolver-fix/`

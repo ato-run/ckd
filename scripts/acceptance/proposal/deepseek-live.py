@@ -22,7 +22,7 @@ API_PIN = '38668a97e7632256b33074b0d223670c16b76bfd'
 D2_MERGE = '8980ab8aef353cd5e33dadce4a8dbf7367f4afa2'
 WASM_SHA = 'd4732b46f1ce5ab3d1193d957d7bcb2d24f0469ffaa80e267c6cfda5bccb8a46'
 PROMPT_PATH = 'apps/formation-worker/src/runtime_network/proposal/prompt.txt'
-PROMPT_SHA = 'a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50'
+PROMPT_SHA = '05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2'
 PRICING_URL = 'https://api-docs.deepseek.com/quick_start/pricing/'
 BUDGET = dict(max_calls=6, input_token_cap=262144, output_token_cap=2048,
               input_price=300000, output_price=1200000, ceiling_usd_micros=5000000)
@@ -147,34 +147,34 @@ def fixture_files(root, cell):
 
 def contract(root):
     body = (root / 'apps/formation-worker/fixtures/proposal-http/health').read_bytes()
-    return {'schema': 'ato.contract/1', 'requirements': [{'id': 'health', 'verifier': 'ato.contract.http@1',
+    return {'schema': 'ckd.contract/1', 'requirements': [{'id': 'health', 'verifier': 'ckd.contract.http@1',
             'port': 'app.http', 'method': 'GET', 'path': '/health', 'status': 200, 'body_digest': 'sha256:' + sha(body)}]}
 
 
 def known_recipe(k):
     # Owner-authored known negative control, never model-authored TOML.
-    return '''schema="ato.capsule/1"
+    return '''schema="ckd.capsule/1"
 [[input]]
 id="workspace"
-use="ato.workspace@1"
+use="ckd.workspace@1"
 path="."
 [[runtime]]
 name="python"
 version="3.12.7"
 [[derive.step]]
 id="app"
-use="ato.process@1"
+use="ckd.process@1"
 op="serve"
 cwd="."
 argv=["/opt/ato/toolchains/python/3.12.7/bin/python3","-B","/app/known_bad.py"]
 [[port]]
 id="app.http"
-use="ato.http@1"
+use="ckd.http@1"
 from="app"
 guest_port=8000
 [[contract.require]]
 id="health"
-use="ato.contract.http@1"
+use="ckd.contract.http@1"
 port="app.http"
 method="GET"
 path="/health"
@@ -235,10 +235,10 @@ def generate(root, binary, scratch, price_html, checked_at, output):
                           runtime=dict(platform='linux/arm64', python_version='3.12.7',
                                        python='/opt/ato/toolchains/python/3.12.7/bin/python3',
                                        network='denied', effect='pure', cwd='.', guest_port=8000)))
-    plan = dict(schema='ato.formation-deepseek-d3-plan/1', status='preregistered_not_executed',
+    plan = dict(schema='ckd.formation-deepseek-d3-plan/1', status='preregistered_not_executed',
                 ato_sha=git(root, 'rev-parse', 'HEAD'), d2_merge=D2_MERGE, ato_api_sha=API_PIN,
                 receiver_wasm_sha256=WASM_SHA, receiver_wasm_source='c4bb53564669065aa6c47d1ed283e02ac6fa68ae',
-                transport=TRANSPORT, prompt=dict(version='ato.formation-candidate-producer-prompt/1',
+                transport=TRANSPORT, prompt=dict(version='ckd.formation-candidate-producer-prompt/1',
                                                path=PROMPT_PATH, sha256=PROMPT_SHA),
                 budget=BUDGET, reservation=reservations(BUDGET),
                 pricing_snapshot=pricing_snapshot(price_html, checked_at),
@@ -262,10 +262,10 @@ def generate(root, binary, scratch, price_html, checked_at, output):
 
 
 def check_plan(plan):
-    require(plan['schema']=='ato.formation-deepseek-d3-plan/1', 'plan schema')
+    require(plan['schema']=='ckd.formation-deepseek-d3-plan/1', 'plan schema')
     require(plan['transport']==TRANSPORT and plan['budget']==BUDGET, 'model/transport/budget drift')
     require(plan['reservation']==reservations(BUDGET), 'cost ledger mismatch')
-    require(plan['prompt']==dict(version='ato.formation-candidate-producer-prompt/1', path=PROMPT_PATH, sha256=PROMPT_SHA), 'prompt pin drift')
+    require(plan['prompt']==dict(version='ckd.formation-candidate-producer-prompt/1', path=PROMPT_PATH, sha256=PROMPT_SHA), 'prompt pin drift')
     require(plan['cell_order']==ORDER and [c['id'] for c in plan['cells']]==ORDER, 'cell order drift')
     require(plan['ato_api_sha']==API_PIN and plan['receiver_wasm_sha256']==WASM_SHA, 'receiver pin drift')
     require(plan['live_calls']==0 and plan['spend_usd_micros']==0 and plan['key_read'] is False, 'not a preregistration')

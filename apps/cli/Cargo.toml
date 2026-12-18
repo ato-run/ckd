@@ -19,26 +19,20 @@ license = false
 eula = false
 
 [[bin]]
-name = "ato"
+name = "ckd"
 path = "src/main.rs"
 
-# The CKD runtime ships under the new name; `ato` above stays as the
-# compatibility alias. Both executables are the same product.
 [[bin]]
-name = "ckd"
-path = "src/bin/ckd.rs"
+name = "ckd-object-graph-upload"
+path = "src/bin/ckd-object-graph-upload.rs"
 
 [[bin]]
-name = "ato-object-graph-upload"
-path = "src/bin/ato-object-graph-upload.rs"
+name = "ckd-activity-mcp"
+path = "src/bin/ckd-activity-mcp.rs"
 
 [[bin]]
-name = "ato-activity-mcp"
-path = "src/bin/ato-activity-mcp.rs"
-
-[[bin]]
-name = "ato-formation-session-mcp"
-path = "src/bin/ato-formation-session-mcp.rs"
+name = "ckd-formation-session-mcp"
+path = "src/bin/ckd-formation-session-mcp.rs"
 
 [dependencies]
 anyhow = "1"

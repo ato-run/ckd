@@ -17,8 +17,8 @@ use std::{
 pub fn derivation(intent: Option<&ProgramIntentV1>) -> BoundDerivation {
     let static_web = intent.is_some_and(|i| i.lane == Lane::StaticWeb);
     serde_json::from_value(serde_json::json!({
-        "schema":"ato.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
-        "steps":[{"id":"serve","protocol":if static_web {"ato.browser@1"} else {"ato.process@1"},"op":"serve",
+        "schema":"ckd.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
+        "steps":[{"id":"serve","protocol":if static_web {"ckd.browser@1"} else {"ckd.process@1"},"op":"serve",
           "argv":intent.map(|i|i.launch_argv.clone()).unwrap_or_default(),
           "cwd":intent.map(|i|i.cwd_relative.clone()).unwrap_or_default(),
           "env":intent.map(|i|i.public_env.clone()).unwrap_or_default(),

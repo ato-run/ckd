@@ -1,4 +1,4 @@
-# Hosted Formation of `ato.capsule/2` sources (Gate A)
+# Hosted Formation of `ckd.capsule/2` sources (Gate A)
 
 Status: Current architecture explanation; dated measurements are not a deployment statement.
 
@@ -10,19 +10,19 @@ Status: Current architecture explanation; dated measurements are not a deploymen
 - Status: **Gate A implemented and measured locally on Linux.** Gate B (executing
   the formed bundle on a Hosted Runner) is a separate change.
 - Non-goals: changing v1 semantics, the Runner privilege boundary, or the meaning
-  of Frozen K / D / Receipt. No `ato pack` step is required of the uploader.
+  of Frozen K / D / Receipt. No `ckd pack` step is required of the uploader.
 
 ## 1. What a v1 hosted Formation does today
 
 `apps/formation-worker/src/job.rs` fetches and verifies the source archive, parses
-the authored manifest with `parse_capsule_toml` (`ato.capsule/1`), plans a
+the authored manifest with `parse_capsule_toml` (`ckd.capsule/1`), plans a
 candidate (`plan_candidate`), builds/realizes it through the shared runtime
-attempt, composes an `ato.formation-result.v2` and publishes it. The result
+attempt, composes an `ckd.formation-result.v2` and publishes it. The result
 names a process-workspace or static-web materialization.
 
-A `ato.capsule/2` source declares a portable application instead: workspace,
+A `ckd.capsule/2` source declares a portable application instead: workspace,
 filesystem state, HTTP/scenario observations and one or more Derivations. It is
-already the input `ato pack` compiles into an `ato.portable-application/1` wire
+already the input `ckd pack` compiles into an `ckd.portable-application/1` wire
 v3 bundle. Hosted Formation had no frontend for it.
 
 ## 2. Design
@@ -31,7 +31,7 @@ v3 bundle. Hosted Formation had no frontend for it.
 
 `job.rs` reads only the declared `schema` (`ato_formation::capsule_toml::declared_schema`)
 after it resolves the manifest (the control plane's accepted copy wins over the
-tree's). A document declaring `ato.capsule/2` is handed to the new frontend; every
+tree's). A document declaring `ckd.capsule/2` is handed to the new frontend; every
 other document — including an unknown schema — keeps the v1 path byte-for-byte.
 An unknown schema is therefore refused by the v1 parser as
 `unsupported_capsule_schema`, as before.
@@ -45,11 +45,11 @@ An unknown schema is therefore refused by the v1 parser as
    source closure and the workspace tree identity do not move. A unit test pins
    this: rewriting only the manifest leaves the tree ref identical.
 3. `ato_portable_application::build_authored_bundle_v2` — **the same builder
-   `ato pack` calls**. No second compiler.
+   `ckd pack` calls**. No second compiler.
 4. Prove the authored semantics reached the bundle: the `[[state]]`,
    `[[contract.observation]]` (HTTP), scenario observations, `[[binding]]` ids in
    the parse must equal what the bound Contract/Derivation carries, and each
-   scenario must be a content-addressed `ato.contract.scenario@1` requirement
+   scenario must be a content-addressed `ckd.contract.scenario@1` requirement
    with its canonical object. A mismatch fails closed as
    `capsule_v2_semantics_dropped` — a refactor that silently dropped `[[state]]`
    would otherwise still produce a valid bundle.
@@ -74,7 +74,7 @@ An unknown schema is therefore refused by the v1 parser as
 - `PortableBundleExecutor` makes a validated bundle's tree runnable and starts
   the selected Derivation (static, process, OCI container, OCI service group).
 - `PortableRunContext { cache_root, sandbox_shim, sandbox_subcommand }` — the
-  host-specific inputs that used to be CLI globals. The CLI passes `~/.ato/cache`
+  host-specific inputs that used to be CLI globals. The CLI passes `~/.ckd/cache`
   and `__portable-sandbox-exec`; the worker passes its work-root cache and its
   `sandbox-exec`.
 - `run_portable_bundle_attempt(request, permit)` — bundle bytes + the one selected
@@ -94,24 +94,24 @@ the moved executor and passes the same cache root and shim it always used.
 
 ## 3. Result wire (additive)
 
-Protocol stays `ato.formation-result.v2`. A v2 result fills every key a v1 result
+Protocol stays `ckd.formation-result.v2`. A v2 result fills every key a v1 result
 fills and adds:
 
 | key | value |
 |---|---|
 | `formation_kind` | `"portable_v2"` |
-| `schema_profile` | `"ato.portable-application/1"` |
+| `schema_profile` | `"ckd.portable-application/1"` |
 | `portable_bundle_sha256` | the bundle file's transport SHA-256 |
 | `portable_bundle_artifact_ref` | the control plane's `capsule_bundles.id` |
 
 - `materializations[0]`: `kind = "portable_application"`,
-  `media_type = "application/vnd.ato.portable-application.v3"`,
+  `media_type = "application/vnd.ckd.portable-application.v3"`,
   `content_ref = digest = portable_bundle_sha256`.
 - `realization_candidates[0]`: `kind = "portable_application"`,
   `derivation_ref`, `bundle_artifact_ref`, `schema_profile`.
 - `contract_ref` = bundle root `ContractRef`; `derivation_ref` = the route that
   ran. `verification_receipt` is the existing
-  `ato.contract-verification-receipt/1` unchanged.
+  `ckd.contract-verification-receipt/1` unchanged.
 
 `lib/ipc` gains only the `portable_application` variants of
 `RequestedOutputV1` and `MaterializationKindV1`. v1 canonical bytes and golden
@@ -138,7 +138,7 @@ builder, the Docker launch, the HTTP observation and the verifier are real.
 memos Gate A measured values (stable across runs):
 
 ```
-contract_ref            = sha256:64368f746f00ed7be9c5e6846c99639d19d402bdc4e96b022407dc3f8863908b
+contract_ref            = sha256:10fd8b540bd8ab021f1c6c9dc275db40e90893de3af8cc7e167514f6cf9bbec4
 derivation_ref          = sha256:ef094f174599784ad6e0d3dc70746bc365cd8ff6216a7356e98b9d6747ceda4e
 portable_bundle_sha256  = sha256:5102e34d146f734a68ce8afc3e8a12debe1169cf73df113b7e256faa0d1e0962
 verification_receipt.fully_satisfied = true
@@ -148,7 +148,7 @@ formation_kind          = portable_v2
 portable process positive (same pipeline, no Docker):
 
 ```
-contract_ref            = sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5
+contract_ref            = sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9
 derivation_ref          = sha256:769ff433b244677dd2c872a25d01fdf94e0d3d45f414f1c524c1a27d71591481
 portable_bundle_sha256  = sha256:3bb9598aa897216cc6913d82de8dc9e74fc79953752174224483932da70f0b67
 verification_receipt.fully_satisfied = true
@@ -171,7 +171,7 @@ the same fields and the bundle sha's self-consistency, not a pinned D.
 
 | input | code | receipt published |
 |---|---|---|
-| `ato.capsule/3` (unknown schema) | `unsupported_capsule_schema` (v1 parser) | no |
+| `ckd.capsule/3` (unknown schema) | `unsupported_capsule_schema` (v1 parser) | no |
 | malformed v2 (e.g. duplicate observation id) | `capsule_toml_v2_invalid` / `capsule_toml_v2_syntax` | no |
 | authored declaration missing from the bundle | `capsule_v2_semantics_dropped` | no |
 | several Derivations, no selection | `derivation_selection_required` | no |
@@ -210,14 +210,14 @@ fixed port.
 ## 6. Gate B (next change)
 
 Hosted Run imports the registered `capsule_bundles` artifact and executes it
-without a manual `ato pack`:
+without a manual `ckd pack`:
 
 1. The control plane resolves `portable_bundle_artifact_ref` to verified bundle
    bytes and selects `derivation_ref` explicitly (never a planner).
 2. The Hosted Runner imports the bundle through the existing capsule-bundle
    quarantine/validator path and starts it with its own lease.
 3. Scenario verification runs through the existing Rust verifier; the receipt
-   stays `ato.contract-verification-receipt/1`.
+   stays `ckd.contract-verification-receipt/1`.
 4. Acceptance: memos from source to running Hosted Run, then a scenario-bearing
    process application.
 

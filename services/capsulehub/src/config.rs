@@ -2,7 +2,7 @@
 //!
 //! Every value that matters in production is explicit: there is no default
 //! bind address, no default storage directory, and no default upload token.
-//! Tokens are only read from flags or `ATO_CAPSULEHUB_*` environment aliases
+//! Tokens are only read from flags or `CKD_CAPSULEHUB_*` environment aliases
 //! and are redacted from `Debug` output.
 
 use std::fmt;
@@ -38,31 +38,31 @@ pub enum PutAuth {
 )]
 pub struct Config {
     /// Explicit listen address, e.g. `127.0.0.1:8787` or `[::]:8787`.
-    #[arg(long, env = "ATO_CAPSULEHUB_BIND")]
+    #[arg(long, env = "CKD_CAPSULEHUB_BIND")]
     pub bind: String,
 
     /// Storage root. Objects land in `<storage>/objects`, uploads in
     /// `<storage>/tmp`.
-    #[arg(long, env = "ATO_CAPSULEHUB_STORAGE")]
+    #[arg(long, env = "CKD_CAPSULEHUB_STORAGE")]
     pub storage: PathBuf,
 
     /// Maximum ciphertext bytes accepted for one object.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_MAX_OBJECT_BYTES",
+        env = "CKD_CAPSULEHUB_MAX_OBJECT_BYTES",
         default_value_t = DEFAULT_MAX_OBJECT_BYTES
     )]
     pub max_object_bytes: u64,
 
     /// Optional total storage budget in bytes. Uploads that would exceed it
     /// are rejected with 507.
-    #[arg(long, env = "ATO_CAPSULEHUB_MAX_STORAGE_BYTES")]
+    #[arg(long, env = "CKD_CAPSULEHUB_MAX_STORAGE_BYTES")]
     pub max_storage_bytes: Option<u64>,
 
     /// Upload authentication mode.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_PUT_AUTH",
+        env = "CKD_CAPSULEHUB_PUT_AUTH",
         value_enum,
         default_value_t = PutAuth::Token
     )]
@@ -71,7 +71,7 @@ pub struct Config {
     /// Upload bearer token. Required unless `--put-auth open`.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_PUT_TOKEN",
+        env = "CKD_CAPSULEHUB_PUT_TOKEN",
         hide_env_values = true,
         value_name = "TOKEN"
     )]
@@ -81,7 +81,7 @@ pub struct Config {
     /// returns 403.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_DELETE_TOKEN",
+        env = "CKD_CAPSULEHUB_DELETE_TOKEN",
         hide_env_values = true,
         value_name = "TOKEN"
     )]
@@ -90,21 +90,21 @@ pub struct Config {
     /// Per-client-IP request budget per minute. `0` disables rate limiting.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_RATE_LIMIT_PER_MINUTE",
+        env = "CKD_CAPSULEHUB_RATE_LIMIT_PER_MINUTE",
         default_value_t = DEFAULT_RATE_LIMIT_PER_MINUTE
     )]
     pub rate_limit_per_minute: u32,
 
     /// Optional object retention in seconds. When set, a background sweep
     /// removes objects (and abandoned uploads) older than this.
-    #[arg(long, env = "ATO_CAPSULEHUB_RETENTION_SECONDS")]
+    #[arg(long, env = "CKD_CAPSULEHUB_RETENTION_SECONDS")]
     pub retention_seconds: Option<u64>,
 
     /// Allow unauthenticated `GET`/`HEAD`. There is nothing to authorize in a
     /// blind read, but an operator may still require the upload token.
     #[arg(
         long,
-        env = "ATO_CAPSULEHUB_ALLOW_ANONYMOUS_READ",
+        env = "CKD_CAPSULEHUB_ALLOW_ANONYMOUS_READ",
         default_value_t = true,
         action = ArgAction::Set
     )]
@@ -137,7 +137,7 @@ impl Config {
                 Some(token) if !token.is_empty() => Some(Secret::new(token)),
                 Some(_) => bail!("--put-token must not be empty"),
                 None => bail!(
-                    "--put-token (or ATO_CAPSULEHUB_PUT_TOKEN) is required unless --put-auth open"
+                    "--put-token (or CKD_CAPSULEHUB_PUT_TOKEN) is required unless --put-auth open"
                 ),
             },
             PutAuth::Open => {

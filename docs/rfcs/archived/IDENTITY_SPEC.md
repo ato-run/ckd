@@ -131,13 +131,13 @@ pub fn did_to_public_key(did: &str) -> Result<[u8; 32]>;
 **CLI コマンド:**
 ```bash
 # 鍵生成
-ato keygen --name default --json
+ckd keygen --name default --json
 
 # 鍵一覧
 ato key list
 
 # 署名
-ato sign <artifact> --key default
+ckd sign <artifact> --key default
 ```
 
 ### 4.3 User Key (ato-desktop)
@@ -211,7 +211,7 @@ sequenceDiagram
     participant CLI as ato-cli
     participant Archive as .sync/.capsule
 
-    Author->>CLI: ato sign <archive>
+    Author->>CLI: ckd sign <archive>
     CLI->>Archive: Read manifest.toml
     CLI->>CLI: Parse TOML → JSON
     CLI->>CLI: Canonicalize (JCS)
@@ -385,7 +385,7 @@ sequenceDiagram
 
 ### 7.3 Phase A-3: 署名フロー統合
 
-- [ ] `ato sign` コマンドの `did:key` 対応
+- [ ] `ckd sign` コマンドの `did:key` 対応
 - [ ] `[signature]` セクションのTOMLシリアライズ
 - [ ] `sync-format` への検証ロジック追加
 

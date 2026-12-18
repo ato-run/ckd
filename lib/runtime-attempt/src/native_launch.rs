@@ -230,10 +230,10 @@ mod tests {
     #[test]
     fn projection_uses_selected_derivation_identity_and_validated_ports() {
         let mut d: BoundDerivation = serde_json::from_value(json!({
-            "schema":"ato.derivation/1", "inputs":[], "runtimes":{}, "state":[], "effects":"pure",
-            "steps":[{"id":"serve", "protocol":"ato.oci@1", "op":"serve"}],
-            "ports":[{"id":"app.native", "protocol":"ato.pty@1", "from":"serve"},
-                     {"id":"app.probe", "protocol":"ato.http@1", "from":"serve"}],
+            "schema":"ckd.derivation/1", "inputs":[], "runtimes":{}, "state":[], "effects":"pure",
+            "steps":[{"id":"serve", "protocol":"ckd.oci@1", "op":"serve"}],
+            "ports":[{"id":"app.native", "protocol":"ckd.pty@1", "from":"serve"},
+                     {"id":"app.probe", "protocol":"ckd.http@1", "from":"serve"}],
             "native_surface": declaration()["adapter"].clone()
         }))
         .unwrap();
@@ -388,7 +388,7 @@ mod tests {
             json!({"kind":"pixel_stream","port":"app.native","width":640,"height":480});
         value["adapter"]["operations"] = json!([{"kind":"pixel_key_frame","path":"/result","keysyms":[65293],"max_frame_bytes":1228800,"timeout_ms":1000}]);
         let declaration = NativeLaunchDeclaration::decode(&value).unwrap();
-        let mut descriptor = json!({"kind":"pixel_stream","profile":"ato.pixel-stream.v1","surface_id":"surface_native",
+        let mut descriptor = json!({"kind":"pixel_stream","profile":"ckd.pixel-stream.v1","surface_id":"surface_native",
             "transport":"rfb_websocket","viewport":{"width":640,"height":480},"capabilities":{}});
         let surface = serde_json::from_value(descriptor.clone()).unwrap();
         declaration
@@ -406,7 +406,7 @@ mod tests {
     #[test]
     fn descriptor_requires_exact_selection_kind_profile_and_size() {
         let declaration = NativeLaunchDeclaration::decode(&declaration()).unwrap();
-        let valid = json!({"kind":"terminal","profile":"ato.terminal-surface.v1","surface_id":"surface_native",
+        let valid = json!({"kind":"terminal","profile":"ckd.terminal-surface.v1","surface_id":"surface_native",
             "transport":"terminal_websocket","capabilities":{"cols":80,"rows":24}});
         let surface: SessionSurfaceDescriptor = serde_json::from_value(valid.clone()).unwrap();
         declaration
@@ -418,7 +418,7 @@ mod tests {
                 .is_err()
         );
         for value in [
-            json!({"kind":"web","profile":"ato.web-surface.v1","surface_id":"surface_native","embed_policy":"sandboxed"}),
+            json!({"kind":"web","profile":"ckd.web-surface.v1","surface_id":"surface_native","embed_policy":"sandboxed"}),
             {
                 let mut v = valid.clone();
                 v["capabilities"]["cols"] = json!(81);

@@ -64,7 +64,7 @@ use ato_sandbox::SandboxPolicy;
 
 /// Host-side inputs a portable Run needs from whoever starts it.
 ///
-/// The CLI answers with `~/.ato/cache`, its own binary as the sandbox shim and
+/// The CLI answers with `~/.ckd/cache`, its own binary as the sandbox shim and
 /// the `__portable-sandbox-exec` subcommand. The Formation worker answers with
 /// its work root and its own shim subcommand. Neither value belongs to the
 /// bundle, K, D or the receipt.
@@ -77,7 +77,7 @@ pub struct PortableRunContext<'a> {
     pub sandbox_subcommand: &'a str,
     /// What this host can do, measured once by the caller. `None` means the
     /// executor probes for itself at admission time; a caller that already
-    /// probed (the CLI) passes its own so `ato pack` and `ato run` cannot
+    /// probed (the CLI) passes its own so `ckd pack` and `ckd run` cannot
     /// disagree.
     pub host: Option<&'a ato_host_facts::HostFacts>,
     /// The explicit local decision to run an unsigned/ad-hoc native artifact.
@@ -784,7 +784,7 @@ fn resolve_model_inputs(
         );
     }
     let cache = ModelCache::open_existing(cache_root)
-        .context("import declared Model Sets with ato model-set import first")?;
+        .context("import declared Model Sets with ckd model-set import first")?;
     let manifests: Vec<ModelSetManifest> = sets
         .iter()
         .map(|set| ModelSetManifest {
@@ -2063,7 +2063,7 @@ impl Drop for PortableProcessCandidate {
         // The handle's own Drop terminates and reaps the group first.
         drop(self.handle.take());
         if let Err(error) = remove_owned(&self.owned) {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2139,7 +2139,7 @@ impl ProcessServiceGroupCandidate {
 impl Drop for ProcessServiceGroupCandidate {
     fn drop(&mut self) {
         if let Err(error) = self.shutdown() {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2185,7 +2185,7 @@ impl Drop for PortableStaticCandidate {
         // Stop serving first, then remove the tree it served from.
         drop(self.server.take());
         if let Err(error) = remove_owned(std::slice::from_ref(&self.workspace)) {
-            eprintln!("[ato run] {error:#}");
+            eprintln!("[ckd run] {error:#}");
         }
     }
 }
@@ -2886,7 +2886,7 @@ fn portable_process_bwrap_command(
         .allow_read_only(
             [
                 PathBuf::from("/app"),
-                PathBuf::from("/.ato"),
+                PathBuf::from("/.ckd"),
                 interpreter_root.to_path_buf(),
                 PathBuf::from("/usr"),
                 PathBuf::from("/bin"),
@@ -2930,19 +2930,19 @@ fn portable_process_bwrap_command(
     }
     command.extend([
         "--dir".to_owned(),
-        "/.ato".to_owned(),
+        "/.ckd".to_owned(),
         "--ro-bind".to_owned(),
         sandbox_shim.display().to_string(),
-        "/.ato/ato".to_owned(),
+        "/.ckd/ato".to_owned(),
         "--ro-bind".to_owned(),
         policy_path.display().to_string(),
-        "/.ato/sandbox-policy.json".to_owned(),
+        "/.ckd/sandbox-policy.json".to_owned(),
         "--chdir".to_owned(),
         format!("/app/{working_dir}"),
-        "/.ato/ato".to_owned(),
+        "/.ckd/ato".to_owned(),
         sandbox_subcommand.to_owned(),
         "--policy".to_owned(),
-        "/.ato/sandbox-policy.json".to_owned(),
+        "/.ckd/sandbox-policy.json".to_owned(),
         "--".to_owned(),
     ]);
     command.extend(workload.iter().cloned());
@@ -3057,7 +3057,7 @@ pub struct PortableBundleAttemptOutcome {
 /// Everything a caller decides before a portable bundle can run.
 ///
 /// The bundle, K, D and tree travel as bytes; everything host-specific is a
-/// field here, so the same function serves `ato run`, a local Instance and a
+/// field here, so the same function serves `ckd run`, a local Instance and a
 /// hosted Formation attempt.
 pub struct PortableBundleAttempt<'a> {
     /// The bundle file as it arrived (transport bytes).
@@ -3225,7 +3225,7 @@ mod state_path_tests {
     }
 
     const AUTHORED_SOURCE: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Native state"
@@ -3233,12 +3233,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 MOUNT_REQUIRED
@@ -3248,14 +3248,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[derivation]]
 id = "serve"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000

@@ -1,4 +1,4 @@
-//! Bounds of an OCI service group: several `ato.oci@1` serving steps of ONE
+//! Bounds of an OCI service group: several `ckd.oci@1` serving steps of ONE
 //! Derivation, realized together on one Runner.
 //!
 //! These numbers are the single authority for both judges of a group — the

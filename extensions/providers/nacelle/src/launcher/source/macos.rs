@@ -920,7 +920,7 @@ mod tests {
         let toolchain = PathBuf::from("/usr/bin/python3");
         let visibility = vec![
             PathBuf::from("/Users/test/.cache/uv/cpython-3.11"),
-            PathBuf::from("/Users/test/.ato/toolchains/python-3.11/python"),
+            PathBuf::from("/Users/test/.ckd/toolchains/python-3.11/python"),
         ];
 
         let profile = generate_seatbelt_profile(&target, &toolchain, &visibility);
@@ -931,7 +931,7 @@ mod tests {
         );
         assert!(
             profile.contains(
-                "(allow file-read* (subpath \"/Users/test/.ato/toolchains/python-3.11/python\"))"
+                "(allow file-read* (subpath \"/Users/test/.ckd/toolchains/python-3.11/python\"))"
             ),
             "profile must allow reading the toolchain install root: {profile}"
         );
@@ -975,7 +975,7 @@ mod tests {
         assert!(profile.contains("(allow default)"));
         // When network_enabled = true, there's no deny network* line
         assert!(!profile.contains("(deny network*)"));
-        // Check ato source dir
+        // Check ckd source dir
         assert!(profile.contains("/Users/test/app"));
         // Check sensitive paths are denied
         assert!(profile.contains("/.ssh"));

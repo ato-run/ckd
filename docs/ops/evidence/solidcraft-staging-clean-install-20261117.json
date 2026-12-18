@@ -2,7 +2,7 @@
   "verified_at_jst": "2026-11-17T16:27:34.844183+09:00",
   "result": "failed",
   "scope": "Fresh CLI installation from staging installer and published SolidCraft D1/D2 execution on macOS arm64. No locally built CLI or pre-existing credentials/toolchains/caches used.",
-  "installer_url": "https://stg-app.ato.run/install.sh",
+  "installer_url": "https://stg.openexplore.app/install.sh",
   "installer_sha256": "sha256:267d41659d68b867fca2df52913589faaf6904412a45c4ad423b5ebf2f162923",
   "installer_exit_code": 1,
   "installer_elapsed_seconds": 135.9,
@@ -42,7 +42,7 @@
       "log": "list-derivations.log"
     }
   },
-  "d1_failure": "reference extraction for schema ato.derivation/1 failed: missing field probe_port",
+  "d1_failure": "reference extraction for schema ckd.derivation/1 failed: missing field probe_port",
   "d2_failure": "unexpected argument --allow-native-source-build",
   "list_failure": "unexpected argument --list-derivations",
   "receipts_created": {

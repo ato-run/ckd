@@ -1,5 +1,5 @@
 {
-  "schema": "ato.offload-cpu-negative-audit/1",
+  "schema": "ckd.offload-cpu-negative-audit/1",
   "engine_revision": "d81235049384534c167caea52b85a694f6103d14",
   "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
   "device": "none",

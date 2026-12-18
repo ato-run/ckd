@@ -24,7 +24,7 @@ pub struct OperationSource {
 /// A declaration makes any incomplete scan fatal. Without one, an over-budget
 /// scan yields no inferred operations and an explicit unsupported diagnostic.
 pub fn collect(root: &Path) -> Result<OperationSource> {
-    let explicit = root.join("ato.operations.yaml").try_exists()?;
+    let explicit = root.join("ckd.operations.yaml").try_exists()?;
     match scan(root) {
         Ok(files) => Ok(OperationSource {
             files,
@@ -72,7 +72,7 @@ fn scan(root: &Path) -> Result<Vec<SourceFile>> {
                 .to_str()
                 .context("non-UTF8 source path")?
                 .replace('\\', "/");
-            let declaration = relative == "ato.operations.yaml";
+            let declaration = relative == "ckd.operations.yaml";
             if !declaration
                 && !matches!(
                     path.extension().and_then(|s| s.to_str()),
@@ -108,8 +108,8 @@ mod tests {
     fn preserves_declaration_and_modules_without_loading_large_assets() -> Result<()> {
         let root = tempfile::tempdir()?;
         std::fs::write(
-            root.path().join("ato.operations.yaml"),
-            "schema: ato.operations/v1",
+            root.path().join("ckd.operations.yaml"),
+            "schema: ckd.operations/v1",
         )?;
         std::fs::write(
             root.path().join("op.js"),
@@ -130,7 +130,7 @@ mod tests {
             vec![b' '; MAX_BYTES as usize + 1],
         )?;
         assert_eq!(collect(root.path())?.diagnostic, Some("source_scan_limit"));
-        std::fs::write(root.path().join("ato.operations.yaml"), "operations: []")?;
+        std::fs::write(root.path().join("ckd.operations.yaml"), "operations: []")?;
         assert!(collect(root.path()).is_err());
         Ok(())
     }

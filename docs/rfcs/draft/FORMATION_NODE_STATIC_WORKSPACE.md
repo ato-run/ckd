@@ -6,13 +6,13 @@ changing its non-workspace K/D bytes or its known-D refusal.
 
 This is not monorepo inference. Ato reports a bounded set of workspace facts;
 an owner-authorized typed operation may select one of Ato's opaque workspace
-IDs; Ato alone resolves the ID and compiles canonical D. `ato.capsule/1`
+IDs; Ato alone resolves the ID and compiles canonical D. `ckd.capsule/1`
 grammar is unchanged: `[[runtime]]`, `[[derive.step]]` `cwd`/`argv`/`source`/
 `root`/`network` already express the route.
 
 ## Workspace Inventory (facts, not selection)
 
-`ato.formation-workspace-inventory/1`, read from the frozen source closure:
+`ckd.formation-workspace-inventory/1`, read from the frozen source closure:
 
 - Only the root `package.json` `workspaces`: a string array or
   `{ "packages": [...] }` (any other key is `workspace_declaration_unsupported`).
@@ -79,10 +79,10 @@ hash remain pinned. One-round/max-proposal limits are unchanged.
 
 ```
 [[runtime]] node = <exact>          [[runtime]] <yarn|pnpm> = <exact>
-install  ato.process@1 exec  argv [mgr, install, --frozen-lockfile|--immutable]
+install  ckd.process@1 exec  argv [mgr, install, --frozen-lockfile|--immutable]
          cwd "."           network "dependency-resolution" (requirement)
-build    ato.process@1 exec  argv [mgr, run, build]   cwd <workspace>   (denied)
-site     ato.browser@1 serve source workspace  root <workspace>/<out>
+build    ckd.process@1 exec  argv [mgr, run, build]   cwd <workspace>   (denied)
+site     ckd.browser@1 serve source workspace  root <workspace>/<out>
          entry index.html  spa_fallback true  cwd "."
 port app.http from site
 ```

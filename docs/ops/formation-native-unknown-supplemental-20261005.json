@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-acceptance-campaign/1",
+  "schema": "ckd.native-acceptance-campaign/1",
   "measurement_id": "formation-native-real-unknown-20261005-01",
   "initial_campaign": true,
   "purpose": "real UNKNOWN recovery only",

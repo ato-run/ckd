@@ -13,7 +13,7 @@
 # workspace mount, so the script path is absolute instead. Trilium resolves
 # its own files from the module, not the working directory.
 
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Trilium Notes"
@@ -21,7 +21,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 # Trilium keeps its database, config, backups and attachments in one
@@ -29,7 +29,7 @@ path = "."
 # the Run, which is data loss wearing a friendly face.
 [[state]]
 id = "trilium_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/home/node/trilium-data"
 access = "read-write"
 
@@ -43,7 +43,7 @@ mode = "all"
 # a freshly formed Capsule is supposed to be in.
 [[contract.observation]]
 id = "trilium-serves"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -51,7 +51,7 @@ status = 200
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["/usr/src/app/main.cjs"]
 cwd = "."
 guest_port = 8080

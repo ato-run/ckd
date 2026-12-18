@@ -13,8 +13,8 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const MODEL_SET_PROTOCOL: &str = "ato.model-set@1";
-pub const MODEL_SET_SCHEMA: &str = "ato.model-set/1";
+pub const MODEL_SET_PROTOCOL: &str = "ckd.model-set@1";
+pub const MODEL_SET_SCHEMA: &str = "ckd.model-set/1";
 pub const MAX_MODEL_SET_OBJECTS: usize = 256;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -183,7 +183,7 @@ mod tests {
         }
         assert!(
             serde_json::from_str::<ModelSetManifest>(
-                r#"{"schema":"ato.model-set/1","objects":[],"name":"wan"}"#
+                r#"{"schema":"ckd.model-set/1","objects":[],"name":"wan"}"#
             )
             .is_err()
         );

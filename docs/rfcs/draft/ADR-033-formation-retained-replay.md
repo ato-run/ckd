@@ -3,7 +3,7 @@
 Status: implemented on the unmerged foundation stack; not deployed.
 
 A retained candidate is not a Capsule identity and not an old PASS reused as a
-new verdict. `ato.retained-candidate/1` is canonical, content-addressed provenance
+new verdict. `ckd.retained-candidate/1` is canonical, content-addressed provenance
 with explicit `static_web` or `process_workspace` shape. It contains canonical
 K/D, effective Browser K relation, original source closure, artifact transport
 ref/size/expanded size, original materialization ref, creation attempt and a

@@ -1,4 +1,4 @@
-//! One Rust authority for the `ato.portable-application/1` bundle profile.
+//! One Rust authority for the `ckd.portable-application/1` bundle profile.
 //!
 //! The CLI and hosted validator both call this crate. TypeScript transports
 //! bytes and renders reports; it does not reinterpret Contract semantics.
@@ -66,11 +66,11 @@ use instance_snapshot::{
     validate_snapshot_resource_bytes,
 };
 
-pub const APPLICATION_SCHEMA: &str = "ato.application/1";
-pub const APPLICATION_V2_SCHEMA: &str = "ato.application/2";
-pub const PORTABLE_TREE_SCHEMA: &str = "ato.portable-tree/1";
-pub const PORTABLE_TREE_V2_SCHEMA: &str = "ato.portable-tree/2";
-pub const OCI_PROTOCOL: &str = "ato.oci@1";
+pub const APPLICATION_SCHEMA: &str = "ckd.application/1";
+pub const APPLICATION_V2_SCHEMA: &str = "ckd.application/2";
+pub const PORTABLE_TREE_SCHEMA: &str = "ckd.portable-tree/1";
+pub const PORTABLE_TREE_V2_SCHEMA: &str = "ckd.portable-tree/2";
+pub const OCI_PROTOCOL: &str = "ckd.oci@1";
 /// The one serving step protocol of a native desktop Derivation. Its facts
 /// live in the step's `runtimes` map (see `ato_formation::native_desktop`); it
 /// adds no field to `BoundStep`, so every earlier Derivation keeps its bytes.
@@ -236,18 +236,18 @@ pub struct ValidatedPortableApplication {
     pub tree: PortableTreeV1,
     pub tree_schema: String,
     pub realization: PortableRealizationKind,
-    /// The route's `ato.model-set@1` inputs, each verified against the
+    /// The route's `ckd.model-set@1` inputs, each verified against the
     /// manifest object the bundle carries. Their objects are not in the bundle.
     pub model_sets: Vec<ValidatedModelSet>,
     /// The route's scenario requirements, each verified against its canonical
-    /// `ato.scenario/1` object in the bundle closure.
+    /// `ckd.scenario/1` object in the bundle closure.
     pub scenarios: Vec<ValidatedScenario>,
     /// The validated descriptor of a native desktop route. `None` for every
     /// other realization; it carries only declared facts, never a host verdict.
     pub native: Option<ValidatedNativeDescriptor>,
 }
 
-/// One validated `ato.native@1` serving step.
+/// One validated `ckd.native@1` serving step.
 ///
 /// The descriptor is the declared, format-validated fact; the logical ports
 /// are the loopback endpoints the common verifier will observe. Neither is a
@@ -277,8 +277,8 @@ pub struct ValidatedNativePort {
     pub guest_port: u16,
 }
 
-/// One `ato.contract.scenario@1` requirement resolved against the bundle's
-/// `ato.scenario/1` object. The steps are immutable and content-addressed; the
+/// One `ckd.contract.scenario@1` requirement resolved against the bundle's
+/// `ckd.scenario/1` object. The steps are immutable and content-addressed; the
 /// runtime that executes them is a separate concern.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValidatedScenario {
@@ -347,12 +347,12 @@ pub enum PortableRealizationKind {
     StaticWeb,
     LocalProcess,
     OciContainer,
-    /// Several `ato.oci@1` serving steps of one Derivation, on one Runner.
+    /// Several `ckd.oci@1` serving steps of one Derivation, on one Runner.
     OciServiceGroup,
-    /// Several `ato.process@1` serving steps of one Derivation, supervised
+    /// Several `ckd.process@1` serving steps of one Derivation, supervised
     /// together by the local Runtime.
     ProcessServiceGroup,
-    /// One `ato.native@1` serving step: a digest-pinned desktop executable
+    /// One `ckd.native@1` serving step: a digest-pinned desktop executable
     /// materialized from its artifact blob and launched by this host's native
     /// Adapter for exactly one platform.
     NativeDesktop,
@@ -512,7 +512,7 @@ pub struct PortableNativeRouteSpec {
     pub signature: Option<String>,
     /// `executable` (default, omitted) or `bundle`.
     pub signature_target: Option<String>,
-    /// The optional `ato.native.*` facts the route declared: a remote
+    /// The optional `ckd.native.*` facts the route declared: a remote
     /// reference or a source build. Merged with the derived facts and
     /// validated as one descriptor.
     pub facts: BTreeMap<String, String>,
@@ -522,7 +522,7 @@ pub struct PortableNativeRouteSpec {
     pub native_surface: Option<ato_formation::native_surface::NativeSurfaceAdapter>,
 }
 
-/// One `ato.contract.terminal@1` observation as the builder consumes it.
+/// One `ckd.contract.terminal@1` observation as the builder consumes it.
 #[derive(Debug, Clone)]
 pub struct PortableTerminalRequirementSpec {
     pub id: String,
@@ -564,9 +564,9 @@ pub struct PortableAuthoredBundleSpec {
     pub filesystem_state: Option<PortableFilesystemStateSpec>,
     pub bindings: Vec<ApplicationBindingV1>,
     pub requirements: Vec<PortableHttpRequirementSpec>,
-    /// `ato.contract.tls@1` observations: the certificate a port presents.
+    /// `ckd.contract.tls@1` observations: the certificate a port presents.
     pub tls_requirements: Vec<PortableTlsRequirementSpec>,
-    /// `ato.contract.terminal@1` observations: a declared terminal exchange of
+    /// `ckd.contract.terminal@1` observations: a declared terminal exchange of
     /// the one Terminal native route.
     pub terminal_requirements: Vec<PortableTerminalRequirementSpec>,
     /// The logical Port the Application Surface names. `app.http` for every
@@ -577,7 +577,7 @@ pub struct PortableAuthoredBundleSpec {
     /// `(input id, manifest path in the source, canonical manifest)` consumed
     /// by every route. The manifest file is an input, not workspace content.
     pub model_sets: Vec<(String, String, ato_formation::model_set::ModelSetManifest)>,
-    /// `ato.contract.scenario@1` inputs: the validated plan and its content
+    /// `ckd.contract.scenario@1` inputs: the validated plan and its content
     /// address. The scenario file is an input, not workspace content.
     pub scenarios: Vec<PortableScenarioSpec>,
 }
@@ -622,8 +622,8 @@ pub fn binding_environment_name(id: &str) -> String {
 
 /// Explicit protocol-owned SDK projections. `api-key` delivers only the Broker's
 /// short-lived per-Run embedding capability, never a provider credential.
-pub const OPENAI_EMBEDDING_API_KEY_PROTOCOL: &str = "ato.openai.embeddings.api-key@1";
-pub const OPENAI_EMBEDDING_BASE_URL_PROTOCOL: &str = "ato.openai.embeddings.base-url@1";
+pub const OPENAI_EMBEDDING_API_KEY_PROTOCOL: &str = "ckd.openai.embeddings.api-key@1";
+pub const OPENAI_EMBEDDING_BASE_URL_PROTOCOL: &str = "ckd.openai.embeddings.base-url@1";
 
 pub fn application_binding_environment_name(binding: &ApplicationBindingV1) -> String {
     match binding.protocol.as_str() {
@@ -689,7 +689,7 @@ pub use ato_runtime_attempt::static_server::{
     StaticApplicationAsset, StaticApplicationServer, StaticApplicationState,
 };
 
-/// Starting the loopback static realization of `ato run` from a validated
+/// Starting the loopback static realization of `ckd run` from a validated
 /// portable application: the route table comes from the verified tree, the
 /// entry and SPA fallback from the static surface.
 pub trait StaticApplicationServerExt: Sized {
@@ -1073,8 +1073,8 @@ fn validate_selected_derivation(
     })
 }
 
-/// Each `ato.contract.scenario@1` requirement must name a canonical
-/// `ato.scenario/1` object in the bundle and an HTTP Port the route declares.
+/// Each `ckd.contract.scenario@1` requirement must name a canonical
+/// `ckd.scenario/1` object in the bundle and an HTTP Port the route declares.
 fn validated_scenarios(
     bundle: &PortableApplicationBundle,
     contract: &BoundContract,
@@ -1096,7 +1096,7 @@ fn validated_scenarios(
             .and_then(|descriptor| descriptor.schema.clone());
         if schema.as_deref() != Some(SCENARIO_SCHEMA) {
             return Err(profile(
-                "a scenario requirement must name a structured ato.scenario/1 object",
+                "a scenario requirement must name a structured ckd.scenario/1 object",
             ));
         }
         let bytes = bundle.payload_bytes(&reference)?;
@@ -1128,7 +1128,7 @@ fn validated_scenarios(
     Ok(scenarios)
 }
 
-/// Each `ato.model-set@1` input must name a structured object of the Model
+/// Each `ckd.model-set@1` input must name a structured object of the Model
 /// Set schema in this bundle whose bytes are exactly its canonical form and
 /// whose digest is the input's `content_ref`.
 fn validated_model_sets(
@@ -1269,7 +1269,7 @@ fn validate_application_bindings(
 }
 
 /// Deterministically forms a portable static application from the existing
-/// `ato.capsule/1` authoring grammar. `capsule.toml` is authoring input, not a
+/// `ckd.capsule/1` authoring grammar. `capsule.toml` is authoring input, not a
 /// runtime file, and is therefore not embedded in the artifact tree.
 pub fn build_static_bundle(
     source_root: &Path,
@@ -1278,7 +1278,7 @@ pub fn build_static_bundle(
     build_static_bundle_with_schema(source_root, title, PORTABLE_TREE_SCHEMA)
 }
 
-/// Static packer with an explicit tree schema. ato.portable-tree/2 allows
+/// Static packer with an explicit tree schema. ckd.portable-tree/2 allows
 /// arbitrary binary media (audio, fonts), which the v1 tree rejects.
 pub fn build_static_bundle_with_schema(
     source_root: &Path,
@@ -1527,12 +1527,12 @@ pub fn build_dynamic_process_oci_bundle(
     )
 }
 
-/// Compile the supported `ato.capsule/2` v0 subset into the same canonical
+/// Compile the supported `ckd.capsule/2` v0 subset into the same canonical
 /// Contract/Application/Derivation objects used by fixture builders. The TOML
 /// bytes and author-facing route labels are deliberately not bundled or
 /// digested.
 ///
-/// `ato pack` and every normal authoring path require the manifest to declare
+/// `ckd pack` and every normal authoring path require the manifest to declare
 /// its `[contract]`; the Contract is derived here and is the bundle root.
 pub fn build_authored_bundle_v2(
     source_root: &Path,
@@ -1872,7 +1872,7 @@ fn authored_bundle_spec_v2(
     })
 }
 
-/// Compile one `ato.capsule/1` route that declares a native `native_surface`
+/// Compile one `ckd.capsule/1` route that declares a native `native_surface`
 /// into the canonical wire v3 bundle the hosted validator imports.
 ///
 /// The manifest is authoring input and is never embedded in the artifact tree.
@@ -2175,9 +2175,9 @@ fn build_routes_bundle(
     };
     validate_application_bindings(&spec.bindings)?;
     // One Application object serves every route of the bundle. A static route
-    // can only be described by `ato.application/1` (its surface names a file
+    // can only be described by `ckd.application/1` (its surface names a file
     // tree entry), while a logical-port route is described by
-    // `ato.application/2`. A bundle that declares both therefore uses the v1
+    // `ckd.application/2`. A bundle that declares both therefore uses the v1
     // object, which also validates for a logical-port route whose artifact is
     // the workspace tree. A route set without a static route keeps the v2
     // object every existing authored bundle already has.
@@ -2742,7 +2742,7 @@ fn validate_native_route(
 
 /// What one declared Derivation's serving route validates to.
 ///
-/// `native` carries the validated descriptor of an `ato.native@1` route. It is
+/// `native` carries the validated descriptor of an `ckd.native@1` route. It is
 /// a declared fact, not a host verdict, so it is produced for every declared D
 /// regardless of the platform this validator runs on.
 struct RouteValidation {
@@ -2808,7 +2808,7 @@ fn validate_initial_route(
     validate_route_profile(contract, application, derivation, false)
 }
 
-/// The one-step `ato.native@1` profile.
+/// The one-step `ckd.native@1` profile.
 ///
 /// Format validation only: every check here is host-independent, so a native D
 /// built for another platform still validates and never invalidates the bundle
@@ -2881,7 +2881,7 @@ fn validate_native_desktop_route(
         || !step.network.is_denied()
     {
         return Err(profile(
-            "an ato.native@1 serving step declares only its descriptor and op = serve",
+            "a ckd.native@1 serving step declares only its descriptor and op = serve",
         ));
     }
     let descriptor = NativeDescriptor::from_step(step)
@@ -2975,7 +2975,7 @@ fn validate_native_desktop_route(
             || slot.mount == "/app"
         {
             return Err(profile(
-                "native filesystem state must be one read-write ato.state.filesystem@1 slot at an absolute guest path other than /app",
+                "native filesystem state must be one read-write ckd.state.filesystem@1 slot at an absolute guest path other than /app",
             ));
         }
         // A native route runs without a mount namespace on both platforms this
@@ -3036,7 +3036,7 @@ fn validate_native_desktop_route(
             )
         }) {
             return Err(profile(
-                "a native terminal surface opens no listening socket; its observations are ato.contract.terminal@1 only",
+                "a native terminal surface opens no listening socket; its observations are ckd.contract.terminal@1 only",
             ));
         }
         let observations = contract
@@ -3046,7 +3046,7 @@ fn validate_native_desktop_route(
             .collect::<Vec<_>>();
         if observations.len() != surface.operations.len() {
             return Err(profile(
-                "every declared terminal operation requires exactly one ato.contract.terminal@1 observation",
+                "every declared terminal operation requires exactly one ckd.contract.terminal@1 observation",
             ));
         }
         for operation in &surface.operations {
@@ -3237,7 +3237,7 @@ fn validate_route_profile(
             }
             if application.schema != APPLICATION_SCHEMA {
                 return Err(profile(
-                    "static-web derivations require an ato.application/1 surface",
+                    "static-web derivations require a ckd.application/1 surface",
                 ));
             }
             if !derivation.runtimes.is_empty()
@@ -3295,7 +3295,7 @@ fn validate_route_profile(
         OCI_PROTOCOL => {
             if application.schema != APPLICATION_V2_SCHEMA {
                 return Err(profile(
-                    "OCI derivations require a logical ato.application/2 surface",
+                    "OCI derivations require a logical ckd.application/2 surface",
                 ));
             }
             validate_dynamic_surface(surface)?;
@@ -3379,7 +3379,7 @@ fn validate_route_profile(
             || state.mount == "/app"
         {
             return Err(profile(
-                "portable filesystem state must be one read-write ato.state.filesystem@1 slot at an absolute guest path other than /app",
+                "portable filesystem state must be one read-write ckd.state.filesystem@1 slot at an absolute guest path other than /app",
             ));
         }
     }
@@ -3639,7 +3639,7 @@ fn validate_service_group_structure<'a>(
         || !portable_inputs_supported(derivation)
     {
         return Err(profile(
-            "a service group requires one ato.application/2 Surface and one workspace input",
+            "a service group requires one ckd.application/2 Surface and one workspace input",
         ));
     }
     let surface = &application.surfaces[0];
@@ -3779,7 +3779,7 @@ fn validate_service_group_structure<'a>(
             || state.mount == "/app"
         {
             return Err(profile(
-                "portable filesystem state must be one read-write ato.state.filesystem@1 slot at an absolute guest path other than /app",
+                "portable filesystem state must be one read-write ckd.state.filesystem@1 slot at an absolute guest path other than /app",
             ));
         }
     }
@@ -3856,7 +3856,7 @@ fn validate_service_group_adapter(
     }
 }
 
-/// The OCI service group profile: 2–4 `ato.oci@1` serving steps of one
+/// The OCI service group profile: 2–4 `ckd.oci@1` serving steps of one
 /// Derivation, realized together on one Runner behind one Surface.
 ///
 /// This is the Adapter half only; the shared structure check has already
@@ -3952,8 +3952,8 @@ fn validate_oci_service_group(
                             .map(|state| state.mount.as_str()),
                     )
                     .any(|target| {
-                        Path::new(target).starts_with("/.ato-data")
-                            || Path::new("/.ato-data").starts_with(target)
+                        Path::new(target).starts_with("/.ckd-data")
+                            || Path::new("/.ckd-data").starts_with(target)
                     })
             {
                 return Err(profile(
@@ -4002,7 +4002,7 @@ fn validate_oci_service_group(
     Ok(PortableRealizationKind::OciServiceGroup)
 }
 
-/// The native process service group profile: 2–4 `ato.process@1` serving steps
+/// The native process service group profile: 2–4 `ckd.process@1` serving steps
 /// of one Derivation, supervised together by the local Runtime.
 ///
 /// Port binding is explicit: each service receives `ATO_ENDPOINT_<PORT>_PORT`
@@ -4385,7 +4385,7 @@ impl PortableReferenceExtractor for DerivationReferences {
             let descriptor = ato_formation::native_desktop::NativeDescriptor::from_step(step)
                 .map_err(|error| PortableBundleError::ReferenceExtraction {
                     schema: BOUND_DERIVATION_SCHEMA.to_owned(),
-                    reason: format!("ato.native@1 descriptor: {}", error.0),
+                    reason: format!("ckd.native@1 descriptor: {}", error.0),
                 })?;
             // A remote or source route carries no artifact blob, so there is
             // no reference to extract and no closure edge to add.
@@ -4805,7 +4805,7 @@ mod tests {
     use super::*;
 
     const SERVICE_GROUP_TOML: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Service group"
@@ -4813,16 +4813,16 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[binding]]
 id = "admin_secret"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
@@ -4831,14 +4831,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]
@@ -4912,7 +4912,7 @@ default = "pure"
     }
 
     const SCENARIO_TOML: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Scenario pack"
@@ -4920,7 +4920,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -4929,13 +4929,13 @@ identity = "behavioral"
 
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -4946,7 +4946,7 @@ default = "pure"
 "#;
 
     const SCENARIO_CRUD: &str = r#"{
-  "schema": "ato.scenario/1",
+  "schema": "ckd.scenario/1",
   "verifier_version": 1,
   "isolation": { "fresh_instance": true, "network": "candidate-only" },
   "limits": { "step_timeout_ms": 5000, "total_timeout_ms": 60000, "max_body_bytes": 1048576 },
@@ -5601,11 +5601,11 @@ default = "pure"
         let (_, bundle) = build_authored_bundle_v2(&root).unwrap();
         assert_eq!(
             bundle.index.root_contract_ref,
-            "sha256:64368f746f00ed7be9c5e6846c99639d19d402bdc4e96b022407dc3f8863908b"
+            "sha256:10fd8b540bd8ab021f1c6c9dc275db40e90893de3af8cc7e167514f6cf9bbec4"
         );
         assert_eq!(
             bundle.index.derivations,
-            vec!["sha256:25fffed8e727f6716513f3846ff988ff0291fbca17e8725712a2a2684cb2d61d"]
+            vec!["sha256:60ad832304351d25bdea5391f81d106dbfd6ae856f754c2aedffcb0f81ca4498"]
         );
     }
 
@@ -5617,7 +5617,7 @@ default = "pure"
             r#"
 [[contract.observation]]
 id = "backend-health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "backend.http"
 path = "/health"
 status = 200
@@ -6074,7 +6074,7 @@ status = 200
                 schema: crate::instance_snapshot::INSTANCE_SNAPSHOT_SCHEMA.to_owned(),
                 resources: vec![crate::instance_snapshot::InstanceSnapshotResourceV1 {
                     slot: "main".to_owned(),
-                    protocol: "ato.data.json@1".to_owned(),
+                    protocol: "ckd.data.json@1".to_owned(),
                     content_ref: saved_data_ref.clone(),
                     save: None,
                 }],
@@ -6255,7 +6255,7 @@ status = 200
             br#"{"local_storage":[{"key":"z","value":"1"},{"key":"a","value":"2"}],"version":1}"#
                 .to_vec();
         let reference = bundle_sha256(&bytes);
-        snapshot.resources[0].protocol = "ato.browser-instance-state@1".to_owned();
+        snapshot.resources[0].protocol = "ckd.browser-instance-state@1".to_owned();
         snapshot.resources[0].content_ref = reference.clone();
         content.insert(reference, bytes);
 
@@ -6527,16 +6527,16 @@ status = 200
     fn preset_draft_binds_the_same_contract_as_a_hand_written_manifest() {
         use ato_formation::preset::{AppPreset, synthesize_authoring};
 
-        const MANIFEST: &str = r#"schema = "ato.capsule/1"
+        const MANIFEST: &str = r#"schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
@@ -6544,12 +6544,12 @@ spa_fallback = false
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -6559,7 +6559,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -6851,7 +6851,7 @@ digest = "capture"
         let mut spec = datasette_spec();
         spec.bindings = vec![ApplicationBindingV1 {
             id: "openai".to_owned(),
-            protocol: "ato.http-api@1".to_owned(),
+            protocol: "ckd.http-api@1".to_owned(),
             required: true,
         }];
         let (bytes, with_binding) =
@@ -6909,7 +6909,7 @@ digest = "capture"
             },
             ApplicationBindingV1 {
                 id: "opaque_json".into(),
-                protocol: "ato.binding.secret@1".into(),
+                protocol: "ckd.binding.secret@1".into(),
                 required: false,
             },
         ];
@@ -6986,7 +6986,7 @@ digest = "capture"
         // Similar protocol strings do not opt in to SDK projection.
         spec.bindings = vec![ApplicationBindingV1 {
             id: "embedding".into(),
-            protocol: "ato.openai.embeddings.api-key@2".into(),
+            protocol: "ckd.openai.embeddings.api-key@2".into(),
             required: true,
         }];
         assert_eq!(
@@ -7000,7 +7000,7 @@ digest = "capture"
         let mut spec = datasette_spec();
         spec.bindings = vec![ApplicationBindingV1 {
             id: "service".to_owned(),
-            protocol: "ato.http-api@1".to_owned(),
+            protocol: "ckd.http-api@1".to_owned(),
             required: false,
         }];
         let (_, bundle) =
@@ -7058,7 +7058,7 @@ digest = "capture"
     #[test]
     fn an_authored_slot_can_declare_that_a_fixed_mount_is_not_required() {
         const SOURCE: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Native state"
@@ -7066,12 +7066,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 MOUNT_REQUIRED
@@ -7081,14 +7081,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[derivation]]
 id = "serve"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -7134,7 +7134,7 @@ default = "pure"
         assert_eq!(fixed_mount.derivation.state[0].mount_required, None);
         assert_eq!(
             serde_jcs::to_string(&fixed_mount.derivation.state[0]).unwrap(),
-            r#"{"access":"read-write","id":"data","mount":"/data","protocol":"ato.state.filesystem@1"}"#,
+            r#"{"access":"read-write","id":"data","mount":"/data","protocol":"ckd.state.filesystem@1"}"#,
             "an authored source that does not declare the relaxation keeps the old bytes"
         );
         assert_ne!(
@@ -7585,7 +7585,7 @@ default = "pure"
             "[[derivation]]",
             r#"[[contract.observation]]
 id = "group-tls"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "backend.http"
 server_name = "mail.example"
 start = "implicit"
@@ -7643,7 +7643,7 @@ mod m2_source_build_network_tests {
     #[test]
     fn a_source_route_declares_the_fixed_build_egress() {
         let route = draft(&[(
-            "ato.native.source_url",
+            "ckd.native.source_url",
             "https://github.com/tangency-labs/solidcraft",
         )]);
         let network = native_build_network_for(Some(&route));
@@ -7662,7 +7662,7 @@ mod m2_source_build_network_tests {
     #[test]
     fn a_remote_or_bundled_route_declares_no_build_egress() {
         let remote = draft(&[(
-            "ato.native.remote_url",
+            "ckd.native.remote_url",
             "https://example.invalid/solidcraft.zip",
         )]);
         assert!(native_build_network_for(Some(&remote)).is_empty());

@@ -437,7 +437,7 @@ mod tests {
     }
     fn response() -> Vec<u8> {
         serde_json::to_vec(&json!({"model":"claude-sonnet-4-6","stop_reason":"end_turn",
-        "content":[{"type":"text","text":"{\"schema\":\"ato.formation-proposal/1\",\"proposals\":[]}"}],
+        "content":[{"type":"text","text":"{\"schema\":\"ckd.formation-proposal/1\",\"proposals\":[]}"}],
         "usage":{"input_tokens":20,"output_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}})).unwrap()
     }
     #[test]
@@ -455,7 +455,7 @@ mod tests {
                 .unwrap();
         assert_eq!(
             producer.configuration_ref().unwrap(),
-            "sha256:dae2f41abadfab12170807d1d82591e7290483b2de3a726e98425a9515686c61"
+            "sha256:d72d1d8cecfc6304a480aa814e515550e5b154fe71950d425c84e15328e4187f"
         );
         let output = producer.propose(&request()).unwrap();
         assert_eq!(output.provenance.provider, "anthropic");

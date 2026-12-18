@@ -19,7 +19,7 @@ pub enum ModelSetCommands {
 
 #[derive(Args)]
 pub struct ImportArgs {
-    /// Canonical ato.model-set/1 manifest, carried by the application bundle.
+    /// Canonical ckd.model-set/1 manifest, carried by the application bundle.
     #[arg(long)]
     manifest: PathBuf,
     /// Expected sha256 reference of the canonical manifest.
@@ -28,7 +28,7 @@ pub struct ImportArgs {
     /// Directory containing files at the manifest's relative paths.
     #[arg(long)]
     source: PathBuf,
-    /// Parent of model-cache/. Defaults to ATO_HOME/cache.
+    /// Parent of model-cache/. Defaults to CKD_HOME/cache.
     #[arg(long)]
     cache_root: Option<PathBuf>,
     /// Maximum logical object/partial bytes; unrelated Instance data is excluded.

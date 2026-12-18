@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-preserved-infrastructure-failure/1",
+  "schema": "ckd.formation-preserved-infrastructure-failure/1",
   "code_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
   "API_pin": "02a9e58bbf2f8b27c6f976107995c5c14f662a8f",
   "search_id": "search_24c0047081996252c75981adb6f985ec",
@@ -10,7 +10,7 @@
     "stopped_at": "2026-10-02T08:32:21.284Z"
   },
   "search_budget": {
-    "budget_version": "ato.runtime-network.search-budget/0",
+    "budget_version": "ckd.runtime-network.search-budget/0",
     "mode": "first_pass",
     "created_at": "2026-10-02T08:25:31.466Z",
     "deadline_at": "2026-10-02T08:55:31.466Z",
@@ -156,7 +156,7 @@
       "configuration_ref": "sha256:aefd26e024548e6cf63f9cf5f60045729fd0e4e2d4eac54f50fef4ca4d77f822",
       "provider": "codex_session",
       "provider_transport": null,
-      "schema": "ato.formation-reasoning-accounting/1",
+      "schema": "ckd.formation-reasoning-accounting/1",
       "session_cost": "not_exposed",
       "session_token_usage": "not_exposed; no fabricated usage"
     },

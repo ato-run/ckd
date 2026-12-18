@@ -1,4 +1,4 @@
-//! `ato reform`: a candidate Derivation is built against the frozen Contract
+//! `ckd reform`: a candidate Derivation is built against the frozen Contract
 //! of an existing `.capsule`. These tests are runtime-light: every case here
 //! ends before execution (source-bound K, K mismatch, existing `--out`), so
 //! they hold on hosts without bubblewrap.
@@ -16,17 +16,17 @@ use ato_portable_application::build_authored_bundle_v2;
 
 fn ato() -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(30));
     command
 }
 
-/// A behavioral `ato.capsule/2` process source: one HTTP observation, no
+/// A behavioral `ckd.capsule/2` process source: one HTTP observation, no
 /// workspace identity in K, so the Contract can admit a different source.
 fn written_source(root: &Path, status: u16, app: &str) {
     let manifest = format!(
         r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Reform fixture"
@@ -34,7 +34,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -42,7 +42,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -50,7 +50,7 @@ status = {status}
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -68,7 +68,7 @@ default = "pure"
 /// frozen K comes from the existing bundle; this file must not mint one.
 fn written_candidate_source(root: &Path, app: &str) {
     let manifest = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Reform candidate fixture"
@@ -76,12 +76,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -171,7 +171,7 @@ fn a_candidate_that_changes_k_is_rejected_without_execution_or_artifact() {
         .stderr(predicates::str::contains("candidate_contract_mismatch"));
 
     let report = read_report(&out);
-    assert_eq!(report["schema"], "ato.transformation-candidate/1");
+    assert_eq!(report["schema"], "ckd.transformation-candidate/1");
     assert_eq!(report["status"], "rejected");
     assert_eq!(report["k_preserved"], false);
     assert_eq!(report["fully_satisfied"], false);
@@ -196,7 +196,7 @@ fn a_candidate_that_changes_k_is_rejected_without_execution_or_artifact() {
 
 #[test]
 fn a_source_bound_frozen_contract_is_rejected_before_building() {
-    // The sample's K captures a workspace closure (ato.contract.workspace@1),
+    // The sample's K captures a workspace closure (ckd.contract.workspace@1),
     // so it only admits its original source. The refusal must happen before
     // the new source is built, and before execution.
     let frozen_path =
@@ -258,7 +258,7 @@ fn a_candidate_manifest_may_omit_the_contract_and_the_bundle_roots_at_the_frozen
         .arg("--out")
         .arg(&out)
         .output()
-        .expect("ato reform runs");
+        .expect("ckd reform runs");
 
     // The candidate bundle is written once K is preserved; the run may then
     // succeed (Linux Runtime) or fail to launch (hosts without one). Either way
@@ -266,7 +266,7 @@ fn a_candidate_manifest_may_omit_the_contract_and_the_bundle_roots_at_the_frozen
     let candidate_bytes = fs::read(out.join("candidate.capsule")).expect("candidate capsule");
     let candidate = decode_portable(&candidate_bytes).expect("candidate is a portable application");
     let report = read_report(&out);
-    assert_eq!(report["schema"], "ato.transformation-candidate/1");
+    assert_eq!(report["schema"], "ckd.transformation-candidate/1");
     assert_eq!(report["k_preserved"], true, "{report}");
     assert_eq!(
         report["frozen_contract_ref"], report["frozen_contract_ref"],

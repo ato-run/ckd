@@ -1,5 +1,5 @@
 {
-  "python-process-job": "sha256:66769f4e661fc751bec3d26dc2782e5ae7778ee785ed7d09a38d4f3675ed939f",
-  "python-process-result": "sha256:0b8efe6082ea3c4cc78da0a7eb816bcbe7802e0af81c4b0cdee708b2a45a38a3",
-  "static-web-result": "sha256:0d16c90f7bb97eed50e20c50fff4e9a97e41a7be4d08111611d60a8e302bfc41"
+  "python-process-job": "sha256:2838676126281acefb230d096553a4f6f9a0640b8a32cfd5fa920807ccd38fd1",
+  "python-process-result": "sha256:f3f8354e4e6c5d9db2c7437c2fe9299e26fa86185641dcbd961a7f9c33b88e69",
+  "static-web-result": "sha256:137328bcd4d1af18da5fd09357ba73ad1b46b80228120ab7c1942bd2c37bd46e"
 }

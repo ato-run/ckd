@@ -1,4 +1,4 @@
-//! Physical realization of `ato.workspace@1` computations.
+//! Physical realization of `ckd.workspace@1` computations.
 
 use std::collections::BTreeMap;
 #[cfg(target_os = "linux")]
@@ -202,7 +202,7 @@ impl NacelleWorkspaceProvider {
             .map(Path::to_path_buf)
             .unwrap_or_else(|| PathBuf::from("."));
         let mut command = provider_command(executable, workspace, root)?;
-        let home = root.join(".ato");
+        let home = root.join(".ckd");
         std::fs::create_dir_all(&home).map_err(|error| ProviderError::new(error.to_string()))?;
         command.env_clear();
         command

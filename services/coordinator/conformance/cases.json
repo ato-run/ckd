@@ -1,5 +1,5 @@
 {
-  "schema": "ato.data-resource-conformance/1",
+  "schema": "ckd.data-resource-conformance/1",
   "description": "Shared semantic cases for the Hosted D1 and Selfhost SQLite DataResource authorities. Each implementation maps the abstract expectations (committed/refused/conflict) to its own error codes; the case ids and order are the contract.",
   "cases": [
     {

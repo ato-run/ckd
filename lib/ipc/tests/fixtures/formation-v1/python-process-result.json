@@ -1,5 +1,5 @@
 {
-  "protocol": "ato.formation-result.v1",
+  "protocol": "ckd.formation-result.v1",
   "job_id": "fjob_01M1K2NOTESFIXTURE000000",
   "attempt_id": "fatt_01M1K2NOTESATTEMPT00001",
   "attempt_fence": 1,
@@ -14,7 +14,7 @@
     {
       "kind": "process_workspace",
       "content_ref": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
-      "media_type": "application/vnd.ato.process-workspace.v1+tar",
+      "media_type": "application/vnd.ckd.process-workspace.v1+tar",
       "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "size_bytes": 41287680,
       "target": {
@@ -74,7 +74,7 @@
       "state_key": "app_data",
       "mount_target": "/data",
       "access": "read_write",
-      "protocol": "ato.state.filesystem@1"
+      "protocol": "ckd.state.filesystem@1"
     }
   ],
   "binding_requirements": [],

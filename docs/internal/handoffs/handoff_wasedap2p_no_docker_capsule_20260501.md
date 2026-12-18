@@ -17,7 +17,7 @@
 | # | 障害 | 原因の所在 | 「capsule.toml だけ」で回避可能か |
 |---|---|---|---|
 | 1 | 上流アプリが PostgreSQL ハードコード | `WasedaP2P/backend/main.py` + `db_init.py::ensure_schema_updates()` の `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` が SQLite で構文エラー | **不可**（上流コード変更が必要、もしくは host postgres を別途用意） |
-| 2 | `main.py` に `if __name__ == "__main__":` ブロックなし | 上流コードは ASGI モジュールとしてしか起動できず、ato source/python は `python <entrypoint>.py` 形式しか受け付けない | **不可**（launcher .py を別途同梱する必要） |
+| 2 | `main.py` に `if __name__ == "__main__":` ブロックなし | 上流コードは ASGI モジュールとしてしか起動できず、ckd source/python は `python <entrypoint>.py` 形式しか受け付けない | **不可**（launcher .py を別途同梱する必要） |
 | 3 | 上流リポに `requirements.txt` も `uv.lock` も無い | ato CLI の build phase が `Provision [app]: uv venv && uv pip install -r requirements.txt` を組み立てるため | **不可**（requirements.txt を別途同梱する必要） |
 | 4 | `python -m uvicorn ...` 形式の `run` がプロセス起動直後に「lost child handle」になる | nacelle 0.4.109 supervisor + ato 0.4.103 の組み合わせ | **回避可能だが回避策は launcher .py** |
 
@@ -36,7 +36,7 @@
 ### 1.1 環境
 
 ```sh
-$ ato --version
+$ ckd --version
 ato 0.4.103
 $ which ato
 /Users/egamikohsuke/.cargo/bin/ato
@@ -71,7 +71,7 @@ runtime_version = "3.11.10"
 run             = "main.py"
 port            = 8765
 EOF
-ato run . -y --sandbox -v --rebuild
+ckd run . -y --sandbox -v --rebuild
 # 別ターミナル: curl http://127.0.0.1:8765/  →  {"ok":true}
 ```
 
@@ -102,7 +102,7 @@ dangerous モードで起動したら、`.venv/lib/python3.11/site-packages` が
 
 ```
 PHASE execute RUN  capsule execution
-/Users/egamikohsuke/.ato/toolchains/python-3.11.10/python/bin/python3: No module named uvicorn
+/Users/egamikohsuke/.ckd/toolchains/python-3.11.10/python/bin/python3: No module named uvicorn
 ```
 
 `build` phase は `uv venv && uv pip install -r requirements.txt` を確かに走らせて 12 パッケージ入れている（成功ログあり）が、実行 phase は **toolchain 直の python3 を呼ぶだけ**で venv を activate しない。
@@ -209,10 +209,10 @@ SQLite 3.35+ は `ALTER TABLE ... ADD COLUMN` 自体は OK だが `IF NOT EXISTS
 
 **結論**: WasedaP2P を SQLite で起動するには上流コード変更が要る（`try/except` で対応するか、dialect で分岐するか）。
 
-#### 1.3.9 ato build phase の `.venv` 上書き失敗（再実行の冪等性なし）
+#### 1.3.9 ckd build phase の `.venv` 上書き失敗（再実行の冪等性なし）
 
 ```sh
-ato run . -y --sandbox -v   # （--rebuild なし、2 回目）
+ckd run . -y --sandbox -v   # （--rebuild なし、2 回目）
 ```
 
 ```
@@ -277,7 +277,7 @@ repro:
 
 #### 2.2.1 規範: fail-closed provisioning
 
-ato 0.4.x は **「source/python target requires uv.lock for fail-closed provisioning」** をエラーコード `E104 / ATO_ERR_PROVISIONING_LOCK_INCOMPLETE` で出す。
+ato 0.4.x は **「source/python target requires uv.lock for fail-closed provisioning」** をエラーコード `E104 / CKD_ERR_PROVISIONING_LOCK_INCOMPLETE` で出す。
 コード:
 - `crates/capsule/src/routing/importer/mod.rs:223-228` (`probe_required_python_lockfile`)
 - `crates/capsule/src/engine/execution_plan/derive.rs:717` (test asserts the error code)
@@ -288,7 +288,7 @@ manifest dir 直下に `requirements.txt` がある場合、`crates/ato-cli/src/
 
 1. `.venv/` を作成
 2. `uv pip install -r requirements.txt` を実行
-3. （shadow lockfile を導出して `.ato/derived/` に書く）
+3. （shadow lockfile を導出して `.ckd/derived/` に書く）
 
 を build phase で自動でやってくれる。**つまり `requirements.txt` さえあれば `uv.lock` は最終的に不要**。
 
@@ -310,18 +310,18 @@ let candidates = vec![working_dir.join("uv.lock")];
 repro:
 - minimal: `capsule.toml` に `working_dir = "backend"` + `run = "serve.py"`、`backend/requirements.txt` を置く
 - expected: build phase で provisioning が成功
-- actual: E104 ATO_ERR_PROVISIONING_LOCK_INCOMPLETE
+- actual: E104 CKD_ERR_PROVISIONING_LOCK_INCOMPLETE
 
 加えて、別 issue として **「上流リポに requirements.txt が無いケース」のハンドリング指針** を docs に書く価値がある。今は「自分で作って同梱しろ」が暗黙のルールになっており、capsule consumer 側の体験が悪い:
 
 > docs: clarify that source/python capsules must ship a requirements.txt or uv.lock; document the shadow-lockfile auto-generation behavior
 
-### 2.3 もう一つ気になった隙間: `ato run` 2 回目の build phase が壊れる
+### 2.3 もう一つ気になった隙間: `ckd run` 2 回目の build phase が壊れる
 
 #### 2.3.1 再現
 
-1 回目: `ato run . -y --sandbox --rebuild` → 成功（`.venv` を新規作成）
-2 回目: `ato run . -y --sandbox` → 失敗（`.venv` 既存、`uv venv` が `--clear` 無しで衝突）
+1 回目: `ckd run . -y --sandbox --rebuild` → 成功（`.venv` を新規作成）
+2 回目: `ckd run . -y --sandbox` → 失敗（`.venv` 既存、`uv venv` が `--clear` 無しで衝突）
 
 ```
 error: Failed to create virtual environment
@@ -427,7 +427,7 @@ WasedaP2P (https://github.com/itsukison/wasedap2p) を ato で Docker なしで�
 - ato 0.4.103 + nacelle 0.4.109 で 3 つのバグ/UX 問題を発見した:
     1. `run = "python -m <module>"` 形式で lost child handle (要 issue)
     2. `working_dir` を切ると requirements.txt の shadow auto-gen がスキップされる (要 issue)
-    3. 2 回目の `ato run` で `uv venv` が `--clear` なしで衝突 (要 issue)
+    3. 2 回目の `ckd run` で `uv venv` が `--clear` なしで衝突 (要 issue)
   詳細は同 doc §2.
 
 次の作業オプション (どれかを選んで進めて):
@@ -484,7 +484,7 @@ uvicorn==0.32.1
 sqlalchemy==2.0.36
 psycopg[binary]==3.2.3
 EOF
-rm -rf .venv .ato
-SECRET_KEY=x DATABASE_URL=sqlite:///./x.db ato run . -y --sandbox -v --rebuild
+rm -rf .venv .ckd
+SECRET_KEY=x DATABASE_URL=sqlite:///./x.db ckd run . -y --sandbox -v --rebuild
 # → "lost child handle" + duration_ms<2
 ```

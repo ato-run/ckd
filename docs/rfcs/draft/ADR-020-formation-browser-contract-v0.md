@@ -1,7 +1,7 @@
 # ADR-020 — Browser Contract v0: verifying a realized candidate in a browser
 
 **Status**: proposed
-**Context**: Formation Browser Verification v0 (`ato form --verify-browser --accept "<prompt>"`), on top of ADR-019
+**Context**: Formation Browser Verification v0 (`ckd form --verify-browser --accept "<prompt>"`), on top of ADR-019
 
 ## The question
 
@@ -31,7 +31,7 @@ original prompt
 - **Identity.** A browser Contract is a condition of success, so it is part
   of the final K. Without one, a Formation's `contract_ref` is the base
   Contract's, unchanged. With one, it is the SHA-256 of the JCS
-  `EffectiveContractV0 { schema: "ato.effective-contract/0",
+  `EffectiveContractV0 { schema: "ckd.effective-contract/0",
   base_contract_ref, browser_contract_ref }`; the attempt keeps
   `base_contract_ref` for provenance. The same base Contract with different
   acceptance prompts is two different Ks.
@@ -74,7 +74,7 @@ original prompt
   `browser_snapshot`.
 - **Agent model.** Stagehand needs a text-generating model:
   `deepseek/deepseek-flash` (DeepSeek-V4.1-Flash) by default,
-  `ATO_BROWSER_AGENT_MODEL` to override.
+  `CKD_BROWSER_AGENT_MODEL` to override.
 - **Judge.** Jev's role is evidence judgment only: it does not build,
   normalize or decompose K and does not drive the browser. Jev
   (`jev-1.13.0`, pinned) is reached through TypeSafe's only evaluation

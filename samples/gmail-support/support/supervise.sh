@@ -64,7 +64,7 @@ done
 
 cd /app
 attempt=0
-until su-exec ato bundle exec rails db:chatwoot_prepare; do
+until su-exec ckd bundle exec rails db:chatwoot_prepare; do
   attempt=$((attempt + 1))
   if [ "$attempt" -ge 30 ]; then
     echo "Chatwoot database preparation did not become ready" >&2
@@ -76,21 +76,21 @@ done
 # `initdb` creates a maintenance database in addition to template0/template1.
 # Chatwoot uses its own database after preparation, so retaining that extra
 # clone needlessly consumes several MiB of the bounded filesystem state.
-su-exec ato dropdb \
+su-exec ckd dropdb \
   --host=127.0.0.1 \
   --username=postgres \
   --maintenance-db=template1 \
   --if-exists postgres
 
-su-exec ato bundle exec rails runner /opt/gmail-support/bootstrap_chatwoot.rb
+su-exec ckd bundle exec rails runner /opt/gmail-support/bootstrap_chatwoot.rb
 ATO_BINDING_CHATWOOT_RUNTIME=$(cat /run/ato-support/chatwoot-runtime.json)
 export ATO_BINDING_CHATWOOT_RUNTIME
 export BRIDGE_DATABASE="$state_root/bridge/bridge.sqlite3"
 export CHATWOOT_URL=http://127.0.0.1:3000
 
-su-exec ato bundle exec rails server -p 3000 -b 127.0.0.1 &
+su-exec ckd bundle exec rails server -p 3000 -b 127.0.0.1 &
 web_pid=$!
-su-exec ato bundle exec sidekiq -C config/sidekiq.yml &
+su-exec ckd bundle exec sidekiq -C config/sidekiq.yml &
 worker_pid=$!
 su-exec ato /opt/gmail-support/venv/bin/python -m gmail_support.app &
 bridge_pid=$!

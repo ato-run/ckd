@@ -20,7 +20,7 @@ const server = http.createServer((request, response) => {
   <body>
     <main>
       <h1>${marker}</h1>
-      <p>ato install --from-local -> ato launch &lt;ipk&gt; -> Ready</p>
+      <p>ckd install --from-local -> ckd launch &lt;ipk&gt; -> Ready</p>
     </main>
   </body>
 </html>`);

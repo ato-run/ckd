@@ -1,4 +1,4 @@
-# ato.submission-wizard-wire/v1
+# ckd.submission-wizard-wire/v1
 
 > **Historical wire contract.** This pre-Computation submission workflow is
 > retained as implementation history and is not a current Semantic Core or CLI
@@ -7,7 +7,7 @@
 Submission Wizard — PR-0 Wire Contract (types only, nothing wired).
 
 > **This file is the single source of truth (SSOT) for the submission-wizard
-> wire contract.** It lives in the ato repo at
+> wire contract.** It lives in the ckd repo at
 > `docs/contracts/SUBMISSION_WIZARD_WIRE_V1.md` and is versioned with the code
 > that implements it. Any copy in a scratchpad, session directory, or other
 > repo is **non-normative**; on divergence, this file wins.
@@ -33,7 +33,7 @@ wizard. PR-0 lands **types + validation + tests only** on both sides:
 Both sides define the constant:
 
 ```text
-wire_contract_version = "ato.submission-wizard-wire/v1"
+wire_contract_version = "ckd.submission-wizard-wire/v1"
 ```
 
 The claim response extension (§3.1) carries it as a **required literal
@@ -80,7 +80,7 @@ is a debugging/log affordance, not something receivers may parse for meaning.
 | `worker_claim_id` | `claim_<ULID>` | api | **per claim generation** | a generation that fences duplicate/stale workers WITHIN an attempt. It is NOT a workspace-migration id, and there is no re-claim of an attempt: lease expiry on an interactive attempt fails the attempt (ADR-008 v3.1); the next claim carries a NEW `subatt_` + NEW `claim_` |
 | `candidate_id` | `cand_<ULID>` | api | when a capture directive is issued | exactly **one candidate per `capture_epoch`** (epoch → candidate is 1:1); the id is delivered to the builder via the control channel and echoed back in the candidate report and acceptance |
 | `verify_session_id` | `vsess_<ULID>` | api | when a verify session is created | independent resource, **1:N per candidate** (a candidate may be verified zero or many times) |
-| `lease_token` | opaque string, no format promise (server mints ≥ 32 bytes of entropy, base64url) | api | per claim generation, alongside `worker_claim_id` | **Storage is hash-only** (server persists a hash, never the token — PR-1 concern; PR-0 doc-comments this on the type). Builders treat it as an opaque secret: never log it, never put it in URLs or request bodies — it travels ONLY in the `X-Ato-Lease-Token` header (§1) |
+| `lease_token` | opaque string, no format promise (server mints ≥ 32 bytes of entropy, base64url) | api | per claim generation, alongside `worker_claim_id` | **Storage is hash-only** (server persists a hash, never the token — PR-1 concern; PR-0 doc-comments this on the type). Builders treat it as an opaque secret: never log it, never put it in URLs or request bodies — it travels ONLY in the `X-Ckd-Lease-Token` header (§1) |
 | `capture_epoch` | integer ≥ 0 | api | incremented per capture command | NOT an id, NOT a boolean, and **NOT a claim-fencing field** — a **monotonically increasing command cursor**. `0` = no capture has ever been requested on this claim's job. Per-endpoint role in §1.2 |
 | `execution_id` / `snapshot_id` / `hardware_contract_id` etc. | existing formats (e.g. `hwc.…`, `asf.…`, `asc.…`) | — | — | unchanged; reused by reference |
 
@@ -109,7 +109,7 @@ Transport of the tuple (uniform across ALL endpoints, GET and POST):
 
 - `job_id`: always in the URL path (`/jobs/:job_id/...`). It is never
   repeated in the body.
-- `lease_token`: always in the request header **`X-Ato-Lease-Token`**
+- `lease_token`: always in the request header **`X-Ckd-Lease-Token`**
   (case-insensitive per HTTP; canonical spelling as written). Never a query
   param, never a body field — this keeps the secret out of URLs, access
   logs, and body-logging/tracing pipelines (see D2 rationale in §11).
@@ -208,7 +208,7 @@ Notes:
 
 All under the existing builder auth (`requireBuilder()`); zValidator-style
 zod on the api side, serde structs on the builder side. All requests carry
-`X-Ato-Lease-Token` (§1.1) — including the GET. All bodies are `.strict()` /
+`X-Ckd-Lease-Token` (§1.1) — including the GET. All bodies are `.strict()` /
 `deny_unknown_fields` and reject a body-level `lease_token` key.
 
 **Null policy — optional fields are encoded by omission.** An absent optional
@@ -236,7 +236,7 @@ builders that never advertise the kind are untouched):
       "kind": "interactive_capture",
       "target_label": "web",
       "profile": "default",
-      "wire_contract_version": "ato.submission-wizard-wire/v1",
+      "wire_contract_version": "ckd.submission-wizard-wire/v1",
       "submission_attempt_id": "subatt_01J1XY...",
       "worker_claim_id": "claim_01J1XZ...",
       "lease_token": "b64u-opaque-token",
@@ -248,17 +248,17 @@ builders that never advertise the kind are untouched):
 
 | Field | Type | Req (for this kind) | Semantics |
 |---|---|---|---|
-| `wire_contract_version` | literal `"ato.submission-wizard-wire/v1"` | yes | required literal on both sides; any other value is a schema reject (fail-closed version gate) |
+| `wire_contract_version` | literal `"ckd.submission-wizard-wire/v1"` | yes | required literal on both sides; any other value is a schema reject (fail-closed version gate) |
 | `submission_attempt_id` | string `subatt_` | yes | fixed at enqueue; echoed in FENCING-4 |
 | `worker_claim_id` | string `claim_` | yes | fresh per claim generation; echoed in FENCING-4 |
-| `lease_token` | string, opaque | yes | secret; echoed in the `X-Ato-Lease-Token` header on every subsequent request; server stores hash only (PR-1). This claim response is the ONLY message in which the token appears in a JSON payload |
+| `lease_token` | string, opaque | yes | secret; echoed in the `X-Ckd-Lease-Token` header on every subsequent request; server stores hash only (PR-1). This claim response is the ONLY message in which the token appears in a JSON payload |
 | `lease_expires_at` | string, ISO-8601 UTC | yes | lease deadline; builder must renew before this |
 
 ### 3.2 Lease renew
 
 `POST /v1/capsule-snapshots/jobs/:job_id/lease/renew`
 
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
 
 Request body (strict; exactly these two fields):
 
@@ -287,7 +287,7 @@ claim starts a NEW attempt from build, minting a NEW `subatt_` + NEW
 
 `GET /v1/capsule-snapshots/jobs/:job_id/control?submission_attempt_id=...&worker_claim_id=...&observed_capture_epoch=N`
 
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4.
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4.
 Epoch rule (§1.2): `observed_capture_epoch` is the highest epoch the builder
 has observed (`0` if none). The server ACCEPTS `observed <= server_epoch` and
 REJECTS only `observed > server_epoch` with `409 fenced`. A stale observer is
@@ -316,7 +316,7 @@ Response `200`:
 ### 3.4 Progress
 
 `POST /v1/capsule-snapshots/jobs/:job_id/progress`
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
 
 ```json
 { "submission_attempt_id": "subatt_01J1XY...",
@@ -333,7 +333,7 @@ Response `200 {}`.
 ### 3.5 Hold-ready report
 
 `POST /v1/capsule-snapshots/jobs/:job_id/hold-ready`
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
 Sent once when the app is up and the builder enters `holding`.
 
 ```json
@@ -362,7 +362,7 @@ Response `200 {}`.
 ### 3.6 Candidate report
 
 `POST /v1/capsule-snapshots/jobs/:job_id/candidates`
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4.
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4.
 Epoch rule (§1.2): body `capture_epoch` must **exactly equal** the epoch of
 the candidate named by `candidate_id` (tests (c)/(d), §1.3). Sent after a
 `capture` directive completes at seal (this message reports a **sealed**
@@ -396,7 +396,7 @@ Response `200 { "candidate_id": "cand_01J1Z0...", "status": "reported" }`
 ### 3.7 Candidate acceptance (NEW endpoint — not a job-terminal ack)
 
 `POST /v1/capsule-snapshots/jobs/:job_id/candidates/:candidate_id/acceptance`
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4.
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4.
 Epoch rule (§1.2): body `capture_epoch` must **exactly equal** the epoch of
 the path `candidate_id`.
 
@@ -414,7 +414,7 @@ that goes through the terminal ack (§3.8, `acceptance_failed_source_lost`).
   "capture_epoch": 3,
   "status": "accepted",
   "acceptance_receipt": {
-    "receipt_schema": "ato.snapshot-acceptance/v1",
+    "receipt_schema": "ckd.snapshot-acceptance/v1",
     "receipt": { "any": "opaque payload — see envelope rule below" }
   } }
 ```
@@ -430,10 +430,10 @@ that goes through the terminal ack (§3.8, `acceptance_failed_source_lost`).
 NOT a pinned field list:
 
 ```json
-{ "receipt_schema": "ato.snapshot-acceptance/v1", "receipt": { } }
+{ "receipt_schema": "ckd.snapshot-acceptance/v1", "receipt": { } }
 ```
 
-- `receipt_schema`: required literal `"ato.snapshot-acceptance/v1"`.
+- `receipt_schema`: required literal `"ckd.snapshot-acceptance/v1"`.
 - `receipt`: required **opaque JSON object**. Its payload schema is defined
   as a shared type in ato#1088 (post-Gate-0); until then BOTH sides validate
   ONLY the envelope (literal + "is an object"), never individual payload
@@ -456,7 +456,7 @@ Response `200 { "candidate_id": "cand_01J1Z0...", "status": "accepted" }`
 `interactive_capture` jobs the body is the **wizard terminal-ack payload**
 (discriminated by job kind; existing non-wizard acks are untouched):
 
-Header: `X-Ato-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
+Header: `X-Ckd-Lease-Token`. Fencing: FENCING-4. Epoch: none (§1.2).
 
 ```json
 { "agent_id": "builder-sugamo-1",
@@ -728,7 +728,7 @@ capture = "include"         #        nesting is ALSO rejected (any two decls)
    validated; the `receipt` payload type arrives with ato#1088.
 8. **No capsule-crate changes**: TOML schema lives in snapshot-builder
    (local-wire-structs precedent), `crates/capsule` untouched.
-9. Branch bases per survey: ato-api off `main`, ato off `nightly`. No
+9. Branch bases per survey: ato-api off `main`, ckd off `nightly`. No
    Co-Authored-By trailers.
 
 ---
@@ -739,10 +739,10 @@ Both implementations MUST use these exact snake_case wire names. Any drift
 is a seam failure.
 
 **Wire version**: `wire_contract_version` =
-`"ato.submission-wizard-wire/v1"` (required literal in the claim extension).
+`"ckd.submission-wizard-wire/v1"` (required literal in the claim extension).
 
 **FENCING-4 transport** (every builder message): path `job_id`, header
-`X-Ato-Lease-Token`, body/query `submission_attempt_id` +
+`X-Ckd-Lease-Token`, body/query `submission_attempt_id` +
 `worker_claim_id`. A `lease_token` key in ANY request body is a strict-mode
 reject (tested). Control GET query params: `submission_attempt_id`,
 `worker_claim_id`, `observed_capture_epoch`.
@@ -778,7 +778,7 @@ Candidate report response: `candidate_id`, `status`.
 
 **Candidate acceptance** (`POST .../candidates/:candidate_id/acceptance`):
 `capture_epoch`, `status` (`"accepted"|"rejected"`), `acceptance_receipt`
-(envelope: `receipt_schema` literal `"ato.snapshot-acceptance/v1"` +
+(envelope: `receipt_schema` literal `"ckd.snapshot-acceptance/v1"` +
 `receipt` opaque object; the envelope is STRICT on both sides — an unknown
 key beside those two rejects), `failure_reason`.
 Acceptance response: `candidate_id`, `status`.
@@ -857,12 +857,12 @@ D1–D3:
   `discarded | build_failed | acceptance_failed_source_lost | attempt_ended`
   (§3.8) and `"sealed"` is never used by `interactive_capture` jobs. (The
   round-1 draft also listed `lease_expired`; the round-2 fix below removed it.)
-- **[B3] SSOT moved into the ato repo.** The contract previously lived only
+- **[B3] SSOT moved into the ckd repo.** The contract previously lived only
   in a session scratchpad — unversioned and invisible to reviewers of either
   implementation. It now lives at
   `docs/contracts/SUBMISSION_WIZARD_WIRE_V1.md` on the ato PR branch, with a
   fail-closed `wire_contract_version` literal
-  (`"ato.submission-wizard-wire/v1"`) carried in the claim extension and
+  (`"ckd.submission-wizard-wire/v1"`) carried in the claim extension and
   pinned as a constant on both sides.
 - **[D1] TOML paths are guest-absolute.** The draft required *relative*
   paths, which had the design doc backwards (§1.2 examples are
@@ -875,14 +875,14 @@ D1–D3:
 - **[D2] Lease token in header on ALL endpoints.** The draft put
   `lease_token` in POST bodies (header on the one GET only). Bodies are
   routinely logged/traced; the token is a bearer secret. It now travels
-  exclusively in `X-Ato-Lease-Token`; strict bodies reject a `lease_token`
+  exclusively in `X-Ckd-Lease-Token`; strict bodies reject a `lease_token`
   key (tested); the only JSON appearance of the token is the claim response
   that mints it. Bodies carry only the remaining fencing fields
   (`submission_attempt_id`, `worker_claim_id`; `job_id` stays in the path).
 - **[D3] Acceptance receipt is a versioned envelope.** The draft pinned the
   live sealed-receipt's 9 required keys, freezing a pre-Gate-0 field list
   into the wizard contract. Replaced by
-  `{ receipt_schema: "ato.snapshot-acceptance/v1", receipt: <opaque
+  `{ receipt_schema: "ckd.snapshot-acceptance/v1", receipt: <opaque
   object> }`; the payload schema arrives as a shared type in ato#1088; both
   sides validate only the envelope, and the 9-key pinning tests are removed.
 

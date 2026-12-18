@@ -1,4 +1,4 @@
-//! `ato data` against a stub Coordinator: the CLI must print what the
+//! `ckd data` against a stub Coordinator: the CLI must print what the
 //! authority returned and surface its error codes, never invent a revision.
 
 use std::io::{Read, Write};
@@ -7,7 +7,7 @@ use std::process::Command;
 use std::thread;
 
 fn ato() -> Command {
-    Command::new(assert_cmd::cargo::cargo_bin!("ato"))
+    Command::new(assert_cmd::cargo::cargo_bin!("ckd"))
 }
 
 fn stub(responses: Vec<(u16, &'static str)>) -> (u16, thread::JoinHandle<()>) {
@@ -47,7 +47,7 @@ fn health_prints_the_authority_status() {
             "--json",
         ])
         .output()
-        .expect("run ato data health");
+        .expect("run ckd data health");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -68,8 +68,8 @@ fn health_distinguishes_public_reachable_auth_required_and_unreachable() {
         let (port, requests, handle) = capturing_stub(vec![(status, body)]);
         let coordinator = format!("http://127.0.0.1:{port}");
         let output = ato()
-            .env("ATO_HOME", home.path())
-            .env_remove("ATO_COORDINATOR_TOKEN")
+            .env("CKD_HOME", home.path())
+            .env_remove("CKD_COORDINATOR_TOKEN")
             .args(["data", "health", "--coordinator", &coordinator])
             .output()
             .unwrap();
@@ -94,8 +94,8 @@ fn health_distinguishes_public_reachable_auth_required_and_unreachable() {
     let coordinator = format!("http://{}", listener.local_addr().unwrap());
     drop(listener);
     let output = ato()
-        .env("ATO_HOME", home.path())
-        .env_remove("ATO_COORDINATOR_TOKEN")
+        .env("CKD_HOME", home.path())
+        .env_remove("CKD_COORDINATOR_TOKEN")
         .args(["data", "health", "--coordinator", &coordinator])
         .output()
         .unwrap();
@@ -125,7 +125,7 @@ fn create_prints_the_resource_the_authority_created() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource create");
+        .expect("run ckd data resource create");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -156,7 +156,7 @@ fn invoke_prints_the_committed_revision() {
             "test-token",
         ])
         .output()
-        .expect("run ato data operation invoke");
+        .expect("run ckd data operation invoke");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -182,7 +182,7 @@ fn surfaces_the_authority_error_code() {
             "test-token",
         ])
         .output()
-        .expect("run ato data operation invoke");
+        .expect("run ckd data operation invoke");
     handle.join().expect("stub");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -213,7 +213,7 @@ fn protocol_register_prints_the_registered_operation() {
             "test-token",
         ])
         .output()
-        .expect("run ato data protocol register");
+        .expect("run ckd data protocol register");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -249,7 +249,7 @@ fn binding_create_prints_the_operation_scope() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding create");
+        .expect("run ckd data binding create");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -274,7 +274,7 @@ fn binding_document_refusal_surfaces_the_code() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding document");
+        .expect("run ckd data binding document");
     handle.join().expect("stub");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -308,7 +308,7 @@ fn binding_invoke_and_revoke_print_the_authority_result() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding invoke");
+        .expect("run ckd data binding invoke");
     assert!(invoke.status.success(), "{invoke:?}");
     let stdout = String::from_utf8_lossy(&invoke.stdout);
     assert!(stdout.contains("committed revision 3"), "{stdout}");
@@ -325,7 +325,7 @@ fn binding_invoke_and_revoke_print_the_authority_result() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding revoke");
+        .expect("run ckd data binding revoke");
     handle.join().expect("stub");
     assert!(revoke.status.success(), "{revoke:?}");
     let stdout = String::from_utf8_lossy(&revoke.stdout);
@@ -396,7 +396,7 @@ fn binding_invoke_with_arguments_sends_them_instead_of_a_document() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding invoke");
+        .expect("run ckd data binding invoke");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -431,11 +431,11 @@ fn uses_the_stored_login_token_when_none_is_passed() {
         .to_string(),
     )
     .unwrap();
-    let output = Command::new(assert_cmd::cargo::cargo_bin!("ato"))
-        .env("ATO_HOME", home.path())
+    let output = Command::new(assert_cmd::cargo::cargo_bin!("ckd"))
+        .env("CKD_HOME", home.path())
         .args(["data", "health", "--coordinator", &origin])
         .output()
-        .expect("run ato data health with stored token");
+        .expect("run ckd data health with stored token");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let request = requests.lock().unwrap()[0].clone();
@@ -459,7 +459,7 @@ fn binding_list_prints_scopes_and_filters_by_instance() {
             "test-token",
         ])
         .output()
-        .expect("run ato data binding list");
+        .expect("run ckd data binding list");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -486,7 +486,7 @@ fn protocol_list_prints_the_registry_view() {
             "test-token",
         ])
         .output()
-        .expect("run ato data protocol list");
+        .expect("run ckd data protocol list");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -502,7 +502,7 @@ fn protocol_list_prints_the_registry_view() {
 
 #[test]
 fn saved_state_export_and_import_round_trip() {
-    let set = r#"{"schema":"ato.data.export-set/v1","resources":[{"schema":"ato.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":1,"content_digest":"sha256:c69a77cccb6699e6265e3d74409ad48bb3ac76bbbba1bdcce10fdad8bf8c36a1","document":{"tasks":{}}},{"schema":"ato.data.export/v1","resource_id":"dres_2","protocol":"todo.board@1","revision":2,"content_digest":"sha256:7bc5dfb0f7c8e326912b6c10a55446463d90d87b80719f7ebe74c194e1387c0c","document":{"tasks":{"t1":{"id":"t1"}}}}]}"#;
+    let set = r#"{"schema":"ckd.data.export-set/v1","resources":[{"schema":"ckd.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":1,"content_digest":"sha256:c69a77cccb6699e6265e3d74409ad48bb3ac76bbbba1bdcce10fdad8bf8c36a1","document":{"tasks":{}}},{"schema":"ckd.data.export/v1","resource_id":"dres_2","protocol":"todo.board@1","revision":2,"content_digest":"sha256:7bc5dfb0f7c8e326912b6c10a55446463d90d87b80719f7ebe74c194e1387c0c","document":{"tasks":{"t1":{"id":"t1"}}}}]}"#;
     let (port, requests, handle) = capturing_stub(vec![(200, set)]);
     let directory = tempfile::tempdir().unwrap();
     let out = directory.path().join("saved-state.json");
@@ -521,13 +521,13 @@ fn saved_state_export_and_import_round_trip() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource export-set");
+        .expect("run ckd data resource export-set");
     handle.join().expect("stub");
     assert!(exported.status.success(), "{exported:?}");
     let request = requests.lock().unwrap()[0].clone();
     assert!(request.contains("/v1/data-resources/export"), "{request}");
     let written: serde_json::Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
-    assert_eq!(written["schema"], "ato.data.export-set/v1");
+    assert_eq!(written["schema"], "ckd.data.export-set/v1");
     assert_eq!(written["resources"].as_array().unwrap().len(), 2);
 
     let (port, handle) = stub(vec![
@@ -553,7 +553,7 @@ fn saved_state_export_and_import_round_trip() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import-set");
+        .expect("run ckd data resource import-set");
     handle.join().expect("stub");
     assert!(imported.status.success(), "{imported:?}");
     let stdout = String::from_utf8_lossy(&imported.stdout);
@@ -568,10 +568,10 @@ fn saved_state_import_refuses_a_tampered_entry_before_creating_anything() {
     std::fs::write(
         &file,
         serde_json::json!({
-            "schema": "ato.data.export-set/v1",
+            "schema": "ckd.data.export-set/v1",
             "resources": [
                 {
-                    "schema": "ato.data.export/v1",
+                    "schema": "ckd.data.export/v1",
                     "resource_id": "dres_1",
                     "protocol": "todo.board@1",
                     "revision": 1,
@@ -579,7 +579,7 @@ fn saved_state_import_refuses_a_tampered_entry_before_creating_anything() {
                     "document": {"tasks": {}}
                 },
                 {
-                    "schema": "ato.data.export/v1",
+                    "schema": "ckd.data.export/v1",
                     "resource_id": "dres_2",
                     "protocol": "todo.board@1",
                     "revision": 2,
@@ -604,7 +604,7 @@ fn saved_state_import_refuses_a_tampered_entry_before_creating_anything() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import-set");
+        .expect("run ckd data resource import-set");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("export_digest_mismatch"), "{stderr}");
@@ -612,7 +612,7 @@ fn saved_state_import_refuses_a_tampered_entry_before_creating_anything() {
 
 #[test]
 fn resource_export_can_write_canonical_bytes_for_a_snapshot() {
-    let envelope = r#"{"schema":"ato.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:abc123","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
+    let envelope = r#"{"schema":"ckd.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:abc123","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
     let (port, handle) = stub(vec![(200, envelope)]);
     let directory = tempfile::tempdir().unwrap();
     let out = directory.path().join("export.jcs");
@@ -633,7 +633,7 @@ fn resource_export_can_write_canonical_bytes_for_a_snapshot() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource export --canonical");
+        .expect("run ckd data resource export --canonical");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let bytes = std::fs::read(&out).unwrap();
@@ -643,7 +643,7 @@ fn resource_export_can_write_canonical_bytes_for_a_snapshot() {
 
 #[test]
 fn resource_export_writes_the_document_with_its_digest() {
-    let envelope = r#"{"schema":"ato.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:abc123","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
+    let envelope = r#"{"schema":"ckd.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:abc123","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
     let (port, requests, handle) = capturing_stub(vec![(200, envelope)]);
     let directory = tempfile::tempdir().unwrap();
     let out = directory.path().join("export.json");
@@ -663,11 +663,11 @@ fn resource_export_writes_the_document_with_its_digest() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource export");
+        .expect("run ckd data resource export");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let export: serde_json::Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
-    assert_eq!(export["schema"], "ato.data.export/v1");
+    assert_eq!(export["schema"], "ckd.data.export/v1");
     assert_eq!(export["resource_id"], "dres_1");
     assert_eq!(export["protocol"], "todo.board@1");
     assert_eq!(export["revision"], 2);
@@ -684,7 +684,7 @@ fn resource_import_refuses_a_tampered_digest_before_contacting_the_authority() {
     std::fs::write(
         &file,
         serde_json::json!({
-            "schema": "ato.data.export/v1",
+            "schema": "ckd.data.export/v1",
             "resource_id": "dres_1",
             "protocol": "todo.board@1",
             "revision": 2,
@@ -708,7 +708,7 @@ fn resource_import_refuses_a_tampered_digest_before_contacting_the_authority() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import");
+        .expect("run ckd data resource import");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("export_digest_mismatch"), "{stderr}");
@@ -725,7 +725,7 @@ fn resource_import_creates_a_new_resource_from_the_export() {
     std::fs::write(
         &file,
         serde_json::json!({
-            "schema": "ato.data.export/v1",
+            "schema": "ckd.data.export/v1",
             "resource_id": "dres_1",
             "protocol": "todo.board@1",
             "revision": 2,
@@ -748,7 +748,7 @@ fn resource_import_creates_a_new_resource_from_the_export() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import");
+        .expect("run ckd data resource import");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -774,7 +774,7 @@ fn quota_prints_usage_and_limit() {
             "test-token",
         ])
         .output()
-        .expect("run ato data quota");
+        .expect("run ckd data quota");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -796,7 +796,7 @@ fn gc_prints_the_deleted_result_count() {
             "test-token",
         ])
         .output()
-        .expect("run ato data gc");
+        .expect("run ckd data gc");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -805,7 +805,7 @@ fn gc_prints_the_deleted_result_count() {
 
 #[test]
 fn resource_export_writes_a_hosted_compatible_archive() {
-    let envelope = r#"{"schema":"ato.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:7bc5dfb0f7c8e326912b6c10a55446463d90d87b80719f7ebe74c194e1387c0c","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
+    let envelope = r#"{"schema":"ckd.data.export/v1","resource_id":"dres_1","protocol":"todo.board@1","revision":2,"generation":0,"content_digest":"sha256:7bc5dfb0f7c8e326912b6c10a55446463d90d87b80719f7ebe74c194e1387c0c","byte_size":17,"document":{"tasks":{"t1":{"id":"t1"}}}}"#;
     let (port, handle) = stub(vec![(200, envelope)]);
     let directory = tempfile::tempdir().unwrap();
     let out = directory.path().join("saved-state.zip");
@@ -823,7 +823,7 @@ fn resource_export_writes_a_hosted_compatible_archive() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource export");
+        .expect("run ckd data resource export");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let bytes = std::fs::read(&out).unwrap();
@@ -875,7 +875,7 @@ fn resource_import_creates_a_new_resource_from_an_archive() {
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import");
+        .expect("run ckd data resource import");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -917,7 +917,7 @@ fn resource_import_refuses_a_tampered_archive_before_contacting_the_authority() 
             "test-token",
         ])
         .output()
-        .expect("run ato data resource import");
+        .expect("run ckd data resource import");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("export_digest_mismatch"), "{stderr}");
@@ -941,7 +941,7 @@ fn data_requests_carry_the_first_party_origin_when_asked() {
             "tauri://localhost",
         ])
         .output()
-        .expect("run ato data resource inspect with origin");
+        .expect("run ckd data resource inspect with origin");
     handle.join().expect("stub");
     assert!(output.status.success(), "{output:?}");
     let request = requests.lock().unwrap()[0].clone();

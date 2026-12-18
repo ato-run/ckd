@@ -3,7 +3,7 @@ use crate::{authoring::BoundDerivation, generation::is_sha256, retained::content
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const BUILD_RECORD_SCHEMA: &str = "ato.build-record/1";
+pub const BUILD_RECORD_SCHEMA: &str = "ckd.build-record/1";
 pub const CHUNK_BYTES: u64 = 16 * 1024 * 1024;
 pub const MAX_RECORD_BYTES: u64 = 512 * 1024 * 1024;
 pub const MAX_MANIFEST_BYTES: usize = 512 * 1024;
@@ -20,7 +20,7 @@ mod tests {
     use super::*;
     fn fixture() -> BuildRecordManifest {
         let reference = content_ref(b"lineage");
-        let root = ".ato-dependencies/python-build-1";
+        let root = ".ckd-dependencies/python-build-1";
         BuildRecordManifest {
             schema: BUILD_RECORD_SCHEMA.into(),
             creation_attempt_id: "attempt".into(),
@@ -73,7 +73,7 @@ mod tests {
         for path in [
             "../escape",
             "/app/secrets",
-            ".ato-dependencies/python-build-1/../../escape",
+            ".ckd-dependencies/python-build-1/../../escape",
             "unowned/file",
         ] {
             let mut manifest = fixture();
@@ -94,7 +94,7 @@ mod tests {
     fn chunks_are_bounded_ordered_and_deduplicated_without_conflicting_sizes() {
         let mut manifest = fixture();
         let mut alias = manifest.files[0].clone();
-        alias.path = ".ato-dependencies/python-build-1/wheels/artifacts.json".into();
+        alias.path = ".ckd-dependencies/python-build-1/wheels/artifacts.json".into();
         manifest.files.push(alias);
         manifest.validate().unwrap();
         assert_eq!(manifest.stored_bytes().unwrap(), 7);
@@ -194,7 +194,7 @@ impl BuildRecordManifest {
         for root in &self.roots {
             if !root
                 .path
-                .strip_prefix(".ato-dependencies/python-build-")
+                .strip_prefix(".ckd-dependencies/python-build-")
                 .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
                 || ![&root.requirements_ref, &root.plan_ref, &root.provenance_ref]
                     .iter()

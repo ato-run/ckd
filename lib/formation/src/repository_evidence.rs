@@ -65,7 +65,7 @@ impl RepositoryEvidence {
     /// Validate a provider-bound advisory projection. Source declarations can
     /// never claim runtime verification or introduce arbitrary text fields.
     pub fn validate(&self) -> bool {
-        self.schema == "ato.formation-repository-evidence/1"
+        self.schema == "ckd.formation-repository-evidence/1"
             && !self.runtime_verified
             && self.facts.len() <= MAX_FACTS
             && self.facts.windows(2).all(|pair| pair[0] < pair[1])
@@ -150,7 +150,7 @@ pub fn inspect(root: &Path) -> std::io::Result<RepositoryEvidence> {
         ));
     }
     let mut report = RepositoryEvidence {
-        schema: "ato.formation-repository-evidence/1".into(),
+        schema: "ckd.formation-repository-evidence/1".into(),
         facts: Vec::new(),
         entrypoint_names: Vec::new(),
         credential_names: Vec::new(),

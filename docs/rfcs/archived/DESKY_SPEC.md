@@ -354,7 +354,7 @@ Electron を採用する理由:
   - `sandbox = false` in the current MVP implementation, with fail-closed preload routing used as the primary guest boundary until sandbox parity is restored
   - `nodeIntegration = false`
   - custom guest asset origin is isolated per session via `capsule://<session_id>/...`
-- Runtime bridge: local session transport over HTTP loopback URLs returned by `ato app session start`
+- Runtime bridge: local session transport over HTTP loopback URLs returned by `ckd app session start`
 - Backend execution: Nacelle 上で headless process
 
 ### 7.3 Preload-Based IPC Mocking
@@ -466,7 +466,7 @@ framework ごとの差異は preload で吸収し、bridge では共通 envelope
   - `shell.open`
 - 未宣言 capability と boundary 外 file read は preload と host の両方で fail-closed される
 - guest adapter registry は Tauri, Wails, Electron guest の 3 系統に拡張済み
-- tab close, reload, force stop, crash で `ato app session stop` を呼び、renderer crash 後は `crashed` 状態と `Restart session` を提供する
+- tab close, reload, force stop, crash で `ckd app session stop` を呼び、renderer crash 後は `crashed` 状態と `Restart session` を提供する
 - guest assets は `capsule://<session_id>/...` からのみロードし、CSP により外部 fetch を block する
 - guest frontend には `tauri://localhost` を想定した origin hint を session metadata として渡す
 
@@ -474,12 +474,12 @@ framework ごとの差異は preload で吸収し、bridge では共通 envelope
 
 次段階では、Desky guest の canonical runtime signal として次を追加する。
 
-- `ATO_GUEST_MODE=1`
+- `CKD_GUEST_MODE=1`
 
 意味:
 
-- `ATO_GUEST_MODE` が存在しないとき、アプリは standalone native app として通常動作する
-- `ATO_GUEST_MODE=1` のとき、アプリは Desky guest mode として振る舞う
+- `CKD_GUEST_MODE` が存在しないとき、アプリは standalone native app として通常動作する
+- `CKD_GUEST_MODE=1` のとき、アプリは Desky guest mode として振る舞う
 
 guest mode でアプリに要求されること:
 
@@ -497,17 +497,17 @@ Desky が要求するのは low-level strategy ではなく、**same artifact �
 
 ### 7.9 Integration SDK Layer
 
-`ATO_GUEST_MODE` は低レベル contract として維持するが、開発者には framework ごとの薄い integration SDK を提供する。
+`CKD_GUEST_MODE` は低レベル contract として維持するが、開発者には framework ごとの薄い integration SDK を提供する。
 
 SDK の目的:
 
-- `ATO_GUEST_MODE` の検出を 1 箇所に閉じ込める
+- `CKD_GUEST_MODE` の検出を 1 箇所に閉じ込める
 - window hide or no-window 起動の framework 差分を吸収する
 - 将来 readiness or teardown contract が変わっても SDK update で追随できるようにする
 
 SDK の責務:
 
-- `ATO_GUEST_MODE` の検出
+- `CKD_GUEST_MODE` の検出
 - guest mode 時の window suppression or hide
 - readiness と shutdown hook の初期化
 - Desky guest contract で必要な framework-native setup の補助
@@ -523,7 +523,7 @@ SDK の責務:
 
 backend SDK の current responsibility:
 
-- `ATO_GUEST_MODE` と `DESKY_SESSION_*` の env parsing
+- `CKD_GUEST_MODE` と `DESKY_SESSION_*` の env parsing
 - framework ごとの dual-mode bootstrapping
 - `/health` と `/rpc` の HTTP guest contract server
 - built-in `ping` と `check_env` の default handler
@@ -622,7 +622,7 @@ Electron から Rust 実装へ移行しても、次は変えない。
 
 ### Phase 1.6: Dual-Mode and SDK
 
-- `ATO_GUEST_MODE=1` を canonical guest runtime signal として追加
+- `CKD_GUEST_MODE=1` を canonical guest runtime signal として追加
 - same artifact で standalone / guest 両対応を guest contract に昇格
 - framework 別 thin integration SDK を first cut で実装済み
 - browser helper は shared package source + vendored runtime copy で運用する

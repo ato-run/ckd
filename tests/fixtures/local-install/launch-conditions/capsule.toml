@@ -11,10 +11,10 @@ description = "Declares an explicit-attach state binding + a fixed port to seed 
 # OCI target: the manifest schema only allows state_bindings on OCI targets, so a
 # launch-condition-declaring fixture must be OCI. `busybox` is a tiny, widely
 # cached image. Packing/launching this fixture needs the image present locally
-# (no network pull is performed); seed it once with `ato` OCI prep or
+# (no network pull is performed); seed it once with `ckd` OCI prep or
 # `docker pull busybox:latest` before exercising the launch path. The install
 # ledger is recorded from the manifest at install time and does NOT require the
-# image, so `ato install --from-local` records the state/port claims regardless.
+# image, so `ckd install --from-local` records the state/port claims regardless.
 [targets.app]
 runtime = "oci"
 image = "docker.io/library/busybox:latest"

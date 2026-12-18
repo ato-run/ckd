@@ -228,7 +228,7 @@ def prepare(output, measurement_id, execution_pin, mcp_binary, codex_binary,
     records = manifest_files(package)
     package_sha = hashlib.sha256(canonical(records)).hexdigest()
     result = {
-        "schema": "ato.formation-producer-isolation-preflight/1",
+        "schema": "ckd.formation-producer-isolation-preflight/1",
         "measurement_id": measurement_id, "execution_pin": execution_pin,
         "public_package_sha256": package_sha, "files": records,
         "public_layout": public_layout(public),
@@ -257,7 +257,7 @@ def verify(root):
         if path.is_symlink() or not path.is_dir():
             reject("package_directory_changed")
     info = json.loads((root / "manifest.json").read_text())
-    if info["schema"] != "ato.formation-producer-isolation-preflight/1":
+    if info["schema"] != "ckd.formation-producer-isolation-preflight/1":
         reject("package_schema")
     records = manifest_files(root / "public/skill")
     if records != info["files"] or hashlib.sha256(canonical(records)).hexdigest() != info["public_package_sha256"]:
@@ -349,7 +349,7 @@ def probe_boundary(public, scratch, work, policy=None, relay_socket=None):
     if any(value in completed.stdout or value in completed.stderr for value in values):
         reject("fixture_canary_exposure")
     if completed.returncode != 0 or len(completed.stdout) > 8192:
-        failure = {"schema": "ato.formation-producer-isolation-os-fixture-failure/1",
+        failure = {"schema": "ckd.formation-producer-isolation-os-fixture-failure/1",
                    "code": "kernel_fixture_failed", "fixture_returncode": completed.returncode,
                    "stdout_bytes": len(completed.stdout), "stderr_bytes": len(completed.stderr),
                    "native_agent_or_auth_invoked": False, "native_acceptance_ready": False}
@@ -366,7 +366,7 @@ def probe_boundary(public, scratch, work, policy=None, relay_socket=None):
         if (private / name).read_bytes() != value:
             reject("private_fixture_changed")
     return {
-        "schema": "ato.formation-producer-isolation-os-fixture/1",
+        "schema": "ckd.formation-producer-isolation-os-fixture/1",
         "environment": {"platform": platform.platform(), "machine": platform.machine()},
         "runner_sha256": digest(runner), "profile_sha256": digest(policy_file),
         "model_policy_sha256": hashlib.sha256(base_policy.encode()).hexdigest(),

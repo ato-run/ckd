@@ -48,10 +48,10 @@ curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-insta
 **Windows x86_64:** [v0.9.4のMSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi)をインストールします。
 
 ```sh
-ato --version # 0.9.4
+ckd --version # 0.9.4
 ```
 
-CKDはComputation、Contract、Derivationの略です。このソースからは `ckd` と互換コマンド `ato` の両方をビルドできます。v0.9.4を使う場合は、以下の例の `ckd` を `ato` に読み替えてください。
+CKDはComputation、Contract、Derivationの略です。このソースからは `ckd` CLI をビルドできます。
 
 新しいプロジェクトの設定ファイルは `ckd.toml` です。既存の `capsule.toml` も使用できます。プロジェクト直下にはどちらか一方だけを置いてください。配布ファイルの拡張子は `.capsule` のままです。
 

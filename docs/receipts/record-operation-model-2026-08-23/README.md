@@ -31,9 +31,9 @@ The remote head matched the expected SHA at the beginning of work. See
   route identity.
 - Player preflight resolves exactly one provisionable route, validates payload
   structure, and does not simulate Record semantics.
-- `ato.adapter@1` add/remove/configure semantics live in an extension-owned
+- `ckd.adapter@1` add/remove/configure semantics live in an extension-owned
   Actuator Provider.
-- `ato.replay@1` remains registered for compatibility. `ato.replay@2` derives
+- `ckd.replay@1` remains registered for compatibility. `ckd.replay@2` derives
   requirements from the complete Record closure and rejects a mismatched
   descriptor summary.
 - Canonical Computation residual identity redesign remains explicitly

@@ -32,9 +32,9 @@ use super::toolchain::RustToolchain;
 
 /// Identifies the build recipe itself, so changing what a build does cannot
 /// reuse an old cache entry.
-pub const BUILD_RECIPE_VERSION: &str = "ato.native.source-build/1";
+pub const BUILD_RECIPE_VERSION: &str = "ckd.native.source-build/1";
 /// The staged layout a source-built entry is resolved against.
-pub const BUILD_OUTPUT_PREFIX: &str = ".ato-build/target/release";
+pub const BUILD_OUTPUT_PREFIX: &str = ".ckd-build/target/release";
 /// Relative to the Ato home.
 pub const BUILD_CACHE_DIR: &str = "cache/native-build";
 /// TCP port a build may reach. Cargo needs the registry over HTTPS only.
@@ -530,7 +530,7 @@ mod tests {
     use std::cell::Cell;
 
     const COMMIT: &str = "8ba46e9e2181396a9b5903b98031399aef61cf26";
-    const ENTRY: &str = ".ato-build/target/release/app";
+    const ENTRY: &str = ".ckd-build/target/release/app";
 
     struct FakeCargo {
         calls: Cell<usize>,
@@ -787,7 +787,7 @@ mod tests {
             cache_key(
                 &base,
                 "aarch64-apple-darwin",
-                ".ato-build/target/release/other"
+                ".ckd-build/target/release/other"
             ),
             key
         );
@@ -937,10 +937,10 @@ mod tests {
     fn the_entry_must_name_one_file_under_the_staged_prefix() {
         assert_eq!(staged_file_name(ENTRY), Some("app"));
         for refused in [
-            ".ato-build/target/release/",
-            ".ato-build/target/release/a/b",
+            ".ckd-build/target/release/",
+            ".ckd-build/target/release/a/b",
             "target/release/app",
-            ".ato-build/target/debug/app",
+            ".ckd-build/target/debug/app",
             "app",
             "",
         ] {
@@ -993,11 +993,11 @@ mod tests {
     fn the_build_command_is_the_pinned_one_with_an_absolute_cargo() {
         let invocation =
             CargoBuildInvocation::parse("cargo build --locked --release -p app").unwrap();
-        let command = build_command(&invocation, Path::new("/home/u/.ato/cargo/bin/cargo"));
+        let command = build_command(&invocation, Path::new("/home/u/.ckd/cargo/bin/cargo"));
         assert_eq!(
             command,
             vec![
-                "/home/u/.ato/cargo/bin/cargo",
+                "/home/u/.ckd/cargo/bin/cargo",
                 "build",
                 "--locked",
                 "--release",

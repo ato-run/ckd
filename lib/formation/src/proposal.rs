@@ -31,9 +31,9 @@ use crate::{
     search::{FrozenSearchV1, SearchCandidate},
 };
 
-pub const PROPOSAL_SCHEMA: &str = "ato.formation-proposal/1";
-pub const REASONING_BATCH_SCHEMA: &str = "ato.formation-proposal/2";
-pub const CATALOG_SCHEMA: &str = "ato.formation-operation-catalog/1";
+pub const PROPOSAL_SCHEMA: &str = "ckd.formation-proposal/1";
+pub const REASONING_BATCH_SCHEMA: &str = "ckd.formation-proposal/2";
+pub const CATALOG_SCHEMA: &str = "ckd.formation-operation-catalog/1";
 pub const MAX_PROPOSALS: usize = 4;
 pub const MAX_BATCH_BYTES: usize = 16 * 1024;
 
@@ -820,7 +820,7 @@ pub struct ProposalRoundRecord {
     pub inspection_requests: Vec<SourceReference>,
 }
 
-pub const PROPOSAL_REQUEST_SCHEMA: &str = "ato.formation-proposal-request/1";
+pub const PROPOSAL_REQUEST_SCHEMA: &str = "ckd.formation-proposal-request/1";
 
 /// Provider projection, not the durable search row. No private ID resolutions,
 /// raw receipt/log, host identity, Binding value or credential belongs here.

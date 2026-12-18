@@ -46,10 +46,10 @@ related:
 
 ## 3. CLI
 
-- `ato registry serve [--port <u16>] [--data-dir <path>] [--host <ip>]`
+- `ckd registry serve [--port <u16>] [--data-dir <path>] [--host <ip>]`
   - `--host` は `127.0.0.1` のみ
   - 既定: `127.0.0.1:8787`
-- `ato publish --artifact <path.capsule> --scoped-id <publisher/slug> --registry <http://127.0.0.1:port> [--json]`
+- `ckd publish --artifact <path.capsule> --scoped-id <publisher/slug> --registry <http://127.0.0.1:port> [--json]`
   - `--scoped-id` 必須
   - `--registry` 必須
   - `http://127.0.0.1:<port>` 以外は拒否
@@ -120,8 +120,8 @@ shared UI の read path は以下も利用してよい。
 
 - Method: `PUT`
 - Headers:
-  - `X-Ato-Sha256`
-  - `X-Ato-Blake3`
+  - `X-Ckd-Sha256`
+  - `X-Ckd-Blake3`
 - Body: `.capsule` binary (`application/octet-stream`)
 
 ### Response `201`

@@ -16,11 +16,11 @@
 | U8 | #886 | frozen, versioned, File-comparable `UffdRestoreReceipt` schema |
 | U9 | #888 | real-app File-vs-UFFD **benchmark** (harness + results) |
 | U10 | #889 | CLI **diagnostics** (`mem_backend_would_select`, no behavior change) |
-| U11 | #890 | local UFFD **preview** (`ATO_READY_STATE_UFFD_PREVIEW`, input-driven, fail-closed) |
+| U11 | #890 | local UFFD **preview** (`CKD_READY_STATE_UFFD_PREVIEW`, input-driven, fail-closed) |
 | U12 | #891 | hotset profile **persistence** (keyed store, never wrong-image) |
 | U13 | #892 | **failure hardening** on the product preview path (fail-closed, no orphans) |
 | U14 | #887 | pure `decide_mem_backend` **selector** (placement dry-run) |
-| U15 | #893 | opt-in **auto-selection** preview (`ATO_READY_STATE_UFFD_AUTO_PREVIEW`) |
+| U15 | #893 | opt-in **auto-selection** preview (`CKD_READY_STATE_UFFD_AUTO_PREVIEW`) |
 
 ## Benchmark evidence (U9, #888 — 512 MiB memory, 5 iters, medians)
 
@@ -41,12 +41,12 @@
 
 ## Recommended default policy
 
-- **Default `ato run` stays the File backend.** With every `ATO_READY_STATE_UFFD_*`
-  and `ATO_FC_UFFD*` flag unset, the restore path is byte-for-byte the pre-spike File
+- **Default `ckd run` stays the File backend.** With every `CKD_READY_STATE_UFFD_*`
+  and `CKD_FC_UFFD*` flag unset, the restore path is byte-for-byte the pre-spike File
   path (guarded by `uffd_mode_is_env_only_and_defaults_to_file`, U7).
 - **Enable UFFD (with hotset) for the win case:** cold cache / large or remote memory
-  image / no-binding capsule — via the opt-in preview (`ATO_READY_STATE_UFFD_PREVIEW`)
-  or auto-select (`ATO_READY_STATE_UFFD_AUTO_PREVIEW`).
+  image / no-binding capsule — via the opt-in preview (`CKD_READY_STATE_UFFD_PREVIEW`)
+  or auto-select (`CKD_READY_STATE_UFFD_AUTO_PREVIEW`).
 - **Do not auto-enable UFFD for all capsules.** When File is warm and the image is
   small, File is already competitive; UFFD's value is conditional (U9).
 

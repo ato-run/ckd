@@ -79,8 +79,8 @@ impl Default for SessionTools {
     }
 }
 
-pub const SOURCE_OCI_REQUEST_SCHEMA: &str = "ato.source-oci-request/1";
-pub const SOURCE_OCI_PROVENANCE_SCHEMA: &str = "ato.source-oci-materialization/1";
+pub const SOURCE_OCI_REQUEST_SCHEMA: &str = "ckd.source-oci-request/1";
+pub const SOURCE_OCI_PROVENANCE_SCHEMA: &str = "ckd.source-oci-materialization/1";
 /// Same bound as portable OCI transport.
 pub const MAX_ARCHIVE_BYTES: u64 = crate::oci_archive::MAX_ARCHIVE_BYTES as u64;
 pub const MAX_BUILD_TIMEOUT_SECONDS: u64 = 3600;
@@ -958,7 +958,7 @@ fn repack_saved_archive_controlled(
 
 /// Guest path the OCI route mounts the (capsule-only) workspace at, chosen so
 /// it cannot shadow the image's own filesystem.
-pub const SOURCE_OCI_WORKSPACE_MOUNT: &str = "/.ato-workspace";
+pub const SOURCE_OCI_WORKSPACE_MOUNT: &str = "/.ckd-workspace";
 /// The current portable OCI profile runs every route with this workdir.
 pub const PROFILE_WORKING_DIR: &str = "/app";
 /// Written next to the authored capsule.toml; it is the route's (read-only)
@@ -976,7 +976,7 @@ pub struct Materialized {
 }
 
 /// Build one prepared source into one verified OCI archive plus an authored
-/// `ato.capsule/2` OCI route. `out` must be a new directory. The builder is
+/// `ckd.capsule/2` OCI route. `out` must be a new directory. The builder is
 /// released on every path; if that release cannot be confirmed, the result
 /// is a failure that also carries the original outcome, and no artifact is
 /// left in `out`.
@@ -1478,7 +1478,7 @@ fn authored_route(
         .iter()
         .map(|s| {
             format!(
-                "\n[[state]]\nid = {}\nuse = \"ato.state.filesystem@1\"\nmount = {}\naccess = \"read-write\"\n",
+                "\n[[state]]\nid = {}\nuse = \"ckd.state.filesystem@1\"\nmount = {}\naccess = \"read-write\"\n",
                 toml_string(&s.id),
                 toml_string(&s.mount)
             )
@@ -1488,7 +1488,7 @@ fn authored_route(
         .map(|w| format!(", \"oci.working_dir\" = {}", toml_string(w)))
         .unwrap_or_default();
     format!(
-        r#"schema = "ato.capsule/2"
+        r#"schema = "ckd.capsule/2"
 
 [application]
 title = {title}
@@ -1496,7 +1496,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 {state}
 [contract]
@@ -1504,14 +1504,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "source-oci"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = [{argv}]
 cwd = "."
 guest_port = {port}

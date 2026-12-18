@@ -33,7 +33,7 @@ def status(cell):
 def failed_known(cell):
     value=status(cell);known=cell['projection']['frozen']['candidates'][0]['derivation_ref'];k=value['contract_ref']
     summary=dict(attempt_id='actual-test-attempt',derivation_ref=known,status='fail',record='finished',claimed=True,failure_code='http_status_mismatch')
-    receipt=dict(schema='ato.contract-verification-receipt/1',contract_ref=k,derivation_ref=known,
+    receipt=dict(schema='ckd.contract-verification-receipt/1',contract_ref=k,derivation_ref=known,
                  execution=dict(attempt_id=summary['attempt_id'],realization='process'),fully_satisfied=False,
                  observations=[dict(outcome='failed',evidence=dict(status=404))])
     attestation=dict(execution_started=True,attempt_record='finished',contract_ref=k,derivation_ref=known)
@@ -61,11 +61,11 @@ class Offline(unittest.TestCase):
 
     def test_E1_wrong_ato_SHA(self):
         with patch.object(p,'git',return_value='wrong'):
-            with self.assertRaisesRegex(p.Stop,'wrong checkout SHA'):p.pin(ROOT,p.ATO_SHA)
+            with self.assertRaisesRegex(p.Stop,'wrong checkout SHA'):p.pin(ROOT,p.CKD_SHA)
 
     def test_E2_dirty_checkout(self):
-        with patch.object(p,'git',side_effect=[p.ATO_SHA,' M source.rs']):
-            with self.assertRaisesRegex(p.Stop,'dirty checkout'):p.pin(ROOT,p.ATO_SHA)
+        with patch.object(p,'git',side_effect=[p.CKD_SHA,' M source.rs']):
+            with self.assertRaisesRegex(p.Stop,'dirty checkout'):p.pin(ROOT,p.CKD_SHA)
 
     def test_E3_wrong_API_SHA(self):
         with patch.object(p,'git',return_value='wrong'):
@@ -75,7 +75,7 @@ class Offline(unittest.TestCase):
         """Drive the real ordered preflight, replacing only external IO boundaries."""
         plan=copy.deepcopy(PLAN)
         ato=self.root/'ato';api=self.root/'api';run=self.root/'run'
-        run.mkdir();ato.mkdir();api.mkdir()
+        run.mkdir();ckd.mkdir();api.mkdir()
         wasm=api/'src/services/runtime_network/wasm/receipt_authority.wasm';wasm.parent.mkdir(parents=True);wasm.write_bytes(b'wasm')
         prompt=ato/plan['prompt']['path'];prompt.parent.mkdir(parents=True);prompt.write_bytes(b'prompt')
         plan['prompt']['sha256']=p.digest(b'prompt')

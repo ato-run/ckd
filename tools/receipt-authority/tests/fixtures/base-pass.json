@@ -18,28 +18,28 @@
           "path": "/",
           "port": "app.http",
           "status": 200,
-          "verifier": "ato.contract.http@1"
+          "verifier": "ckd.contract.http@1"
         }
       ],
-      "schema": "ato.contract/1"
+      "schema": "ckd.contract/1"
     },
-    "base_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+    "base_contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
     "browser_contract": null,
-    "effective_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5"
+    "effective_contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9"
   },
   "operation": "accept_route",
   "request_id": "sat_test",
   "route": {
     "attempt_id": "att_test",
     "derivation_ref": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-    "effective_contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+    "effective_contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
     "environment_id": "native",
     "runtime_id": "rt_test",
     "verifier_receipts": [
       {
         "kind": "contract_verification",
         "receipt": {
-          "contract_ref": "sha256:9bf1dde591e75171e28f258321116dff9a877d190d8ddad3da524c08b42227e5",
+          "contract_ref": "sha256:2d4a606a910f740a26015d25d98855c2c0b13a85761f8e718a770b128442b0c9",
           "derivation_ref": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
           "execution": {
             "attempt_id": "att_test",
@@ -59,7 +59,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }

@@ -110,7 +110,7 @@ def main():
     assert not offline['submitted'] and not offline['typed_K_pass']
     assert not offline['admitted_to_runtime'] and offline['fresh_receipt'] is None
     assert offline['source_programs_executed'] == 0 and len(offline['compiled']) == 1
-    ledger = {'schema': 'ato.formation-shared-reasoning-ledger/1',
+    ledger = {'schema': 'ckd.formation-shared-reasoning-ledger/1',
         'scope': 'Codex-first two-OSS prototype append; not 100-app remeasurement',
         'implemented': True, 'acceptance_complete': False, 'merged': False,
         'deployed': False, 'remote_migration': False,

@@ -5,7 +5,7 @@ Status: Current technical reference.
 Implementation branch guide, 2026-10-08 (TODO #137/#145). These changes require
 the matching API/PWA release. No new binary distribution has been published.
 This guide uses the current Connected Realization Worker, not retired
-`ato runner login` or `ato runner serve` commands.
+`ckd runner login` or `ckd runner serve` commands.
 
 ## Build and diagnose
 
@@ -49,8 +49,8 @@ fix:
 
 Pass `--state-volume-root <directory>` and
 `--require-explicit-runtime-placement` (or the matching
-`ATO_RUNNER_STATE_VOLUME_ROOT` /
-`ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT` variables) to see the admission
+`CKD_RUNNER_STATE_VOLUME_ROOT` /
+`CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT` variables) to see the admission
 the Worker would compute with those flags; explicit placement keeps
 `runtime_launch` only and says so for every lease kind it removes. Doctor checks
 the volume root without creating it, so a writable directory is reported as
@@ -75,10 +75,10 @@ after ten minutes and can register one user-owned Runner. Copy it only to the
 machine you own. In Bash, read it without terminal echo or shell-history text:
 
 ```bash
-read -rs ATO_RUNNER_ENROLLMENT_TOKEN
-export ATO_RUNNER_ENROLLMENT_TOKEN
+read -rs CKD_RUNNER_ENROLLMENT_TOKEN
+export CKD_RUNNER_ENROLLMENT_TOKEN
 ato-connected-realization-worker \
-  --api-base 'https://api.ato.run' \
+  --api-base 'https://api.openexplore.app' \
   --work-root "$HOME/.local/share/ato-runner" \
   --runner-credentials-file "$HOME/.local/share/ato-runner/runner-credentials.json" \
   --surface-target 127.0.0.1:18421
@@ -116,7 +116,7 @@ Description=Ato Connected Runner
 After=network-online.target
 
 [Service]
-ExecStart=%h/.cargo/bin/ato-connected-realization-worker --api-base https://api.ato.run --work-root %h/.local/share/ato-runner --runner-credentials-file %h/.local/share/ato-runner/runner-credentials.json --surface-target 127.0.0.1:18421
+ExecStart=%h/.cargo/bin/ato-connected-realization-worker --api-base https://api.openexplore.app --work-root %h/.local/share/ato-runner --runner-credentials-file %h/.local/share/ato-runner/runner-credentials.json --surface-target 127.0.0.1:18421
 Restart=on-failure
 RestartSec=10
 UMask=0077
@@ -143,12 +143,12 @@ by the read-only diagnostic or the API fixture tests alone.
 
 ## Import an existing Model Set offline
 
-The current CLI can verify a canonical `ato.model-set/1` manifest and import
+The current CLI can verify a canonical `ckd.model-set/1` manifest and import
 its objects from an existing directory. Use the manifest and SHA-256 reference
 declared by the reviewed Capsule, rather than reconstructing its identity:
 
 ```sh
-ato model-set import \
+ckd model-set import \
   --manifest ./models/model-set.json \
   --digest 'sha256:<declared-manifest-digest>' \
   --source /path/to/existing/model-files \
@@ -156,7 +156,7 @@ ato model-set import \
 ```
 
 `--source` paths follow the manifest's relative object paths. The default
-cache is `$ATO_HOME/cache/model-cache` (`ATO_HOME` defaults to the existing CLI
+cache is `$CKD_HOME/cache/model-cache` (`CKD_HOME` defaults to the existing CLI
 home); `--cache-root /path/to/runner-work-root` explicitly uses that Worker's
 existing cache. Files are size-checked, fully SHA-256 verified and published
 read-only. An interrupted copy resumes from verified final hash checks; a
@@ -170,8 +170,8 @@ stop the competing import/download and retry. It never removes existing model
 objects or Instance data to make space. Importing weights alone grants no GPU,
 workload execution or cloud-provider authority.
 
-Local `ato run <reviewed.capsule>` process routes resolve their declared Model
-Sets only from `$ATO_HOME/cache`. Every declared object must already be present
+Local `ckd run <reviewed.capsule>` process routes resolve their declared Model
+Sets only from `$CKD_HOME/cache`. Every declared object must already be present
 and verified; no upstream download or replacement Model Set is inferred. The
 runtime supplies `ATO_INPUT_PATH_<INPUT_ID>` and read-only input mounts outside
 writable process scratch. Stopping removes the delivery tree and keeps cached

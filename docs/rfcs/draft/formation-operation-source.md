@@ -10,7 +10,7 @@ source of operation code; built output is insufficient because static artifact
 pruning intentionally removes authoring YAML.
 
 Before detection/build, the Worker scans the verified root for root
-`ato.operations.yaml`, JavaScript modules and HTML discovery candidates. It sends
+`ckd.operations.yaml`, JavaScript modules and HTML discovery candidates. It sends
 only that bounded UTF-8 sidecar to the attempt-authenticated
 `/v1/internal/formation/attempts/:id/operation-source` route. It never decompresses
 large assets again at the API and never evaluates operations itself. The API's

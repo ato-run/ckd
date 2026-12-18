@@ -134,7 +134,7 @@ fn start_claimed(
         .arg(branch)
         .arg(head.to_string())
         .arg(token)
-        .env("ATO_RUNTIME_BINDINGS", serde_json::to_string(bindings)?)
+        .env("CKD_RUNTIME_BINDINGS", serde_json::to_string(bindings)?)
         .stdin(Stdio::null())
         .stdout(stdout.try_clone()?)
         .stderr(stdout);
@@ -193,7 +193,7 @@ fn encode_replay(
         runner_capabilities: None,
     };
     Ok(materializers
-        .get("ato.replay@1")?
+        .get("ckd.replay@1")?
         .encode(target, &context)?)
 }
 
@@ -215,7 +215,7 @@ pub fn worker(
         record_objects,
         record_schema_registry()?,
     )?;
-    let bindings: BTreeMap<String, String> = std::env::var("ATO_RUNTIME_BINDINGS")
+    let bindings: BTreeMap<String, String> = std::env::var("CKD_RUNTIME_BINDINGS")
         .ok()
         .and_then(|value| serde_json::from_str(&value).ok())
         .unwrap_or_default();
@@ -225,7 +225,7 @@ pub fn worker(
         .encap
         .materializers
         .iter()
-        .any(|materializer| materializer == "ato.replay@2");
+        .any(|materializer| materializer == "ckd.replay@2");
     let sink: Arc<dyn ObservationSink> = if operation_recording {
         Arc::new(IgnoreObservations)
     } else {
@@ -266,7 +266,7 @@ pub fn worker(
             runner_capabilities: None,
         };
         let realization = materializers
-            .get("ato.replay@1")?
+            .get("ckd.replay@1")?
             .restore(descriptor, &context)?;
         if realization.target() != head {
             bail!(

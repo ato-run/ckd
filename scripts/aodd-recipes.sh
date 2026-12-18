@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AODD Recipe Regression Harness
 #
-# Run a selected recipe with clean ATO_HOME, verify endpoint and ato ps,
+# Run a selected recipe with clean CKD_HOME, verify endpoint and ckd ps,
 # stop all, verify Podman cleanup, write receipt.
 #
 # Usage:
@@ -17,14 +17,14 @@ SELF="$(basename "$0")"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 OS_ARCH="$(uname -s)/$(uname -m)"
 RECEIPT_DIR=".tmp/aodd-receipts/catalog-regression"
-HOST_STATE_DIR="${HOME}/.ato-aodd-regression"
+HOST_STATE_DIR="${HOME}/.ckd-aodd-regression"
 # Prefer worktree build over installed ato
 if [ -x "$(dirname "$0")/../target/debug/ato" ]; then
-  ATO_BIN="$(cd "$(dirname "$0")/.." && pwd)/target/debug/ato"
+  CKD_BIN="$(cd "$(dirname "$0")/.." && pwd)/target/debug/ato"
 elif [ -x "$(dirname "$0")/../target/release/ato" ]; then
-  ATO_BIN="$(cd "$(dirname "$0")/.." && pwd)/target/release/ato"
+  CKD_BIN="$(cd "$(dirname "$0")/.." && pwd)/target/release/ato"
 else
-  ATO_BIN="ato"
+  CKD_BIN="ckd"
 fi
 
 usage() {
@@ -42,11 +42,11 @@ cleanup() {
   local rc=$?
   [ -n "$CLEANUP_DONE" ] && return 0
   CLEANUP_DONE=1
-  if [ -n "${ATO_SESSION_ID:-}" ]; then
-    info "Cleanup: stopping session $ATO_SESSION_ID"
-    "$ATO_BIN" stop --id "$ATO_SESSION_ID" --force 2>/dev/null || true
+  if [ -n "${CKD_SESSION_ID:-}" ]; then
+    info "Cleanup: stopping session $CKD_SESSION_ID"
+    "$CKD_BIN" stop --id "$CKD_SESSION_ID" --force 2>/dev/null || true
   fi
-  "$ATO_BIN" stop --all --force 2>/dev/null || true
+  "$CKD_BIN" stop --all --force 2>/dev/null || true
   # Podman cleanup check
   if [ -n "${CONTAINER_FILTER:-}" ]; then
     local left
@@ -72,7 +72,7 @@ run_single() {
   local ato_home
   mkdir -p "$HOST_STATE_DIR"
   ato_home="$(mktemp -d "$HOST_STATE_DIR/$recipe_name.XXXXXX")"
-  export ATO_HOME="$ato_home"
+  export CKD_HOME="$ato_home"
 
   local state_dirs=()
   local state_flags=()
@@ -97,7 +97,7 @@ run_single() {
 
   info "=== AODD: $recipe_name ==="
   info "Recipe: $recipe_path"
-  info "ATO_HOME: $ATO_HOME"
+  info "CKD_HOME: $CKD_HOME"
   info "OS/Arch: $OS_ARCH"
 
   CONTAINER_FILTER="ato-${recipe_name}-"
@@ -106,10 +106,10 @@ run_single() {
 
   trap cleanup EXIT
 
-  # Step 1: ato run (background supervisor)
+  # Step 1: ckd run (background supervisor)
   start_time="$(date +%s)"
-  info "Starting: $ATO_BIN run $recipe_path ${state_flags[*]} (backgrounded)"
-  $ATO_BIN run "$recipe_path" "${state_flags[@]}" > "$RECEIPT_DIR/$recipe_name.supervisor.log" 2>&1 &
+  info "Starting: $CKD_BIN run $recipe_path ${state_flags[*]} (backgrounded)"
+  $CKD_BIN run "$recipe_path" "${state_flags[@]}" > "$RECEIPT_DIR/$recipe_name.supervisor.log" 2>&1 &
   local run_pid=$!
   # Wait up to 120s for the service to become ready
   local poll_interval=5
@@ -127,8 +127,8 @@ run_single() {
       end_time="$(date +%s)"
       elapsed=$((end_time - start_time))
       result_status="fail"
-      failures+=("ato run exited prematurely after ${elapsed}s")
-      warn "ato run failed (exited before ready)"
+      failures+=("ckd run exited prematurely after ${elapsed}s")
+      warn "ckd run failed (exited before ready)"
       break
     fi
     if grep -q "OCI service available at" "$RECEIPT_DIR/$recipe_name.supervisor.log" 2>/dev/null; then
@@ -147,20 +147,20 @@ run_single() {
     warn "Service not ready within ${elapsed}s"
   fi
 
-  # Step 2: ato ps
+  # Step 2: ckd ps
   local ps_json=""
   if [ "$result_status" != "fail" ]; then
     sleep 2
-    info "Checking: $ATO_BIN ps --all --json"
-    ps_json="$($ATO_BIN ps --all --json 2>/dev/null || true)"
+    info "Checking: $CKD_BIN ps --all --json"
+    ps_json="$($CKD_BIN ps --all --json 2>/dev/null || true)"
     if echo "$ps_json" | python3 -c "import sys,json; data=json.load(sys.stdin); assert isinstance(data, list) and len(data) > 0" 2>/dev/null; then
       endpoint="$(echo "$ps_json" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d[0].get('main_endpoint',''))" 2>/dev/null || true)"
-      pass "ato ps shows session"
+      pass "ckd ps shows session"
     else
       result_status="fail"
       endpoint=""
-      failures+=("ato ps returned no session")
-      fail "ato ps shows no session"
+      failures+=("ckd ps returned no session")
+      fail "ckd ps shows no session"
     fi
   fi
 
@@ -180,22 +180,22 @@ run_single() {
     fi
   fi
 
-  # Step 4: stop backgrounded ato run, then ato stop --all
+  # Step 4: stop backgrounded ckd run, then ckd stop --all
   if [ -n "${run_pid:-}" ] && kill -0 "$run_pid" 2>/dev/null; then
-    info "Stopping background ato run (PID $run_pid)"
+    info "Stopping background ckd run (PID $run_pid)"
     kill "$run_pid" 2>/dev/null || true
     sleep 1
   fi
   CLEANUP_DONE=1
-  info "Stopping: $ATO_BIN stop --all --force"
-  if $ATO_BIN stop --all --force 2>&1; then
-    pass "ato stop --all succeeded"
+  info "Stopping: $CKD_BIN stop --all --force"
+  if $CKD_BIN stop --all --force 2>&1; then
+    pass "ckd stop --all succeeded"
   else
-    warn "ato stop --all encountered issues"
+    warn "ckd stop --all encountered issues"
     if [ "$result_status" = "pass" ]; then
       result_status="partial"
     fi
-    failures+=("ato stop --all had issues")
+    failures+=("ckd stop --all had issues")
   fi
 
   # Step 5: Verify Podman cleanup
@@ -227,9 +227,9 @@ run_single() {
     echo "# Generated: $NOW"
     echo "recipe_name: \"$recipe_name\""
     echo "recipe_path: \"$recipe_path\""
-    echo "ato_home: \"$ATO_HOME\""
+    echo "ato_home: \"$CKD_HOME\""
     echo "os_arch: \"$OS_ARCH\""
-    echo "command: \"$ATO_BIN run $recipe_path ${state_flags[*]}\""
+    echo "command: \"$CKD_BIN run $recipe_path ${state_flags[*]}\""
     echo "startup_time_seconds: $elapsed"
     echo "endpoint: \"${endpoint:-}\""
     echo "status_code: \"${http_code:-}\""

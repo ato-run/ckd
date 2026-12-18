@@ -39,7 +39,7 @@ command, URL or probe argument is reachable through it.
     non-pass attempts (≤ 16 entries; status, failure code/stage, message
     ≤ 512 bytes; never raw logs). Offered only for a D that has one.
   Its result is durable evidence (`satisfy_evidence`, write-once per
-  (kind, target), `ato.formation-inspection/1`): once recorded it is
+  (kind, target), `ckd.formation-inspection/1`): once recorded it is
   reused after any restart and never re-asked. Evidence already recorded is
   not offered again, so the offered set stays finite and shrinking.
 - **Stop** is an explicit finite choice (`reason_class =

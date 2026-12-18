@@ -15,8 +15,8 @@ use ato_objects::{ObjectResolver, ObjectStore, RecordEnvelope, read_exact_object
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-pub const WORKSPACE_ADAPTER_ID: &str = "ato.workspace@1";
-pub const WORKSPACE_PROTOCOL_ID: &str = "ato.workspace@1";
+pub const WORKSPACE_ADAPTER_ID: &str = "ckd.workspace@1";
+pub const WORKSPACE_PROTOCOL_ID: &str = "ckd.workspace@1";
 pub const WORKSPACE_PUT_OPERATION: &str = "put";
 pub const WORKSPACE_DELETE_OPERATION: &str = "delete";
 pub const WORKSPACE_RENAME_OPERATION: &str = "rename";

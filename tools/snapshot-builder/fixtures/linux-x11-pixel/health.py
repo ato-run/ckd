@@ -7,9 +7,9 @@ import socket
 import subprocess
 
 
-APP_PID = int(os.environ["ATO_PIXEL_APP_PID"])
-WINDOW_ID = os.environ["ATO_PIXEL_WINDOW_ID"]
-RFB_PORT = int(os.environ.get("ATO_PIXEL_RFB_PORT", "5900"))
+APP_PID = int(os.environ["CKD_PIXEL_APP_PID"])
+WINDOW_ID = os.environ["CKD_PIXEL_WINDOW_ID"]
+RFB_PORT = int(os.environ.get("CKD_PIXEL_RFB_PORT", "5900"))
 
 
 def rfb_is_accepting() -> bool:

@@ -7,7 +7,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const SOURCE_RESULT_SCHEMA: &str = "ato.formation-source-result/1";
+pub const SOURCE_RESULT_SCHEMA: &str = "ckd.formation-source-result/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

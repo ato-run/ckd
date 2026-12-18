@@ -1,7 +1,7 @@
 # Quick start: your first workspace
 
 This is the "pick up your work on another computer" walkthrough: install the
-`ato` CLI, open a three-app workspace (whiteboard, task board, calendar), edit,
+`ckd` CLI, open a three-app workspace (whiteboard, task board, calendar), edit,
 checkpoint, stop, and resume with the data and the layout intact. You do not
 build Rust, and you do not need an ato.run account.
 
@@ -19,7 +19,7 @@ v0.9.1 bundle.
   [`ato-cli-x86_64-pc-windows-msvc.msi`](https://github.com/ato-run/ckd/releases/download/v0.9.1/ato-cli-x86_64-pc-windows-msvc.msi)
   release asset
 
-`ato --version` should print `0.9.1`. The CLI is the only thing you install.
+`ckd --version` should print `0.9.1`. The CLI is the only thing you install.
 The output of the installer and MSI paths is verified on Linux x86_64 and
 Windows x86_64; Homebrew uses the same release artifacts.
 
@@ -39,14 +39,14 @@ cd ato-oss-quick-start-v0.9.1
 The bundle is built by `.github/workflows/quickstart-bundle.yml` in
 `ato-run/ato-samples`; it contains `bundle.json` (schema, version, capsule
 names) and is only published after that workflow opened it with the matching
-`ato` release. The v0.9.1 bundle was built and checked by that workflow against
+`ckd` release. The v0.9.1 bundle was built and checked by that workflow against
 the v0.9.1 CLI. Source builds of the samples are documented in the
 [sample repository](https://github.com/ato-run/ato-samples).
 
 ## 3. Open it
 
 ```sh
-ato workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
+ckd workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
 The CLI starts a local Coordinator, serves the three apps side by side, and
@@ -62,7 +62,7 @@ browser state and the split/active-pane layout, then stops the Coordinator.
 ## 5. Resume
 
 ```sh
-ato workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
+ckd workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
   --local-data --checkpoint-out workspace.checkpoint.toml
 ```
 
@@ -79,7 +79,7 @@ layout. For live continuation between two machines, point both at one
 Coordinator:
 
 ```sh
-ato workspace open workspace.toml --coordinator http://<coordinator>:8788 --token <token>
+ckd workspace open workspace.toml --coordinator http://<coordinator>:8788 --token <token>
 ```
 
 The Coordinator owns a single-writer lease: a second live writer is refused

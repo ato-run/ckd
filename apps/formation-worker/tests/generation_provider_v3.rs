@@ -238,7 +238,7 @@ fn responses_keep_exact_draft_authority_and_v3_provenance() {
         if operation == "python_script" {
             assert_eq!(
                 answer["draft"],
-                json!({"schema":"ato.formation-derivation-draft/1","operation":"python_script","entrypoint_id":"q7"})
+                json!({"schema":"ckd.formation-derivation-draft/1","operation":"python_script","entrypoint_id":"q7"})
             );
         } else {
             assert_eq!(answer["fallback"], "declined");

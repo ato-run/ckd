@@ -46,7 +46,7 @@ intake 上限 256MiB を当てると、gzip で理論上約 257GiB の Vec、zst
 **確定バグに数えない理由（到達条件）**: メモリ版に届く本番コードは repo 内で 2 箇所だけで、いずれも圧縮 bytes が攻撃者入力でない。
 (1) `apps/formation-worker/src/retained.rs:73-110` は自プロセスが pack した artifact を再測定する（`pack.rs:42-66` は 8MiB 以上でだけ gzip 化）。
 (2) `apps/formation-worker/src/local.rs:139` の `InitialCondition::Archive` は repo 内では `examples/` だけが構築し、
-CLI の `ato form`（`apps/cli/src/lib.rs:1452-1515`）は `LocalDirectory` を使う。
+CLI の `ckd form`（`apps/cli/src/lib.rs:1452-1515`）は `LocalDirectory` を使う。
 外部から来る圧縮 archive はすべて file 版を通る（`job/source_intake.rs`、`source_archive/http.rs`、`runtime_network.rs`、
 `lib/runtime-attempt/src/retained.rs`、`source_oci.rs`）。`.capsule` 内の source ZIP は `zip.rs` が entry 単位・合計で
 `MAX_EXTRACTED_BYTES` に制限する。**攻撃者が圧縮 bytes を直接制御してメモリ版へ到達する経路は repo 内で見つからない**。
@@ -69,7 +69,7 @@ CLI の `ato form`（`apps/cli/src/lib.rs:1452-1515`）は `LocalDirectory` を�
 
 | 優先 | 機能 | 今回の確認と状態 | 次に調べる範囲 |
 |---|---|---|---|
-| 中 | Semantic Core (`lib/computation`) | **B8 を確認**: authoring の seal ゲートが `capsule.compose@1` 検証より弱く、seal できるが所有 semantics が拒否する Capsule を作れる（実コード再現）。Connection 正規化・boundary map・resolve 信頼境界・識別子正準性は Lean で確認 | authoring residual の正準性（F2）、residual の hash 要件（F3）、実 `ato run` E2E |
+| 中 | Semantic Core (`lib/computation`) | **B8 を確認**: authoring の seal ゲートが `capsule.compose@1` 検証より弱く、seal できるが所有 semantics が拒否する Capsule を作れる（実コード再現）。Connection 正規化・boundary map・resolve 信頼境界・識別子正準性は Lean で確認 | authoring residual の正準性（F2）、residual の hash 要件（F3）、実 `ckd run` E2E |
 | 中 | Kernel (`lib/kernel`) | **B2 を確認**: 重複登録がエラー時にも既存登録を置換。Lean 反例と公開 API での再現あり。生産は固定 3 登録・Run ごと生成・握り潰し 0 件で**現行経路では未到達**（潜在） | Evolution の決定性、offer/action 検証、transition sink 失敗時の扱い |
 | 中 | Composition (`lib/compose`) | **B3 を確認**: 深さ予算が DAG の高さを制限しない。既定 `max_depth = 64` で、最長経路 65 の DAG が `NodeId` 順序で accept/reject に分かれ、`Kernel::enabled`（生産の検証経路）でも同じ（attempted 65 / limit 64） | 閉包・role/protocol 検査、evaluation 側の資源上限、`ValidatedComposite` の利用側 |
 | 中 | CLI lifecycle (`apps/cli`) | **B4-B7 を確認**: 拒否される resume が復元を先行し未保存変更を上書き（4 経路で再現）、restore が symlink 経由で project 外へ書く、stale lease を回収できない、`encap -o` が無確認上書き。v3 Derivation 選択は規則一致（否定） | init/stop の同型順序、同時 resume の相互排除、実 crash での lease 残留 |
@@ -155,7 +155,7 @@ DAG の root-to-leaf 高さが `max_depth` を超えても受理される。再�
 project の作業ツリーは選択した computation の snapshot 内容へ書き換わっている。
 
 - 実コード再現: `repro/cli_resume.sh` と `repro/cli_lifecycle_order.sh`（どちらも `run.sh` で実行）。
-  隔離 `OUT` と隔離 `ATO_HOME` で、次の 4 経路すべてで `state.txt` が `unsaved change` から `snapshot` に戻ることを確認した。
+  隔離 `OUT` と隔離 `CKD_HOME` で、次の 4 経路すべてで `state.txt` が `unsaved change` から `snapshot` に戻ることを確認した。
   (1) 既存 `--branch main`、(2) `--branch feature/x`（`/` を含む不正名）、(3) worker が ACTIVE になれない起動失敗、
   (4) stale lease による拒否。refs と `runs/active.json` は不変、snapshot に無い新規ファイルは残る。
 - 復元は成功経路でも不要な先行副作用: 1553 の結果は 1558-1591 のどこからも読まれず、1592 の `start_durable` が起動する
@@ -165,7 +165,7 @@ project の作業ツリーは選択した computation の snapshot 内容へ書�
   `code_rejection_writes_named` / `code_rejection_changes_workspace` / `rejection_overwrites_BUG` / `code_keeps_unnamed` を固定し、
   修正版 `resumeFixed` について `fixed_rejection_preserves` / `fixed_never_writes_on_any_rejection` / `fixed_success_restores`、
   復元が union 意味論であること `resumed_workspace_exceeds_snapshot`、成功時も上書きすること `success_also_overwrites` を証明した。
-- 到達条件: `ato resume <dir> --branch <既存名>`、`--branch feature/x` のような見慣れた名前、historical point を
+- 到達条件: `ckd resume <dir> --branch <既存名>`、`--branch feature/x` のような見慣れた名前、historical point を
   `--branch` なしで試す（エラー文が `--branch` を促すので 2 回目に起きる）、run を起動できない環境。いずれも終了コードは非 0。
 - 影響: 利用者の未保存の作業ツリー変更が「エラーで何も起動しなかったのに」失われる。CLI 側に undo は無い。
   既存テスト `apps/cli/tests/computation_architecture.rs:571-575` は historical 経路を通すが、巻き戻しは assert していない。
@@ -179,7 +179,7 @@ project の作業ツリーは選択した computation の snapshot 内容へ書�
 capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否しており、境界の扱いが非対称。
 
 - 実コード再現: `repro/cli_lifecycle_order.sh` の BUG 5。snapshot 取得後に `sub/` を外部ディレクトリへの symlink に
-  差し替えると、`ato resume` が project 外の `outside/data.txt` を snapshot 内容で作成することを確認した。
+  差し替えると、`ckd resume` が project 外の `outside/data.txt` を snapshot 内容で作成することを確認した。
 - 到達条件: 作業ツリーに symlink ディレクトリがあり、snapshot がその配下のパスを含むこと。通常の `init` は symlink を拒否するため、
   snapshot 取得後に対象が symlink へ置き換わる必要がある（対象ツリーへの書込み権限が前提）。
 - 影響: 「workspace boundary の内側にだけ書く」不変条件の破れ。project 外の既存ファイルを上書きし得る。
@@ -189,14 +189,14 @@ capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否�
 
 `lib/objects/src/repository.rs:803-818` の `claim_active_run` は `runs/active.json` が存在すれば常に `ActiveRunConflict` を返し、
 `lib/local-execution/src/supervisor.rs:370-391` の `stop_active` は status が `active` で、かつ記録した process identity
-（boot session + start time）が一致する場合だけ停止する。crash・再起動・`ato stop` の途中失敗で残った lease を消す
+（boot session + start time）が一致する場合だけ停止する。crash・再起動・`ckd stop` の途中失敗で残った lease を消す
 コマンドは無く、以後その project は resume も stop もできない（手動で `.capsule/runs/active.json` を消す以外に回復手段が無い）。
 
 - Lean: `LeaseRecovery.claim_blocked_by_any_lease`、`stale_lease_blocks_stop`（status が何であれ identity 不一致なら拒否）、
   `matching_process_can_stop`、`fresh_lease_is_claimable`。
 - 実コード再現: `repro/cli_lifecycle_order.sh` の BUG 4 / 4b（`ActiveRunWire` 形式の合成 lease）。
   resume は `active Run lease is already held`、stop は `process identity no longer matches` で拒否される。
-- 到達条件: `ato stop` の途中失敗、CLI の強制終了、マシン再起動、worker の異常終了。
+- 到達条件: `ckd stop` の途中失敗、CLI の強制終了、マシン再起動、worker の異常終了。
   `start_durable` は自身の失敗時に lease を解放する経路があるため、その経路だけは残留しない。
 - 影響: B4 と組み合わさると「拒否されるたびに作業ツリーが巻き戻り、回復コマンドも無い」最悪形になる。
 - 未検証: 実 crash での残留（本再現は合成 lease）。
@@ -233,7 +233,7 @@ capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否�
 - 実害（W3）: `[[connection]]` の宣言順を入れ替えるだけで、process a の環境変数 `PEER` が
   `127.0.0.1:7002` / `127.0.0.1:7001` と変わる（`process_environment` が宣言順に上書きし、エラーを出さない）。
   どの peer に繋がるかが記述順で決まり、利用者へ通知されない。
-- 到達条件: `ato init` / `ato run` の authoring 経路はすべて `load_config` → `seal_authored_root` →
+- 到達条件: `ckd init` / `ckd run` の authoring 経路はすべて `load_config` → `seal_authored_root` →
   `seal_authored_source` → `seal_composite` を通る。`validate_composite` の呼び出し元は `ComposeSemantics` とテストだけで、
   `ComposeSemantics` を登録するのは `apps/connected-realization-worker/src/lib.rs:4761` のみ。
   `lib/local-execution/src/registry.rs` は Semantics を登録しないため、**CLI の authoring 経路では compose 検証が一度も走らない**。
@@ -243,7 +243,7 @@ capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否�
   W1 は同じ配線に 2 つの `ComputationRef` ができ、identity が増殖する。
 - Detected mismatch: `COMPOSITION.md` の検証記述は `ato-compose` validator の性質で、`lib/local-execution` の seal 経路は
   その validator を通らない。どちらを正とするか（seal 時検証 / `load_config` 強化 / 両方）は設計判断で、修正はしていない。
-- 未検証: 実 `ato run` / `ato init` を W1-W3 の `capsule.toml` で最後まで実行する E2E（プロセス起動が必要）、
+- 未検証: 実 `ckd run` / `ckd init` を W1-W3 の `capsule.toml` で最後まで実行する E2E（プロセス起動が必要）、
   hosted worker 側で同じ Capsule が `validate` で落ちるか、CLI が compose Capsule を Kernel に通すか。
 ### 候補（未実行・コード読解のみ。確定バグに数えない）
 
@@ -261,7 +261,7 @@ capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否�
   以前に大きい上限で取り込んだキャッシュへ上限を小さくして再 import すると、書き込みゼロの import が
   `model_cache_quota_exceeded: import needs N bytes, limit is M` で失敗する（Lean:
   `DataPlaneQuota.no_growth_import_refused_when_over_ceiling`、`the_gap_is_the_growth_condition`）。
-  到達は `apps/cli/src/model_cache.rs:101`（`ato model import`）のみ。Rust 再現は未実行で、意図（総量上限か成長上限か）も未確認。
+  到達は `apps/cli/src/model_cache.rs:101`（`ckd model import`）のみ。Rust 再現は未実行で、意図（総量上限か成長上限か）も未確認。
 - F2: authoring residual（`AuthoringState` を JCS 化したもの）は `Vec` の宣言順を保存するため、同じ意味で宣言順だけ違う
   `capsule.toml` が別の `ComputationRef` になる。加えて `[encap] materializers`（realization 要求）が identity に入り、
   `OBJECT_BUNDLE.md` の「materialization は identity を変えない」と緊張する。再現は rlib 版不一致で断念（未検証）。
@@ -318,7 +318,7 @@ capture 側（同 241-243）は symlink を `WorkspaceError::Symlink` で拒否�
 
 ### 第2回の限界
 
-- B8 は `load_config` と `adapter_instances` までで、実 `ato run` の E2E と hosted 側の挙動差は未確認。
+- B8 は `load_config` と `adapter_instances` までで、実 `ckd run` の E2E と hosted 側の挙動差は未確認。
 - B2 は現行の生産経路では到達しない（潜在）。B3 は実害（スタック溢れ等）が未確認。B4 / B5 は同時実行と部分失敗が未確認。
   B6 は合成 lease での再現で、実 crash の残留は未検証。B8 は Rust 再現が未実行。
 - Lean モデルは手書きで、`BTreeMap` の順序、ファイル I/O、時間、同時実行は捨象している。ComposeDepth は fuel = 経路長の仮定を持つ。
@@ -350,19 +350,19 @@ Materializer/Instance、ato-api/ato-pwa/Desktop/配信）を対象に、棚卸�
 
 `lib/local-execution/src/authoring.rs:948` の `seal_state` は `AuthoringState{config, workspace_snapshot}` 全体を JCS 化する。
 `config` には `EncapConfig{materializers}`（同 120-125）が入るため、realization の要求だけが違う 2 つの `capsule.toml` は
-別の `ComputationRef` になる。実コードで `[encap]` 以外同一の 3 プロジェクトを `ato init --initial-only` し、
+別の `ComputationRef` になる。実コードで `[encap]` 以外同一の 3 プロジェクトを `ckd init --initial-only` し、
 `blake3:212a9bff…` / `f2fe5a5c…` / `45f73142…` と別 ref になること、residual 実バイトに `encap.materializers` が
 入っていることを確認した。`encap --materialize <id>` で後から materializer を選んでも root は変わらないため、
 「実体ではなく宣言だけが identity を動かす」非対称がある。MATERIALIZATION.md と AGENTS.md 不変条件 5
 （materialization は identity を変えない）に反する。Lean: `MaterializerIdentity.request_changes_identity_BUG`、
 `three_requests_three_identities`、修正版 `fixed_identity_ignores_request`、対照 `encap_keeps_root`。
-到達: `ato init` → `seal_authored_root` → `seal_state`。未検証: `ato run <file.capsule>` の E2E、v3/v4 bundle の同種混入。
+到達: `ckd init` → `seal_authored_root` → `seal_state`。未検証: `ckd run <file.capsule>` の E2E、v3/v4 bundle の同種混入。
 
 ### B12 — durable local Instance の Starting lease が孤児化し、回復経路が無い（未修正）
 
 `claim_run`（`apps/portable-application/src/lib.rs:1950`）から `activate_run`（同 2388）の間に親 CLI が死ぬと
-（Ctrl-C・端末クローズ・OOM kill）、`active-run.json` が `starting` のまま残る。以後 `ato app start` は
-`already has Run … in status starting`、`ato app stop` は `still preparing and cannot be stopped` で拒否され、
+（Ctrl-C・端末クローズ・OOM kill）、`active-run.json` が `starting` のまま残る。以後 `ckd app start` は
+`already has Run … in status starting`、`ckd app stop` は `still preparing and cannot be stopped` で拒否され、
 `active-run.json` を手で消すまで回復しない。token はディスクに平文で残る（再現で確認）ので、塞がっている理由は
 秘密性ではなく「非 Active lease を release するコマンドが無い」こと。B6（authoring 側）と同型だが別ファイル・別コマンド。
 Lean: `InstanceLease.starting_lease_is_absorbing`、`starting_lease_closed_to_user_commands`、健全側 `release_fences_by_token` ほか。
@@ -375,7 +375,7 @@ Lean: `InstanceLease.starting_lease_is_absorbing`、`starting_lease_closed_to_us
 **親 directory を fsync しない**。cursor は別 directory（`runs/active.json`）にあるため、「cursor は durable、record の rename は消失」
 という順序が起こり得る。`next_sequence`（888-906）は最大 seq + 1 で欠番を埋めず、`active_run` の復旧（779-799）は
 cursor より後だけを見るので欠落を検出しない。結果、seq が再利用され append-only 列が非連結になり、
-`records_for_causal_branch` が恒久 `CausalHeadMismatch` を返す（`ato resume` / `encap` / replay が不能）。
+`records_for_causal_branch` が恒久 `CausalHeadMismatch` を返す（`ckd resume` / `encap` / replay が不能）。
 Lean: `RecordRecovery.lost_record_is_invisible_to_the_cursor` / `lost_record_sequence_is_reused` / `reuse_breaks_the_chain`。
 実コード再現: `repro/record_recovery.rs`（record 2 を削除して再現。`run.sh` で実行）。
 未検証: 実 FS の電源断での rename 消失（削除で代替）、ENOSPC/EIO。
@@ -394,7 +394,7 @@ record は durable で `active_run()` は新 head を返すのに、`RepositoryO
 `branch_origin()` は値を持つが `head()` は None という状態が残り、同名 branch の再作成は origin の AlreadyExists で恒久失敗する。
 origin を渡さず作り直すと古い anchor が残り、先頭 Record で causal replay が壊れる。
 Lean: `BranchOriginOrder.partial_failure_leaves_an_orphan_origin` / `orphan_origin_blocks_the_retry` / 修正版 `createBranchFixed`。
-実コード再現: `repro/record_branch_origin.rs`（`refs/heads` を 0555 にして再現）。到達: `ato resume --branch X` の create_branch。
+実コード再現: `repro/record_branch_origin.rs`（`refs/heads` を 0555 にして再現）。到達: `ckd resume --branch X` の create_branch。
 
 ### N1 — egress の CIDR deny list が IPv4 埋め込み IPv6 形式 3 種を欠く（未修正）
 
@@ -439,8 +439,8 @@ Lean: `HostedLeaseLifetime.expiry_does_not_bound_the_run` / `cap_omitted_BUG`。
 
 Rust の hosted validator は `verify_observed_candidate` で receipt を作り、schema を
 「native → /5、connector → /4、TLS 証拠あり → /3、…、それ以外 → /1」と決める（`lib/runtime-attempt/src/verification.rs:313-329`）。
-`ato.contract.tls@1` requirement を hosted で観測する経路があるため（`validator_agent.rs:263-300`）、TLS を持つ app の receipt は /3 になる。
-一方 ato-api の受理 schema は `schema: z.literal("ato.contract-verification-receipt/1")` 固定（`src/services/capsule_bundle.ts:553-576`）で、
+`ckd.contract.tls@1` requirement を hosted で観測する経路があるため（`validator_agent.rs:263-300`）、TLS を持つ app の receipt は /3 になる。
+一方 ato-api の受理 schema は `schema: z.literal("ckd.contract-verification-receipt/1")` 固定（`src/services/capsule_bundle.ts:553-576`）で、
 ack route は `zValidator` なので /3 は 400 になり、validator は ack 失敗で停止する。
 影響は fail closed（誤って verified にはならない）だが、TLS requirement を持つ portable app は hosted で verified に到達できない。
 AGENTS.md の「CLI と ato.run は同一 schema の receipt を発行し」に対する Detected mismatch。

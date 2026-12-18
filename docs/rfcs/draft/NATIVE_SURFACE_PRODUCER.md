@@ -4,11 +4,11 @@ Status: Draft. Adapter/runtime orchestration, outside Capsule identity.
 
 ## Pixel authoring in capsule.toml
 
-The `ato.capsule/1` authoring grammar can represent one `pixel_stream`
-presentation with its existing `ato.pixel-stream.v1` profile and one bounded
+The `ckd.capsule/1` authoring grammar can represent one `pixel_stream`
+presentation with its existing `ckd.pixel-stream.v1` profile and one bounded
 `pixel_key_frame` operation. Authors declare the surface Port, width, height,
 private probe Port and path, keysyms, frame byte bound, timeout and optional
-settling time. Only the declared Pixel Port can use `ato.tcp@1` in this
+settling time. Only the declared Pixel Port can use `ckd.tcp@1` in this
 grammar. The shared Native catalog and bound Port validation remain the
 authority for limits and ownership; unknown and inconsistent fields are
 rejected. Rendering must preserve the same declaration, and omission of the
@@ -167,7 +167,7 @@ publishing a hosted session. No GUI Contract is inferred from image generation.
 Connected Runner gateways accept an optional physical `execution` claim containing
 `run_id`, `lease_id` and `runner_id`. This is authorization metadata, outside
 Capsule identity. The API derives the existing per-Runner verification key and
-uses the Surface audience with key id `ato.runner-surface@1`; a User Runner must
+uses the Surface audience with key id `ckd.runner-surface@1`; a User Runner must
 never receive the deployment-global Surface keyring. The existing signed claim
 shape is byte-compatible when `execution` is omitted.
 
@@ -181,7 +181,7 @@ remain separate integration gates; this change does not advertise native support
 
 ## Private Unix Terminal producer
 
-A non-VM sandbox may opt into `ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET` while
+A non-VM sandbox may opt into `CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET` while
 using stdio supervisor control and the existing single PTY workload profile.
 The Agent requires an absolute normalized path in a canonical directory owned
 by its effective uid with no group/other access. The socket is 0600. Existing
@@ -212,10 +212,10 @@ Kernel and computation-root wire v2 are unchanged.
 The first portable native shape is one digest-pinned OCI serving step with
 an explicit non-root numeric UID:GID, one logical native presentation Port,
 and a distinct private HTTP probe Port on that same step. The Application
-uses its existing `ato.application/2` logical Surface and names the native
-Port. Terminal uses the existing `ato.pty@1` Protocol; pixel uses the existing
-payload-opaque `ato.tcp@1` Port. RFB semantics belong to the Adapter and
-`ato.pixel-stream.v1` session profile; no new Core Protocol is registered.
+uses its existing `ckd.application/2` logical Surface and names the native
+Port. Terminal uses the existing `ckd.pty@1` Protocol; pixel uses the existing
+payload-opaque `ckd.tcp@1` Port. RFB semantics belong to the Adapter and
+`ckd.pixel-stream.v1` session profile; no new Core Protocol is registered.
 
 Example declaration (byte arrays are public, authored interaction input):
 
@@ -469,11 +469,11 @@ browser access/assertions until the existing current Run/lease verification job
 and accepted import receipt agree and every original observation is satisfied.
 No second success status, receipt format or TypeScript K algorithm is added.
 
-`ATO_RUNNER_NATIVE_TERMINAL` defaults to false. Only explicit opt-in together
+`CKD_RUNNER_NATIVE_TERMINAL` defaults to false. Only explicit opt-in together
 with Linux and an available OCI runtime advertises the existing
 `native_surface_probe_v1` feature and Terminal profile/transport together. Typed
 surface negotiation is mandatory; that feature alone cannot place Pixel work.
-`ATO_NATIVE_SURFACE_IDLE_SECS` is bounded to 1..86400 (default 300). Pixel,
+`CKD_NATIVE_SURFACE_IDLE_SECS` is bounded to 1..86400 (default 300). Pixel,
 ordinary Native attempt/CLI admission and unsupported native guest TCP promises
 remain refused. Installing the complete API receiver/access gate and verifying
 it precede any shared Runner opt-in. No installation or flag change is part of
@@ -515,7 +515,7 @@ gate; only an exactly verified loaded config/platform can be reused.
 
 ## Local Pixel lease admission (opt-in child)
 
-`ATO_RUNNER_NATIVE_PIXEL` defaults false. A local Linux, single-slot Runner may
+`CKD_RUNNER_NATIVE_PIXEL` defaults false. A local Linux, single-slot Runner may
 explicitly configure a fully verified helper archive, its exact immutable image,
 bounded helper limits, and an existing cgroup v2 parent. These are physical
 Runner inputs, never lease/app-supplied helper credentials or Capsule identity.
@@ -540,7 +540,7 @@ and transport buffers, outside either application's semantic requirements.
 Measurements describe current headroom, not guaranteed future resource supply.
 Both containers retain hard CPU/RAM/PID limits and the existing failure/stop/
 recovery ownership. The existing feature `native_surface_probe_v1` is advertised
-with the explicit `ato.pixel-stream.v1` / `rfb_websocket` typed intersection only
+with the explicit `ckd.pixel-stream.v1` / `rfb_websocket` typed intersection only
 after these physical checks. Terminal and legacy Web opt-ins remain independent.
 The existing same-attempt Rust K/receipt and API viewer-access authority continue
 to gate acceptance; transport readiness never grants browser access on its own.

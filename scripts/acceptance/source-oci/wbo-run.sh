@@ -3,7 +3,7 @@
 # the saved WBO bundle imported as a durable local Instance, and the B-E
 # checks fixed in docs/ops/formation-wbo-expectations.json.
 #
-# usage (from wbo.sh): unshare --net wbo-run.sh ATO_BIN OUT_ROOT RUN_USER DERIVATION
+# usage (from wbo.sh): unshare --net wbo-run.sh CKD_BIN OUT_ROOT RUN_USER DERIVATION
 set -uo pipefail
 ATO="$1"; OUT="$2"; RUN_USER="$3"; D="$4"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +25,7 @@ for _ in $(seq 120); do docker --host "unix://$S" info >/dev/null 2>&1 && break;
 DK=(docker --host "unix://$S")
 [[ -z "$("${DK[@]}" image ls -q)" ]] || { echo "store not empty"; exit 1; }
 U=(runuser -u "$RUN_USER" -- env -i PATH=/usr/bin:/bin HOME="$OUT/home"
-   ATO_HOME="$OUT/ato-home" DOCKER_HOST="unix://$S")
+   CKD_HOME="$OUT/ato-home" DOCKER_HOST="unix://$S")
 CHECK=(runuser -u "$RUN_USER" -- env -i PATH=/usr/bin:/bin HOME="$OUT/home"
    node "$HERE/wbo-check.mjs")
 CHROME=/usr/bin/google-chrome
@@ -43,7 +43,7 @@ start_run() { # $1 = n
   [[ $rc -eq 0 ]] || return 1
   echo "C receipt-$1 $(python3 -c 'import json,sys;r=json.load(open(sys.argv[1]));print(json.dumps({"fully_satisfied":r["fully_satisfied"],"outcomes":[o["outcome"] for o in r["observations"]],"contract_ref":r["contract_ref"],"derivation_ref":r["derivation_ref"]}))' "$R/receipt-$1.json")"
 }
-# `ato app stop` waits 5 s for the worker's acknowledgement; an OCI stop can
+# `ckd app stop` waits 5 s for the worker's acknowledgement; an OCI stop can
 # take longer. Record the command's result, then wait until the Instance has
 # no active Run (the worker's own confirmed cleanup) before going on.
 stop_run() { # $1 = n

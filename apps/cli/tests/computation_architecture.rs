@@ -16,8 +16,8 @@ use predicates::prelude::*;
 static NETWORK_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn ato(ato_home: &Path) -> Command {
-    let mut command = Command::new(assert_cmd::cargo::cargo_bin!("ato"));
-    command.env("ATO_HOME", ato_home);
+    let mut command = Command::new(assert_cmd::cargo::cargo_bin!("ckd"));
+    command.env("CKD_HOME", ato_home);
     command
 }
 
@@ -75,16 +75,16 @@ cwd = "."
 
 [[adapter]]
 target = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 
 [[adapter]]
 target = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 
 {extra}
 
 [encap]
-materializers = ["ato.replay@1"]
+materializers = ["ckd.replay@1"]
 "#,
         ),
     )
@@ -144,12 +144,12 @@ fn main() {{
             r#"[[port]]
 id = "app.http"
 node = "app"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 
 [[adapter]]
 port = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 listen = "127.0.0.1:{public_port}"
 upstream = "127.0.0.1:{upstream_port}"
 ready_path = "/ready""#
@@ -206,12 +206,12 @@ fn main() {
             r#"[[port]]
 id = "app.http"
 node = "app"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 
 [[adapter]]
 port = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 listen = "127.0.0.1:{public_port}"
 upstream = "127.0.0.1:{upstream_port}"
 ready_path = "/ready""#
@@ -239,7 +239,7 @@ fn compiler_error_is_a_valid_portable_handoff_point() {
         r#"["sh"]"#,
         r#"[[adapter]]
 target = "app"
-use = "ato.pty@1"
+use = "ckd.pty@1"
 input = "rustc broken.rs 2>&1 || true\n""#,
     );
     fs::write(project.path().join("broken.rs"), "fn main() { missing( }\n").unwrap();
@@ -263,7 +263,7 @@ input = "rustc broken.rs 2>&1 || true\n""#,
         .assert()
         .success();
     assert!(
-        record_events(project.path(), "ato.pty@1")
+        record_events(project.path(), "ckd.pty@1")
             .iter()
             .any(|event| {
                 event["kind"] == "input"
@@ -310,7 +310,7 @@ fn operation_replay_encap_uses_the_capture_barrier_frontier() {
         r#"["sh"]"#,
         r#"[[adapter]]
 target = "app"
-use = "ato.pty@1"
+use = "ckd.pty@1"
 input = "printf record-v2\\n\n""#,
     );
     let config_path = project.path().join("capsule.toml");
@@ -318,7 +318,7 @@ input = "printf record-v2\\n\n""#,
         &config_path,
         fs::read_to_string(&config_path)
             .unwrap()
-            .replace("ato.replay@1", "ato.replay@2"),
+            .replace("ckd.replay@1", "ckd.replay@2"),
     )
     .unwrap();
     ato(ato_home.path())
@@ -344,7 +344,7 @@ input = "printf record-v2\\n\n""#,
             "encap",
             project.path().to_str().unwrap(),
             "--materialize",
-            "ato.replay@2",
+            "ckd.replay@2",
             "-o",
             bundle.to_str().unwrap(),
         ])
@@ -354,7 +354,7 @@ input = "printf record-v2\\n\n""#,
     let bundle: serde_json::Value = serde_json::from_slice(&fs::read(bundle).unwrap()).unwrap();
     assert_eq!(
         bundle["index"]["materializations"][0]["materializer_id"],
-        "ato.replay@2"
+        "ckd.replay@2"
     );
     assert!(bundle["index"]["objects"].as_array().unwrap().len() >= 4);
 }
@@ -418,12 +418,12 @@ fn main() {
             r#"[[port]]
 id = "app.http"
 node = "app"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 
 [[adapter]]
 port = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 listen = "127.0.0.1:{public_port}"
 upstream = "127.0.0.1:{upstream_port}"
 ready_path = "/ready""#
@@ -664,7 +664,7 @@ fn recipient_rebinds_secret_without_secret_transport() {
         r#"[[binding]]
 id = "service.api_token"
 environment = "API_TOKEN"
-protocol = "ato.binding@1""#,
+protocol = "ckd.binding@1""#,
     );
     fs::write(
         project.path().join(".env"),
@@ -688,7 +688,7 @@ protocol = "ato.binding@1""#,
         .into_iter()
         .filter_map(|path| fs::read(path).ok())
         .filter_map(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-        .find(|record| record["adapter_id"] == "ato.binding@1")
+        .find(|record| record["adapter_id"] == "ckd.binding@1")
         .expect("Binding Attach must be protocol evidence");
     let payload = binding_record["payload_ref"].as_str().unwrap();
     let event: serde_json::Value = serde_json::from_slice(
@@ -778,13 +778,13 @@ fn same_capsule_identity_supports_multiple_encap_materializations() {
     let multi = project.path().join("multi.capsule");
     for (output, extra) in [
         (&replay, Vec::<&str>::new()),
-        (&multi, vec!["--materialize", "ato.snapshot@1"]),
+        (&multi, vec!["--materialize", "ckd.snapshot@1"]),
     ] {
         let mut args = vec![
             "encap",
             project.path().to_str().unwrap(),
             "--materialize",
-            "ato.replay@1",
+            "ckd.replay@1",
         ];
         args.extend(extra);
         args.extend(["-o", output.to_str().unwrap()]);
@@ -895,16 +895,16 @@ cwd = "."
 
 [[adapter]]
 target = "api"
-use = "ato.process@1"
+use = "ckd.process@1"
 
 [[adapter]]
 target = "counter"
-use = "ato.process@1"
+use = "ckd.process@1"
 
 [[port]]
 id = "app.http"
 node = "api"
-protocol = "ato.http@1"
+protocol = "ckd.http@1"
 role = "server"
 address = "127.0.0.1:{public_port}"
 environment = "APP_LISTEN"
@@ -931,7 +931,7 @@ from = "api.counter"
 to = "counter.api"
 
 [encap]
-materializers = ["ato.replay@1"]
+materializers = ["ckd.replay@1"]
 "#
     );
     fs::write(project.path().join("capsule.toml"), &manifest).unwrap();
@@ -1160,7 +1160,7 @@ fn stop_seals_the_quiesced_observation_frontier() {
     let final_evolution = records
         .iter()
         .find(|record| {
-            record.adapter_id == "ato.http@1"
+            record.adapter_id == "ckd.http@1"
                 && record.direction == Direction::Inbound
                 && record.head_before == active.head
         })

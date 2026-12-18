@@ -12,12 +12,12 @@ capability and OS tables below are part of the answer.
 
 | Axis | Where it is defined | What a mismatch looks like |
 | --- | --- | --- |
-| Capsule source schema | `ato.capsule/1` / `ato.capsule/2` in `capsule.toml` | `pack` refuses the directory |
-| Portable bundle profile / wire | `ato.portable-application/1` = wire v3, `/2` = wire v4; computation-root = wire v2 | `bundle_index_invalid` / `unsupported profile` |
-| Verification receipt | `ato.contract-verification-receipt/1` (bundle_sha256, contract_ref, derivation_ref, observations, fully_satisfied) | identity comparison refuses the receipt |
+| Capsule source schema | `ckd.capsule/1` / `ckd.capsule/2` in `capsule.toml` | `pack` refuses the directory |
+| Portable bundle profile / wire | `ckd.portable-application/1` = wire v3, `/2` = wire v4; computation-root = wire v2 | `bundle_index_invalid` / `unsupported profile` |
+| Verification receipt | `ckd.contract-verification-receipt/1` (bundle_sha256, contract_ref, derivation_ref, observations, fully_satisfied) | identity comparison refuses the receipt |
 | PWA ↔ API contract | `PWA_API_CONTRACT` / `CURRENT_API_CONTRACT`; `426` fence | PWA refuses to call the API, or the API fences the PWA |
 | CLI ↔ API auth | `/v1/auth/bridge` device code; `ato_dev_` credential (90 days) | `401 auth_required` / `invalid_device_credential` |
-| Runner launch spec | `ato.runtime-launch-spec.v1` (incl. `StateAttachmentV1.backing`), `.v2` (service groups), `.v3` (Runner-local volumes) | `ATO_ERR_RUNTIME_LAUNCH_SPEC_*` at lease claim |
+| Runner launch spec | `ckd.runtime-launch-spec.v1` (incl. `StateAttachmentV1.backing`), `.v2` (service groups), `.v3` (Runner-local volumes) | `CKD_ERR_RUNTIME_LAUNCH_SPEC_*` at lease claim |
 | API schema | Drizzle migrations + the Release Manifest pin | a query fails against a missing column |
 
 ## Runner binary preconditions
@@ -30,10 +30,10 @@ lease at parse time.
 
 | Launch spec feature | First commit that understands it | Capability | Failure if the binary is older |
 | --- | --- | --- | --- |
-| v1 process/OCI launch | pre-2026-08 | `runtime_launch`, `execution_abi=process|oci` | `ATO_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION` |
-| v1 `StateAttachmentV1.backing` (Runner-local volume request) | `a7c35792b` (2026-10-26, #1571 wire) | `runner_persistent_volume_v1` | `ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD` (serde `deny_unknown_fields`) |
-| v2 service groups | service-group lane commits | `oci_service_group_v1` | `ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD` on a v1 parser |
-| v3 Runner-local volume execution | v3 volume commits + `ATO_RUNNER_STATE_VOLUME_ROOT` | `runner_persistent_volume_v1` | `state_volume_runner_unavailable` (before claim) |
+| v1 process/OCI launch | pre-2026-08 | `runtime_launch`, `execution_abi=process|oci` | `CKD_ERR_RUNTIME_LAUNCH_SPEC_UNSUPPORTED_VERSION` |
+| v1 `StateAttachmentV1.backing` (Runner-local volume request) | `a7c35792b` (2026-10-26, #1571 wire) | `runner_persistent_volume_v1` | `CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD` (serde `deny_unknown_fields`) |
+| v2 service groups | service-group lane commits | `oci_service_group_v1` | `CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD` on a v1 parser |
+| v3 Runner-local volume execution | v3 volume commits + `CKD_RUNNER_STATE_VOLUME_ROOT` | `runner_persistent_volume_v1` | `state_volume_runner_unavailable` (before claim) |
 
 Before pointing a service at a new binary, check the commit rather than the
 capability string:
@@ -64,9 +64,9 @@ switch procedure and the rollback copy of the slot drop-ins.
 ## How to verify a combination
 
 ```sh
-ato version --json
-curl -s https://staging.api.ato.run/health
-curl -s https://staging.api.ato.run/.well-known/capsule.json | head
+ckd version --json
+curl -s https://stg-api.openexplore.app/health
+curl -s https://stg-api.openexplore.app/.well-known/capsule.json | head
 ```
 
 For a PWA deploy, confirm the served HTML references the expected hashed

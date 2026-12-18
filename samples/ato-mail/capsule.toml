@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 # D1 of the self-hosted mail plan (docs/ops/self-hosted-mail-ato-app-plan-20261102.md).
 # One Capsule, one K, one Derivation that composes two components.
@@ -14,7 +14,7 @@ surface_path = "/health"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 # --- Bindings --------------------------------------------------------------
@@ -25,7 +25,7 @@ path = "."
 # EnvironmentVariable reference in the MtaRoute (see configure_stalwart.py).
 [[binding]]
 id = "relay_auth"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 # Certificate pair for the public mail listeners, delivered as secrets and read
@@ -34,26 +34,26 @@ required = true
 # because that is the path that delivers durable per-Instance values.
 [[binding]]
 id = "mail_cert_pem"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "mail_key_pem"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 # Stage 1 outbound: one exact relay address and port, consumed by the transport
 # Adapter (plan G1). Operator-managed; no owner-supplied value.
 [[binding]]
 id = "smtp_egress"
-protocol = "ato.tcp-egress@1"
+protocol = "ckd.tcp-egress@1"
 required = true
 
 # --- Persistent state ------------------------------------------------------
 # Stalwart's RocksDB store lives under this mount (stalwart-config.json).
 [[state]]
 id = "mail_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/lib/stalwart"
 access = "read-write"
 
@@ -64,7 +64,7 @@ mode = "all"
 # K5 for 25: plaintext SMTP greeting, then STARTTLS, then the certificate.
 [[contract.observation]]
 id = "smtp-certificate"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "stalwart.smtp"
 server_name = "mx-test.atousercontent.com"
 start = "smtp-starttls"
@@ -72,7 +72,7 @@ start = "smtp-starttls"
 # K5 (the TLS half of K2) for 465: implicit TLS on submission.
 [[contract.observation]]
 id = "submission-certificate"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "stalwart.submissions"
 server_name = "mx-test.atousercontent.com"
 start = "implicit"
@@ -82,7 +82,7 @@ start = "implicit"
 # listener this sample configures.
 [[contract.observation]]
 id = "submission-starttls-certificate"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "stalwart.submissions-starttls"
 server_name = "mx-test.atousercontent.com"
 start = "smtp-starttls"
@@ -90,7 +90,7 @@ start = "smtp-starttls"
 # K5 (the TLS half of K2) for 993: implicit TLS on IMAPS.
 [[contract.observation]]
 id = "imaps-certificate"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "stalwart.imaps"
 server_name = "mx-test.atousercontent.com"
 start = "implicit"
@@ -101,14 +101,14 @@ start = "implicit"
 # mailbox access and delivery are separate functional conditions (README).
 [[contract.observation]]
 id = "webmail-health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[contract.observation]]
 id = "webmail-ui"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/login"
 status = 200
@@ -116,7 +116,7 @@ status = 200
 # --- D1 --------------------------------------------------------------------
 [[derivation]]
 id = "oci-service-group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 # Stalwart. Listener, certificate and relay configuration live in its dynamic

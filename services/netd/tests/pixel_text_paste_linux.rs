@@ -91,7 +91,7 @@ async fn connect(address: std::net::SocketAddr, token: &str) -> Ws {
     req.headers_mut()
         .insert("origin", "http://localhost:5173".parse().unwrap());
     req.headers_mut()
-        .insert("x-ato-surface-assertion", token.parse().unwrap());
+        .insert("x-ckd-surface-assertion", token.parse().unwrap());
     let (mut ws, _) = connect_async(req).await.unwrap();
     let mut pending = VecDeque::new();
     assert_eq!(exact(&mut ws, &mut pending, 12).await, b"RFB 003.008\n");
@@ -190,7 +190,7 @@ impl SelectionClient {
         assert_eq!(req.len(), 32);
         stream.write_all(&req).await.unwrap();
         let selection = atom(&mut stream, b"CLIPBOARD").await;
-        let property = atom(&mut stream, b"ATO_TEST_PASTE").await;
+        let property = atom(&mut stream, b"CKD_TEST_PASTE").await;
         Self {
             stream,
             window,
@@ -225,7 +225,7 @@ impl SelectionClient {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "requires existing pinned TigerVNC image and explicit isolated fixture root"]
 async fn isolated_tigervnc_receives_only_complete_signed_latin1_paste() {
-    let image = std::env::var("ATO_TEXT_PASTE_TEST_IMAGE").expect("existing pinned helper image");
+    let image = std::env::var("CKD_TEXT_PASTE_TEST_IMAGE").expect("existing pinned helper image");
     let digest = image.split_once("@sha256:").expect("digest-pinned image").1;
     assert!(
         digest.len() == 64
@@ -233,7 +233,7 @@ async fn isolated_tigervnc_receives_only_complete_signed_latin1_paste() {
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
     );
-    let root = std::env::var("ATO_EXPLORATION_TEST_ROOT").expect("owned fixture root");
+    let root = std::env::var("CKD_EXPLORATION_TEST_ROOT").expect("owned fixture root");
     let temp = tempfile::Builder::new()
         .prefix("paste-")
         .tempdir_in(root)

@@ -293,12 +293,12 @@ pub fn sandboxed_build_step_command(
     argv.extend([
         "--ro-bind".to_owned(),
         path_str(shim, "shim")?,
-        "/.ato/formation".to_owned(),
+        "/.ckd/formation".to_owned(),
     ]);
     argv.extend([
         "--ro-bind".to_owned(),
         path_str(policy_host_path, "policy")?,
-        "/.ato/build-policy.json".to_owned(),
+        "/.ckd/build-policy.json".to_owned(),
     ]);
 
     // `--clearenv` then a strict allowlist. A build inherits nothing: an
@@ -311,10 +311,10 @@ pub fn sandboxed_build_step_command(
 
     argv.extend(["--chdir".to_owned(), GUEST_WORKSPACE_ROOT.to_owned()]);
     argv.extend([
-        "/.ato/formation".to_owned(),
+        "/.ckd/formation".to_owned(),
         "sandbox-exec".to_owned(),
         "--policy".to_owned(),
-        "/.ato/build-policy.json".to_owned(),
+        "/.ckd/build-policy.json".to_owned(),
         "--max-processes".to_owned(),
         limits.max_processes.to_string(),
     ]);
@@ -375,7 +375,7 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
     let cache = if network != NetworkPolicy::Denied {
         GUEST_CACHE_ROOT.to_owned()
     } else {
-        "/tmp/.ato-cache".to_owned()
+        "/tmp/.ckd-cache".to_owned()
     };
     env.push(("npm_config_update_notifier".to_owned(), "false".to_owned()));
     env.push(("XDG_CACHE_HOME".to_owned(), format!("{cache}/xdg")));

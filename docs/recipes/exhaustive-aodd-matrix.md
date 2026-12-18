@@ -8,14 +8,14 @@ All researched self-hosted app repositories tested against Ato OCI recipe infras
 
 **Branch:** `feat/recipe-exhaustive-aodd`  
 **Base:** post-merge of PRs #212, #213, #215, #216 (Batches 1–3)  
-**Test policy:** Clean `ATO_HOME` per repo via `mktemp -d "$HOME/.ato-exhaust-XXXXXX"`  
+**Test policy:** Clean `CKD_HOME` per repo via `mktemp -d "$HOME/.ckd-exhaust-XXXXXX"`  
 **Host:** macOS arm64, Podman Machine  
 
 ## Status Definitions
 
 | Status | Meaning |
 |---|---|
-| **pass** | Clean ATO_HOME, HTTP ready, `ato ps` confirmed, `ato stop --all` clean |
+| **pass** | Clean CKD_HOME, HTTP ready, `ckd ps` confirmed, `ckd stop --all` clean |
 | **partial** | App starts but degraded, slow, probe mismatch, or manual step needed |
 | **blocked** | Should be supported but current Ato runtime/recipe capability is missing |
 | **rejected** | Unsafe, requires Docker socket / privileged / GPU / host network |
@@ -24,7 +24,7 @@ All researched self-hosted app repositories tested against Ato OCI recipe infras
 
 | Type | Meaning |
 |---|---|
-| **live-aodd** | Full ATO_HOME clean run, readiness probe, `ato ps`, `ato stop --all` |
+| **live-aodd** | Full CKD_HOME clean run, readiness probe, `ckd ps`, `ckd stop --all` |
 | **lightweight-smoke** | Pull + container start verification without full AODD cycle |
 | **static-safety-review** | No execution; classified from manifest/docs inspection |
 | **skipped-known-risk** | In scope but deprioritized this cycle; no test run |

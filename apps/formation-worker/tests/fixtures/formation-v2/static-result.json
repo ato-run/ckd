@@ -33,7 +33,7 @@
       "content_ref": "sha256:dcba8274e7af513cda4e6fe96077afeac4553cbaf488802d63d7231e72c4e20e",
       "digest": "sha256:dcba8274e7af513cda4e6fe96077afeac4553cbaf488802d63d7231e72c4e20e",
       "kind": "static_web",
-      "media_type": "application/vnd.ato.static-web-bundle.v1",
+      "media_type": "application/vnd.ckd.static-web-bundle.v1",
       "producer": "ato-formation-worker/0.1.0",
       "size_bytes": 48099,
       "target": {
@@ -56,7 +56,7 @@
       "state": "succeeded"
     }
   },
-  "protocol": "ato.formation-result.v2",
+  "protocol": "ckd.formation-result.v2",
   "provenance": {
     "builder_catalog_version": "catalog-2026-09",
     "field_origins": {},
@@ -110,7 +110,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }

@@ -13,10 +13,10 @@ ckd run <file.capsule>
 ```
 
 CKD is the runtime's name. Every command is available as both `ckd` and the
-compatible `ato`; the two executables share one implementation, wire format, and
+compatible `ckd`; the two executables share one implementation, wire format, and
 build identity, and only the executable name shown in usage, help, and the
 human-readable version line follows the invocation. This document writes
-`ckd`; `ato` remains valid everywhere.
+`ckd`; `ckd` remains valid everywhere.
 
 `init` parses explicit authoring configuration, preflights Adapters, seals C0,
 sets `main`, and optionally starts a durable Run. A worker publishes `ACTIVE`

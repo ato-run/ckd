@@ -201,7 +201,7 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 ///
 /// Never set this on a Runner serving public Try, Guest or Discover Runs. This
 /// exists only until declared, policy-bound HTTP egress replaces it.
-pub const DIRECT_EGRESS_ENV: &str = "ATO_OCI_DIRECT_EGRESS";
+pub const DIRECT_EGRESS_ENV: &str = "CKD_OCI_DIRECT_EGRESS";
 
 fn direct_egress_enabled() -> bool {
     std::env::var(DIRECT_EGRESS_ENV).is_ok_and(|value| value == "1")
@@ -1921,11 +1921,11 @@ fn forward_connection(client: TcpStream, target: &ForwardTarget) {
     // has nothing to say yet — which is every request. The listener polls for
     // accepts; the accepted connection is blocking from here on.
     if let Err(error) = client.set_nonblocking(false) {
-        eprintln!("[ato oci] accepted connection cannot be made blocking: {error}");
+        eprintln!("[ckd oci] accepted connection cannot be made blocking: {error}");
         return;
     }
     let Some(upstream) = target.connect() else {
-        eprintln!("[ato oci] forwarder could not open the target Port");
+        eprintln!("[ckd oci] forwarder could not open the target Port");
         return;
     };
     let Ok(mut client_read) = client.try_clone() else {
@@ -1936,15 +1936,15 @@ fn forward_connection(client: TcpStream, target: &ForwardTarget) {
     };
     let upload = thread::spawn(move || {
         let copied = io::copy(&mut client_read, &mut upstream_write);
-        if std::env::var_os("ATO_OCI_FORWARD_TRACE").is_some() {
-            eprintln!("[ato oci] upload ended: {copied:?}");
+        if std::env::var_os("CKD_OCI_FORWARD_TRACE").is_some() {
+            eprintln!("[ckd oci] upload ended: {copied:?}");
         }
         let _ = upstream_write.shutdown_write();
     });
     let mut client_write = client;
     let copied = io::copy(&mut upstream_read, &mut client_write);
-    if std::env::var_os("ATO_OCI_FORWARD_TRACE").is_some() {
-        eprintln!("[ato oci] download ended: {copied:?}");
+    if std::env::var_os("CKD_OCI_FORWARD_TRACE").is_some() {
+        eprintln!("[ckd oci] download ended: {copied:?}");
     }
     // An HTTP server may close an idle keep-alive connection while the proxy
     // keeps its read half open. Forward that EOF immediately: waiting for the
@@ -2617,7 +2617,7 @@ mod tests {
     fn image_volumes_need_a_declared_mount_at_exactly_their_path() {
         let state = tempfile::tempdir().unwrap();
         let mut declared = spec();
-        declared.workspace_mount_path = "/.ato-workspace".to_owned();
+        declared.workspace_mount_path = "/.ckd-workspace".to_owned();
         declared.mounts.push(OciMount {
             host_path: state.path().to_path_buf(),
             guest_path: "/opt/app/server-data".to_owned(),
@@ -2632,12 +2632,12 @@ mod tests {
         // Exact destinations: state, workspace, the /tmp tmpfs.
         assert!(covered("/opt/app/server-data"));
         assert!(covered("/opt/app/server-data/"));
-        assert!(covered("/.ato-workspace"));
+        assert!(covered("/.ckd-workspace"));
         assert!(covered("/tmp"));
         // A parent mount does not stop Docker creating the volume.
         assert!(!covered("/data/sub"));
         assert!(!covered("/tmp/cache"));
-        assert!(!covered("/.ato-workspace/x"));
+        assert!(!covered("/.ckd-workspace/x"));
         // Nor does a child mount, a sibling prefix, or an unnormalized path.
         assert!(!covered("/opt/app"));
         assert!(!covered("/opt/app/server"));

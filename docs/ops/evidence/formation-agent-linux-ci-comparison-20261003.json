@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-agent-linux-ci-comparison/1",
+  "schema": "ckd.formation-agent-linux-ci-comparison/1",
   "measurement_id": "formation-agent-ci-linux-20261003-01",
   "date": "2026-10-03",
   "scope": "new native Linux CI fixture comparison; no reassignment of prior Formation measurements",

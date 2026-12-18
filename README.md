@@ -48,10 +48,10 @@ curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-insta
 **Windows x86_64:** install the [v0.9.4 MSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi).
 
 ```sh
-ato --version # 0.9.4
+ckd --version # 0.9.4
 ```
 
-CKD stands for Computation, Contract, and Derivation. This checkout builds both `ckd` and its compatible alias `ato`. With v0.9.4, use `ato` in place of `ckd` in the examples below.
+CKD stands for Computation, Contract, and Derivation. This checkout builds the `ckd` CLI.
 
 Use `ckd.toml` for new projects. Existing `capsule.toml` files still work. Keep only one of these files at the project root. The bundle extension remains `.capsule`.
 

@@ -3,12 +3,12 @@
 Status: Current technical reference.
 
 General installation and the user-facing CLI quickstart are owned by
-[OpenExplore CLI quickstart](https://ato.run/docs/cli-quickstart/); this page is the
+[OpenExplore CLI quickstart](https://openexplore.app/docs/cli-quickstart/); this page is the
 repository build and verification guide.
 
 ## Install the CLI
 
-This checkout provides `ckd` and the compatible `ato` command. For earlier releases that ship only `ato`, use that name in the examples below.
+This checkout provides `ckd` and the compatible `ckd` command. For earlier releases that ship only `ckd`, use that name in the examples below.
 
 Place `ckd.toml` at the project root. To migrate, rename `capsule.toml` to `ckd.toml` without changing its contents. Both commands accept either name and reject a directory containing both. Older releases require `capsule.toml`. The output remains a `.capsule` bundle.
 
@@ -16,7 +16,7 @@ From a checkout of this repository (works before a release is published):
 
 ```sh
 cargo install --locked --git https://github.com/ato-run/ckd.git \
-  --rev <reviewed-commit> --bin ckd --bin ato ato-cli
+  --rev <reviewed-commit> --bin ckd --bin ckd ato-cli
 ckd version --json
 ```
 
@@ -29,7 +29,7 @@ brew install ato-run/ato/ato    # or: brew upgrade ato
 # Linux/macOS without Homebrew: sh ato-cli-installer.sh
 ```
 
-The version reported by `ato version` must match the release tag; cargo-dist
+The version reported by `ckd version` must match the release tag; cargo-dist
 refuses a tag whose crate version is behind an already-published one. There is
 no in-binary self-update: update by reinstalling through the same channel.
 
@@ -55,12 +55,12 @@ target/debug/ckd run samples/interop-static.capsule --no-open \
 ## Sign in to OpenExplore
 
 `ckd login` opens a browser-approved device-code flow (PKCE) and stores the
-credential per API origin in `$ATO_HOME/credentials.json` (0600 on Unix).
+credential per API origin in `$CKD_HOME/credentials.json` (0600 on Unix).
 `ckd upload` then uses that credential when `--auth-token` is not given.
 
 ```sh
-ckd login --api-url https://api.ato.run          # or --api-url https://staging.api.ato.run
-ckd upload <capsule-project> --api-url https://api.ato.run \
+ckd login --api-url https://api.openexplore.app          # or --api-url https://stg-api.openexplore.app
+ckd upload <capsule-project> --api-url https://api.openexplore.app \
   --receipt object-upload-receipt.json
 ```
 
@@ -95,7 +95,7 @@ route. Preserve failure output rather than recapturing K from a failed Run.
 
 ## Package a new application
 
-The current `pack` command consumes `schema = "ato.capsule/2"`. Use the
+The current `pack` command consumes `schema = "ckd.capsule/2"`. Use the
 [authored process example](../../samples/portable-multi-process-authored/capsule.toml):
 
 ```sh
@@ -107,7 +107,7 @@ Packaging this example was also verified during review. Executing it requires
 the declared Python runtime and a supported process sandbox; it declares two
 Ds, so `run` additionally needs an explicit `--derivation <declared-ref>`.
 Continue with the [Formation guide](formation.md) before that execution.
-The older `interop-static-k` source uses `ato.capsule/1` and is not accepted
+The older `interop-static-k` source uses `ckd.capsule/1` and is not accepted
 by the current `pack` frontend; use its supplied bundle for the first example.
 
 For an application requiring Python, OCI, GPU, state or external Bindings,

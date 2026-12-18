@@ -4,6 +4,31 @@ All notable changes to `ato-cli` will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- The `ato` name is retired; there are no compatibility aliases.
+  - The CLI executable is `ckd` (the `ato` executable is gone), and so are
+    `ckd-object-graph-upload`, `ckd-activity-mcp`, `ckd-formation-session-mcp`,
+    `ckd-runtime-validator` and `ckd-portable-validator`.
+  - Format identifiers and schema ids `ato.*` are now `ckd.*`
+    (for example `ckd.contract/…`, `ckd.capsule/2`), and so are the project
+    files (`ckd.data.json`, `ckd.operations.yaml`, `ckd.lock.json`, …).
+  - Environment variables `ATO_*` are now `CKD_*`; headers `x-ato-*` are
+    `x-ckd-*`.
+  - The per-user and per-project directory `.ato` is now `.ckd`.
+  - The runtime API that app code calls keeps its `ato` name for now: the
+    in-app path `/__ato` and the `__ato*` page globals, the URI schemes
+    `ato-local://`, `ato-asset://`, `ato-asset-alias://`, `ato-sandbox://`
+    and `ato-remote://`, the `x-ato-state-token` header, and the environment
+    variables an app process receives (`ATO_ENDPOINT_<NAME>_PORT`,
+    `ATO_STATE_PATH_<KEY>`, `ATO_INPUT_PATH_<ID>`, `ATO_BINDING_<ID>`,
+    `ATO_OUTPUT_DIR`, `ATO_INPUT_ASSETS_DIR`, `ATO_DATA_DIR`,
+    `ATO_NATIVE_PORT`, `ATO_RUNTIME_DIR`). Authored variables may not start
+    with `ATO_` or `CKD_`.
+  - Default service hosts moved to `api.openexplore.app` and
+    `openexplore.app`.
+  See `docs/ckd-rename.md`.
+
 ## [0.4.117] - 2026-05-05
 
 ### Fixed

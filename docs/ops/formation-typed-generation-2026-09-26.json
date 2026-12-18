@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-typed-generation-acceptance/1",
+  "schema": "ckd.formation-typed-generation-acceptance/1",
   "run_id": "1790425639229723495",
   "date": "2026-09-26",
   "environment": "isolated Linux Miniflare local D1/R2; actual Rust requester/Runtime; no remote D1 or deployment",
@@ -60,7 +60,7 @@
             "draft": {
               "entrypoint_id": "entry_app",
               "operation": "python_script",
-              "schema": "ato.formation-derivation-draft/1"
+              "schema": "ckd.formation-derivation-draft/1"
             },
             "provenance": {
               "model": "fixed",
@@ -147,7 +147,7 @@
             "draft": {
               "entrypoint_id": "entry_bad",
               "operation": "python_script",
-              "schema": "ato.formation-derivation-draft/1"
+              "schema": "ckd.formation-derivation-draft/1"
             },
             "provenance": {
               "model": "fixed",
@@ -202,7 +202,7 @@
             "draft": {
               "entrypoint_id": "entry_app",
               "operation": "python_script",
-              "schema": "ato.formation-derivation-draft/1"
+              "schema": "ckd.formation-derivation-draft/1"
             },
             "provenance": {
               "model": "fixed",
@@ -395,7 +395,7 @@
           "entry_app": "app.py"
         },
         "max_generations": 1,
-        "schema": "ato.formation-generation-policy/1",
+        "schema": "ckd.formation-generation-policy/1",
         "timeout_ms": 30000
       },
       "mode": "first_pass",
@@ -420,7 +420,7 @@
           "entry_bad": "bad.py"
         },
         "max_generations": 1,
-        "schema": "ato.formation-generation-policy/1",
+        "schema": "ckd.formation-generation-policy/1",
         "timeout_ms": 30000
       },
       "mode": "first_pass",
@@ -445,7 +445,7 @@
           "entry_app": "app.py"
         },
         "max_generations": 1,
-        "schema": "ato.formation-generation-policy/1",
+        "schema": "ckd.formation-generation-policy/1",
         "timeout_ms": 30000
       },
       "mode": "first_pass",
@@ -580,7 +580,7 @@
             "entry_app": "app.py"
           },
           "max_generations": 1,
-          "schema": "ato.formation-generation-policy/1",
+          "schema": "ckd.formation-generation-policy/1",
           "timeout_ms": 30000
         },
         "mode": "first_pass",

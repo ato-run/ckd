@@ -17,7 +17,7 @@ REQUESTER = HOME / 'target/debug/examples/formation_search'
 RUNTIME = HOME / 'stage4/ato'
 OUTPUT = HOME / 'stage4/efficacy-e2'
 ORACLE_OUTPUT = HOME / 'stage4/efficacy-e2-oracle'
-KEY_NAMES = ('ATO_GENERATION_JEV_API_KEY', 'ATO_DECISION_JEV_API_KEY')
+KEY_NAMES = ('CKD_GENERATION_JEV_API_KEY', 'CKD_DECISION_JEV_API_KEY')
 
 
 def verify_fixtures(plan):
@@ -57,7 +57,7 @@ def load_execution(output):
     h.LEDGER.close()
     h.OUT = context.v1.OUT = context.OUT = output
     h.LEDGER = (output / 'ledger.jsonl').open('x')
-    h.ENV = {k: v for k, v in h.ENV.items() if k not in KEY_NAMES and not k.startswith('ATO_ACCEPTANCE_')}
+    h.ENV = {k: v for k, v in h.ENV.items() if k not in KEY_NAMES and not k.startswith('CKD_ACCEPTANCE_')}
     return context
 
 
@@ -87,17 +87,17 @@ def execute_cell(context, output, cell, case, permutation, arm, provider, contex
         h.wait_for(lambda: h.sql('SELECT environment_id FROM runtime_environments WHERE runtime_id=?', rid),
                    'runtime', timeout=120)
         env = dict(h.ENV)
-        env.update(ATO_ACCEPTANCE_SETTLE_SECS=str(plan['harness_settle_seconds']),
-                   ATO_ACCEPTANCE_EXACT_RUNTIME=rid,
-                   ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),
-                   ATO_ACCEPTANCE_GENERATION_CONTEXT=context_mode,
-                   ATO_ACCEPTANCE_GENERATION_PROVIDER=provider,
-                   ATO_ACCEPTANCE_GENERATION_LOG=str(root / 'generation-calls.jsonl'),
-                   ATO_ACCEPTANCE_GENERATION_INPUT=str(root / 'provider-request.json'),
-                   ATO_GENERATION_JEV_MODEL=plan['model'])
+        env.update(CKD_ACCEPTANCE_SETTLE_SECS=str(plan['harness_settle_seconds']),
+                   CKD_ACCEPTANCE_EXACT_RUNTIME=rid,
+                   CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),
+                   CKD_ACCEPTANCE_GENERATION_CONTEXT=context_mode,
+                   CKD_ACCEPTANCE_GENERATION_PROVIDER=provider,
+                   CKD_ACCEPTANCE_GENERATION_LOG=str(root / 'generation-calls.jsonl'),
+                   CKD_ACCEPTANCE_GENERATION_INPUT=str(root / 'provider-request.json'),
+                   CKD_GENERATION_JEV_MODEL=plan['model'])
         if arm in ('B', 'C'):
             require(bool(key), 'dedicated generation key missing')
-            env['ATO_GENERATION_JEV_API_KEY'] = key
+            env['CKD_GENERATION_JEV_API_KEY'] = key
         else:
             require(key is None, 'model key supplied to zero-model cell')
         with (root / 'status.json').open('w') as stdout, (root / 'request.log').open('w') as stderr:

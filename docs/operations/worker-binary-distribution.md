@@ -3,7 +3,7 @@
 Status: operating procedure
 Date: 2026-11-03
 Scope: the `ato-connected-realization-worker` binary used by user-owned
-Connected Runners. This is not the `ato` CLI release channel (cargo-dist,
+Connected Runners. This is not the `ckd` CLI release channel (cargo-dist,
 [getting started](../guides/getting-started.md)) and not the
 `ato-formation-worker` update lifecycle
 ([formation worker update lifecycle](formation-worker-update-lifecycle.md)).
@@ -18,7 +18,7 @@ Provided:
 
 - `scripts/release/worker-manifest.mjs` — dependency-free Node.js generator
   and verifier for `worker-manifest.json`, the distribution manifest.
-- The manifest schema `ato.worker-binary-manifest/1`: one pinned commit and
+- The manifest schema `ckd.worker-binary-manifest/1`: one pinned commit and
   version, plus the SHA-256 and byte size of each target binary.
 - Reproduction and verification commands for a distributed artifact and for a
   source install.
@@ -39,7 +39,7 @@ Not provided, deliberately:
 
 ```json
 {
-  "schema": "ato.worker-binary-manifest/1",
+  "schema": "ckd.worker-binary-manifest/1",
   "ato_version": "0.8.1",
   "git_commit": "0123456789abcdef0123456789abcdef01234567",
   "generated_at": "2026-11-03T01:22:32Z",
@@ -54,7 +54,7 @@ Not provided, deliberately:
 }
 ```
 
-- `ato_version` is the ato release version recorded with the build (for
+- `ato_version` is the ckd release version recorded with the build (for
   example `0.8.1`), **not** the worker crate's own `0.1.0`. It identifies the
   release record this binary belongs to.
 - `git_commit` is the full 40-character lowercase commit the binary was built
@@ -212,7 +212,7 @@ reviewed, install from the pinned commit instead. The existing Runner guide
 already documents this command; the pin is the part that makes it reproducible:
 
 ```sh
-cargo install --locked --git https://github.com/ato-run/ato.git \
+cargo install --locked --git https://github.com/ato-run/ckd.git \
   --rev <40-hex-from-the-release-record> \
   ato-connected-realization-worker
 ```
@@ -250,7 +250,7 @@ Rollback is reinstalling the previous reviewed pin, not deleting data:
    [Runner rollout and rollback](runner-rollout-and-rollback.md).
 3. Install the previous pin with the same command — the previous artifact when
    it is still published, otherwise
-   `cargo install --locked --git https://github.com/ato-run/ato.git --rev <previous-40-hex> ato-connected-realization-worker`.
+   `cargo install --locked --git https://github.com/ato-run/ckd.git --rev <previous-40-hex> ato-connected-realization-worker`.
 4. Verify the installed file against the previous manifest (checksum for an
    artifact; commit and version for a source install), restart the unit and run
    `doctor`.
@@ -259,7 +259,7 @@ Rollback is reinstalling the previous reviewed pin, not deleting data:
 
 Existing Runner credentials, work roots and state volumes are untouched by a
 binary swap. A rollback must not delete or move
-`<ATO_RUNNER_STATE_VOLUME_ROOT>/<runner_id>/volumes/`; state stays where it is.
+`<CKD_RUNNER_STATE_VOLUME_ROOT>/<runner_id>/volumes/`; state stays where it is.
 
 ## Verifying this procedure in the repository
 

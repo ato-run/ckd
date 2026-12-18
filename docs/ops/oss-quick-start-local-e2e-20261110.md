@@ -8,15 +8,15 @@ pending, the later section supersedes it; the raw logs are kept as written.
 
 ## Setup
 
-- CLI: `ato` built from the workspace-runtime branch (workspace open,
+- CLI: `ckd` built from the workspace-runtime branch (workspace open,
   `--local-data`, checkpoint, in-process Coordinator).
 - Samples: TODO and Calendar from the operation-scoped sample work (their
-  `ato.data.toml` / `ato.operations.yaml`), Excalidraw from the sample's Vite
-  `dist` build; each packed with `ato pack` from `ato.capsule/2` authoring into
+  `ckd.data.toml` / `ckd.operations.yaml`), Excalidraw from the sample's Vite
+  `dist` build; each packed with `ckd pack` from `ckd.capsule/2` authoring into
   a digest-pinned `.capsule`.
-- Workspace: `ato.workspace/1` with three panes (`todo`, `calendar`,
+- Workspace: `ckd.workspace/1` with three panes (`todo`, `calendar`,
   `excalidraw`), horizontal split `[0.4, 0.3, 0.3]`.
-- Command: `ato workspace open workspace.toml --local-data
+- Command: `ckd workspace open workspace.toml --local-data
   --local-data-port 18800 --no-open --checkpoint-out checkpoint.toml`.
 
 ## Results
@@ -104,7 +104,7 @@ The checkpoint taken on macOS (three panes, a created task, split
 `ubuntu-sugamo`; there the workspace resumed with:
 
 ```sh
-ato workspace open ws3.toml --checkpoint ws3-ck.toml \
+ckd workspace open ws3.toml --checkpoint ws3-ck.toml \
   --local-data --local-data-port 18861 --no-open
 ```
 
@@ -147,7 +147,7 @@ failures that must stay explicit:
    directory would be): after pressing Stop the workspace **keeps running**, and
    `/status` reports `error: …` so the page can offer a retry instead of
    pretending success.
-2. **A busy local-data port**: the second `ato workspace open` fails with
+2. **A busy local-data port**: the second `ckd workspace open` fails with
    `port <n> is already in use; pass --local-data-port <port>`.
 
 Both pass on macOS arm64.
@@ -181,7 +181,7 @@ quick-start steps were executed literally:
 ato-oss-quick-start-dev.tar.gz: OK          # shasum -a 256 -c
 ato-oss-quick-start-dev/                    # tar extracts into a named directory
   README.md  workspace.toml  todo.capsule  calendar.capsule  excalidraw.capsule
-shell=http://127.0.0.1:… iframes=3           # ato workspace open --local-data
+shell=http://127.0.0.1:… iframes=3           # ckd workspace open --local-data
 CK_OK                                        # Stop and save wrote the checkpoint
 ```
 
@@ -299,7 +299,7 @@ on `yuki-laptop` with **installed release artifacts only**:
 | MSI install (`msiexec /qn`) | **1,181 ms** |
 | bundle download from the GitHub release (`Invoke-WebRequest`) | **11,152 ms** |
 | SHA-256 verification (`Get-FileHash`) + extract (`tar xzf`) | **135 ms**, hash OK |
-| `ato workspace open` → shell URL | **3,869 ms** |
+| `ckd workspace open` → shell URL | **3,869 ms** |
 | TODO edit through the bridge (creates the task) | 5,187 ms (cumulative) |
 | Checkpoint requested → `/status` = `ok:` | 5,538 ms (cumulative) |
 | Stop and save → checkpoint file present, process exited | **6,031 ms** total |
@@ -323,7 +323,7 @@ by these release numbers.
 
 ## Published v0.9.0 artifact verification (2026-11-11)
 
-- **macOS arm64 release binary** (`ato-cli-aarch64-apple-darwin.tar.xz`): `ato 0.9.0`, `ato workspace open` present; acceptance harness **PASS** (open 2,698 ms / resume 5,368 ms).
+- **macOS arm64 release binary** (`ato-cli-aarch64-apple-darwin.tar.xz`): `ato 0.9.0`, `ckd workspace open` present; acceptance harness **PASS** (open 2,698 ms / resume 5,368 ms).
 - **Linux x86_64 release binary** (`ato-cli-x86_64-unknown-linux-gnu.tar.xz`): `ato 0.9.0`, workspace present; acceptance **PASS** (open 593 ms / resume 622 ms).
 - **Windows x86_64 MSI** release artifact: installed (1,181 ms), acceptance PASS (open 3,534 ms / resume 3,949 ms), 90-second flow ≈18.5 s machine-attributable.
 - **Bundle CI gate**: `quick-start-bundle.yml` ran on `ato-samples` main with v0.9.0 available; the verification step that opens the built bundle with the released CLI passed. The CI-built bundle and the published Windows-built bundle have **identical capsule SHA-256s** (`2c1fafd1…`, `a47f8c9c…`, `c42477d4…`); only tar metadata differs.
@@ -335,7 +335,7 @@ a development build:
 
 - **Host**: macOS arm64 (Darwin `15.8.1`), real Google Chrome
   driven by Playwright; the shell and its three iframes were served by the
-  `ato workspace open --local-data` process.
+  `ckd workspace open --local-data` process.
 - **CLI**: `ato 0.9.1` release binary
   (`ato-cli-aarch64-apple-darwin.tar.xz`, downloaded from the v0.9.1 release).
 - **Bundle**: `ato-oss-quick-start-v0.9.1.tar.gz` from the `ato-samples` v0.9.1

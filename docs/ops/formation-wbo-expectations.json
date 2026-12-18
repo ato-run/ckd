@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-wbo-expectations/1",
+  "schema": "ckd.formation-wbo-expectations/1",
   "fixed_before_execution": true,
   "scope": "one isolated online build of the existing WBO pin, then runs of its saved artifact (approved 2026-09-30)",
   "inputs": {
@@ -63,10 +63,10 @@
   },
   "results_reported_separately": {
     "A_image_build": "ato __source-oci-build exits 0 with a verified archive <= 512 MiB, oci.working_dir /opt/app and [[state]] server_data; any failure is its typed code (e.g. source_oci_egress_bound, source_oci_build_failed, source_oci_artifact_bounds)",
-    "B_container_start": "ato app start reaches an active Run on an offline private store, without adding capabilities, root or network; the image's setcap on node gives nothing under cap-drop ALL + no-new-privileges, so an exec or bind failure is a typed start failure and the run stops there",
+    "B_container_start": "ckd app start reaches an active Run on an offline private store, without adding capabilities, root or network; the image's setcap on node gives nothing under cap-drop ALL + no-new-privileges, so an exec or bind failure is a typed start failure and the run stops there",
     "C_fresh_receipt": "the Run's receipt has fully_satisfied = true for the K above",
     "D_client_reflection": "two headless Chrome clients open /boards/ato-wbo-check; client A draws one pencil line with id ato-wbo-probe-1 through WBO's own client API; client B renders an element with that id within 10 s, and it was absent before",
-    "E_state_after_restart": "after ato app stop and ato app start of the same Instance, a fresh client renders ato-wbo-probe-1 within 10 s, and the Instance's state directory holds a board file containing ato-wbo-probe-1"
+    "E_state_after_restart": "after ckd app stop and ckd app start of the same Instance, a fresh client renders ato-wbo-probe-1 within 10 s, and the Instance's state directory holds a board file containing ato-wbo-probe-1"
   },
   "identity": {
     "expected_effective_uid_gid": "1000:1000",

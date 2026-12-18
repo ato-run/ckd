@@ -48,7 +48,7 @@ def answer(verdict, choice, reason=None, extra=None):
         "model": "jev-1.13.0",
     }
     result = {
-        "protocol": "ato.browser-verifier/0",
+        "protocol": "ckd.browser-verifier/0",
         "verdict": verdict,
         "criteria": [{
             "id": "primary", "verdict": verdict, "decision": decision,
@@ -120,7 +120,7 @@ fn a_supported_pass_is_a_pass_bound_to_the_contract_and_target() {
 fn the_helper_is_asked_about_the_contract_and_the_realized_url() {
     // The stand-in fails the criterion unless the request is exactly right.
     let receipt = run(r#"
-ok = (request["protocol"] == "ato.browser-verifier/0"
+ok = (request["protocol"] == "ckd.browser-verifier/0"
       and request["url"] == "http://127.0.0.1:41234/"
       and request["contract"]["original_prompt"] == request["contract"]["criteria"][0]["instruction"]
       and request["budget"]["max_jev_rounds"] == 2)
@@ -210,7 +210,7 @@ fn a_helper_that_leaks_a_secret_into_its_answer_is_refused() {
     // through this helper, and the value is test-only.
     unsafe { std::env::set_var("JEV_API_KEY", secret) };
     let receipt = run(
-        r#"keys = json.load(os.fdopen(int(os.environ["ATO_VERIFIER_SECRETS_FD"])))
+        r#"keys = json.load(os.fdopen(int(os.environ["CKD_VERIFIER_SECRETS_FD"])))
 answer("pass", "complete", extra=lambda r: r["evidence"][0]["facts"].append(keys.get("JEV_API_KEY", "")))"#,
     );
     unsafe { std::env::remove_var("JEV_API_KEY") };
@@ -225,12 +225,12 @@ fn only_allowlisted_environment_reaches_the_helper() {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     // SAFETY: a test-only variable no other test reads.
-    unsafe { std::env::set_var("ATO_TEST_AMBIENT_CREDENTIAL", "should-not-cross") };
+    unsafe { std::env::set_var("CKD_TEST_AMBIENT_CREDENTIAL", "should-not-cross") };
     let receipt = run(r#"
-leaked = "ATO_TEST_AMBIENT_CREDENTIAL" in os.environ
+leaked = "CKD_TEST_AMBIENT_CREDENTIAL" in os.environ
 answer("fail" if leaked else "pass", "incomplete" if leaked else "complete")
 "#);
-    unsafe { std::env::remove_var("ATO_TEST_AMBIENT_CREDENTIAL") };
+    unsafe { std::env::remove_var("CKD_TEST_AMBIENT_CREDENTIAL") };
     assert_eq!(receipt.overall, BrowserVerdict::Pass);
 }
 
@@ -334,7 +334,7 @@ fn the_helper_gets_its_keys_on_a_descriptor_and_never_in_its_environment() {
     // this file is the helper this test starts.
     unsafe { std::env::set_var("DEEPSEEK_API_KEY", secret) };
     let receipt = run(r#"
-keys = json.load(os.fdopen(int(os.environ["ATO_VERIFIER_SECRETS_FD"])))
+keys = json.load(os.fdopen(int(os.environ["CKD_VERIFIER_SECRETS_FD"])))
 in_env = any(k in os.environ for k in ("JEV_API_KEY", "DEEPSEEK_API_KEY"))
 with open("/proc/self/environ", "rb") if os.path.exists("/proc/self/environ") else open(os.devnull, "rb") as f:
     in_proc = b"DEEPSEEK_API_KEY" in f.read()
@@ -354,7 +354,7 @@ fn a_crash_message_carrying_a_key_is_scrubbed() {
     // SAFETY: test-only value, read only by the helper this test starts.
     unsafe { std::env::set_var("JEV_API_KEY", secret) };
     let receipt = run(r#"
-keys = json.load(os.fdopen(int(os.environ["ATO_VERIFIER_SECRETS_FD"])))
+keys = json.load(os.fdopen(int(os.environ["CKD_VERIFIER_SECRETS_FD"])))
 sys.stderr.write("failed with key " + keys["JEV_API_KEY"] + "\n")
 sys.exit(1)
 "#);

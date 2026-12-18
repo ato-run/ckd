@@ -20,10 +20,10 @@ check_ato
 # ---------------------------------------------------------------------------
 test_team_encap_share() {
     checklist "Team workspace share → colleague run" \
-        "Each team member takes their own real project and runs: ato workspace share ." \
+        "Each team member takes their own real project and runs: ckd workspace share ." \
         "Copy share.spec.json + share.lock.json (e.g., via git/chat)" \
-        "Send the files to a colleague who has ato installed on a DIFFERENT machine" \
-        "Colleague runs: ato run ./share.spec.json — confirm it works without extra steps" \
+        "Send the files to a colleague who has ckd installed on a DIFFERENT machine" \
+        "Colleague runs: ckd run ./share.spec.json — confirm it works without extra steps" \
         "Repeat with at least one cross-OS pair (e.g., Mac sender → Linux receiver)" \
         "Note and file any friction points encountered"
 }
@@ -32,8 +32,8 @@ test_team_encap_share() {
 # Human: 1-week dogfooding sprint
 # ---------------------------------------------------------------------------
 test_one_week_sprint() {
-    checklist "1-week 'ato run only' development sprint" \
-        "Each engineer runs their daily development workflow using only 'ato run'" \
+    checklist "1-week 'ckd run only' development sprint" \
+        "Each engineer runs their daily development workflow using only 'ckd run'" \
         "No direct invocation of python/node/docker/cargo outside of ato" \
         "Track and file every friction point (small or large) as a GitHub issue" \
         "At end of week, hold a retro: what worked, what was painful, what blocked progress" \
@@ -45,8 +45,8 @@ test_one_week_sprint() {
 # ---------------------------------------------------------------------------
 test_llama_demo_recording() {
     checklist "Record Llama 3.1 8B local chat demo from zero (marketing-quality)" \
-        "Start with a CLEAN machine — no ato installed, no model cached" \
-        "Install ato using the official install script (curl ato.run/install.sh | sh)" \
+        "Start with a CLEAN machine — no ckd installed, no model cached" \
+        "Install ckd using the official install script (curl ato.run/install.sh | sh)" \
         "Run the documented 'Llama 3.1 8B local chat' capsule — no undocumented steps" \
         "Measure and record actual elapsed time from install command to model first response" \
         "Target: ≤5 minutes total on M2 Mac with good internet" \
@@ -60,7 +60,7 @@ test_llama_demo_recording() {
 test_sample_capsules_dogfood() {
     checklist "All sample capsules run by a fresh-eyes developer" \
         "Hand the samples/ directory to a developer who did NOT write them" \
-        "They should be able to run every sample using only: ato run <dir>" \
+        "They should be able to run every sample using only: ckd run <dir>" \
         "No tribal knowledge, no Slack pings, no README corrections allowed" \
         "File a bug for every sample that requires outside assistance to run" \
         "Goal: every sample works 'out of the box' for a new developer"

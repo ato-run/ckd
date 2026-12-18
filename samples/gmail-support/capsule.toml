@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Ato Support Desk"
@@ -6,42 +6,42 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[binding]]
 id = "chatwoot_secret_key"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "chatwoot_runtime"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "app_origin"
-protocol = "ato.config@1"
+protocol = "ckd.config@1"
 required = true
 
 [[binding]]
 id = "gmail_oauth"
-protocol = "ato.secret-refresh@1"
+protocol = "ckd.secret-refresh@1"
 required = false
 
 [[binding]]
 id = "google_oauth_client"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 required = true
 
 [[binding]]
 id = "google_https_egress"
-protocol = "ato.tcp-egress@1"
+protocol = "ckd.tcp-egress@1"
 required = false
 
 [[state]]
 id = "support_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/lib/ato-support"
 access = "read-write"
 
@@ -50,19 +50,19 @@ mode = "all"
 
 [[contract.observation]]
 id = "support-desk-live"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[derivation]]
 id = "oci-service-group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]
 id = "support"
-runtimes = { "oci.image" = "ato.local/gmail-support:0.1.0@sha256:f270669fe83479ceebbdea567b08d9b8c4821d41ea2447742933558bf68860dd", "oci.workspace_mount" = "/ato-workspace", "oci.entrypoint" = "/usr/local/bin/ato-support-supervise", "oci.memory_bytes" = "4026531840", "oci.cpu_limit_millis" = "3750", "oci.pids_limit" = "896" }
+runtimes = { "oci.image" = "ckd.local/gmail-support:0.1.0@sha256:f270669fe83479ceebbdea567b08d9b8c4821d41ea2447742933558bf68860dd", "oci.workspace_mount" = "/ato-workspace", "oci.entrypoint" = "/usr/local/bin/ato-support-supervise", "oci.memory_bytes" = "4026531840", "oci.cpu_limit_millis" = "3750", "oci.pids_limit" = "896" }
 argv = ["serve"]
 env = { GMAIL_SUPPORT_ADDRESS = "support@ato.run", GMAIL_MAILBOX_ID = "support-primary", GMAIL_INITIAL_QUERY = "newer_than:30d (to:support@ato.run OR deliveredto:support@ato.run)", GMAIL_INITIAL_MAX_MESSAGES = "100", GMAIL_ATTACHMENT_MAX_BYTES = "5242880", GMAIL_MAXIMUM_MESSAGE_BYTES = "26214400", GMAIL_SYNC_INTERVAL_SECONDS = "60" }
 ports = [{ id = "app.http", guest_port = 8080 }]

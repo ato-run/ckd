@@ -202,8 +202,8 @@ mod tests {
     use sha2::{Digest, Sha256};
     use std::{io::Cursor, sync::Arc, time::SystemTime};
 
-    const OUTPUT: &str = r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
-    const DUPLICATE: &str = r#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}]}"#;
+    const OUTPUT: &str = r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress"}]}"#;
+    const DUPLICATE: &str = r#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"unsupported","reason":"no_progress","reason":"insufficient_source"}]}"#;
 
     fn producer(directory: PathBuf) -> Result<Arc<ReasoningProducer>> {
         Ok(Arc::new(ReasoningProducer::new(
@@ -244,15 +244,15 @@ mod tests {
         let root = tempfile::tempdir_in(".tmp")?;
         let directory = root.path().join("reasoning");
         let producer = producer(directory.clone())?;
-        let input = json!({"schema":"ato.formation-reasoning-input/1","call_id":"search_test_r1_s1","goal":null,
+        let input = json!({"schema":"ckd.formation-reasoning-input/1","call_id":"search_test_r1_s1","goal":null,
             "frozen_contract_ref":format!("sha256:{}","a".repeat(64)),
             "source_identity":{"archive_digest":format!("sha256:{}","b".repeat(64)),"closure_ref":"closure-test"},
             "inventory":[],"projection":[],"rounds_remaining":3,"calls_remaining":6,
             "inspections_remaining":4,"inspection_source_bytes_remaining":65536,"inspection_feedback":[],
-            "request":{"schema":"ato.formation-proposal-request/2","search_id":"search_test","round_seq":1,
-                "frozen_contract":{"schema":"ato.contract/1","requirements":[{"id":"root","verifier":"ato.contract.http@1","port":"app.http","method":"GET","path":"/","status":200}]},
+            "request":{"schema":"ckd.formation-proposal-request/2","search_id":"search_test","round_seq":1,
+                "frozen_contract":{"schema":"ckd.contract/1","requirements":[{"id":"root","verifier":"ckd.contract.http@1","port":"app.http","method":"GET","path":"/","status":200}]},
                 "runtime_constraint":{"kind":"any"},"known_derivations":[],"failure_evidence":[],"inspection_evidence":[],
-                "operation_catalog":{"schema":"ato.formation-operation-catalog/1","operations":[]},
+                "operation_catalog":{"schema":"ckd.formation-operation-catalog/1","operations":[]},
                 "remaining_budget":{"rounds_remaining":3,"max_proposals":1,"timeout_ms":30000,"attempts_remaining":3},"source_context":[]}});
         let bytes = serde_jcs::to_vec(&input)?;
         let digest = format!("sha256:{:x}", Sha256::digest(&bytes));
@@ -317,7 +317,7 @@ mod tests {
             [9; 32]
         )));
         assert!(!output.contains(&server.connection_file.to_string_lossy().to_string()));
-        assert!(!output.contains("ATO_API_TOKEN"));
+        assert!(!output.contains("CKD_API_TOKEN"));
         Ok(())
     }
 
@@ -519,7 +519,7 @@ mod tests {
         assert_eq!(output.lines().count(), 3);
         assert!(!output.contains(&token));
         assert!(!output.contains(&path));
-        assert!(output.contains("ato.formation-session-view/1"));
+        assert!(output.contains("ckd.formation-session-view/1"));
         Ok(())
     }
 

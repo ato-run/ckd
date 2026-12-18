@@ -19,7 +19,7 @@ use std::{
 };
 
 fn root() -> tempfile::TempDir {
-    let root = std::env::var_os("ATO_EXPLORATION_TEST_ROOT")
+    let root = std::env::var_os("CKD_EXPLORATION_TEST_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(".tmp/fx"));
     std::fs::create_dir_all(&root).unwrap();
@@ -59,33 +59,33 @@ fn actual_namespace_ingress_state_and_denied_egress() {
     std::fs::write(source.join("server.py"), SERVER).unwrap();
     let draft = parse_capsule_toml(
         r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "python"
 version = "3.12.7"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "/app/server.py"]
 cwd = "."
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8080
 [[state]]
 id = "app.data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"

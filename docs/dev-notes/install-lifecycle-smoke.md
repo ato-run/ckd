@@ -6,15 +6,15 @@ Verify the install lifecycle end-to-end on a real CLI path.
 
 - Ato dev branch checkout (PRs #222, #226, #227, #229, #231 merged)
 - `cargo build` completed
-- A sample capsule installed (any capsule works; use `ato install <handle>`)
+- A sample capsule installed (any capsule works; use `ckd install <handle>`)
 
 ## Flow
 
-### 1. Clean ATO_HOME
+### 1. Clean CKD_HOME
 
 ```bash
-export ATO_HOME=$(mktemp -d)
-echo "Using ATO_HOME=$ATO_HOME"
+export CKD_HOME=$(mktemp -d)
+echo "Using CKD_HOME=$CKD_HOME"
 ```
 
 ### 2. Install a capsule
@@ -103,7 +103,7 @@ cargo run -- gc --json
 
 ```bash
 cargo run -- stop --all
-rm -rf "$ATO_HOME"
+rm -rf "$CKD_HOME"
 ```
 
 ## Error Boundary Tests
@@ -112,7 +112,7 @@ rm -rf "$ATO_HOME"
 
 ```bash
 # Locate the revision_log.json for a profile
-LOG_PATH="<ATO_HOME>/instances/<app_id>/profiles/<profile_id>/revision_log.json"
+LOG_PATH="<CKD_HOME>/instances/<app_id>/profiles/<profile_id>/revision_log.json"
 echo "garbage" > "$LOG_PATH"
 cargo run -- gc 2>&1
 # Expected: error with "parse revision log" context
@@ -123,7 +123,7 @@ cargo run -- gc 2>&1
 
 ```bash
 # Locate session root
-SESSION_ROOT="<ATO_HOME>/ato-desktop/sessions"
+SESSION_ROOT="<CKD_HOME>/ato-desktop/sessions"
 mkdir -p "$SESSION_ROOT"
 echo "garbage" > "$SESSION_ROOT/broken.json"
 cargo run -- gc 2>&1

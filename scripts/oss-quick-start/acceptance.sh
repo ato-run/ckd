@@ -58,7 +58,7 @@ if [ -n "$install_cmd" ]; then
 fi
 
 cat > "$workdir/workspace.toml" <<EOF
-schema = "ato.workspace/1"
+schema = "ckd.workspace/1"
 
 [layout]
 direction = "horizontal"

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.acceptance.proposal-requester-evidence/1",
+  "schema": "ckd.acceptance.proposal-requester-evidence/1",
   "recorded_at": "2026-09-28",
   "tested_ato_revision": "ae0a17f01a583591f63d0ad1c99bd34a20cf1c6d",
   "ato_base": "0ff11e14c3ae19c30c2f3957a50d59ab14eb55c8",
@@ -90,10 +90,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -136,7 +136,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -158,10 +158,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -243,14 +243,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:84012e7c33cb6c4e56aae0c66918e5a7b760f473c259a6cdbd9aebfde3202c75",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -258,13 +258,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -276,7 +276,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -403,7 +403,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -487,7 +487,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -498,7 +498,7 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:304c3726af1979dd2707f703f00570892b4c5d2370c7e233a79487276ed5482f": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:304c3726af1979dd2707f703f00570892b4c5d2370c7e233a79487276ed5482f": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [],
       "receipt_required_negative_control": true,
@@ -516,10 +516,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -533,7 +533,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -544,7 +544,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "zero_1790576069513738409"
           }
         }
@@ -571,7 +571,7 @@
       "frozen_request": {
         "authorized_derivations": [
           {
-            "capsule_toml": "schema = \"ato.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ato.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ato.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ato.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ato.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ckd.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ckd.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ckd.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ckd.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
             "derivation_ref": "sha256:2155124e861c6993759a9b4e8f2640ffb18509faa28b87cfeb9c32716c8c7160",
             "effects": "pure",
             "provisions": [
@@ -605,10 +605,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -625,7 +625,7 @@
           "allow_managed": false,
           "network": "denied"
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -647,10 +647,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -827,7 +827,7 @@
                   "outcome": "failed"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -899,7 +899,7 @@
       "frozen_request": {
         "authorized_derivations": [
           {
-            "capsule_toml": "schema = \"ato.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ato.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ato.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ato.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ato.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ckd.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ckd.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ckd.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ckd.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
             "derivation_ref": "sha256:2479b9c63958ebf370d0461ae572bff645ebf87b2dda8c435c4ca729099a8a2e",
             "effects": "pure",
             "provisions": [
@@ -933,10 +933,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -984,7 +984,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -1006,10 +1006,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -1126,14 +1126,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:99af081c94a7ea39977b70dd9d5f5885c858329c451b477590acfb8daf813862",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -1141,13 +1141,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -1159,7 +1159,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -1197,14 +1197,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:99af081c94a7ea39977b70dd9d5f5885c858329c451b477590acfb8daf813862",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -1212,13 +1212,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -1230,7 +1230,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -1385,7 +1385,7 @@
                   "outcome": "failed"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -1512,7 +1512,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -1596,7 +1596,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -1607,8 +1607,8 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:30b9c7cc3792f65f17c571979ac7a3859b42bb6612c6a7aedd760b59ec890b12": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
-        "sha256:6ed89971ded86dbc0bdbca0e96242171f93b44a29f6624b49e708bcfb3cb9030": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:30b9c7cc3792f65f17c571979ac7a3859b42bb6612c6a7aedd760b59ec890b12": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+        "sha256:6ed89971ded86dbc0bdbca0e96242171f93b44a29f6624b49e708bcfb3cb9030": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [
         {
@@ -1658,10 +1658,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [
@@ -1677,7 +1677,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 3,
@@ -1688,7 +1688,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P1_P2_P10_P11_1790576069513738409"
           }
         }
@@ -1728,7 +1728,7 @@
       "frozen_request": {
         "authorized_derivations": [
           {
-            "capsule_toml": "schema = \"ato.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ato.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ato.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ato.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ato.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ckd.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ckd.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ckd.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ckd.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
             "derivation_ref": "sha256:7894c64cac1418f6bc865a8e0014e203bc4e83f6d172ea218f9a785b31b3e996",
             "effects": "pure",
             "provisions": [
@@ -1762,10 +1762,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -1813,7 +1813,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -1835,10 +1835,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -1955,14 +1955,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:5fd454cd3dfc3f2a027753193a8e6b4d8ce14cca560662f78d3908f45e780e52",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -1970,13 +1970,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -1988,7 +1988,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -2026,14 +2026,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:5fd454cd3dfc3f2a027753193a8e6b4d8ce14cca560662f78d3908f45e780e52",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -2041,13 +2041,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -2059,7 +2059,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -2229,7 +2229,7 @@
                   "outcome": "failed"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -2369,7 +2369,7 @@
                   "outcome": "failed"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -2496,7 +2496,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -2580,7 +2580,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -2591,8 +2591,8 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:3434d3be726e2fe722daa02edfba48122bfbe8fc2411fc4bfe042103640f22ed": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
-        "sha256:7963207917f132f16c104de668da6f5adab40fa7436f46a6e962fd444ec6fe2b": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:3434d3be726e2fe722daa02edfba48122bfbe8fc2411fc4bfe042103640f22ed": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+        "sha256:7963207917f132f16c104de668da6f5adab40fa7436f46a6e962fd444ec6fe2b": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [
         {
@@ -2663,10 +2663,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [
@@ -2682,7 +2682,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 3,
@@ -2693,7 +2693,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P3_1790576069513738409"
           }
         }
@@ -2726,10 +2726,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -2772,7 +2772,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -2794,10 +2794,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -2891,10 +2891,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -2908,7 +2908,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -2919,7 +2919,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P4_1790576069513738409"
           }
         }
@@ -2956,7 +2956,7 @@
       "frozen_request": {
         "authorized_derivations": [
           {
-            "capsule_toml": "schema = \"ato.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ato.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ato.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ato.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ato.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ckd.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ckd.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ckd.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ckd.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
             "derivation_ref": "sha256:b1d47555ab54f071bdcb3b21b0ea9062956c6dba6ef246e8431baa12d8d94cac",
             "effects": "pure",
             "provisions": [
@@ -2990,10 +2990,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -3041,7 +3041,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -3063,10 +3063,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -3183,14 +3183,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:7f1f72ecf842e0f76f2bcc9b8592323bbbeced0bc55a555b3ff7455e94902447",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -3198,13 +3198,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -3216,7 +3216,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -3254,14 +3254,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:7f1f72ecf842e0f76f2bcc9b8592323bbbeced0bc55a555b3ff7455e94902447",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -3269,13 +3269,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -3287,7 +3287,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -3450,7 +3450,7 @@
                   "outcome": "failed"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -3577,7 +3577,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -3661,7 +3661,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -3672,8 +3672,8 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:1cca3c7b38bcac982f95d72b898ce5cc1702bdb0ca7286fa05ce2d7ada089dac": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
-        "sha256:73a649ce9cf000863da4fcb33bf39a8387eb99fcebbee17111d3d6816035712e": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:1cca3c7b38bcac982f95d72b898ce5cc1702bdb0ca7286fa05ce2d7ada089dac": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/bad.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+        "sha256:73a649ce9cf000863da4fcb33bf39a8387eb99fcebbee17111d3d6816035712e": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [
         {
@@ -3723,10 +3723,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [
@@ -3742,7 +3742,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 3,
@@ -3753,7 +3753,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P5_1790576069513738409"
           }
         }
@@ -3782,10 +3782,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -3828,7 +3828,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -3850,10 +3850,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -3932,10 +3932,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -3949,7 +3949,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -3960,7 +3960,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P6_error_1790576069513738409"
           }
         }
@@ -3989,10 +3989,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -4035,7 +4035,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -4057,10 +4057,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -4139,10 +4139,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -4156,7 +4156,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -4167,7 +4167,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P6_timeout_1790576069513738409"
           }
         }
@@ -4198,10 +4198,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -4244,7 +4244,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -4266,10 +4266,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -4354,10 +4354,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -4371,7 +4371,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -4382,7 +4382,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "unsupported_1790576069513738409"
           }
         }
@@ -4411,10 +4411,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -4457,7 +4457,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -4479,10 +4479,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -4561,10 +4561,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -4578,7 +4578,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -4589,7 +4589,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P7_1790576069513738409"
           }
         }
@@ -4626,10 +4626,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -4672,7 +4672,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -4694,10 +4694,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -4779,14 +4779,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:fc28f344f61a2e6185998fda0aacc409231e1f27ddf4479129be44f55c7bcdd6",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -4794,13 +4794,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -4812,7 +4812,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -4939,7 +4939,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -5023,7 +5023,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -5034,7 +5034,7 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:3838ff3486b32b3274f75e7da7732ee5918de2f1c591a40d9fe9e73ac304d3ce": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:3838ff3486b32b3274f75e7da7732ee5918de2f1c591a40d9fe9e73ac304d3ce": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [],
       "receipt_required_negative_control": true,
@@ -5052,10 +5052,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -5069,7 +5069,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -5080,7 +5080,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "P8_1790576069513738409"
           }
         }
@@ -5107,7 +5107,7 @@
       "frozen_request": {
         "authorized_derivations": [
           {
-            "capsule_toml": "schema = \"ato.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ato.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ato.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ato.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ato.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"workspace\"\nuse=\"ckd.workspace@1\"\npath=\".\"\n[[runtime]]\nname=\"python\"\nversion=\"3.12.7\"\n[[derive.step]]\nid=\"app\"\nuse=\"ckd.process@1\"\nop=\"serve\"\ncwd=\".\"\nargv=[\"/opt/ato/toolchains/python/3.12.7/bin/python3\",\"-B\",\"/app/known_bad.py\"]\n[[port]]\nid=\"app.http\"\nuse=\"ckd.http@1\"\nfrom=\"app\"\nguest_port=8000\n[[contract.require]]\nid=\"health\"\nuse=\"ckd.contract.http@1\"\nport=\"app.http\"\nmethod=\"GET\"\npath=\"/health\"\n[contract.require.expect]\nstatus=200\nbody_digest=\"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\n",
             "derivation_ref": "sha256:4ac32803662e2c42f708f14156dc7312d00f68ca7bc8d598c7eb96ea9b0f7c60",
             "effects": "pure",
             "provisions": [
@@ -5141,10 +5141,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -5187,7 +5187,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -5209,10 +5209,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -5382,10 +5382,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -5428,7 +5428,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -5450,10 +5450,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -5551,10 +5551,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -5597,7 +5597,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -5619,10 +5619,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -5704,14 +5704,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:33897534b7b8b76bbd9e75145c4a418217b7e6bbd674fa2ca5f08e2536b73cd3",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -5719,13 +5719,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -5737,7 +5737,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -5864,7 +5864,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -5948,7 +5948,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -5959,7 +5959,7 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:355afc7633170e296d98b9026a08b6d00c4230386f9db80382aa75bbbcef07b6": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:355afc7633170e296d98b9026a08b6d00c4230386f9db80382aa75bbbcef07b6": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [],
       "receipt_required_negative_control": true,
@@ -5977,10 +5977,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -5994,7 +5994,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -6005,7 +6005,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "L2_1790576069513738409"
           }
         }
@@ -6042,10 +6042,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "bindings": {},
@@ -6088,7 +6088,7 @@
             }
           }
         },
-        "protocol": "ato.runtime-network/0",
+        "protocol": "ckd.runtime-network/0",
         "runtime_constraint": {
           "kind": "any"
         },
@@ -6110,10 +6110,10 @@
               "path": "/health",
               "port": "app.http",
               "status": 200,
-              "verifier": "ato.contract.http@1"
+              "verifier": "ckd.contract.http@1"
             }
           ],
-          "schema": "ato.contract/1"
+          "schema": "ckd.contract/1"
         },
         "base_contract_ref": "sha256:70d957ef2d15c61af1651a5ef9ae04468b286c815d29e71b3e7b8acdfe63e6ee",
         "browser_contract": null,
@@ -6195,14 +6195,14 @@
                 }
               ]
             },
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
             "derivation": {
               "effects": "pure",
               "inputs": [
                 {
                   "content_ref": "sha256:2d322f3708c7fd792359376aaeb31ad051fc446c7e99fe0404a68088d7b675e3",
                   "id": "workspace",
-                  "protocol": "ato.workspace@1"
+                  "protocol": "ckd.workspace@1"
                 }
               ],
               "ports": [
@@ -6210,13 +6210,13 @@
                   "from": "app",
                   "guest_port": 8000,
                   "id": "app.http",
-                  "protocol": "ato.http@1"
+                  "protocol": "ckd.http@1"
                 }
               ],
               "runtimes": {
                 "python": "3.12.7"
               },
-              "schema": "ato.derivation/1",
+              "schema": "ckd.derivation/1",
               "state": [],
               "steps": [
                 {
@@ -6228,7 +6228,7 @@
                   "cwd": ".",
                   "id": "app",
                   "op": "serve",
-                  "protocol": "ato.process@1"
+                  "protocol": "ckd.process@1"
                 }
               ]
             },
@@ -6355,7 +6355,7 @@
                   "outcome": "satisfied"
                 }
               ],
-              "schema": "ato.contract-verification-receipt/1",
+              "schema": "ckd.contract-verification-receipt/1",
               "target": {
                 "kind": "formation-runtime"
               }
@@ -6439,7 +6439,7 @@
                     "outcome": "satisfied"
                   }
                 ],
-                "schema": "ato.contract-verification-receipt/1",
+                "schema": "ckd.contract-verification-receipt/1",
                 "target": {
                   "kind": "formation-runtime"
                 }
@@ -6450,7 +6450,7 @@
       ],
       "refused_routes": [],
       "recompiled_recipes": {
-        "sha256:0d138accd0d03f5f7f0d176edd9e61d64935227ce8fce2efa9a4dc5a8957f521": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
+        "sha256:0d138accd0d03f5f7f0d176edd9e61d64935227ce8fce2efa9a4dc5a8957f521": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"health\"\nmethod = \"GET\"\npath = \"/health\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nbody_digest = \"sha256:e1facfb37c9f39db4aedb1c196f56a0b5c0f90b0fc2318977b1036d9e0aaf999\"\nstatus = 200\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/serve.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n"
       },
       "decisions": [],
       "receipt_required_negative_control": true,
@@ -6468,10 +6468,10 @@
                   "path": "/health",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -6485,7 +6485,7 @@
                   "operation": "python_http_process@1"
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -6496,7 +6496,7 @@
             "runtime_constraint": {
               "kind": "any"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "L3_1790576069513738409"
           }
         }

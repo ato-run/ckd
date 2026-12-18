@@ -73,7 +73,7 @@ struct PersistedTable {
 /// outside this module obtain ports only through `IngressManager`.
 #[derive(Debug)]
 pub struct PortAllocator {
-    /// Path to `${ATO_HOME}/state/netd/stable_origin_ports.json`.
+    /// Path to `${CKD_HOME}/state/netd/stable_origin_ports.json`.
     path: PathBuf,
     /// Authoritative in-memory mapping — kept in sync with the JSON.
     table: PersistedTable,

@@ -70,7 +70,7 @@ this and is gitignored (see `.gitignore`).
 - **One issue per worktree**: name the directory after the issue number when
   there is one (`.worktrees/issue-NNN`); otherwise after the branch slug.
 - **Never put a worktree inside another worktree** — `target/`, `node_modules/`,
-  and `.ato/` are large and host-local; sharing them across worktrees via
+  and `.ckd/` are large and host-local; sharing them across worktrees via
   symlinks is fine but nesting is not.
 
 ### Lifecycle
@@ -101,8 +101,8 @@ git push --delete origin fix/issue-NNN-slug        # remote
   `target/`). That's expensive but safe; do not symlink `target/` across
   worktrees — it causes incremental-cache corruption.
 - `node_modules/` similarly stays per-worktree.
-- `.ato/` (runtime state) is *always* per-worktree — different worktrees may
-  pin different ato versions; sharing leaks state.
+- `.ckd/` (runtime state) is *always* per-worktree — different worktrees may
+  pin different ckd versions; sharing leaks state.
 
 ### When NOT to use a worktree
 

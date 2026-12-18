@@ -10,9 +10,9 @@ and come back."_
 | Criterion | Status | Evidence / where |
 |---|---|---|
 | Desktop/CLI run with **Homebrew not installed** | ✅ | Running Ato never needed brew; provider *install* no longer hard-requires it (#574). |
-| **git not installed** → public GitHub source **fetch + manifest inference** works | ✅ | Already tarball-based (`download_github_repository_at_ref`, `ATO_GITHUB_API_BASE_URL`); `source_tree_hash` excludes `.git`. Verified empirically with `git` scrubbed from PATH (#575 `gitless_github_source_install_e2e`) and locked by the extended `consumer_paths_do_not_spawn_git_commands` guard. |
+| **git not installed** → public GitHub source **fetch + manifest inference** works | ✅ | Already tarball-based (`download_github_repository_at_ref`, `CKD_GITHUB_API_BASE_URL`); `source_tree_hash` excludes `.git`. Verified empirically with `git` scrubbed from PATH (#575 `gitless_github_source_install_e2e`) and locked by the extended `consumer_paths_do_not_spawn_git_commands` guard. |
 | OCI target with **no provider** → routed to Runtime Setup, **not** "install Homebrew" | ✅ | `install_podman` now yields a typed actionable error presenting the Ato-managed installer, never a brew instruction (#574). |
-| When Podman is needed, **Ato presents a verified installer strategy** | ✅ (download→bundle→run); ⏳ (machine init/start) | Ordered strategies (Homebrew-if-present → Ato-managed verified download → manual) + digest-fail-closed, **atomic** installer with timeouts. The Ato-managed install now uses the **official macOS `.pkg` installer** from `podman-container-tools/podman` releases (v5.8.2), replacing the former remote-zip + hand-assembled helper approach. The pkg is expanded with `pkgutil --expand-full` (OS built-in, no Xcode CLT), then `podman`, `gvproxy`, and `vfkit` are found by recursive search, arch-validated, and staged into `~/.ato/tools/podman-5.8.2/bin/`. The pkg SHA256s are pinned from the official v5.8.2 release and verified fail-closed before extraction (see "Required before merge"). Old remote-zip installs (5.2.3) are automatically cleared on next install. The host-mutating **machine** path (`machine init/start/info` + OCI Ready) is now **validated on a physical Mac** and gated separately (Gate B) from install (Gate A); a host that can't run a VM fails fast with a typed `RuntimeVirtualizationUnavailable` rather than an opaque vfkit error — see "Required before merge". |
+| When Podman is needed, **Ato presents a verified installer strategy** | ✅ (download→bundle→run); ⏳ (machine init/start) | Ordered strategies (Homebrew-if-present → Ato-managed verified download → manual) + digest-fail-closed, **atomic** installer with timeouts. The Ato-managed install now uses the **official macOS `.pkg` installer** from `podman-container-tools/podman` releases (v5.8.2), replacing the former remote-zip + hand-assembled helper approach. The pkg is expanded with `pkgutil --expand-full` (OS built-in, no Xcode CLT), then `podman`, `gvproxy`, and `vfkit` are found by recursive search, arch-validated, and staged into `~/.ckd/tools/podman-5.8.2/bin/`. The pkg SHA256s are pinned from the official v5.8.2 release and verified fail-closed before extraction (see "Required before merge"). Old remote-zip installs (5.2.3) are automatically cleared on next install. The host-mutating **machine** path (`machine init/start/info` + OCI Ready) is now **validated on a physical Mac** and gated separately (Gate B) from install (Gate A); a host that can't run a VM fails fast with a typed `RuntimeVirtualizationUnavailable` rather than an opaque vfkit error — see "Required before merge". |
 | **`podman --version` is NOT sufficient** for a macOS machine runtime | ✅ (enforced) | `podman machine init/start` needs `gvproxy` + `vfkit`; the remote-client zip ships neither. The installer validates the helpers are present + executable **before promotion** (rejecting an incomplete bundle), and a preflight self-repairs / fails with a typed `RuntimeProviderIncomplete` (`could not find "gvproxy"` → typed, not a generic mid-init failure) before `machine init` runs. |
 | **Helpers must be native arch — exists + executable is NOT sufficient** | ✅ (enforced) | A Mach-O helper lacking the host's slice would run under Rosetta (hidden prerequisite). The installer parses each bundled Mach-O (minimal fat/thin header reader, no `lipo`/Xcode CLT) and rejects any podman/helper without a native slice for the host arch **before promotion** (`NotNativeArch`). The pinned gvproxy 0.7.5 / vfkit 0.5.1 are verified universal (arm64 + x86_64) by the real smoke. |
 | **Ato-managed runtime must never require Rosetta** | ✅ (config) | Podman's `applehv` defaults `rosetta = true`, so `podman machine start` on Apple Silicon sets up a Rosetta guest share and prompts to install Rosetta on a clean VM (then `vfkit exited unexpectedly with exit code 1` if declined). Ato's generated `containers.conf` sets `rosetta = false`, so the machine boots natively with no host Rosetta. x86_64 Linux images are emulated in-guest, not via host Rosetta. |
@@ -48,7 +48,7 @@ Conflating them led to misreading a virtualization-environment limit as an Ato
 packaging bug.
 
 **Gate A — Ato-managed install** (validatable even in a *virtual* macOS):
-`download → sha → pkg expansion → resolve-from-`~/.ato/tools` → `podman`/`gvproxy`/
+`download → sha → pkg expansion → resolve-from-`~/.ckd/tools` → `podman`/`gvproxy`/
 `vfkit` extracted → native-arch validated → `containers.conf` + provenance`.
 This touches no hypervisor and passes in a nested/virtual macOS.
 **Status: validated** — real arm64 run (download → digest → pkgutil → helpers →
@@ -82,7 +82,7 @@ cargo test -p ato-cli --lib -- --ignored real_pkg_install
 
 This downloads the pkg, verifies the digest, expands it with `pkgutil`,
 locates `podman` + `gvproxy` + `vfkit`, validates native arch, and runs
-`podman --version` (throwaway tools dir, not user's `~/.ato`).
+`podman --version` (throwaway tools dir, not user's `~/.ckd`).
 
 **Why this matters:** the earlier hotfix verified only `podman --version`, which
 is *not sufficient* — a clean macOS VM still failed with `could not find
@@ -118,28 +118,28 @@ non-universal pin). The only unproven step left is the host-mutating
 
 ## Manual clean-VM smoke recipe (the gate)
 
-Run on a fresh VM with **neither Homebrew nor git** installed, fresh `ATO_HOME`:
+Run on a fresh VM with **neither Homebrew nor git** installed, fresh `CKD_HOME`:
 
 ```bash
 # 1. Ato Desktop/CLI must start with no brew, no git
-ato --version
+ckd --version
 
 # 2. public GitHub source app (no git+https deps) installs without git
-ato install github.com/<a public source sample without git-URL deps>
+ckd install github.com/<a public source sample without git-URL deps>
 # expect: success (tarball fetch + inference), no "install git" message
 
 # 3. an OCI app with no provider must route to Runtime Setup (not brew)
-ato install github.com/<an OCI sample>
+ckd install github.com/<an OCI sample>
 # expect: a typed Runtime-Setup / "Ato can install a local container runtime"
 #         prompt — NOT "install Homebrew (brew.sh) and re-run"
 
 # 4. Ato auto-installs the full Podman machine-runtime bundle with no brew
 #    (pkg → pkgutil expand → podman + native gvproxy + native vfkit + containers.conf)
-ato internal runtime prepare --tools podman
+ckd internal runtime prepare --tools podman
 #    Sanity-check the bundled helpers are native (no Rosetta), e.g.:
-file ~/.ato/tools/podman-5.8.2/bin/vfkit     # must list arm64
-file ~/.ato/tools/podman-5.8.2/bin/gvproxy   # must list arm64
-grep rosetta ~/.ato/tools/podman-5.8.2/containers.conf   # rosetta = false
+file ~/.ckd/tools/podman-5.8.2/bin/vfkit     # must list arm64
+file ~/.ckd/tools/podman-5.8.2/bin/gvproxy   # must list arm64
+grep rosetta ~/.ckd/tools/podman-5.8.2/containers.conf   # rosetta = false
 podman --connection ato-podman info --format json   # must succeed
 #    then the OCI app reaches Ready. Expect NO Rosetta install prompt and NO
 #    `could not find "gvproxy"`.

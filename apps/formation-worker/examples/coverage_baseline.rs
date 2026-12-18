@@ -56,7 +56,7 @@ fn main() -> Result<()> {
             }
         }
     };
-    let output = json!({"schema":"ato.formation-coverage-observation/1", "runtime_id":profile.runtime_id,"runtime_facts":profile.capabilities,"candidate_producer":"off","decision_provider":"off","model_calls":0,"result":result});
+    let output = json!({"schema":"ckd.formation-coverage-observation/1", "runtime_id":profile.runtime_id,"runtime_facts":profile.capabilities,"candidate_producer":"off","decision_provider":"off","model_calls":0,"result":result});
     std::fs::write(&args[5], serde_json::to_vec_pretty(&output)?).context("write observation")?;
     Ok(())
 }

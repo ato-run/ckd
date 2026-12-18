@@ -32,9 +32,9 @@ use crate::{CommitInput, Coordinator, CoordinatorError};
 pub type Body = Full<Bytes>;
 
 /// Envelope served by GET /v1/data-resources/{id}/export.
-const EXPORT_SCHEMA: &str = "ato.data.export/v1";
+const EXPORT_SCHEMA: &str = "ckd.data.export/v1";
 /// Envelope served by GET /v1/data-resources/export (the whole saved state).
-const EXPORT_SET_SCHEMA: &str = "ato.data.export-set/v1";
+const EXPORT_SET_SCHEMA: &str = "ckd.data.export-set/v1";
 
 /// One app served under a path prefix by the same Coordinator.
 #[derive(Debug, Clone)]
@@ -366,7 +366,7 @@ async fn handle_request_as(
             let protocol = input
                 .get("protocol")
                 .and_then(Value::as_str)
-                .unwrap_or("ato.data.json@1");
+                .unwrap_or("ckd.data.json@1");
             let document = input.get("document").cloned().unwrap_or_else(|| json!({}));
             let mut coordinator = match state.coordinator.lock() {
                 Ok(coordinator) => coordinator,
@@ -1039,7 +1039,7 @@ async fn handle_request_as(
                 Ok(lease) => json_response(
                     StatusCode::OK,
                     json!({
-                        "schema": "ato.workspace-lease/1",
+                        "schema": "ckd.workspace-lease/1",
                         "workspace_id": lease.workspace_id,
                         "holder": lease.holder,
                         "epoch": lease.epoch,
@@ -2202,7 +2202,7 @@ export function createTask({ arguments: args, state }) {
         )
         .await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(export["schema"], "ato.data.export/v1");
+        assert_eq!(export["schema"], "ckd.data.export/v1");
         assert_eq!(export["resource_id"], resource_id);
         assert_eq!(export["protocol"], "todo.board@1");
         assert_eq!(export["content_digest"], created["content_digest"]);
@@ -2232,10 +2232,10 @@ export function createTask({ arguments: args, state }) {
         )
         .await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(export["schema"], "ato.data.export-set/v1");
+        assert_eq!(export["schema"], "ckd.data.export-set/v1");
         assert_eq!(export["resources"].as_array().unwrap().len(), 2);
         for resource in export["resources"].as_array().unwrap() {
-            assert_eq!(resource["schema"], "ato.data.export/v1");
+            assert_eq!(resource["schema"], "ckd.data.export/v1");
             assert!(
                 resource["content_digest"]
                     .as_str()

@@ -1,6 +1,6 @@
-# Hosted Formation of `ato.capsule/2` sources (Gate A)
+# Hosted Formation of `ckd.capsule/2` sources (Gate A)
 
-This page moved to [Hosted Formation of `ato.capsule/2` sources (Gate A)](../architecture/hosted-formation-capsule-v2.md).
+This page moved to [Hosted Formation of `ckd.capsule/2` sources (Gate A)](../architecture/hosted-formation-capsule-v2.md).
 
 Language of the preserved document: English.
 

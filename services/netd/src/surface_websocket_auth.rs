@@ -17,7 +17,7 @@ use crate::surface_authorization::{
     AuthorizedSurfaceAccess, SurfaceAccessAuthorizer, SurfaceGatewayScope,
 };
 
-pub const SURFACE_ASSERTION_HEADER: &str = "x-ato-surface-assertion";
+pub const SURFACE_ASSERTION_HEADER: &str = "x-ckd-surface-assertion";
 const MAX_CONSUMED_GRANTS: usize = 4096;
 
 #[derive(Default)]

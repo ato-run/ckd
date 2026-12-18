@@ -31,7 +31,7 @@ Computation / Run / Adapter / Materializer
 
 ### 2.1 In scope
 
-- Tauri shell that delegates every Capsule operation to the `ato` CLI.
+- Tauri shell that delegates every Capsule operation to the `ckd` CLI.
 - A host-agnostic process-supervision library for starting, watching, and
   terminating the CLI process tree.
 - Typed process-boundary DTOs for inspecting the active Run.
@@ -98,7 +98,7 @@ Marketplace
 | Window  | Content                       | Native invoke | Top-level navigation          |
 | ------- | ----------------------------- | ------------- | ----------------------------- |
 | `main`  | bundled assets                | yes           | local asset origin only       |
-| `home`  | `https://app.ato.run`         | no            | exact trusted HTTPS origin    |
+| `home`  | `https://openexplore.app`         | no            | exact trusted HTTPS origin    |
 | `app-*` | CLI-returned loopback origin  | no            | exact loopback origin only    |
 
 The `main` capability is defense in depth, not the sole authorization check.
@@ -140,13 +140,13 @@ Windows), so no CLI child or grandchild outlives the desktop.
 
 ## 7.2 Bundle staging
 
-The release `.app` carries the `ato` CLI as a sidecar next to the shell
+The release `.app` carries the `ckd` CLI as a sidecar next to the shell
 executable (`bundle.externalBin`). `build.rs` stages the root workspace's
-release `ato` binary (or an `ATO_DESKTOP_ATO_STAGE` override) into
+release `ckd` binary (or an `CKD_DESKTOP_ATO_STAGE` override) into
 `bin/ato-<target-triple>`; tauri-build then places it next to the shell binary
 inside the bundle. A release build without a staged CLI fails hard — a release
-bundle without a real `ato` sidecar must never be produced. Debug builds fall
-back to a placeholder that delegates to `ato` on PATH so plain
+bundle without a real `ckd` sidecar must never be produced. Debug builds fall
+back to a placeholder that delegates to `ckd` on PATH so plain
 `cargo build` / `cargo test` keep working.
 
 ## 8. Port / Rewrite / Drop table
@@ -218,7 +218,7 @@ the legacy names.
 - Surface discovery is bounded by the CLI-owned inspect boundary; `ActiveRun`
   has no presentation endpoint, so the CLI derives explicit loopback listen
   addresses from Runtime state.
-- Release builds must resolve the bundled sibling `ato` binary; a missing
+- Release builds must resolve the bundled sibling `ckd` binary; a missing
   binary is an explicit failure, not a silent `$PATH` fallback.
 - Window creation failure never stops the underlying Run.
 

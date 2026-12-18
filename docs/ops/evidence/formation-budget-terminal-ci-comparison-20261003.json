@@ -47,7 +47,7 @@
     "passed": 155,
     "failed": 13
   },
-  "schema": "ato.formation-budget-terminal-ci-comparison/1",
+  "schema": "ckd.formation-budget-terminal-ci-comparison/1",
   "Ato_execution_pin": "da7c452c1dcd6011399d2e12c7cb47e653e40ccd",
   "Ato_lint_fix_pin": "252d07a0",
   "Ubuntu_CI": {

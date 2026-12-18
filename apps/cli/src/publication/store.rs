@@ -144,7 +144,7 @@ impl Store {
     fn mac(&self) -> Result<Hmac<Sha256>> {
         let mut mac = Hmac::<Sha256>::new_from_slice(&self.key)
             .map_err(|_| anyhow::anyhow!("Invalid publication authentication key"))?;
-        mac.update(b"ato.publication.state/1\0");
+        mac.update(b"ckd.publication.state/1\0");
         Ok(mac)
     }
 

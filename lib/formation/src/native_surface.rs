@@ -10,7 +10,7 @@ use crate::authoring::{BoundPort, BoundStep, HTTP_PROTOCOL, TCP_PROTOCOL};
 pub const NATIVE_SURFACE_RUNTIME_FEATURE: &str = "runtime_feature=native_surface_probe_v1";
 /// Internal full-frame capture bound. HTTP returns only its measured digest.
 pub const MAX_NATIVE_PROBE_FRAME_BYTES: u32 = 64 * 1024 * 1024;
-pub const TERMINAL_PORT_PROTOCOL: &str = "ato.pty@1";
+pub const TERMINAL_PORT_PROTOCOL: &str = "ckd.pty@1";
 
 /// Terminal geometry the wire and every Adapter accept. The authoring grammar
 /// asks this before it builds an Adapter, so an out-of-range declaration is
@@ -72,8 +72,8 @@ impl NativePresentation {
 
     pub fn profile(&self) -> &'static str {
         match self {
-            Self::Terminal { .. } => "ato.terminal-surface.v1",
-            Self::PixelStream { .. } => "ato.pixel-stream.v1",
+            Self::Terminal { .. } => "ckd.terminal-surface.v1",
+            Self::PixelStream { .. } => "ckd.pixel-stream.v1",
         }
     }
 

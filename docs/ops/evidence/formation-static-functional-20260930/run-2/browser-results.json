@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-static-browser-observation/1",
+  "schema": "ckd.formation-static-browser-observation/1",
   "source_modified_for_test": false,
   "browser_judgement_in_typed_K": false,
   "external_network": "requests denied before send; service workers and WebSockets blocked",
@@ -42,7 +42,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }
@@ -414,7 +414,7 @@
             "outcome": "satisfied"
           }
         ],
-        "schema": "ato.contract-verification-receipt/1",
+        "schema": "ckd.contract-verification-receipt/1",
         "target": {
           "kind": "formation-runtime"
         }

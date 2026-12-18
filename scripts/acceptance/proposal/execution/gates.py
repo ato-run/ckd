@@ -35,7 +35,7 @@ def known_failure(cell, status):
     require(actual['attempt_id']==summary['attempt_id'] and actual['derivation_ref']==known and
             actual['contract_ref']==frozen['contract_ref'] and actual['failure']['stage']=='verification', 'G2 not actual verification failure')
     receipt=actual['receipt']
-    require(receipt['schema']=='ato.contract-verification-receipt/1' and
+    require(receipt['schema']=='ckd.contract-verification-receipt/1' and
             receipt['contract_ref']==frozen['contract_ref'] and receipt['derivation_ref']==known and
             receipt['execution']['attempt_id']==summary['attempt_id'] and
             receipt['execution']['realization']=='process' and receipt['fully_satisfied'] is False,
@@ -117,7 +117,7 @@ def cell_result(cell, result, responses, loss=False):
     require(call['status']=='success' and call.get('error_class') is None, 'provider protocol/infrastructure STOP')
     provenance=call['provenance']
     require(provenance['provider']=='deepseek' and provenance['model']=='deepseek-flash' and
-            provenance['prompt_version']=='ato.formation-candidate-producer-prompt/1', 'provider identity drift')
+            provenance['prompt_version']=='ckd.formation-candidate-producer-prompt/1', 'provider identity drift')
     response=responses[-1]
     require(provenance['usage']==dict(input_tokens=response['input_tokens'],output_tokens=response['output_tokens']), 'usage journal mismatch')
     raw=base64.b64decode(round['raw_output_base64'],validate=True)
