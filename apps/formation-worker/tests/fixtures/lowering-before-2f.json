@@ -50,7 +50,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -110,7 +111,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -160,7 +162,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -222,7 +225,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -272,7 +276,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -344,7 +349,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
