@@ -317,6 +317,9 @@ fn validate_static(
         entry_path: manifest.entry_path.clone(),
         spa_fallback: manifest.routing.spa_fallback,
         total_bytes: manifest.files.values().map(|f| f.size).sum(),
+        // A retained artifact was formed earlier; what that Formation left
+        // out was reported then.
+        dropped_paths: Vec::new(),
         bundle: ProducedStaticWebBundle {
             bundle_root: preview_snapshot.unwrap_or(root).into(),
             manifest_bytes,

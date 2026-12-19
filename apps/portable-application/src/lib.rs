@@ -25,7 +25,7 @@ use ato_formation::capsule_toml_v2::{
     PortableDerivationKindV2, parse_capsule_toml_v2, parse_capsule_toml_v2_derivation_candidate,
 };
 use ato_formation::scenario::{SCENARIO_SCHEMA, ScenarioV1};
-use ato_materializer_static_web::{media_type_for, validate_relative_path};
+use ato_materializer_static_web::{portable_tree_media_type_for, validate_relative_path};
 use ato_objects::{
     PORTABLE_APPLICATION_BUNDLE_VERSION, PORTABLE_APPLICATION_PROFILE, PortableApplicationBundle,
     PortableBundleError, PortableBundleIndex, PortableBundleObjectDescriptor,
@@ -4254,11 +4254,15 @@ fn validate_tree(
     Ok(())
 }
 
+/// A tree entry's media type, from the frozen tree table. The static web
+/// producer's own table grew (audio, video, more fonts, license files); tree
+/// identity does not move with it, so `/2` still carries those files as
+/// `application/octet-stream` and `/1` still refuses them.
 fn portable_media_type(
     path: &str,
     tree_schema: &str,
 ) -> Result<&'static str, PortableApplicationError> {
-    if let Some(media_type) = media_type_for(path) {
+    if let Some(media_type) = portable_tree_media_type_for(path) {
         return Ok(media_type);
     }
     if tree_schema == PORTABLE_TREE_V2_SCHEMA {

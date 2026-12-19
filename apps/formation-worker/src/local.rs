@@ -192,6 +192,7 @@ fn run_local(
                                         stage: FailureStage::Preset.as_str().to_owned(),
                                         message: mismatch.message,
                                     }),
+                                    dropped_files: Vec::new(),
                                 }],
                             },
                             None,
@@ -351,6 +352,7 @@ fn attempt_one(
                     receipt: None,
                     outcomes: AttemptOutcomes::not_run(&failure.code),
                     failure: Some(failure),
+                    dropped_files: Vec::new(),
                 },
                 None,
             );
@@ -398,6 +400,9 @@ fn attempt_one(
     let Some(executed) = outcome.verified else {
         return (attempt, None);
     };
+    if let ExecutedCandidate::StaticWeb { output } = &executed {
+        attempt.dropped_files = output.dropped_paths.clone();
+    }
 
     // Verified — only now does the artifact become worth keeping. Keeping it
     // is publication, not verification: a failure here leaves the receipt

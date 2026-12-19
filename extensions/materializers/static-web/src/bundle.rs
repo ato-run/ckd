@@ -13,6 +13,7 @@ use crate::manifest::{
     STATIC_WEB_MANIFEST_V1_SCHEMA, StaticWebFileV1, StaticWebManifestV1, StaticWebRoutingV1,
     validate_relative_path,
 };
+pub use crate::media_types::media_type_for;
 use crate::output::{ExtractedStaticWebOutput, StaticWebOutputPlan};
 pub use crate::receipt::{
     StaticWebBlobMetadataV1, StaticWebBlobReceiptV1, StaticWebBundleReceiptV1,
@@ -133,9 +134,6 @@ pub fn produce_static_web_bundle_guarded(
             .ok_or_else(|| anyhow::anyhow!("static web path is not UTF-8: {}", source.display()))?
             .replace(std::path::MAIN_SEPARATOR, "/");
         validate_relative_path(&relative).map_err(anyhow::Error::from)?;
-        if relative.ends_with(".map") {
-            bail!("source maps are not publishable static web output: {relative}");
-        }
         let metadata = fs::metadata(&source)
             .with_context(|| format!("read static web file metadata {}", source.display()))?;
         reject_hard_link(&metadata, &source)?;
@@ -329,49 +327,6 @@ fn reject_hard_link(_metadata: &fs::Metadata, _path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The one media-type table. Exported so the Formation Static lane can ask the
-/// same question the producer will ask, rather than keeping a second copy of
-/// the extension list that could answer differently.
-pub fn media_type_for(path: &str) -> Option<&'static str> {
-    let extension = Path::new(path).extension()?.to_str()?;
-    match extension {
-        // ── live-artifact compatibility, not new format support ──────────
-        //
-        // These three were dropped from this table at some point while the
-        // legacy Builder daemon kept emitting them, and staging is serving
-        // artifacts that contain all three today. B1-S measured the gap on
-        // `gabrielecirulli/2048@478b6ec`: the live manifest names
-        // `image/x-icon`, `font/woff` and `application/vnd.ms-fontobject`,
-        // and this table could type none of them — so re-forming that source
-        // lost a favicon and two of the three Clear Sans font sources, and
-        // still reported success.
-        //
-        // Deliberately only these three. The table stays an explicit,
-        // deterministic list: no OS MIME database, no content sniffing, and
-        // nothing added because it "seemed useful too". `woff2` was already
-        // here; `woff` and `eot` are its older siblings that real pages still
-        // reference from the same `@font-face` block.
-        "ico" => Some("image/x-icon"),
-        "woff" => Some("font/woff"),
-        "eot" => Some("application/vnd.ms-fontobject"),
-        "js" | "mjs" => Some("application/javascript; charset=utf-8"),
-        "json" => Some("application/json; charset=utf-8"),
-        "wasm" => Some("application/wasm"),
-        "bin" => Some("application/octet-stream"),
-        "woff2" => Some("font/woff2"),
-        "avif" => Some("image/avif"),
-        "gif" => Some("image/gif"),
-        "jpg" | "jpeg" => Some("image/jpeg"),
-        "png" => Some("image/png"),
-        "svg" => Some("image/svg+xml"),
-        "webp" => Some("image/webp"),
-        "css" => Some("text/css; charset=utf-8"),
-        "html" | "htm" => Some("text/html; charset=utf-8"),
-        "txt" => Some("text/plain; charset=utf-8"),
-        _ => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -461,19 +416,18 @@ mod tests {
     }
 
     #[test]
-    fn rejects_source_maps_and_secret_canaries() {
+    fn publishes_source_maps_as_json_and_rejects_secret_canaries() {
         let image = fixture_root();
         fs::write(image.path().join("dist/assets/app.js.map"), "{}").unwrap();
         let extracted = extract_static_web_output(image.path(), &plan()).unwrap();
         let parent = tempfile::tempdir().unwrap();
-        assert!(
-            produce_static_web_bundle(&plan(), &extracted, parent.path(), &[])
-                .unwrap_err()
-                .to_string()
-                .contains("source maps")
+        let produced = produce_static_web_bundle(&plan(), &extracted, parent.path(), &[]).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&produced.manifest_bytes).unwrap();
+        assert_eq!(
+            manifest["files"]["assets/app.js.map"]["media_type"],
+            "application/json; charset=utf-8"
         );
 
-        fs::remove_file(image.path().join("dist/assets/app.js.map")).unwrap();
         fs::write(image.path().join("dist/index.html"), "secret-value").unwrap();
         let extracted = extract_static_web_output(image.path(), &plan()).unwrap();
         let parent = tempfile::tempdir().unwrap();
@@ -577,32 +531,47 @@ mod tests {
         assert_eq!(produced.receipt.blobs.len(), files.len());
     }
 
-    /// The compatibility fix added exactly three extensions and nothing else.
-    /// A table that grows by "while we are here" stops being a contract.
+    /// The bug this table had: a drum machine formed from source lost all 16
+    /// of its `sounds/*.wav` files, its README and its LICENSE, and the app
+    /// loaded and then failed to decode audio. Every one of them must reach
+    /// the manifest, typed, with its bytes.
     #[test]
-    fn media_type_table_was_widened_by_exactly_three_extensions() {
-        assert_eq!(media_type_for("a.ico"), Some("image/x-icon"));
-        assert_eq!(media_type_for("a.woff"), Some("font/woff"));
-        assert_eq!(
-            media_type_for("a.eot"),
-            Some("application/vnd.ms-fontobject")
-        );
-        // Neighbours a MIME database would have brought along, still refused.
-        for path in [
-            "a.ttf",
-            "a.otf",
-            "a.md",
-            "a.scss",
-            "a.map",
-            "a.xml",
-            "a.pdf",
-            "a.mp4",
-            "a.ico.bak",
-            "Rakefile",
-            ".gitignore",
-        ] {
-            assert_eq!(media_type_for(path), None, "{path} must not be typed");
+    fn audio_video_font_model_and_license_files_are_published() {
+        let image = fixture_root();
+        let dist = image.path().join("dist");
+        fs::create_dir_all(dist.join("sounds")).unwrap();
+        let files = [
+            ("sounds/bass_drum.wav", "audio/wav"),
+            ("sounds/COWBELL.WAV", "audio/wav"),
+            ("music/theme.mp3", "audio/mpeg"),
+            ("music/theme.ogg", "audio/ogg"),
+            ("music/theme.flac", "audio/flac"),
+            ("music/theme.m4a", "audio/mp4"),
+            ("video/intro.mp4", "video/mp4"),
+            ("video/intro.webm", "video/webm"),
+            ("fonts/Inter.ttf", "font/ttf"),
+            ("fonts/Inter.otf", "font/otf"),
+            ("models/ship.glb", "model/gltf-binary"),
+            ("data/levels.csv", "text/csv; charset=utf-8"),
+            ("README.md", "text/markdown; charset=utf-8"),
+            ("LICENSE", "text/plain; charset=utf-8"),
+        ];
+        for (path, _) in files {
+            let target = dist.join(path);
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::write(&target, format!("bytes of {path}")).unwrap();
         }
+        let extracted = extract_static_web_output(image.path(), &plan()).unwrap();
+        let parent = tempfile::tempdir().unwrap();
+        let produced = produce_static_web_bundle(&plan(), &extracted, parent.path(), &[]).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&produced.manifest_bytes).unwrap();
+        for (path, media_type) in files {
+            assert_eq!(manifest["files"][path]["media_type"], media_type, "{path}");
+        }
+        assert_eq!(
+            produced.receipt.blobs.len(),
+            manifest["files"].as_object().unwrap().len()
+        );
     }
 
     #[test]
