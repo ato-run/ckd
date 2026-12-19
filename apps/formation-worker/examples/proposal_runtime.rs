@@ -17,5 +17,6 @@ fn main() -> Result<()> {
         browser_verifier: None,
         poll: std::time::Duration::from_millis(150),
         max_tickets: None,
+        idle_exit: None,
     })
 }

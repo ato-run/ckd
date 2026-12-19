@@ -43,6 +43,13 @@ sha2 = "0.10"
 tar = "0.4"
 tempfile = "3"
 
+[features]
+# Also trust the host's certificate store, not only the bundled Mozilla roots.
+# For a container whose egress is intercepted by the operator: Cloudflare
+# Containers terminate intercepted HTTPS with a per-container CA that the entry
+# script adds to the system store. Off by default; the CLI never enables it.
+container-trust = ["reqwest/rustls-tls-native-roots"]
+
 [target.'cfg(unix)'.dependencies]
 ato-connected-realization-worker = { path = "../connected-realization-worker", version = "0.1.0" }
 

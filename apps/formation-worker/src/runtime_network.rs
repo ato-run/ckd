@@ -2023,6 +2023,9 @@ pub struct ServeConfig {
     pub poll: Duration,
     /// Handle at most this many tickets, then return.
     pub max_tickets: Option<u32>,
+    /// Return after this long without a ticket. A disposable host uses it to
+    /// end before its own lifetime cap could stop an attempt part-way.
+    pub idle_exit: Option<Duration>,
     pub exploration: Option<ExplorationSandbox>,
 }
 
@@ -2133,6 +2136,7 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
 
     let delivery = delivery::Delivery::open(&config.out_dir.join("delivery"))?;
     let mut handled = 0_u32;
+    let mut idle_since = std::time::Instant::now();
     let outcome = (|| -> Result<()> {
         loop {
             if config.max_tickets.is_some_and(|max| handled >= max) {
@@ -2141,6 +2145,13 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
             let ticket = match delivery.claim(&client) {
                 Ok(Some(ticket)) => ticket,
                 Ok(None) => {
+                    if config
+                        .idle_exit
+                        .is_some_and(|limit| idle_since.elapsed() >= limit)
+                    {
+                        eprintln!("[runtime-network] idle; leaving the network");
+                        return Ok(());
+                    }
                     std::thread::sleep(config.poll);
                     continue;
                 }
@@ -2187,6 +2198,7 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
             // and nobody can say what it did.
             delivery.report(&client, &ticket, &report)?;
             handled += 1;
+            idle_since = std::time::Instant::now();
         }
     })();
     stop.store(true, Ordering::Relaxed);

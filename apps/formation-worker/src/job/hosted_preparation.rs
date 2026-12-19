@@ -225,53 +225,88 @@ fn hosted_port_ceiling() -> serde_json::Value {
     json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"bind"}]})
 }
 
+/// The provider a hosted exploration freezes, chosen by the operator with
+/// `CKD_HOSTED_PROPOSAL_PROVIDER` (`anthropic`, the default; `openrouter`; or
+/// `commandcode`). Command Code also reads `CKD_HOSTED_PROPOSAL_MODEL`, which
+/// must be one of `hosted_anthropic::COMMANDCODE_MODELS`; the plan is priced
+/// at that model's published peak rate. An unknown value panics: a worker
+/// must not prepare or drive a Search with a provider nobody chose.
 pub fn provider_profile() -> (
     crate::runtime_network::proposal::hosted_anthropic::HostedAnthropicConfig,
     crate::runtime_network::proposal::budget::BudgetPlan,
 ) {
+    let provider = std::env::var("CKD_HOSTED_PROPOSAL_PROVIDER");
+    let model = std::env::var("CKD_HOSTED_PROPOSAL_MODEL").ok();
+    provider_profile_for(
+        match &provider {
+            Err(std::env::VarError::NotPresent) => None,
+            Ok(value) => Some(value.as_str()),
+            Err(_) => panic!("invalid hosted proposal provider"),
+        },
+        model.as_deref(),
+    )
+    .unwrap_or_else(|| panic!("invalid hosted proposal provider"))
+}
+
+/// The pure part of [`provider_profile`]. `None` for an unknown provider or
+/// a Command Code model outside the allowlist.
+pub fn provider_profile_for(
+    provider: Option<&str>,
+    model: Option<&str>,
+) -> Option<(
+    crate::runtime_network::proposal::hosted_anthropic::HostedAnthropicConfig,
+    crate::runtime_network::proposal::budget::BudgetPlan,
+)> {
     use crate::runtime_network::proposal::{
-        budget::BudgetPlan, deepseek::PROMPT_VERSION_V3, hosted_anthropic::HostedAnthropicConfig,
+        budget::BudgetPlan,
+        deepseek::PROMPT_VERSION_V3,
+        hosted_anthropic::{COMMANDCODE_ENDPOINT, HostedAnthropicConfig, commandcode_model},
     };
-    let use_router = match std::env::var("CKD_HOSTED_PROPOSAL_PROVIDER") {
-        Err(std::env::VarError::NotPresent) => false,
-        Ok(value) if value == "anthropic" => false,
-        Ok(value) if value == "openrouter" => true,
-        _ => panic!("invalid hosted proposal provider"),
+    const INPUT_TOKEN_CAP: u64 = 32768;
+    const OUTPUT_TOKEN_CAP: u64 = 1024;
+    let (name, model, endpoint, input_price, output_price) = match provider {
+        None | Some("anthropic") => (
+            "anthropic",
+            "claude-sonnet-4-6",
+            "https://api.anthropic.com",
+            3_000_000,
+            15_000_000,
+        ),
+        // Include one-hour cache writes and a possible BYOK surcharge.
+        Some("openrouter") => (
+            "openrouter",
+            "anthropic/claude-sonnet-4.6",
+            "https://openrouter.ai",
+            6_300_000,
+            15_750_000,
+        ),
+        Some("commandcode") => {
+            let model = model.unwrap_or("deepseek/deepseek-v4.1-flash");
+            let (_, input, output) = commandcode_model(model)?;
+            ("commandcode", model, COMMANDCODE_ENDPOINT, input, output)
+        }
+        Some(_) => return None,
     };
-    (
+    let mut plan = BudgetPlan {
+        max_calls: 1,
+        input_token_cap: INPUT_TOKEN_CAP,
+        output_token_cap: OUTPUT_TOKEN_CAP,
+        input_price,
+        output_price,
+        ceiling_usd_micros: 0,
+    };
+    plan.ceiling_usd_micros = plan.cost(INPUT_TOKEN_CAP, OUTPUT_TOKEN_CAP).ok()?;
+    Some((
         HostedAnthropicConfig {
-            provider: if use_router {
-                "openrouter"
-            } else {
-                "anthropic"
-            }
-            .into(),
-            model: if use_router {
-                "anthropic/claude-sonnet-4.6"
-            } else {
-                "claude-sonnet-4-6"
-            }
-            .into(),
-            endpoint: if use_router {
-                "https://openrouter.ai"
-            } else {
-                "https://api.anthropic.com"
-            }
-            .into(),
+            provider: name.into(),
+            model: model.into(),
+            endpoint: endpoint.into(),
             prompt_version: PROMPT_VERSION_V3.into(),
-            max_output_tokens: 1024,
+            max_output_tokens: OUTPUT_TOKEN_CAP,
             timeout_ms: 30_000,
         },
-        BudgetPlan {
-            max_calls: 1,
-            input_token_cap: 32768,
-            output_token_cap: 1024,
-            // Include one-hour cache writes and a possible BYOK surcharge.
-            input_price: if use_router { 6_300_000 } else { 3_000_000 },
-            output_price: if use_router { 15_750_000 } else { 15_000_000 },
-            ceiling_usd_micros: if use_router { 222_567 } else { 113_664 },
-        },
-    )
+        plan,
+    ))
 }
 
 /// No request is posted here. The caller must save the result under the live
@@ -563,6 +598,29 @@ mod tests {
         assert_eq!(seen[1].1["generation"], 1);
         assert!(seen[2].0.contains("/exploration-preparations/complete "));
         assert_eq!(seen[2].1["request"]["fixture"], "request");
+    }
+    #[test]
+    fn provider_profiles_keep_their_ceilings_and_commandcode_is_allowlisted() {
+        let (anthropic, plan) = provider_profile_for(None, None).unwrap();
+        assert_eq!(
+            (anthropic.provider.as_str(), plan.ceiling_usd_micros),
+            ("anthropic", 113_664)
+        );
+        let (router, plan) = provider_profile_for(Some("openrouter"), None).unwrap();
+        assert_eq!(
+            (router.provider.as_str(), plan.ceiling_usd_micros),
+            ("openrouter", 222_567)
+        );
+        let (cc, plan) = provider_profile_for(Some("commandcode"), None).unwrap();
+        assert_eq!(cc.model, "deepseek/deepseek-v4.1-flash");
+        assert_eq!(cc.endpoint, "https://api.commandcode.ai");
+        assert_eq!((plan.input_price, plan.output_price), (300_000, 1_200_000));
+        // 32768 x $0.30/M + 1024 x $1.20/M, each rounded up: $0.01106.
+        assert_eq!(plan.ceiling_usd_micros, 9_831 + 1_229);
+        assert!(cc.configuration_ref(&plan).is_ok());
+        assert!(provider_profile_for(Some("commandcode"), Some("claude-sonnet-5-5")).is_none());
+        assert!(provider_profile_for(Some("deepseek"), None).is_none());
+        assert!(provider_profile_for(Some(""), None).is_none());
     }
     #[test]
     fn rejects_untrusted_origins() {
