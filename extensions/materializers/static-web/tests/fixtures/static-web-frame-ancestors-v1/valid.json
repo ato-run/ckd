@@ -1,5 +1,5 @@
 [
-  "https://ato.run",
-  "https://openexplore.app",
-  "https://staging.ato.run"
+  ["https://ato.run", "https://openexplore.app", "https://stg.openexplore.app"],
+  ["https://ato.run", "https://app.ato.run", "https://stg-app.ato.run"],
+  ["https://ato.run", "https://app.ato.run", "https://staging.store.ato.run", "https://stg-app.ato.run"]
 ]

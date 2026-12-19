@@ -17,20 +17,39 @@ use url::Url;
 pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ckd.static-web-manifest/v1";
 
 /// The embedding origins a v1 manifest is produced with, in the only permitted
-/// order (byte-identical with the ato-api mirror and the ato-contents edge).
+/// order (byte-identical with the ato-api mirror and the ato-contents edge):
+/// the company site and the OpenExplore app hosts (production, staging).
 pub const STATIC_WEB_FRAME_ANCESTORS_V1: &[&str] = &[
     "https://ato.run",
     "https://openexplore.app",
     "https://stg.openexplore.app",
 ];
+/// The set manifests were produced with from 2026-11 until the hosted app
+/// moved to OpenExplore (2026-12). These are historical bytes inside
+/// content-addressed manifests: accepted so those manifests stay readable,
+/// never produced, and never rewritten.
+pub const STATIC_WEB_FRAME_ANCESTORS_ATO_APP_V1: &[&str] = &[
+    "https://ato.run",
+    "https://app.ato.run",
+    "https://stg-app.ato.run",
+];
 /// The set baked into manifests published before 2026-11; it still lists the
-/// retired Store origin. Accepted so those content-addressed manifests stay
-/// valid, never produced.
+/// retired Store origin. Historical bytes like the set above: accepted, never
+/// produced, never rewritten.
 pub const STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1: &[&str] = &[
     "https://ato.run",
-    "https://openexplore.app",
+    "https://app.ato.run",
     "https://staging.store.ato.run",
-    "https://stg.openexplore.app",
+    "https://stg-app.ato.run",
+];
+/// Every frame-ancestor list a v1 manifest may carry, each exactly and in
+/// order; the produced set first. The shared corpus in
+/// `tests/fixtures/static-web-frame-ancestors-v1/` pins the same lists in the
+/// ato-api mirror and the ato-contents edge.
+pub const STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1: &[&[&str]] = &[
+    STATIC_WEB_FRAME_ANCESTORS_V1,
+    STATIC_WEB_FRAME_ANCESTORS_ATO_APP_V1,
+    STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1,
 ];
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
 const MAX_FILE_COUNT: usize = 10_000;
@@ -371,14 +390,14 @@ fn validate_security(security: &StaticWebSecurityV1) -> Result<(), StaticWebMani
             "security.connect_src must be sorted in ASCII dictionary order".to_owned(),
         ));
     }
-    let matches = |set: &[&str]| {
+    let matches = |set: &&[&str]| {
         security
             .frame_ancestors
             .iter()
             .map(String::as_str)
             .eq(set.iter().copied())
     };
-    if !matches(STATIC_WEB_FRAME_ANCESTORS_V1) && !matches(STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1) {
+    if !STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1.iter().any(matches) {
         return Err(StaticWebManifestError::InvalidFrameAncestor(
             "frame_ancestors must equal a fixed v1 trust set".to_owned(),
         ));
@@ -420,7 +439,7 @@ mod tests {
         assert_eq!(canonical, expected.trim_end_matches('\n').as_bytes());
         assert_eq!(
             format!("sha256:{:x}", sha2::Sha256::digest(&canonical)),
-            "sha256:a86f148510099f9faa8a8c39b955d800e13599983127ce89d384a8c420ac3a69"
+            "sha256:1f07ab30abca6355929140028e8ae8b107ce9539d91014708cec97dc01ea8c38"
         );
     }
 
@@ -466,6 +485,10 @@ mod tests {
         assert!(manifest.validate().is_err());
         manifest.security.connect_src.reverse();
         // The fixture carries the pre-2026-11 set; it stays accepted.
+        assert_eq!(
+            manifest.security.frame_ancestors,
+            STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1
+        );
         assert!(manifest.validate().is_ok());
         let produced = StaticWebSecurityV1::producer_policy(Vec::new()).unwrap();
         assert_eq!(produced.frame_ancestors, STATIC_WEB_FRAME_ANCESTORS_V1);
@@ -477,5 +500,37 @@ mod tests {
         manifest.security.frame_ancestors = legacy;
         manifest.security.frame_ancestors.pop();
         assert!(manifest.validate().is_err());
+    }
+
+    #[test]
+    fn frame_ancestor_sets_match_the_shared_corpus() {
+        let valid: Vec<Vec<String>> = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-frame-ancestors-v1/valid.json"
+        ))
+        .unwrap();
+        let invalid: Vec<Vec<String>> = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-frame-ancestors-v1/invalid.json"
+        ))
+        .unwrap();
+        // The corpus is the contract: exactly these lists, the produced set first.
+        let accepted: Vec<Vec<String>> = STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1
+            .iter()
+            .map(|set| set.iter().map(|origin| (*origin).to_owned()).collect())
+            .collect();
+        assert_eq!(accepted, valid);
+        assert_eq!(valid[0], STATIC_WEB_FRAME_ANCESTORS_V1);
+
+        let mut manifest: StaticWebManifestV1 = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-manifest-jcs-v1/input.json"
+        ))
+        .unwrap();
+        for list in valid {
+            manifest.security.frame_ancestors = list.clone();
+            assert!(manifest.validate().is_ok(), "{list:?} must be accepted");
+        }
+        for list in invalid {
+            manifest.security.frame_ancestors = list.clone();
+            assert!(manifest.validate().is_err(), "{list:?} must be refused");
+        }
     }
 }

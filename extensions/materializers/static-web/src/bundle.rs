@@ -628,10 +628,10 @@ mod tests {
         assert_eq!(
             host_label(
                 'p',
-                "sha256:a86f148510099f9faa8a8c39b955d800e13599983127ce89d384a8c420ac3a69"
+                "sha256:1f07ab30abca6355929140028e8ae8b107ce9539d91014708cec97dc01ea8c38"
             )
             .unwrap(),
-            "p-vbxrjbiqbgpz7kukrq43svoyadqtlgmyget45cotqsumiifmhjuq"
+            "p-d4d2wmflzjrvleuriabi5cxiwed45fjz3eibi4em5sl5yapkrq4a"
         );
     }
 }
