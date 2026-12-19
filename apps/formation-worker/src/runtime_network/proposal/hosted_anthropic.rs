@@ -34,27 +34,73 @@ pub struct HostedAnthropicConfig {
     pub max_output_tokens: u64,
     pub timeout_ms: u64,
 }
+/// The Command Code Provider API origin. It serves Anthropic Messages at
+/// `/provider/v1/messages` and OpenAI Chat Completions at
+/// `/provider/v1/chat/completions`; a model sent to the wrong one is refused.
+pub const COMMANDCODE_ENDPOINT: &str = "https://api.commandcode.ai";
+/// The Command Code models a hosted Search may freeze, with the endpoint each
+/// one is served on and Command Code's published peak price in micros per
+/// million tokens (input, output). A plan priced below these is refused.
+/// DeepSeek V4.1 Flash: $0.30 / $1.20 per million at peak (01-04 and 06-10
+/// UTC on weekdays), $0.15 / $0.60 off-peak, per
+/// https://commandcode.ai/docs/resources/pricing-limits (2026-12-19).
+pub const COMMANDCODE_MODELS: &[(&str, CommandCodeEndpoint, u64, u64)] = &[(
+    "deepseek/deepseek-v4.1-flash",
+    CommandCodeEndpoint::ChatCompletions,
+    300_000,
+    1_200_000,
+)];
+/// The request format a Command Code model is served with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommandCodeEndpoint {
+    /// Anthropic Messages, `/provider/v1/messages` (Claude models).
+    Messages,
+    /// OpenAI Chat Completions, `/provider/v1/chat/completions`.
+    ChatCompletions,
+}
+/// The endpoint and price floor for an allowed Command Code model.
+pub fn commandcode_model(model: &str) -> Option<(CommandCodeEndpoint, u64, u64)> {
+    COMMANDCODE_MODELS
+        .iter()
+        .find(|(id, ..)| *id == model)
+        .map(|(_, endpoint, input, output)| (*endpoint, *input, *output))
+}
 impl HostedAnthropicConfig {
     fn validate(&self, plan: &BudgetPlan) -> Result<()> {
         plan.validate()?;
+        // Each provider has its own price floor: a plan priced below the
+        // provider's published rate would under-reserve the spend ceiling.
+        let anthropic_priced = plan.input_price >= 3_000_000 && plan.output_price >= 15_000_000;
+        let provider_ok = (self.provider == "anthropic"
+            && self.model == "claude-sonnet-4-6"
+            && self.endpoint == "https://api.anthropic.com"
+            && anthropic_priced)
+            || (self.provider == "openrouter"
+                && self.model == "anthropic/claude-sonnet-4.6"
+                && self.endpoint == "https://openrouter.ai"
+                && plan.input_price >= 6_300_000
+                && plan.output_price >= 15_750_000)
+            || (self.provider == "commandcode"
+                && self.endpoint == COMMANDCODE_ENDPOINT
+                && commandcode_model(&self.model).is_some_and(|(_, input, output)| {
+                    plan.input_price >= input && plan.output_price >= output
+                }));
         ensure!(
-            ((self.provider == "anthropic"
-                && self.model == "claude-sonnet-4-6"
-                && self.endpoint == "https://api.anthropic.com")
-                || (self.provider == "openrouter"
-                    && self.model == "anthropic/claude-sonnet-4.6"
-                    && self.endpoint == "https://openrouter.ai"
-                    && plan.input_price >= 6_300_000
-                    && plan.output_price >= 15_750_000))
+            provider_ok
                 && self.prompt_version == PROMPT_VERSION_V3
                 && (1..=2048).contains(&self.max_output_tokens)
                 && self.max_output_tokens <= plan.output_token_cap
-                && (1..=30000).contains(&self.timeout_ms)
-                && plan.input_price >= 3_000_000
-                && plan.output_price >= 15_000_000,
+                && (1..=30000).contains(&self.timeout_ms),
             "invalid hosted Anthropic configuration"
         );
         Ok(())
+    }
+    /// Whether this configuration speaks OpenAI Chat Completions rather than
+    /// Anthropic Messages.
+    fn chat_completions(&self) -> bool {
+        self.provider == "commandcode"
+            && commandcode_model(&self.model)
+                .is_some_and(|(endpoint, ..)| endpoint == CommandCodeEndpoint::ChatCompletions)
     }
     pub fn configuration_ref(&self, plan: &BudgetPlan) -> Result<String> {
         self.validate(plan)?;
@@ -117,8 +163,17 @@ impl HostedAnthropicCandidateProducer {
         if (PROMPT_V3.len() + proposal.len() + 1024) as u64 > self.budget.plan().input_token_cap {
             return Err(ErrorClass::MalformedResponse);
         }
-        let mut provider_body = json!({"model":self.config.model,"max_tokens":self.config.max_output_tokens,
-            "system":PROMPT_V3,"messages":[{"role":"user","content":proposal}],"stream":false});
+        // Chat Completions models get the same prompt and proposal as two
+        // messages, JSON-object output and no reasoning: the proposal is the
+        // whole answer, and reasoning tokens would spend the output cap.
+        let mut provider_body = if self.config.chat_completions() {
+            json!({"model":self.config.model,"max_tokens":self.config.max_output_tokens,"stream":false,
+                "reasoning_effort":"off","response_format":{"type":"json_object"},
+                "messages":[{"role":"system","content":PROMPT_V3},{"role":"user","content":proposal}]})
+        } else {
+            json!({"model":self.config.model,"max_tokens":self.config.max_output_tokens,
+                "system":PROMPT_V3,"messages":[{"role":"user","content":proposal}],"stream":false})
+        };
         if self.config.provider == "openrouter" {
             provider_body["provider"] = json!({"only":["anthropic"],"allow_fallbacks":false,
                 "max_price":{"prompt":3,"completion":15}});
@@ -149,44 +204,10 @@ impl HostedAnthropicCandidateProducer {
         }
         let envelope: Value =
             serde_json::from_slice(&response).map_err(|_| ErrorClass::MalformedResponse)?;
-        let content = envelope["content"]
-            .as_array()
-            .filter(|v| v.len() == 1)
-            .ok_or(ErrorClass::MalformedResponse)?;
-        if content[0]["type"] != "text" {
-            return Err(ErrorClass::MalformedResponse);
-        }
-        let text = content[0]["text"]
-            .as_str()
-            .filter(|s| !s.is_empty() && s.len() <= MAX_BATCH_BYTES)
-            .ok_or(ErrorClass::MalformedResponse)?;
-        let input_tokens = envelope["usage"]["input_tokens"]
-            .as_u64()
-            .ok_or(ErrorClass::MalformedResponse)?;
-        let output_tokens = envelope["usage"]["output_tokens"]
-            .as_u64()
-            .ok_or(ErrorClass::MalformedResponse)?;
-        // This adapter never requests prompt caching; unexpected cache accounting
-        // cannot be silently priced as ordinary input.
-        if ["cache_creation_input_tokens", "cache_read_input_tokens"]
-            .iter()
-            .any(|key| {
-                !envelope["usage"][*key].is_null() && envelope["usage"][*key].as_u64() != Some(0)
-            })
-        {
-            return Err(ErrorClass::MalformedResponse);
-        }
-        let observed = ResponseEvidence {
-            cell: cell.into(),
-            finish_reason: match envelope["stop_reason"].as_str() {
-                Some("end_turn") => FinishReason::Stop,
-                Some("max_tokens") => FinishReason::Length,
-                _ => FinishReason::Other,
-            },
-            model_matches: envelope["model"] == self.config.model,
-            input_tokens,
-            output_tokens,
-            latency_ms: Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
+        let (text, observed) = if self.config.chat_completions() {
+            chat_completion_text(&envelope, cell, &self.config.model, started)?
+        } else {
+            anthropic_message_text(&envelope, cell, &self.config.model, started)?
         };
         // Usage from a different model cannot be safely priced with this
         // pinned model's rate; leave it unresolved for the full UNKNOWN charge.
@@ -207,6 +228,7 @@ impl HostedAnthropicCandidateProducer {
             },
         )
         .map_err(|_| ErrorClass::MalformedResponse)?;
+        let (input_tokens, output_tokens) = (observed.input_tokens, observed.output_tokens);
         provenance.usage.input_tokens = Some(input_tokens);
         provenance.usage.output_tokens = Some(output_tokens);
         provenance.estimated_cost_usd_micros =
@@ -218,6 +240,102 @@ impl HostedAnthropicCandidateProducer {
         Ok(output)
     }
 }
+/// The text and usage of an Anthropic Messages response.
+fn anthropic_message_text<'a>(
+    envelope: &'a Value,
+    cell: &str,
+    model: &str,
+    started: Instant,
+) -> std::result::Result<(&'a str, ResponseEvidence), ErrorClass> {
+    let content = envelope["content"]
+        .as_array()
+        .filter(|v| v.len() == 1)
+        .ok_or(ErrorClass::MalformedResponse)?;
+    if content[0]["type"] != "text" {
+        return Err(ErrorClass::MalformedResponse);
+    }
+    let text = content[0]["text"]
+        .as_str()
+        .filter(|s| !s.is_empty() && s.len() <= MAX_BATCH_BYTES)
+        .ok_or(ErrorClass::MalformedResponse)?;
+    let input_tokens = envelope["usage"]["input_tokens"]
+        .as_u64()
+        .ok_or(ErrorClass::MalformedResponse)?;
+    let output_tokens = envelope["usage"]["output_tokens"]
+        .as_u64()
+        .ok_or(ErrorClass::MalformedResponse)?;
+    // This adapter never requests prompt caching; unexpected cache accounting
+    // cannot be silently priced as ordinary input.
+    if ["cache_creation_input_tokens", "cache_read_input_tokens"]
+        .iter()
+        .any(|key| {
+            !envelope["usage"][*key].is_null() && envelope["usage"][*key].as_u64() != Some(0)
+        })
+    {
+        return Err(ErrorClass::MalformedResponse);
+    }
+    Ok((
+        text,
+        ResponseEvidence {
+            cell: cell.into(),
+            finish_reason: match envelope["stop_reason"].as_str() {
+                Some("end_turn") => FinishReason::Stop,
+                Some("max_tokens") => FinishReason::Length,
+                _ => FinishReason::Other,
+            },
+            model_matches: envelope["model"] == model,
+            input_tokens,
+            output_tokens,
+            latency_ms: Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
+        },
+    ))
+}
+
+/// The text and usage of an OpenAI Chat Completions response. Exactly one
+/// assistant choice with string content. `prompt_tokens` already includes
+/// cached prompt tokens and `completion_tokens` includes any reasoning
+/// tokens, so pricing both at the plan's full rates is an upper bound.
+fn chat_completion_text<'a>(
+    envelope: &'a Value,
+    cell: &str,
+    model: &str,
+    started: Instant,
+) -> std::result::Result<(&'a str, ResponseEvidence), ErrorClass> {
+    let choices = envelope["choices"]
+        .as_array()
+        .filter(|v| v.len() == 1)
+        .ok_or(ErrorClass::MalformedResponse)?;
+    let choice = &choices[0];
+    if choice["index"].as_u64() != Some(0) || choice["message"]["role"] != "assistant" {
+        return Err(ErrorClass::MalformedResponse);
+    }
+    let text = choice["message"]["content"]
+        .as_str()
+        .filter(|s| !s.is_empty() && s.len() <= MAX_BATCH_BYTES)
+        .ok_or(ErrorClass::MalformedResponse)?;
+    let input_tokens = envelope["usage"]["prompt_tokens"]
+        .as_u64()
+        .ok_or(ErrorClass::MalformedResponse)?;
+    let output_tokens = envelope["usage"]["completion_tokens"]
+        .as_u64()
+        .ok_or(ErrorClass::MalformedResponse)?;
+    Ok((
+        text,
+        ResponseEvidence {
+            cell: cell.into(),
+            finish_reason: match choice["finish_reason"].as_str() {
+                Some("stop") => FinishReason::Stop,
+                Some("length") => FinishReason::Length,
+                _ => FinishReason::Other,
+            },
+            model_matches: envelope["model"] == model,
+            input_tokens,
+            output_tokens,
+            latency_ms: Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
+        },
+    ))
+}
+
 impl CandidateProducer<ProposalRequestV2, GeneralOutput, GeneralFailure>
     for HostedAnthropicCandidateProducer
 {
@@ -502,6 +620,107 @@ mod tests {
             "max_price":{"prompt":3,"completion":15}})
         );
         assert_eq!(transport.calls.load(Ordering::SeqCst), 1);
+    }
+    fn commandcode() -> (HostedAnthropicConfig, BudgetPlan) {
+        let (mut c, mut p) = crate::job::hosted_preparation::provider_profile_for(
+            Some("commandcode"),
+            Some("deepseek/deepseek-v4.1-flash"),
+        )
+        .unwrap();
+        c.max_output_tokens = 256;
+        c.timeout_ms = 1000;
+        p.output_token_cap = 256;
+        p.ceiling_usd_micros = p.cost(p.input_token_cap, p.output_token_cap).unwrap();
+        (c, p)
+    }
+    fn chat_response(model: &str) -> Vec<u8> {
+        serde_json::to_vec(&json!({"id":"chatcmpl-1","object":"chat.completion","model":model,
+        "choices":[{"index":0,"message":{"role":"assistant",
+            "content":"{\"schema\":\"ckd.formation-proposal/1\",\"proposals\":[]}"},"finish_reason":"stop"}],
+        "usage":{"prompt_tokens":2000,"completion_tokens":100,"total_tokens":2100,
+            "prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}}})).unwrap()
+    }
+    #[test]
+    fn commandcode_deepseek_uses_chat_completions_json_output_and_no_reasoning() {
+        let (c, p) = commandcode();
+        let temp = tempfile::tempdir().unwrap();
+        let budget = Arc::new(CallBudget::create(&temp.path().join("budget.jsonl"), p).unwrap());
+        let transport = Arc::new(Transport {
+            calls: AtomicUsize::new(0),
+            body: Mutex::new(vec![]),
+            response: Some(chat_response("deepseek/deepseek-v4.1-flash")),
+        });
+        let producer =
+            HostedAnthropicCandidateProducer::new(c, budget.clone(), transport.clone()).unwrap();
+        let output = producer.propose(&request()).unwrap();
+        assert_eq!(output.provenance.provider, "commandcode");
+        assert_eq!(output.provenance.usage.input_tokens, Some(2000));
+        assert_eq!(output.provenance.usage.output_tokens, Some(100));
+        // 2000 x $0.30/M + 100 x $1.20/M, rounded up per side.
+        assert_eq!(output.provenance.estimated_cost_usd_micros, Some(600 + 120));
+        let payload: Value = serde_json::from_slice(&transport.body.lock().unwrap()).unwrap();
+        assert_eq!(payload["model"], "deepseek/deepseek-v4.1-flash");
+        assert_eq!(payload["reasoning_effort"], "off");
+        assert_eq!(payload["response_format"], json!({"type":"json_object"}));
+        assert_eq!(payload["stream"], false);
+        assert!(payload.get("system").is_none() && payload.get("provider").is_none());
+        assert_eq!(payload["messages"][0]["role"], "system");
+        assert_eq!(payload["messages"][0]["content"], PROMPT_V3);
+        assert_eq!(payload["messages"][1]["role"], "user");
+        let projected: ProposalRequestV2 =
+            serde_json::from_str(payload["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(projected.remaining_budget.timeout_ms, 1000);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 1);
+    }
+    #[test]
+    fn commandcode_refuses_another_model_reply_or_an_anthropic_shaped_reply() {
+        for reply in [
+            chat_response("deepseek/deepseek-v4-flash"),
+            response(),
+            serde_json::to_vec(&json!({"model":"deepseek/deepseek-v4.1-flash","choices":[],
+                "usage":{"prompt_tokens":1,"completion_tokens":1}}))
+            .unwrap(),
+        ] {
+            let (c, p) = commandcode();
+            let temp = tempfile::tempdir().unwrap();
+            let budget =
+                Arc::new(CallBudget::create(&temp.path().join("budget.jsonl"), p).unwrap());
+            let transport = Arc::new(Transport {
+                calls: AtomicUsize::new(0),
+                body: Mutex::new(vec![]),
+                response: Some(reply),
+            });
+            let producer =
+                HostedAnthropicCandidateProducer::new(c, budget.clone(), transport.clone())
+                    .unwrap();
+            assert!(producer.propose(&request()).is_err());
+            assert!(budget.snapshot().unwrap().cells["source-search_r1"].charged_unknown);
+            assert_eq!(transport.calls.load(Ordering::SeqCst), 1);
+        }
+    }
+    #[test]
+    fn commandcode_allows_only_listed_models_at_or_above_published_price() {
+        let (c, p) = commandcode();
+        assert!(c.configuration_ref(&p).is_ok());
+        for model in [
+            "deepseek/deepseek-v4-flash",
+            "deepseek/deepseek-v4.1-flash-fast",
+            "claude-sonnet-5-5",
+        ] {
+            let mut other = c.clone();
+            other.model = model.into();
+            assert!(other.configuration_ref(&p).is_err(), "{model}");
+        }
+        let mut cheap = p.clone();
+        cheap.input_price = 150_000;
+        assert!(c.configuration_ref(&cheap).is_err());
+        let mut endpoint = c.clone();
+        endpoint.endpoint = "https://api.deepseek.com".into();
+        assert!(endpoint.configuration_ref(&p).is_err());
+        // An Anthropic or OpenRouter plan keeps its own floor.
+        let mut anthropic = config();
+        anthropic.max_output_tokens = 256;
+        assert!(anthropic.configuration_ref(&p).is_err());
     }
     #[test]
     fn lost_or_invalid_response_is_charged_unknown_and_never_retried() {

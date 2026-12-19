@@ -186,6 +186,7 @@ fn serve_config(scratch: &Path) -> ServeConfig {
         browser_verifier: None,
         poll: Duration::from_secs(1),
         max_tickets: Some(1),
+        idle_exit: None,
     }
 }
 

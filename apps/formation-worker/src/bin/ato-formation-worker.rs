@@ -13,7 +13,7 @@
 //! | `--api-base` | control plane base URL (required) |
 //! | `--work-root` | worker-owned directory; holds `worker-update.json` |
 //! | `--worker-id` | identity this process claims as |
-//! | `--queue` | `all` (default), `source-only`, `hosted-preparation`, or `hosted-exploration`; dedicated queues require a pinned runner identity |
+//! | `--queue` | `all` (default), `source-only`, `hosted-preparation`, `hosted-exploration`, or `private` (private-formation jobs only, no source-archive polling); dedicated queues require a pinned runner identity |
 //! | `--poll-ms` | idle poll interval (default 2000) |
 //! | `--heartbeat-ms` | lifecycle/identity report interval (default 15000) |
 //! | `--expect-version` | refuse to serve unless the binary reports this version |
@@ -189,6 +189,10 @@ fn main() -> Result<()> {
 
     if args.get(1).is_some_and(|arg| arg == "source-archive") {
         return source_archive_one(&args[2..]);
+    }
+
+    if args.get(1).is_some_and(|arg| arg == "runtime-network") {
+        return runtime_network_serve(&args[2..]);
     }
 
     run_one(&args[1..])
@@ -590,14 +594,20 @@ fn serve(args: &[String]) -> Result<()> {
     } else {
         None
     };
-    let source_api = match SourceArchiveApi::new(api_base.clone(), token.clone()) {
-        Ok(api) => Some(api),
-        Err(error) if source_only => {
-            return Err(error.context("source-only polling is unavailable for this API origin"));
-        }
-        Err(_) => {
-            eprintln!("[formation] source-only polling unavailable for this API origin");
-            None
+    // The private Formation worker serves private jobs only and has no
+    // egress, so it never polls the source-archive queue.
+    let source_api = if queue == QueueMode::Private {
+        None
+    } else {
+        match SourceArchiveApi::new(api_base.clone(), token.clone()) {
+            Ok(api) => Some(api),
+            Err(error) if source_only => {
+                return Err(error.context("source-only polling is unavailable for this API origin"));
+            }
+            Err(_) => {
+                eprintln!("[formation] source-only polling unavailable for this API origin");
+                None
+            }
         }
     };
     let shim = std::env::current_exe().context("cannot locate this worker's own binary")?;
@@ -1259,6 +1269,10 @@ enum QueueMode {
     SourceOnly,
     HostedPreparation,
     HostedExploration,
+    /// The pinned private Formation worker: private jobs only, and never the
+    /// source-archive queue (private jobs carry no egress, so a source poll
+    /// could only fail and would burn another job's claim).
+    Private,
 }
 fn queue_mode(args: &[String]) -> Result<QueueMode> {
     let mut mode = None;
@@ -1283,10 +1297,94 @@ fn queue_mode(args: &[String]) -> Result<QueueMode> {
         Some("source-only") => Ok(QueueMode::SourceOnly),
         Some("hosted-preparation") => Ok(QueueMode::HostedPreparation),
         Some("hosted-exploration") => Ok(QueueMode::HostedExploration),
+        Some("private") => Ok(QueueMode::Private),
         _ => Err(anyhow!(
-            "--queue must be all, source-only, hosted-preparation, or hosted-exploration"
+            "--queue must be all, source-only, hosted-preparation, hosted-exploration, or private"
         )),
     }
+}
+
+/// `runtime-network serve`: join the Runtime Network as a managed Runtime and
+/// execute the attempts addressed to it, contained.
+///
+/// The same Runtime as `ckd runtime-network serve`, from this binary, so a
+/// disposable container host can run it without the whole CLI. Flags:
+/// `--api-base` (required), `--work-root` and `--out` (required),
+/// `--containment-boundary` (as for `serve`), `--max-attempts N` (exit 0 after
+/// N attempts), `--idle-exit-secs N` (exit 0 after N seconds without one),
+/// and `--exploration-sandbox PATH` (JSON: the operator's exploration ceiling,
+/// as for `ckd runtime-network serve`; without it no exploration attempt can
+/// run). The runner token is `CKD_FORMATION_TOKEN`.
+fn runtime_network_serve(args: &[String]) -> Result<()> {
+    if args.first().map(String::as_str) != Some("serve") {
+        return Err(anyhow!("usage: runtime-network serve --api-base URL --work-root DIR --out DIR"));
+    }
+    let args = &args[1..];
+    let api = flag(args, "--api-base")
+        .map(ToOwned::to_owned)
+        .ok_or_else(|| anyhow!("--api-base is required"))?;
+    let work_root =
+        PathBuf::from(flag(args, "--work-root").ok_or_else(|| anyhow!("--work-root is required"))?);
+    let out_dir = PathBuf::from(flag(args, "--out").ok_or_else(|| anyhow!("--out is required"))?);
+    let positive = |name: &str| -> Result<Option<u64>> {
+        flag(args, name)
+            .map(|value| {
+                value
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|n| *n > 0)
+                    .ok_or_else(|| anyhow!("{name} must be a positive integer"))
+            })
+            .transpose()
+    };
+    let max_tickets = positive("--max-attempts")?
+        .map(|n| u32::try_from(n).map_err(|_| anyhow!("--max-attempts is too large")))
+        .transpose()?;
+    let idle_exit = positive("--idle-exit-secs")?.map(Duration::from_secs);
+    let exploration = exploration_sandbox(args)?;
+    let boundary = parse_containment_boundary(args)?;
+    containment::enable(boundary)?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
+    let compiled = build_identity();
+    eprintln!("[runtime-network] {compiled}");
+    let identity = compiled.into_binary_identity()?;
+    eprintln!("[runtime-network] binary sha256={}", identity.sha256);
+    if boundary != ContainmentBoundary::None {
+        eprintln!("[runtime-network] containment boundary={}", boundary.as_str());
+    }
+    std::fs::create_dir_all(&work_root)?;
+    std::fs::create_dir_all(&out_dir)?;
+    ato_formation_worker::runtime_network::serve(&ato_formation_worker::runtime_network::ServeConfig {
+        api,
+        token,
+        work_root,
+        out_dir,
+        shim: std::env::current_exe().context("cannot locate this worker's own binary")?,
+        // The browser verifier needs Node and Chrome; this Runtime offers
+        // the HTTP verifier only and never advertises a browser.
+        browser_verifier: None,
+        poll: Duration::from_secs(2),
+        max_tickets,
+        idle_exit,
+        exploration,
+    })
+}
+
+/// The operator's exploration sandbox ceiling from `--exploration-sandbox PATH`.
+/// Absent means this Runtime runs no exploration attempt; the ceiling is never
+/// invented from the environment or widened past the file's value.
+fn exploration_sandbox(
+    args: &[String],
+) -> Result<Option<ato_formation_worker::runtime_network::ExplorationSandbox>> {
+    let Some(path) = flag(args, "--exploration-sandbox") else {
+        return Ok(None);
+    };
+    let bytes = std::fs::read(path).with_context(|| format!("cannot read {path}"))?;
+    Ok(Some(
+        serde_json::from_slice(&bytes)
+            .with_context(|| format!("invalid exploration sandbox JSON in {path}"))?,
+    ))
 }
 
 /// The operator's containment boundary: default `none` keeps fail-closed.
@@ -1418,6 +1516,10 @@ mod queue_tests {
             queue_mode(&args(&["--queue=hosted-exploration"])).unwrap(),
             QueueMode::HostedExploration
         );
+        assert_eq!(
+            queue_mode(&args(&["--queue=private"])).unwrap(),
+            QueueMode::Private
+        );
         for bad in [
             vec!["--queue"],
             vec!["--queue", "--worker-id"],
@@ -1438,6 +1540,46 @@ mod queue_tests {
         assert_eq!(a.len(), 36);
         assert_eq!(&a[14..15], "4");
         assert!(["8", "9", "a", "b"].contains(&&a[19..20]));
+    }
+}
+
+#[cfg(test)]
+mod exploration_sandbox_tests {
+    use super::exploration_sandbox;
+
+    #[test]
+    fn exploration_sandbox_is_absent_unless_configured_and_malformed_json_is_refused() {
+        let args = |values: &[&str]| values.iter().map(|v| (*v).to_owned()).collect::<Vec<_>>();
+        assert!(exploration_sandbox(&args(&[])).unwrap().is_none());
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("exploration.json");
+        std::fs::write(
+            &path,
+            r#"{"ceiling":{},"max_network_transfer_bytes_per_attempt":0}"#,
+        )
+        .unwrap();
+        let configured =
+            exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()]))
+                .unwrap()
+                .unwrap();
+        assert!(configured.ceiling.network.is_empty());
+        assert_eq!(configured.max_network_transfer_bytes_per_attempt, 0);
+        assert!(configured.source_oci.is_none());
+        // A ceiling that names a network target is still parsed; whether a
+        // ticket fits it is the claim gate's decision, not this parser's.
+        std::fs::write(
+            &path,
+            r#"{"ceiling":{"network":[{"phase":"runtime","host":"example.com","port":443}]},"max_network_transfer_bytes_per_attempt":1024}"#,
+        )
+        .unwrap();
+        let networked =
+            exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()]))
+                .unwrap()
+                .unwrap();
+        assert_eq!(networked.ceiling.network.len(), 1);
+        std::fs::write(&path, r#"{"ceiling":{}}"#).unwrap();
+        assert!(exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()])).is_err());
+        assert!(exploration_sandbox(&args(&["--exploration-sandbox", "/nonexistent/exploration.json"])).is_err());
     }
 }
 

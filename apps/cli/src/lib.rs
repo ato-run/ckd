@@ -2085,6 +2085,7 @@ fn runtime_network_serve(args: RuntimeNetworkServeArgs) -> Result<()> {
             }),
             poll: std::time::Duration::from_secs(2),
             max_tickets: args.max_attempts,
+            idle_exit: None,
         },
     )
 }

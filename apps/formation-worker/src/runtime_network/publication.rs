@@ -374,6 +374,7 @@ mod tests {
             browser_verifier: None,
             poll: std::time::Duration::ZERO,
             max_tickets: None,
+            idle_exit: None,
             exploration: None,
         };
         let mut ticket: AttemptTicket = serde_json::from_str(include_str!(
