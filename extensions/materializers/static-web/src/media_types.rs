@@ -108,7 +108,7 @@ pub fn media_type_for(path: &str) -> Option<&'static str> {
         "csv" => "text/csv; charset=utf-8",
         "html" | "htm" => "text/html; charset=utf-8",
         "md" => "text/markdown; charset=utf-8",
-        "txt" => TEXT_PLAIN,
+        "txt" | "rle" => TEXT_PLAIN,
         // Images.
         "avif" => "image/avif",
         "gif" => "image/gif",
@@ -361,6 +361,7 @@ mod tests {
         "ps1",
         "py",
         "rb",
+        "rle",
         "rs",
         "scss",
         "sh",
