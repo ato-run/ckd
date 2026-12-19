@@ -179,6 +179,7 @@ pub fn run_reserved_attempt(
         receipt: None,
         outcomes: AttemptOutcomes::not_run("not started"),
         failure: None,
+        dropped_files: Vec::new(),
     };
     let not_run = |mut attempt: FormationAttempt, record: AttemptRecordState| {
         let reason = attempt
@@ -1259,6 +1260,7 @@ mod tests {
             receipt: Some(receipt),
             outcomes: AttemptOutcomes::not_run("not started"),
             failure: None,
+            dropped_files: Vec::new(),
         }
     }
 

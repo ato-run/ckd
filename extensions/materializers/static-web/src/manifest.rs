@@ -8,6 +8,8 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::net::IpAddr;
 
+use crate::bundle::{MAX_FILE_COUNT, MAX_FILE_SIZE, MAX_TOTAL_SIZE};
+use crate::media_types::is_allowed_media_type;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use unicode_normalization::UnicodeNormalization;
@@ -52,9 +54,6 @@ pub const STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1: &[&[&str]] = &[
     STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1,
 ];
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
-const MAX_FILE_COUNT: usize = 10_000;
-const MAX_FILE_SIZE: u64 = 64 * 1024 * 1024;
-const MAX_TOTAL_SIZE: u64 = 1024 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum StaticWebManifestError {
@@ -196,33 +195,6 @@ pub fn validate_relative_path(path: &str) -> Result<(), StaticWebManifestError> 
         return Err(StaticWebManifestError::InvalidPath(path.to_owned()));
     }
     Ok(())
-}
-
-pub fn is_allowed_media_type(media_type: &str) -> bool {
-    matches!(
-        media_type,
-        "application/javascript; charset=utf-8"
-            | "application/json; charset=utf-8"
-            | "application/wasm"
-            | "application/octet-stream"
-            // Live-artifact compatibility; see `media_type_for`. Kept in
-            // the same order as that table so the two lists stay readable
-            // side by side.
-            | "application/vnd.ms-fontobject"
-            | "font/woff"
-            | "font/woff2"
-            | "image/avif"
-            | "image/gif"
-            | "image/jpeg"
-            | "image/png"
-            | "image/svg+xml"
-            | "image/webp"
-            | "image/x-icon"
-            | "text/css; charset=utf-8"
-            | "text/html; charset=utf-8"
-            | "text/javascript; charset=utf-8"
-            | "text/plain; charset=utf-8"
-    )
 }
 
 pub fn validate_connect_source(value: &str) -> Result<(), StaticWebManifestError> {

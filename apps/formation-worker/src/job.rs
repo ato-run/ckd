@@ -621,6 +621,12 @@ pub fn run_claimed_job_with_ledger(
         .as_ref()
         .context("verified attempt has no receipt")?;
 
+    // What the static lane left out of the artifact, reported to the
+    // publisher with the result instead of only on the worker's stderr.
+    let diagnostics = match &executed {
+        ExecutedCandidate::StaticWeb { output } => dropped_files_diagnostics(&output.dropped_paths),
+        ExecutedCandidate::Process { .. } => Vec::new(),
+    };
     // Publishing owns no verification. Even a failed upload preserves the
     // satisfied receipt and all four independent outcomes in durable storage.
     let publication = (|| -> Result<(String, u64)> {
@@ -691,6 +697,7 @@ pub fn run_claimed_job_with_ledger(
         verification,
         receipt,
         &outcomes,
+        diagnostics,
     )?;
     std::fs::write(
         attempt_root.join("formation-result-v2.json"),
@@ -862,6 +869,34 @@ pub(crate) fn persist_hosted_outcome(
     Ok(())
 }
 
+/// Paths named in one diagnostic, at most. The count is always exact.
+const DROPPED_FILES_DIAGNOSTIC_PATHS: usize = 100;
+
+/// A warning naming the files a static candidate's artifact does not contain
+/// because no media type serves them. Empty when nothing was left out.
+fn dropped_files_diagnostics(dropped: &[String]) -> Vec<serde_json::Value> {
+    if dropped.is_empty() {
+        return Vec::new();
+    }
+    let shown = &dropped[..dropped.len().min(DROPPED_FILES_DIAGNOSTIC_PATHS)];
+    let more = dropped.len() - shown.len();
+    let mut message = format!(
+        "{} file(s) are not in the app because no media type serves them: {}",
+        dropped.len(),
+        shown.join(", ")
+    );
+    if more > 0 {
+        message.push_str(&format!(" and {more} more"));
+    }
+    vec![serde_json::json!({
+        "severity": "warning",
+        "code": "static_web_files_dropped",
+        "message": message,
+        "paths": shown,
+        "count": dropped.len(),
+    })]
+}
+
 #[allow(clippy::too_many_arguments)]
 fn compose_result(
     attempt: &BuildAttempt,
@@ -879,6 +914,7 @@ fn compose_result(
     verification: &ContractVerification,
     receipt: &ContractVerificationReceipt,
     outcomes: &AttemptOutcomes,
+    diagnostics: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value> {
     let plan = &planned.plan;
     let serve = plan.serving(&planned.derivation);
@@ -996,7 +1032,7 @@ fn compose_result(
             "isolation": if plan.lane == Lane::StaticWeb && plan.actions.is_empty() { "static-loopback;no-build" } else { network.provenance() },
             "field_origins": {},
         },
-        "diagnostics": [],
+        "diagnostics": diagnostics,
         // The Capsule this build formed, the route that formed it, and what
         // was actually decided about the Contract. Carried on the existing
         // result rather than in a new store: a receipt nobody can read beside
@@ -1195,8 +1231,35 @@ status = 200
             &verification,
             &receipt,
             &AttemptOutcomes::not_run("test"),
+            dropped_files_diagnostics(&[".gitignore".to_owned(), "capsule.toml".to_owned()]),
         )
         .expect("composes")
+    }
+
+    #[test]
+    fn dropped_static_files_are_a_result_diagnostic() {
+        let result = compose(&process_plan());
+        assert_eq!(
+            result["diagnostics"],
+            json!([{
+                "severity": "warning",
+                "code": "static_web_files_dropped",
+                "message": "2 file(s) are not in the app because no media type serves them: .gitignore, capsule.toml",
+                "paths": [".gitignore", "capsule.toml"],
+                "count": 2,
+            }])
+        );
+        assert!(dropped_files_diagnostics(&[]).is_empty());
+        let many: Vec<String> = (0..150).map(|n| format!("f{n:03}.scss")).collect();
+        let bounded = &dropped_files_diagnostics(&many)[0];
+        assert_eq!(bounded["count"], 150);
+        assert_eq!(bounded["paths"].as_array().unwrap().len(), 100);
+        assert!(
+            bounded["message"]
+                .as_str()
+                .unwrap()
+                .ends_with(" and 50 more")
+        );
     }
 
     #[test]

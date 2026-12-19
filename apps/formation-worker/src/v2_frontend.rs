@@ -889,6 +889,7 @@ mod tests {
             receipt: Some(receipt.clone()),
             outcomes: outcomes.clone(),
             failure: None,
+            dropped_files: Vec::new(),
         };
         PortableBundleAttemptOutcome {
             attempt,
