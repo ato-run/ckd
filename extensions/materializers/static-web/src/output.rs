@@ -15,7 +15,11 @@ use tempfile::TempDir;
 
 const BROWSER_RUNNER_BRIDGE_PATH: &str = "__ato/browser-runner-bridge-v0.1.2.js";
 const BROWSER_RUNNER_BRIDGE_JS: &[u8] = include_bytes!("../assets/browser-runner-bridge-v0.1.2.js");
-const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://stg.openexplore.app"><meta name="ato-browser-runner-verifier-origins" content="https://api.openexplore.app,https://stg-api.openexplore.app"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js"></script>"#;
+/// The controller origins are the `parent_origin` values the bridge accepts:
+/// the window that frames (or opened) the App and drives it. They are the
+/// produced frame ancestors, in the same order, so every origin allowed to
+/// frame a bundle can also control it; a test pins the two together.
+const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://openexplore.app,https://stg.openexplore.app"><meta name="ato-browser-runner-verifier-origins" content="https://api.openexplore.app,https://stg-api.openexplore.app"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js"></script>"#;
 
 /// Reserved artifact path of the Browser Instance State Bridge (State lane).
 pub const INSTANCE_STATE_BRIDGE_PATH: &str = "__ato/instance-state-bridge-v1.js";
@@ -398,6 +402,21 @@ mod tests {
         assert_eq!(
             fs::read(extracted.output_root().join(BROWSER_RUNNER_BRIDGE_PATH)).unwrap(),
             BROWSER_RUNNER_BRIDGE_JS
+        );
+    }
+
+    #[test]
+    fn browser_runner_controllers_are_the_produced_frame_ancestors() {
+        // The bridge accepts a `parent_origin` only from this list. An origin
+        // that may frame the bundle but not control it (production
+        // OpenExplore was missing after the rename) breaks the Operation lane
+        // there while staging keeps working.
+        let marker = r#"<meta name="ato-browser-runner-controller-origins" content=""#;
+        let start = BROWSER_RUNNER_BRIDGE_TAG.find(marker).unwrap() + marker.len();
+        let end = start + BROWSER_RUNNER_BRIDGE_TAG[start..].find('"').unwrap();
+        assert_eq!(
+            &BROWSER_RUNNER_BRIDGE_TAG[start..end],
+            crate::STATIC_WEB_FRAME_ANCESTORS_V1.join(",")
         );
     }
 
