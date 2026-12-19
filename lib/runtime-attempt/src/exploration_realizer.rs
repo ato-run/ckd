@@ -88,7 +88,10 @@ impl CandidateRealizer for ExplorationRealizer<'_> {
                 "requirements exceed the frozen search-scoped ceiling",
             );
         }
-        if profile.get("formation.containment") != Some("bwrap+landlock") {
+        if !crate::containment::process_containment_accepted(
+            profile.get(crate::containment::CAPABILITY_KEY),
+            crate::containment::active(),
+        ) {
             return refuse(
                 "runtime_cannot_contain_candidate",
                 "exploration requires the real contained process adapter",

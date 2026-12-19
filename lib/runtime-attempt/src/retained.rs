@@ -110,7 +110,10 @@ impl CandidateRealizer for RetainedCandidateRealizer<'_> {
             if let Err(refusal) = ato_formation::runtime_policy::derivation_runtime_policy(d) {
                 return refuse(refusal.code, refusal.message);
             }
-            if profile.get("formation.containment") != Some("bwrap+landlock") {
+            if !crate::containment::process_containment_accepted(
+                profile.get(crate::containment::CAPABILITY_KEY),
+                crate::containment::active(),
+            ) {
                 return refuse(
                     "runtime_cannot_contain_candidate",
                     "retained process requires containment".into(),

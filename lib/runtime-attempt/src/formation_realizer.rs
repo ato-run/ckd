@@ -15,6 +15,7 @@ use ato_formation::request::{AttemptFailure, RealizationEvidence, RuntimeProfile
 use ato_formation::verify::VerificationExecutionEvidence;
 
 use crate::build_sandbox::{NetworkPolicy, TOOLCHAIN_ROOT};
+use crate::containment::{self, ContainmentBoundary};
 use crate::ephemeral::{RequiredPort, TemporaryRealization, TemporaryRealizationRequest};
 use crate::executor::{AttemptExecution, AttemptExecutor, ExecutedCandidate};
 use crate::plan::PlannedCandidate;
@@ -42,6 +43,38 @@ fn refused(code: &str, message: impl Into<String>) -> Option<AttemptFailure> {
         stage: "admission".to_owned(),
         message: message.into(),
     })
+}
+
+/// The containment admission decision for build and process lanes.
+///
+/// `bwrap+landlock` is accepted as before. `bwrap+disposable-container` is
+/// accepted only when this worker was started with the disposable-container
+/// boundary. A static candidate that runs no build steps needs neither.
+fn containment_refusal(
+    needs_build: bool,
+    is_process_lane: bool,
+    profile: &RuntimeProfile,
+    boundary: ContainmentBoundary,
+) -> Option<AttemptFailure> {
+    if containment::process_containment_accepted(profile.get(containment::CAPABILITY_KEY), boundary)
+    {
+        return None;
+    }
+    if needs_build {
+        return refused(
+            "runtime_cannot_contain_build",
+            "this candidate needs build steps and this Runtime cannot contain one (no \
+             bwrap); it was not attempted",
+        );
+    }
+    if is_process_lane {
+        return refused(
+            "runtime_cannot_contain_candidate",
+            "verifying this candidate means running it, and this Runtime cannot contain a \
+             process (no bwrap); it was not attempted",
+        );
+    }
+    None
 }
 
 fn private_build_supported(
@@ -125,14 +158,13 @@ impl CandidateRealizer for FormationRealizer<'_> {
                 "the legacy Formation realizer has no phase-scoped grant broker; host-unrestricted networking cannot satisfy scoped requirements",
             );
         }
-        if !planned.plan.actions.is_empty()
-            && profile.get("formation.containment") != Some("bwrap+landlock")
-        {
-            return refused(
-                "runtime_cannot_contain_build",
-                "this candidate needs build steps and this Runtime cannot contain one (no \
-                 bwrap); it was not attempted",
-            );
+        if let Some(failure) = containment_refusal(
+            !planned.plan.actions.is_empty(),
+            planned.plan.lane.is_process(),
+            profile,
+            containment::active(),
+        ) {
+            return Some(failure);
         }
         if !planned.plan.actions.is_empty() && profile.get("formation.toolchain_root").is_none() {
             return refused(
@@ -141,15 +173,6 @@ impl CandidateRealizer for FormationRealizer<'_> {
                     "this candidate's build provisions toolchains into {TOOLCHAIN_ROOT}, which \
                      this Runtime does not have; it was not attempted"
                 ),
-            );
-        }
-        if planned.plan.lane.is_process()
-            && profile.get("formation.containment") != Some("bwrap+landlock")
-        {
-            return refused(
-                "runtime_cannot_contain_candidate",
-                "verifying this candidate means running it, and this Runtime cannot contain a \
-                 process (no bwrap); it was not attempted",
             );
         }
         if planned.plan.needs_network(&planned.derivation) && self.network == NetworkPolicy::Denied
@@ -383,7 +406,7 @@ impl CandidateLauncher<'_> {
         let mut evidence = RealizationEvidence {
             port_operations: vec![],
             executor: "runtime-process".to_owned(),
-            containment: "bwrap+landlock".to_owned(),
+            containment: containment::realization_containment().to_owned(),
             workspace: "disposable-copy, read-only at /app; /tmp is tmpfs".to_owned(),
             // The Runtime's process policy, whatever the build was allowed:
             // no egress, TCP bind only on the allocated host ports. A
@@ -689,5 +712,109 @@ impl RunningCandidate for StaticCandidate {
 
     fn as_any(&self) -> &dyn Any {
         self
+    }
+}
+
+#[cfg(test)]
+mod containment_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn profile(label: Option<&str>) -> RuntimeProfile {
+        RuntimeProfile {
+            runtime_id: "local".to_owned(),
+            capabilities: label
+                .map(|label| {
+                    BTreeMap::from([("formation.containment".to_owned(), label.to_owned())])
+                })
+                .unwrap_or_default(),
+        }
+    }
+
+    fn refusal_code(
+        needs_build: bool,
+        process_lane: bool,
+        label: Option<&str>,
+        boundary: ContainmentBoundary,
+    ) -> Option<&'static str> {
+        containment_refusal(needs_build, process_lane, &profile(label), boundary).map(|failure| {
+            assert_eq!(failure.stage, "admission");
+            match failure.code.as_str() {
+                "runtime_cannot_contain_build" => "runtime_cannot_contain_build",
+                "runtime_cannot_contain_candidate" => "runtime_cannot_contain_candidate",
+                other => panic!("unexpected refusal code: {other}"),
+            }
+        })
+    }
+
+    #[test]
+    fn landlock_capability_is_unchanged_in_both_boundaries() {
+        for boundary in [
+            ContainmentBoundary::None,
+            ContainmentBoundary::DisposableContainer,
+        ] {
+            for (needs_build, process_lane) in
+                [(true, true), (true, false), (false, true), (false, false)]
+            {
+                assert_eq!(
+                    refusal_code(
+                        needs_build,
+                        process_lane,
+                        Some(containment::BWRAP_LANDLOCK),
+                        boundary
+                    ),
+                    None,
+                    "{needs_build}/{process_lane} under {boundary:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn disposable_capability_is_accepted_for_build_and_process_lanes_only_with_the_opt_in() {
+        let label = Some(containment::BWRAP_DISPOSABLE_CONTAINER);
+        for (needs_build, process_lane) in
+            [(true, true), (true, false), (false, true), (false, false)]
+        {
+            assert_eq!(
+                refusal_code(needs_build, process_lane, label, ContainmentBoundary::None),
+                match (needs_build, process_lane) {
+                    (true, _) => Some("runtime_cannot_contain_build"),
+                    (false, true) => Some("runtime_cannot_contain_candidate"),
+                    (false, false) => None,
+                },
+                "{needs_build}/{process_lane} without the opt-in"
+            );
+            assert_eq!(
+                refusal_code(
+                    needs_build,
+                    process_lane,
+                    label,
+                    ContainmentBoundary::DisposableContainer
+                ),
+                None,
+                "{needs_build}/{process_lane} with the opt-in"
+            );
+        }
+    }
+
+    #[test]
+    fn absent_or_unknown_containment_refuses_process_and_build_lanes_but_not_static_web() {
+        for boundary in [
+            ContainmentBoundary::None,
+            ContainmentBoundary::DisposableContainer,
+        ] {
+            for label in [None, Some("none"), Some("bwrap")] {
+                assert_eq!(
+                    refusal_code(true, true, label, boundary),
+                    Some("runtime_cannot_contain_build")
+                );
+                assert_eq!(
+                    refusal_code(false, true, label, boundary),
+                    Some("runtime_cannot_contain_candidate")
+                );
+                assert_eq!(refusal_code(false, false, label, boundary), None);
+            }
+        }
     }
 }

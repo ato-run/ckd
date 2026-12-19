@@ -1370,7 +1370,13 @@ pub fn execution_requirements(process: bool, has_actions: bool) -> Vec<Requireme
     if process || has_actions {
         requirements.push(Requirement {
             fact: "containment".into(),
-            one_of: Some(vec!["bwrap+landlock".into()]),
+            // The disposable-container label is advertised only by a worker
+            // that opted into the outer container boundary; the worker still
+            // enforces that opt-in before accepting a process lane.
+            one_of: Some(vec![
+                "bwrap+landlock".into(),
+                "bwrap+disposable-container".into(),
+            ]),
         });
         requirements.push(Requirement {
             fact: "toolchain.root".into(),
