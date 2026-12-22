@@ -1,6 +1,6 @@
 ---
 name: ato-issue
-description: 'Open a GitHub issue on ato-run/ato distilled from the current session. Use when the user says "issueを作成", "issue化", "open an issue", "file a bug", or otherwise asks to capture a problem/idea uncovered in conversation. Writes the issue in English, attaches the right area:/topic:/platform: labels, and uses the standard ato body template.'
+description: 'Open a GitHub issue on ato-run/ato distilled from the current session. Use when the user says "issueを作成", "issue化", "open an issue", "file a bug", or otherwise asks to capture a problem/idea uncovered in conversation. Writes the issue in English, attaches the right area:/topic:/platform: labels, and uses the standard ckd body template.'
 license: MIT
 ---
 
@@ -20,7 +20,7 @@ Do **not** use this skill for:
 
 ## Preconditions
 
-- Working directory is the `ato` repo (`origin = git@github.com:ato-run/ato.git`). If the remote is something else, stop and ask the user where the issue should go — do not guess.
+- Working directory is the `ckd` repo (`origin = git@github.com:ato-run/ckd.git`). If the remote is something else, stop and ask the user where the issue should go — do not guess.
 - `gh` is authenticated (the user has used it earlier in this project; assume yes unless `gh issue create` fails with an auth error).
 
 ## Repo & language defaults
@@ -103,7 +103,7 @@ GitHub CLI does not provide a dedicated `gh milestone create` command. If the us
 
 ## Title
 
-- Format: `<area>: <imperative summary>` — e.g. `desktop: error screen text is not user-selectable`, `cli: ato ps drops dep-contract snapshot after restart`.
+- Format: `<area>: <imperative summary>` — e.g. `desktop: error screen text is not user-selectable`, `cli: ckd ps drops dep-contract snapshot after restart`.
 - Use the short area prefix (`cli`, `desktop`, `core`, `lockfile`, `sandbox`, …), lowercase, then a colon.
 - Keep under ~72 chars. State the problem, not the fix.
 

@@ -68,11 +68,11 @@ The Nacelle project takes security seriously. If you discover a security vulnera
 2. **Key Management**
    - Never commit private keys to version control
    - Use environment variables or secure vaults for key storage
-   - Regenerate keys if compromised: `ato keygen --name <name>`
+   - Regenerate keys if compromised: `ckd keygen --name <name>`
 
 3. **Capsule Signing**
    - Always sign capsules with a private key
-   - Verify signature before deployment: `ato pack --bundle --manifest ./capsule.toml --key <key>`
+   - Verify signature before deployment: `ckd pack --bundle --manifest ./capsule.toml --key <key>`
 
 4. **Network Security**
    - Use HTTPS/TLS for all remote capsule downloads

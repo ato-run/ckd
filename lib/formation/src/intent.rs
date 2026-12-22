@@ -272,7 +272,7 @@ pub struct ResolvedPackageManager {
     pub version: String,
 }
 
-pub const PROGRAM_INTENT_V1_SCHEMA: &str = "ato.program-intent.v1";
+pub const PROGRAM_INTENT_V1_SCHEMA: &str = "ckd.program-intent.v1";
 
 impl ProgramIntentV1 {
     pub fn canonical_digest(&self) -> Result<String, IntentError> {
@@ -348,7 +348,7 @@ pub struct EffectiveBuildPlanV1 {
     pub toolchain_path: Vec<String>,
 }
 
-pub const EFFECTIVE_BUILD_PLAN_V1_SCHEMA: &str = "ato.effective-build-plan.v1";
+pub const EFFECTIVE_BUILD_PLAN_V1_SCHEMA: &str = "ckd.effective-build-plan.v1";
 
 impl EffectiveBuildPlanV1 {
     pub fn canonical_digest(&self) -> Result<String, IntentError> {
@@ -1768,7 +1768,7 @@ pub fn provision_steps(
                 format!(
                     "export PATH={home}/bin:$PATH; cd {root}; \
                      if [ ! -f {compiler}/compile.mjs ]; then \
-                       printf '%s\\n' 'ATO_FORMATION_FAILURE \
+                       printf '%s\\n' 'CKD_FORMATION_FAILURE \
 {{\"code\":\"single_jsx_compiler_unavailable\",\
 \"message\":\"This builder cannot compile a single component right now. \
 Nothing was changed — try again shortly.\"}}' >&2; exit 65; fi; \

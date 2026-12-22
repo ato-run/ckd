@@ -23,7 +23,7 @@
  *
  * ## Failures
  *
- * Every refusal prints one `ATO_FORMATION_FAILURE <json>` line to stderr and
+ * Every refusal prints one `CKD_FORMATION_FAILURE <json>` line to stderr and
  * exits 65. The worker reads that line and reports the code and the sentence;
  * nothing else from this process reaches whoever uploaded the source.
  */
@@ -40,7 +40,7 @@ const LINKABLE = new Set(["react", "react-dom", "react-dom/client"]);
 
 function refuse(code, message) {
   process.stderr.write(
-    `ATO_FORMATION_FAILURE ${JSON.stringify({ code, stage: "build", message })}\n`,
+    `CKD_FORMATION_FAILURE ${JSON.stringify({ code, stage: "build", message })}\n`,
   );
   process.exit(EXIT_REFUSED);
 }

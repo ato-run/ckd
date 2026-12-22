@@ -183,7 +183,8 @@ fn is_incidental(name: &str) -> bool {
         || lower.ends_with(".md")
         || lower == "license"
         || lower == "license.txt"
-        || lower == "capsule.toml"
+        || lower == crate::capsule_toml::CAPSULE_FILE_NAME
+        || lower == crate::capsule_toml::CKD_FILE_NAME
 }
 
 /// Pick the preset a source fits, or say why none does.
@@ -496,7 +497,7 @@ pub fn synthesize_authoring_with_identity(
             }],
             state: vec![],
             // `node-static/v1` builds before it serves. That step is not yet
-            // expressible in `ato.capsule/1` — writing it out needs the
+            // expressible in `ckd.capsule/1` — writing it out needs the
             // resolver that picks the package manager and the Node version,
             // which still lives in the execution projection — so it is carried
             // here rather than pretended into an argv nobody resolved.

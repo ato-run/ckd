@@ -19,7 +19,7 @@ use crate::instance_snapshot::{
 use crate::portability_export::repack_portable_dependencies_with_archives;
 use crate::{PortableApplicationError, bundle_sha256, profile};
 
-pub const HOSTED_CAPTURE_SCHEMA: &str = "ato.portable-instance-capture/1";
+pub const HOSTED_CAPTURE_SCHEMA: &str = "ckd.portable-instance-capture/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -128,6 +128,9 @@ pub fn build_hosted_export(
                         slot: resource.slot.clone(),
                         protocol: resource.protocol.clone(),
                         content_ref,
+                        // A hosted capture carries no save declaration; the
+                        // saved data keeps the legacy format/version it implies.
+                        save: None,
                     })
                 })
                 .collect::<Result<Vec<_>, PortableApplicationError>>()?;
@@ -214,7 +217,7 @@ mod tests {
             resources: vec![HostedCaptureResourceV1 {
                 object_id: "obj-1".to_owned(),
                 slot: "browser".to_owned(),
-                protocol: "ato.browser-instance-state@1".to_owned(),
+                protocol: "ckd.browser-instance-state@1".to_owned(),
                 size: 56,
             }],
             assets: vec![HostedCaptureAssetV1 {
@@ -277,7 +280,7 @@ mod tests {
             resources: vec![HostedCaptureResourceV1 {
                 object_id: "obj-1".to_owned(),
                 slot: "browser".to_owned(),
-                protocol: "ato.browser-instance-state@1".to_owned(),
+                protocol: "ckd.browser-instance-state@1".to_owned(),
                 size: state.len() as u64,
             }],
             assets: vec![HostedCaptureAssetV1 {

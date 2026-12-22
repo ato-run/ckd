@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "OS-native process sandbox policy and enforcement (Landlock / Seatbelt)"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 [package.metadata.dist]
 dist = false
@@ -21,6 +21,16 @@ dirs = "5.0"
 [target.'cfg(target_os = "linux")'.dependencies]
 landlock = "0.4"
 libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Security_WinTrust",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
 
 [dev-dependencies]
 tempfile = "3"

@@ -9,7 +9,7 @@ A Formation search is one explicit state machine, but not a second store. The
 existing rows — `runtime_network_searches` (budget, 3c-a), `satisfy_requests`,
 `satisfy_attempts` (tickets, results, UNKNOWN and its resolution, 3b),
 `verified_routes` (3a) and `runtime_network_retained` (3d) — stay the only
-authority. `SearchStateV1` (`ato.formation-search-state/1`,
+authority. `SearchStateV1` (`ckd.formation-search-state/1`,
 `lib/formation/src/search.rs`) is their versioned, canonical read model.
 
 ```text

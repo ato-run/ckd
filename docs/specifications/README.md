@@ -33,7 +33,7 @@ be established separately.
 | Contract | Draft / implementation reference |
 |---|---|
 | contract-root wire v3 | [Portable Application Bundle](../rfcs/draft/PORTABLE_APPLICATION_BUNDLE_V3.md), [portable bundle reader](../../lib/objects/src/portable_bundle.rs) |
-| authoring schema `ato.capsule/2` | [Authoring v2](../rfcs/draft/PORTABLE_APPLICATION_AUTHORING_V2.md), [Formation library](../../lib/formation/src/lib.rs) |
+| authoring schema `ckd.capsule/2` | [Authoring v2](../rfcs/draft/PORTABLE_APPLICATION_AUTHORING_V2.md), [Formation library](../../lib/formation/src/lib.rs) |
 | multi-D and dynamic process/OCI routes | [Dynamic Derivations](../rfcs/draft/PORTABLE_DYNAMIC_DERIVATIONS.md) |
 | wire v4 and saved state | [Instance Snapshot](../rfcs/draft/PORTABLE_INSTANCE_SNAPSHOT.md), [Local Instance](../rfcs/draft/PORTABLE_LOCAL_INSTANCE.md) |
 | Contract K and Derivation D objects | [canonical authoring types](../../lib/formation/src/authoring.rs) |
@@ -49,5 +49,5 @@ tracks the adoption/scope gaps without changing wire formats.
 `docs/specs/`, `docs/contracts/` and `docs/connectors/` contain older reference
 material retained for links and history. A filename containing “SPEC” or a JSON
 schema in those directories does not by itself establish current authority.
-Use the [inventory](../archive/2026/documentation-reorganization/inventory.tsv)
+Use the [inventory](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/2026/documentation-reorganization/inventory.tsv)
 for their status and the [RFC index](../rfcs/README.md) for the full draft list.

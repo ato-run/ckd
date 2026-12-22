@@ -132,7 +132,7 @@ impl Drop for PeerBroker {
 
 /// Where the broker socket actually lives.
 ///
-/// A deep checkout or `ATO_HOME` can exceed `sockaddr_un.sun_path`. The
+/// A deep checkout or `CKD_HOME` can exceed `sockaddr_un.sun_path`. The
 /// socket keeps a short, owner-only directory in the platform temp directory
 /// instead of failing the Run; the caller always uses the returned path, so
 /// the address change does not change the endpoint.
@@ -255,18 +255,18 @@ fn handle_shim_connection(tcp: TcpStream, broker: &Path, token: &str) -> Result<
         Ok(unix) => unix,
         Err(error) => {
             eprintln!(
-                "ato peer shim: cannot connect the broker {}: {error}",
+                "ckd peer shim: cannot connect the broker {}: {error}",
                 broker.display()
             );
             return Err(error).with_context(|| format!("connect peer broker {}", broker.display()));
         }
     };
     if let Err(error) = unix.write_all(format!("{PEER_BROKER_PROTOCOL} {token}\n").as_bytes()) {
-        eprintln!("ato peer shim: cannot present its token to the broker: {error}");
+        eprintln!("ckd peer shim: cannot present its token to the broker: {error}");
         return Err(error.into());
     }
     if let Err(error) = relay(unix, tcp) {
-        eprintln!("ato peer shim: relay failed: {error:#}");
+        eprintln!("ckd peer shim: relay failed: {error:#}");
         return Err(error);
     }
     Ok(())

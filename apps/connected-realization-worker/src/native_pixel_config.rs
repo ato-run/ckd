@@ -12,60 +12,60 @@ use std::{
 pub struct NativePixelConfig {
     #[arg(
         long = "native-pixel",
-        env = "ATO_RUNNER_NATIVE_PIXEL",
+        env = "CKD_RUNNER_NATIVE_PIXEL",
         default_value_t = false
     )]
     pub enabled: bool,
     /// Trusted operator opt-in; never read from a lease or application input.
     #[arg(
         long = "native-pixel-text-paste",
-        env = "ATO_NATIVE_PIXEL_TEXT_PASTE",
+        env = "CKD_NATIVE_PIXEL_TEXT_PASTE",
         default_value_t = false
     )]
     pub text_paste: bool,
     #[arg(
         long = "native-pixel-framebuffer-resize",
-        env = "ATO_NATIVE_PIXEL_FRAMEBUFFER_RESIZE",
+        env = "CKD_NATIVE_PIXEL_FRAMEBUFFER_RESIZE",
         default_value_t = false
     )]
     pub framebuffer_resize: bool,
     #[arg(
         long = "native-pixel-helper-archive",
-        env = "ATO_NATIVE_PIXEL_HELPER_ARCHIVE"
+        env = "CKD_NATIVE_PIXEL_HELPER_ARCHIVE"
     )]
     pub helper_archive: Option<PathBuf>,
     /// Optional operator-owned application archive; never supplied by a lease.
     #[arg(
         long = "native-pixel-app-archive",
-        env = "ATO_RUNNER_NATIVE_PIXEL_APP_ARCHIVE"
+        env = "CKD_RUNNER_NATIVE_PIXEL_APP_ARCHIVE"
     )]
     pub app_archive: Option<PathBuf>,
     #[arg(
         long = "native-pixel-helper-image",
-        env = "ATO_NATIVE_PIXEL_HELPER_IMAGE"
+        env = "CKD_NATIVE_PIXEL_HELPER_IMAGE"
     )]
     pub helper_image: Option<String>,
     /// Existing cgroup v2 parent applied to both physical containers.
     #[arg(
         long = "native-pixel-cgroup-parent",
-        env = "ATO_NATIVE_PIXEL_CGROUP_PARENT"
+        env = "CKD_NATIVE_PIXEL_CGROUP_PARENT"
     )]
     pub cgroup_parent: Option<String>,
     #[arg(
         long,
-        env = "ATO_NATIVE_PIXEL_HELPER_MEMORY_MIB",
+        env = "CKD_NATIVE_PIXEL_HELPER_MEMORY_MIB",
         default_value_t = 256
     )]
     pub helper_memory_mib: u64,
     #[arg(
         long,
-        env = "ATO_NATIVE_PIXEL_HELPER_CPU_MILLIS",
+        env = "CKD_NATIVE_PIXEL_HELPER_CPU_MILLIS",
         default_value_t = 500
     )]
     pub helper_cpu_millis: u64,
     #[arg(
         long = "native-pixel-helper-pids",
-        env = "ATO_NATIVE_PIXEL_HELPER_PIDS",
+        env = "CKD_NATIVE_PIXEL_HELPER_PIDS",
         default_value_t = 32
     )]
     pub helper_pids: u64,
@@ -355,13 +355,13 @@ mod tests {
         let mut config = NativePixelConfig {
             enabled: true,
             helper_archive: Some(
-                std::env::var_os("ATO_NATIVE_PIXEL_HELPER_ARCHIVE")
+                std::env::var_os("CKD_NATIVE_PIXEL_HELPER_ARCHIVE")
                     .unwrap()
                     .into(),
             ),
-            helper_image: Some(std::env::var("ATO_NATIVE_PIXEL_HELPER_IMAGE").unwrap()),
+            helper_image: Some(std::env::var("CKD_NATIVE_PIXEL_HELPER_IMAGE").unwrap()),
             cgroup_parent: Some(
-                std::env::var("ATO_NATIVE_PIXEL_TEST_CGROUP_PARENT")
+                std::env::var("CKD_NATIVE_PIXEL_TEST_CGROUP_PARENT")
                     .unwrap_or_else(|_| "system.slice".into()),
             ),
             ..Default::default()

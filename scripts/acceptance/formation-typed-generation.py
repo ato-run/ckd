@@ -4,7 +4,7 @@
 Install beside stage4_acceptance.py and formation-5a-decision.py. The local
 Coordinator must already contain migration 0303 and the matching Rust WASM.
 No remote D1, staging or production services are used. Optional c_live reads
-ATO_GENERATION_JEV_API_KEY from this process only; one model invocation.
+CKD_GENERATION_JEV_API_KEY from this process only; one model invocation.
 """
 import importlib.util
 import json
@@ -26,8 +26,8 @@ d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 h.API_DIR = h.HOME / "stage5b-api"
 h.COMMANDS = h.API_DIR / "commands"
-KEY = os.environ.pop("ATO_GENERATION_JEV_API_KEY", None)
-h.ENV.pop("ATO_GENERATION_JEV_API_KEY", None)
+KEY = os.environ.pop("CKD_GENERATION_JEV_API_KEY", None)
+h.ENV.pop("CKD_GENERATION_JEV_API_KEY", None)
 RUN_ID = str(time.time_ns())
 OUT = h.S4 / "typed-generation" / RUN_ID
 OUT.mkdir(parents=True)
@@ -61,17 +61,17 @@ def start(case, mode=None, enabled=True, entries=None, exact=False):
     rid = h.sql("SELECT id FROM runner_devices WHERE user_id=?", d.OWNER)[0]["id"]
     h.wait_for(lambda: h.sql("SELECT environment_id FROM runtime_environments WHERE runtime_id=?", rid),
                "Runtime registered", timeout=120)
-    env = dict(h.ENV, ATO_ACCEPTANCE_SETTLE_SECS="180")
+    env = dict(h.ENV, CKD_ACCEPTANCE_SETTLE_SECS="180")
     if exact:
-        env["ATO_ACCEPTANCE_EXACT_RUNTIME"] = rid
+        env["CKD_ACCEPTANCE_EXACT_RUNTIME"] = rid
     if enabled:
-        env["ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS"] = json.dumps(entries or {"entry_app": "app.py"})
+        env["CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS"] = json.dumps(entries or {"entry_app": "app.py"})
     if mode:
-        env["ATO_ACCEPTANCE_GENERATION_PROVIDER"] = mode
-        env["ATO_ACCEPTANCE_GENERATION_LOG"] = str(root / "generation-calls.jsonl")
+        env["CKD_ACCEPTANCE_GENERATION_PROVIDER"] = mode
+        env["CKD_ACCEPTANCE_GENERATION_LOG"] = str(root / "generation-calls.jsonl")
     if mode == "jev":
         assert KEY, "live key missing"
-        env["ATO_GENERATION_JEV_API_KEY"] = KEY
+        env["CKD_GENERATION_JEV_API_KEY"] = KEY
     sid = f"typed{case}{RUN_ID}"
     began = time.monotonic()
     requester = subprocess.Popen(
@@ -213,7 +213,7 @@ def c_restart_concurrent():
               f"WHEN NEW.satisfy_id='{satisfy}' BEGIN SELECT RAISE(IGNORE); END")
         held = True
         body = {"revision": revision,
-                "draft": {"schema": "ato.formation-derivation-draft/1", "operation": "python_script", "entrypoint_id": "entry_app"},
+                "draft": {"schema": "ckd.formation-derivation-draft/1", "operation": "python_script", "entrypoint_id": "entry_app"},
                 "provenance": {"provider": "acceptance", "model": "fixed", "prompt_version": "acceptance/1",
                                "usage": {"input_tokens": 0, "output_tokens": 0}}}
         # Unknown fields cannot become execution authority.

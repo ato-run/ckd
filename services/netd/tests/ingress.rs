@@ -2,7 +2,7 @@
 //!
 //! Each test:
 //! 1. Spins up an in-process upstream HTTP server.
-//! 2. Launches `ato-netd` as a subprocess with its own `ATO_HOME` tempdir.
+//! 2. Launches `ato-netd` as a subprocess with its own `CKD_HOME` tempdir.
 //! 3. Registers the ingress route via `netd::net::control::Client`.
 //! 4. Sends HTTP / WebSocket traffic to `127.0.0.1:<stable_port>`.
 //! 5. Asserts the expected behaviour.
@@ -51,7 +51,7 @@ fn spawn_daemon(ato_home: &TempDir) -> (Child, PathBuf) {
     let socket_path = run_dir.join("netd.sock");
 
     let child = Command::new(ato_netd_binary())
-        .env("ATO_HOME", &ato_home_path)
+        .env("CKD_HOME", &ato_home_path)
         .env("RUST_LOG", "netd=warn")
         .arg("--socket")
         .arg(&socket_path)
@@ -527,7 +527,7 @@ async fn restart_returns_same_port() {
     // Allow the socket file to be cleaned up before the next daemon starts.
     sleep(Duration::from_millis(200)).await;
 
-    // Second daemon with same ATO_HOME.
+    // Second daemon with same CKD_HOME.
     let (child2, socket_path2) = spawn_daemon(&ato_home);
     let mut client2 = wait_for_daemon(&socket_path2, 3000).await;
     let IngressInfo { port: port2 } = client2

@@ -43,7 +43,7 @@ pub fn now_ms() -> u64 {
 }
 
 /// Runtime-private operational input for the source-owned preparation wrapper.
-/// Source proposals and variable declarations already forbid the ATO_ namespace.
+/// Source proposals and variable declarations already forbid the ATO_ and CKD_ namespaces.
 pub(crate) fn apply_launch_deadline_environment(
     environment: &mut std::collections::BTreeMap<String, String>,
     control: Option<&ExecutionControl>,
@@ -55,18 +55,18 @@ pub(crate) fn apply_launch_deadline_environment(
         })
         .transpose()?;
     for name in [
-        "ATO_FORMATION_EXECUTION_DEADLINE_MS",
-        "ATO_FORMATION_EXECUTION_REMAINING_MS",
+        "CKD_FORMATION_EXECUTION_DEADLINE_MS",
+        "CKD_FORMATION_EXECUTION_REMAINING_MS",
     ] {
         environment.remove(name);
     }
     if let Some((deadline, remaining)) = bound {
         environment.insert(
-            "ATO_FORMATION_EXECUTION_DEADLINE_MS".into(),
+            "CKD_FORMATION_EXECUTION_DEADLINE_MS".into(),
             deadline.to_string(),
         );
         environment.insert(
-            "ATO_FORMATION_EXECUTION_REMAINING_MS".into(),
+            "CKD_FORMATION_EXECUTION_REMAINING_MS".into(),
             remaining.as_millis().to_string(),
         );
     }
@@ -161,21 +161,21 @@ mod tests {
         let mut environment = std::collections::BTreeMap::from([
             ("APP_SETTING".into(), "unchanged".into()),
             (
-                "ATO_FORMATION_EXECUTION_DEADLINE_MS".into(),
+                "CKD_FORMATION_EXECUTION_DEADLINE_MS".into(),
                 u64::MAX.to_string(),
             ),
             (
-                "ATO_FORMATION_EXECUTION_REMAINING_MS".into(),
+                "CKD_FORMATION_EXECUTION_REMAINING_MS".into(),
                 u64::MAX.to_string(),
             ),
         ]);
         std::thread::sleep(Duration::from_millis(25));
         apply_launch_deadline_environment(&mut environment, Some(&control)).unwrap();
         assert_eq!(
-            environment["ATO_FORMATION_EXECUTION_DEADLINE_MS"],
+            environment["CKD_FORMATION_EXECUTION_DEADLINE_MS"],
             control.deadline_ms().to_string()
         );
-        let remaining: u64 = environment["ATO_FORMATION_EXECUTION_REMAINING_MS"]
+        let remaining: u64 = environment["CKD_FORMATION_EXECUTION_REMAINING_MS"]
             .parse()
             .unwrap();
         assert!(remaining > 0 && remaining < 1_000);

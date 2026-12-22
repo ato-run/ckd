@@ -34,7 +34,7 @@ fn agent_binary_delivers_to_tmpfs_reports_ready_and_scrubs_on_stop() {
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_guest-agent"))
         .arg("db_url")
-        .env("ATO_BINDINGS_ROOT", &root)
+        .env("CKD_BINDINGS_ROOT", &root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -105,10 +105,10 @@ fn private_terminal_owner_eof_closes_connection_socket_and_workload() {
     }
     let mut agent = AgentOwner {
         child: Command::new(env!("CARGO_BIN_EXE_guest-agent"))
-            .env("ATO_GUEST_AGENT_MODE", "stdio")
-            .env("ATO_SUPERVISOR_CONFIG", &config)
-            .env("ATO_BINDINGS_ROOT", root.join("bindings"))
-            .env("ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET", &socket)
+            .env("CKD_GUEST_AGENT_MODE", "stdio")
+            .env("CKD_SUPERVISOR_CONFIG", &config)
+            .env("CKD_BINDINGS_ROOT", root.join("bindings"))
+            .env("CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET", &socket)
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

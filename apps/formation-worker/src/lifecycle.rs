@@ -40,7 +40,7 @@ use sha2::{Digest, Sha256};
 
 /// The journal schema. A different value is an unreadable journal, not a
 /// newer one this build should silently interpret.
-pub const UPDATE_JOURNAL_SCHEMA: &str = "ato.formation-worker-update/1";
+pub const UPDATE_JOURNAL_SCHEMA: &str = "ckd.formation-worker-update/1";
 
 /// The journal lives directly under the worker's work root.
 pub const UPDATE_JOURNAL_FILE: &str = "worker-update.json";
@@ -878,7 +878,7 @@ mod tests {
         let dir = scratch();
         let path = dir.path().join(UPDATE_JOURNAL_FILE);
         let mut record = journal(UpdatePhase::Active, None, None);
-        record.schema = "ato.formation-worker-update/2".to_owned();
+        record.schema = "ckd.formation-worker-update/2".to_owned();
         std::fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
         assert!(matches!(
             UpdateJournal::load(&path),

@@ -26,16 +26,16 @@ use ato_formation_worker::runtime_network::{
 };
 
 const STATIC_ROUTE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
@@ -43,12 +43,12 @@ spa_fallback = false
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -96,7 +96,7 @@ fn memory_and_file_source_transport_bind_identical_closure_k_and_d() {
         r#"
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 [contract.require.expect]
 digest = "capture"
@@ -186,6 +186,7 @@ fn serve_config(scratch: &Path) -> ServeConfig {
         browser_verifier: None,
         poll: Duration::from_secs(1),
         max_tickets: Some(1),
+        idle_exit: None,
     }
 }
 
@@ -1024,7 +1025,7 @@ fn a_finished_delivery_is_not_downgraded_by_a_new_source_error() {
 // fetched the bytes, and is paused before planning/execution. No production flag.
 #[test]
 fn paused_worker_child() {
-    let Some(root) = std::env::var_os("ATO_3B_TEST_PAUSED_CHILD") else {
+    let Some(root) = std::env::var_os("CKD_3B_TEST_PAUSED_CHILD") else {
         return;
     };
     let root = PathBuf::from(root);
@@ -1064,7 +1065,7 @@ fn terminating_a_worker_after_source_fetch_fences_its_old_attempt_forever() {
     let mut child = Child(
         std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "paused_worker_child", "--nocapture"])
-            .env("ATO_3B_TEST_PAUSED_CHILD", scratch.path())
+            .env("CKD_3B_TEST_PAUSED_CHILD", scratch.path())
             .spawn()
             .unwrap(),
     );
@@ -1451,15 +1452,15 @@ fn pax_boundary_refusal_leaves_no_tree_and_preserves_started_history() {
 /// Produces an ordinary, correctly planned K/D request for the real API
 /// acceptance harness. The harness replaces only its source transport object.
 #[test]
-#[ignore = "manual Linux Network acceptance fixture; requires ATO_HARDENING_REQUEST"]
+#[ignore = "manual Linux Network acceptance fixture; requires CKD_HARDENING_REQUEST"]
 fn export_source_hardening_request() {
-    let output = std::env::var_os("ATO_HARDENING_REQUEST").expect("fixture output path");
+    let output = std::env::var_os("CKD_HARDENING_REQUEST").expect("fixture output path");
     let dir = site("");
     let route = STATIC_ROUTE.replace(
         "[[derive.step]]",
         r#"[[derive.step]]
 id = "build-marker"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", "echo BUILD_STARTED; echo started > build-started.marker"]
 

@@ -90,7 +90,7 @@ fn prepare() -> Result<()> {
         submission.request.source.closure_ref == closure,
         "source closure drift"
     );
-    let projection = json!({"schema":"ato.formation-exploration-preflight/1","source":tree,"source_closure_ref":closure,"contract":k,"contract_ref":k.contract_ref()?,
+    let projection = json!({"schema":"ckd.formation-exploration-preflight/1","source":tree,"source_closure_ref":closure,"contract":k,"contract_ref":k.contract_ref()?,
         "request":submission.request,"preregistration":submission.proposal_preregistration()?,"model_calls":0,"source_programs_executed":0});
     let mut file = std::fs::OpenOptions::new()
         .create_new(true)
@@ -121,7 +121,7 @@ fn main() -> Result<()> {
             });
             if let Some(source) = typed {
                 let args: Vec<_> = std::env::args().collect();
-                let result = json!({"schema":"ato.formation-exploration-source-terminal/1",
+                let result = json!({"schema":"ckd.formation-exploration-source-terminal/1",
                     "preflight_terminal":{"code":source.code(),"message":source.to_string()},
                     "model_calls":0,"source_programs_executed":0,"K_formed":false});
                 use std::io::Write;

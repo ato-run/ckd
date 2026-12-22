@@ -12,7 +12,7 @@
 //!
 //! ## Grammar ownership
 //!
-//! This parser owns exactly one document type: `schema = "ato.capsule/1"`.
+//! This parser owns exactly one document type: `schema = "ckd.capsule/1"`.
 //!
 //! The legacy store Unified Manifest — `schema_version = "1"`, with its
 //! `build` / `run` / `outputs` / `surface` tables — is a different grammar with
@@ -39,9 +39,9 @@ use crate::authoring::{
     ContractIdentity, DerivationDraft, EffectClass, HTTP_PROTOCOL, HttpRequirement, InputDraft,
     InputIdentityRequirement, ObservationDraft, Observed, PROCESS_PROTOCOL, PlatformDraft,
     PortDraft, RequirementDraft, RuntimeDraft, SCENARIO_CONTRACT_VERIFIER,
-    STATE_FILESYSTEM_PROTOCOL, ScenarioRequirement, StateAccess, StateDraft, StepDraft,
-    StepNetwork, TLS_CONTRACT_VERIFIER, TlsRequirement, TlsStart, WORKSPACE_PROTOCOL, malformed,
-    validate_tls_server_name,
+    STATE_FILESYSTEM_PROTOCOL, ScenarioRequirement, StateAccess, StateDraft, StateSaveDeclaration,
+    StepDraft, StepNetwork, TLS_CONTRACT_VERIFIER, TlsRequirement, TlsStart, WORKSPACE_PROTOCOL,
+    malformed, validate_tls_server_name,
 };
 use crate::native_surface::{
     NativePresentation, NativeProbeOperation, NativeSurfaceAdapter, PIXEL_PORT_PROTOCOL,
@@ -50,17 +50,51 @@ use crate::native_surface::{
 
 /// The file an author writes, at the root of the source they upload.
 pub const CAPSULE_FILE_NAME: &str = "capsule.toml";
+/// Default for new projects. CAPSULE_FILE_NAME remains the legacy public constant.
+pub const CKD_FILE_NAME: &str = "ckd.toml";
+
+/// Resolve exactly one root authoring file. A missing file uses the new name
+/// for diagnostics and creation. Never fall back from a broken or invalid entry.
+pub fn manifest_path(root: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+    use std::io::{Error, ErrorKind};
+    let mut found = None;
+    for name in [CKD_FILE_NAME, CAPSULE_FILE_NAME] {
+        let path = root.join(name);
+        match path.symlink_metadata() {
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            Err(e) => return Err(e),
+            Ok(meta) if !meta.is_file() => {
+                return Err(Error::new(
+                    ErrorKind::InvalidInput,
+                    format!("{} must be a regular file", path.display()),
+                ));
+            }
+            Ok(_) => {}
+        }
+        if found.is_some() {
+            return Err(Error::new(
+                ErrorKind::InvalidInput,
+                format!(
+                    "both ckd.toml and capsule.toml exist in {}; keep only one",
+                    root.display()
+                ),
+            ));
+        }
+        found = Some(path);
+    }
+    Ok(found.unwrap_or_else(|| root.join(CKD_FILE_NAME)))
+}
 
 /// This parser's document type.
-pub const CAPSULE_SCHEMA_V1: &str = "ato.capsule/1";
+pub const CAPSULE_SCHEMA_V1: &str = "ckd.capsule/1";
 
 /// The legacy store manifest's discriminator. Recognised here ONLY so it can be
 /// handed back to its own owner by name instead of being misread.
 pub const LEGACY_STORE_SCHEMA_KEY: &str = "schema_version";
 
 /// The contract verifiers an author may name, spelled as the `use` key.
-const USE_HTTP_CONTRACT: &str = "ato.contract.http@1";
-const USE_WORKSPACE_CONTRACT: &str = "ato.contract.workspace@1";
+const USE_HTTP_CONTRACT: &str = "ckd.contract.http@1";
+const USE_WORKSPACE_CONTRACT: &str = "ckd.contract.workspace@1";
 const USE_SCENARIO_CONTRACT: &str = SCENARIO_CONTRACT_VERIFIER;
 const USE_TLS_CONTRACT: &str = TLS_CONTRACT_VERIFIER;
 
@@ -102,7 +136,7 @@ impl CapsuleTomlError {
 /// Which grammar a `capsule.toml` belongs to, decided by what it declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapsuleDocumentKind {
-    /// `schema = "ato.capsule/1"` — this parser's.
+    /// `schema = "ckd.capsule/1"` — this parser's.
     CapsuleV1,
     /// `schema_version = "1"` — the store submission manifest's.
     LegacyStoreManifest,
@@ -160,16 +194,19 @@ pub fn declared_schema(text: &str) -> Result<Option<String>, CapsuleTomlError> {
 pub fn read_capsule_toml(
     source_root: &std::path::Path,
 ) -> Result<Option<String>, CapsuleTomlError> {
-    match std::fs::read_to_string(source_root.join(CAPSULE_FILE_NAME)) {
+    let path = manifest_path(source_root).map_err(|error| CapsuleTomlError::Syntax {
+        detail: error.to_string(),
+    })?;
+    match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(CapsuleTomlError::Syntax {
-            detail: format!("cannot read {CAPSULE_FILE_NAME}: {error}"),
+            detail: format!("cannot read {}: {error}", path.display()),
         }),
     }
 }
 
-/// Strict-parse an `ato.capsule/1` document into a draft.
+/// Strict-parse an `ckd.capsule/1` document into a draft.
 pub fn parse_capsule_toml(text: &str) -> Result<AuthoringDraft, CapsuleTomlError> {
     match classify(text)? {
         CapsuleDocumentKind::CapsuleV1 => {}
@@ -196,7 +233,7 @@ pub fn parse_capsule_toml(text: &str) -> Result<AuthoringDraft, CapsuleTomlError
 
     let mut derivation = DerivationDraft::default();
     let mut contract = ContractDraft::default();
-    // Read before the key loop: an `ato.pty@1` Port is only meaningful beside
+    // Read before the key loop: an `ckd.pty@1` Port is only meaningful beside
     // a declared native Surface, and TOML does not promise key order.
     let native_declared = table
         .get("derive")
@@ -317,7 +354,19 @@ pub fn render_capsule_toml(draft: &AuthoringDraft) -> Result<String, CapsuleToml
             value
         }).collect::<Vec<_>>()},
         "port":d.ports.iter().map(|p|json!({"id":p.id,"use":p.protocol,"from":p.from,"guest_port":p.guest_port})).collect::<Vec<_>>(),
-        "state":d.state.iter().map(|s|json!({"id":s.id,"use":s.protocol,"mount":s.mount,"access":s.access})).collect::<Vec<_>>(),
+        "state":d.state.iter().map(|s|{
+            let mut value=json!({"id":s.id,"use":s.protocol,"mount":s.mount,"access":s.access});
+            // A slot that declares no save format renders exactly as it did
+            // before this table existed.
+            if let Some(save) = &s.save {
+                let mut declaration = json!({"format":save.format,"version":save.version});
+                if !save.compatible_versions.is_empty() {
+                    declaration["compatible_versions"] = json!(save.compatible_versions);
+                }
+                value["save"] = declaration;
+            }
+            value
+        }).collect::<Vec<_>>(),
         "platform":d.platforms,"effects":{"default":d.effects},"requirements":d.requirements,"source_oci":d.source_oci,
         "contract":contract_doc});
     if !d.runtime_port_operations.is_empty() {
@@ -389,7 +438,7 @@ fn render_native_surface(
         let mut table = serde_json::json!({
             "kind": native.surface.kind(), "profile": native.surface.profile(),
             "width": width, "height": height, "port": port,
-            "probe_port": native.probe_port, "probe_path": path,
+            "probe_port": native.probe_port.clone(), "probe_path": path,
             "probe_keysyms": keysyms, "probe_max_frame_bytes": max_frame_bytes,
             "probe_timeout_ms": timeout_ms,
         });
@@ -436,7 +485,7 @@ fn render_native_surface(
         "cols": cols,
         "rows": rows,
         "port": port,
-        "probe_port": native.probe_port,
+        "probe_port": native.probe_port.clone(),
         "probe_path": path,
         "probe_input": text("probe_input", input)?,
         "probe_output_delimiter": text("probe_output_delimiter", output_delimiter)?,
@@ -675,7 +724,7 @@ fn read_native_surface(
     })?;
     let adapter = NativeSurfaceAdapter {
         surface,
-        probe_port: required_str(table, "probe_port", WHAT)?,
+        probe_port: Some(required_str(table, "probe_port", WHAT)?),
         operations: vec![NativeProbeOperation::TerminalExchange {
             path: required_str(table, "probe_path", WHAT)?,
             input: required_str(table, "probe_input", WHAT)?.into_bytes(),
@@ -764,7 +813,7 @@ fn read_pixel_surface(
     };
     let adapter = NativeSurfaceAdapter {
         surface,
-        probe_port: required_str(table, "probe_port", WHAT)?,
+        probe_port: Some(required_str(table, "probe_port", WHAT)?),
         operations: vec![NativeProbeOperation::PixelKeyFrame {
             path: required_str(table, "probe_path", WHAT)?,
             keysyms,
@@ -987,7 +1036,7 @@ fn read_ports(
             only(table, "port", &["id", "use", "from", "guest_port", "bind"])?;
             let id = required_str(table, "id", "port")?;
             let protocol = required_str(table, "use", "port")?;
-            // `ato.pty@1` is the Surface Port of a declared native Adapter.
+            // `ckd.pty@1` is the Surface Port of a declared native Adapter.
             // Every other Port this grammar exports is logical HTTP.
             if protocol != HTTP_PROTOCOL
                 && !(native_declared && protocol == TERMINAL_PORT_PROTOCOL)
@@ -1044,7 +1093,7 @@ fn read_state(value: &Value) -> Result<Vec<StateDraft>, AuthoringError> {
     array_of_tables(value, "state")?
         .into_iter()
         .map(|table| {
-            only(table, "state", &["id", "use", "mount", "access"])?;
+            only(table, "state", &["id", "use", "mount", "access", "save"])?;
             let id = required_str(table, "id", "state")?;
             let protocol = required_str(table, "use", "state")?;
             if protocol != STATE_FILESYSTEM_PROTOCOL {
@@ -1068,9 +1117,73 @@ fn read_state(value: &Value) -> Result<Vec<StateDraft>, AuthoringError> {
                 protocol,
                 mount: required_str(table, "mount", "state")?,
                 access,
+                save: read_state_save(table)?,
             })
         })
         .collect()
+}
+
+/// `[state.save]` inside a `[[state]]` entry: the format this route writes for
+/// the slot. Omitted means the route declares nothing and saves exactly as it
+/// did before this table existed.
+fn read_state_save(
+    table: &toml::map::Map<String, Value>,
+) -> Result<Option<StateSaveDeclaration>, AuthoringError> {
+    let Some(save) = table.get("save") else {
+        return Ok(None);
+    };
+    let save = save
+        .as_table()
+        .ok_or_else(|| malformed("state.save", "expected a [state.save] table"))?;
+    only(
+        save,
+        "state.save",
+        &["format", "version", "compatible_versions"],
+    )?;
+    let version = save
+        .get("version")
+        .and_then(Value::as_integer)
+        .and_then(|value| u32::try_from(value).ok())
+        .filter(|value| *value >= 1)
+        .ok_or_else(|| {
+            malformed(
+                "state.save.version",
+                "is required and must be a positive integer",
+            )
+        })?;
+    let compatible_versions = match save.get("compatible_versions") {
+        None => Vec::new(),
+        Some(Value::Array(values)) => values
+            .iter()
+            .map(|value| {
+                value
+                    .as_integer()
+                    .and_then(|value| u32::try_from(value).ok())
+                    .filter(|value| *value >= 1)
+                    .ok_or_else(|| {
+                        malformed(
+                            "state.save.compatible_versions",
+                            "each entry must be a positive integer",
+                        )
+                    })
+            })
+            .collect::<Result<Vec<_>, AuthoringError>>()?,
+        Some(_) => {
+            return Err(malformed(
+                "state.save.compatible_versions",
+                "expected an array of integers",
+            ));
+        }
+    };
+    let declaration = StateSaveDeclaration {
+        format: required_str(save, "format", "state.save")?,
+        version,
+        compatible_versions,
+    };
+    declaration
+        .validate()
+        .map_err(|error| malformed("state.save", error))?;
+    Ok(Some(declaration))
 }
 
 fn read_contract(
@@ -1356,7 +1469,7 @@ mod tests {
 
     #[test]
     fn a_document_declaring_neither_schema_is_refused_rather_than_guessed_at() {
-        for text in ["name = \"x\"\n", "schema = \"ato.capsule/2\"\n"] {
+        for text in ["name = \"x\"\n", "schema = \"ckd.capsule/2\"\n"] {
             let error = parse_capsule_toml(text).unwrap_err();
             assert_eq!(error.code(), "unsupported_capsule_schema", "{text}");
         }
@@ -1366,11 +1479,11 @@ mod tests {
     fn an_unknown_field_is_refused_at_every_level() {
         for text in [
             // top level
-            "schema = \"ato.capsule/1\"\nbuild = {}\n",
+            "schema = \"ckd.capsule/1\"\nbuild = {}\n",
             // inside an array of tables
-            "schema = \"ato.capsule/1\"\n[[input]]\nid=\"w\"\nuse=\"ato.workspace@1\"\nnope=1\n",
+            "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"w\"\nuse=\"ckd.workspace@1\"\nnope=1\n",
             // inside a nested expect table
-            "schema = \"ato.capsule/1\"\n[[contract.require]]\nid=\"r\"\nuse=\"ato.contract.http@1\"\nport=\"p\"\n[contract.require.expect]\nstatus=200\nnope=1\n",
+            "schema = \"ckd.capsule/1\"\n[[contract.require]]\nid=\"r\"\nuse=\"ckd.contract.http@1\"\nport=\"p\"\n[contract.require.expect]\nstatus=200\nnope=1\n",
         ] {
             let error = parse_capsule_toml(text).unwrap_err();
             assert_eq!(error.code(), "authoring_malformed", "{text}");
@@ -1380,7 +1493,7 @@ mod tests {
     #[test]
     fn a_process_step_without_argv_is_refused_and_never_inferred() {
         let error = parse_capsule_toml(
-            "schema = \"ato.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ato.process@1\"\nop=\"serve\"\n",
+            "schema = \"ckd.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ckd.process@1\"\nop=\"serve\"\n",
         )
         .unwrap_err();
         assert!(format!("{error}").contains("never inferred"), "{error}");
@@ -1389,7 +1502,7 @@ mod tests {
     #[test]
     fn a_command_line_string_is_refused_in_favour_of_argv() {
         let error = parse_capsule_toml(
-            "schema = \"ato.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ato.process@1\"\nop=\"serve\"\nargv=\"python3 -m x\"\n",
+            "schema = \"ckd.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ckd.process@1\"\nop=\"serve\"\nargv=\"python3 -m x\"\n",
         )
         .unwrap_err();
         assert!(
@@ -1401,10 +1514,10 @@ mod tests {
     #[test]
     fn an_invented_protocol_is_refused() {
         for text in [
-            "schema = \"ato.capsule/1\"\n[[input]]\nid=\"w\"\nuse=\"ato.magic@1\"\n",
-            "schema = \"ato.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ato.magic@1\"\nop=\"go\"\n",
-            "schema = \"ato.capsule/1\"\n[[port]]\nid=\"p\"\nuse=\"ato.magic@1\"\nfrom=\"a\"\n",
-            "schema = \"ato.capsule/1\"\n[[contract.require]]\nid=\"r\"\nuse=\"ato.magic@1\"\n",
+            "schema = \"ckd.capsule/1\"\n[[input]]\nid=\"w\"\nuse=\"ckd.magic@1\"\n",
+            "schema = \"ckd.capsule/1\"\n[[derive.step]]\nid=\"a\"\nuse=\"ckd.magic@1\"\nop=\"go\"\n",
+            "schema = \"ckd.capsule/1\"\n[[port]]\nid=\"p\"\nuse=\"ckd.magic@1\"\nfrom=\"a\"\n",
+            "schema = \"ckd.capsule/1\"\n[[contract.require]]\nid=\"r\"\nuse=\"ckd.magic@1\"\n",
         ] {
             assert_eq!(
                 parse_capsule_toml(text).unwrap_err().code(),
@@ -1416,7 +1529,7 @@ mod tests {
 
     #[test]
     fn an_effect_class_is_carried_and_never_invented() {
-        let base = "schema = \"ato.capsule/1\"\n";
+        let base = "schema = \"ckd.capsule/1\"\n";
         assert_eq!(
             parse_capsule_toml(base).unwrap().derivation.effects,
             EffectClass::Pure,
@@ -1430,26 +1543,55 @@ mod tests {
     }
 
     #[test]
+    fn a_state_save_declaration_is_parsed_and_renders_back() {
+        let text = "schema = \"ckd.capsule/1\"\n[[state]]\nid=\"data\"\nuse=\"ckd.state.filesystem@1\"\nmount=\"/data\"\n[state.save]\nformat=\"app.notes.save\"\nversion=2\ncompatible_versions=[1]\n";
+        let draft = parse_capsule_toml(text).unwrap();
+        let save = draft.derivation.state[0]
+            .save
+            .clone()
+            .expect("the save declaration is carried");
+        assert_eq!(save.format, "app.notes.save");
+        assert_eq!(save.version, 2);
+        assert_eq!(save.compatible_versions, vec![1]);
+
+        let rendered = render_capsule_toml(&draft).unwrap();
+        let reparsed = parse_capsule_toml(&rendered).unwrap();
+        assert_eq!(reparsed.derivation.state[0].save, Some(save));
+
+        // A slot that declares nothing binds and renders exactly as before.
+        let minimal = parse_capsule_toml(
+            "schema = \"ckd.capsule/1\"\n[[state]]\nid=\"data\"\nuse=\"ckd.state.filesystem@1\"\nmount=\"/data\"\n",
+        )
+        .unwrap();
+        assert_eq!(minimal.derivation.state[0].save, None);
+        assert!(
+            !render_capsule_toml(&minimal)
+                .unwrap()
+                .contains("[state.save]")
+        );
+    }
+
+    #[test]
     fn a_declared_optional_field_of_the_wrong_type_is_refused_not_defaulted() {
-        let schema = "schema = \"ato.capsule/1\"\n";
+        let schema = "schema = \"ckd.capsule/1\"\n";
         let exec =
-            "[[derive.step]]\nid=\"a\"\nuse=\"ato.process@1\"\nop=\"exec\"\nargv=[\"true\"]\n";
+            "[[derive.step]]\nid=\"a\"\nuse=\"ckd.process@1\"\nop=\"exec\"\nargv=[\"true\"]\n";
         let serve =
-            "[[derive.step]]\nid=\"s\"\nuse=\"ato.browser@1\"\nop=\"serve\"\nsource=\"w\"\n";
-        let http = "[[contract.require]]\nid=\"r\"\nuse=\"ato.contract.http@1\"\nport=\"p\"\n";
+            "[[derive.step]]\nid=\"s\"\nuse=\"ckd.browser@1\"\nop=\"serve\"\nsource=\"w\"\n";
+        let http = "[[contract.require]]\nid=\"r\"\nuse=\"ckd.contract.http@1\"\nport=\"p\"\n";
         let mut cases: Vec<String> = ["false", "7", "[]"]
             .iter()
             .map(|value| format!("{schema}{exec}cwd={value}\n"))
             .collect();
         cases.extend([
             format!("{schema}[effects]\ndefault = 7\n"),
-            format!("{schema}[[input]]\nid=\"w\"\nuse=\"ato.workspace@1\"\npath=1\n"),
+            format!("{schema}[[input]]\nid=\"w\"\nuse=\"ckd.workspace@1\"\npath=1\n"),
             format!("{schema}{serve}root=1\n"),
             format!("{schema}{serve}entry=[]\n"),
             format!("{schema}{serve}spa_fallback=\"yes\"\n"),
-            format!("{schema}[[derive.step]]\nid=\"s\"\nuse=\"ato.browser@1\"\nop=\"serve\"\nsource=1\n"),
-            format!("{schema}[[port]]\nid=\"p\"\nuse=\"ato.http@1\"\nfrom=\"a\"\nbind=0\n"),
-            format!("{schema}[[state]]\nid=\"d\"\nuse=\"ato.state.filesystem@1\"\nmount=\"/d\"\naccess=true\n"),
+            format!("{schema}[[derive.step]]\nid=\"s\"\nuse=\"ckd.browser@1\"\nop=\"serve\"\nsource=1\n"),
+            format!("{schema}[[port]]\nid=\"p\"\nuse=\"ckd.http@1\"\nfrom=\"a\"\nbind=0\n"),
+            format!("{schema}[[state]]\nid=\"d\"\nuse=\"ckd.state.filesystem@1\"\nmount=\"/d\"\naccess=true\n"),
             format!("{schema}{http}method=1\n[contract.require.expect]\nstatus=200\n"),
             format!("{schema}{http}path=false\n[contract.require.expect]\nstatus=200\n"),
         ]);
@@ -1464,7 +1606,7 @@ mod tests {
 
     #[test]
     fn parsing_records_that_a_person_wrote_this() {
-        let draft = parse_capsule_toml("schema = \"ato.capsule/1\"\n").unwrap();
+        let draft = parse_capsule_toml("schema = \"ckd.capsule/1\"\n").unwrap();
         assert_eq!(draft.provenance, AuthoringProvenance::Authored);
     }
 
@@ -1476,28 +1618,28 @@ mod tests {
 
     #[test]
     fn a_tls_requirement_parses_and_renders_without_losing_its_fields() {
-        let doc = r#"schema = "ato.capsule/1"
+        let doc = r#"schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "imaps"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "app.http"
 server_name = "mail.example"
 start = "smtp-starttls"
@@ -1518,7 +1660,7 @@ start = "smtp-starttls"
             other => panic!("expected a TLS requirement, got {other:?}"),
         }
         let rendered = render_capsule_toml(&draft).unwrap();
-        assert!(rendered.contains("ato.contract.tls@1"));
+        assert!(rendered.contains("ckd.contract.tls@1"));
         assert!(rendered.contains("server_name = \"mail.example\""));
         let reparsed = parse_capsule_toml(&rendered).unwrap();
         assert_eq!(reparsed.contract, draft.contract);
@@ -1540,8 +1682,8 @@ start = "smtp-starttls"
             (
                 "tls keys on an http requirement",
                 doc.replace(
-                    "use = \"ato.contract.tls@1\"\nport = \"app.http\"",
-                    "use = \"ato.contract.http@1\"\nport = \"app.http\"",
+                    "use = \"ckd.contract.tls@1\"\nport = \"app.http\"",
+                    "use = \"ckd.contract.http@1\"\nport = \"app.http\"",
                 ),
             ),
         ] {

@@ -10,11 +10,11 @@ Verify the installed apps dashboard in the Desktop shell.
 
 ## Flow
 
-### 1. Clean ATO_HOME
+### 1. Clean CKD_HOME
 
 ```bash
-export ATO_HOME=$(mktemp -d)
-echo $ATO_HOME
+export CKD_HOME=$(mktemp -d)
+echo $CKD_HOME
 ```
 
 ### 2. Install a capsule
@@ -45,7 +45,7 @@ cargo run --bin ato-desktop
 
 ```
 - Click "Launch" on the app card
-- The Launch button triggers `ato launch <ipk> -y`
+- The Launch button triggers `ckd launch <ipk> -y`
 - After launch, refresh or re-open launcher
 - Running badge (green dot) appears next to the app card
 ```
@@ -67,16 +67,16 @@ cargo run -- ps --json
 ### 8. Empty state
 
 ```
-- Fresh ATO_HOME with no installed apps
+- Fresh CKD_HOME with no installed apps
 - Launcher shows "No installed apps yet." message
-- Shows install hint: "ato install <publisher>/<slug>"
+- Shows install hint: "ckd install <publisher>/<slug>"
 ```
 
 ### 9. Cleanup
 
 ```bash
 cargo run -- stop --all
-rm -rf "$ATO_HOME"
+rm -rf "$CKD_HOME"
 ```
 
 ## Error states
@@ -84,7 +84,7 @@ rm -rf "$ATO_HOME"
 ### Store unreadable
 
 ```
-- If ATO_HOME/instances/ doesn't exist or is corrupted
+- If CKD_HOME/instances/ doesn't exist or is corrupted
 - Launcher shows "Unable to read installed apps: <error>"
 ```
 

@@ -192,6 +192,9 @@ pub mod linux;
 #[cfg(target_os = "macos")]
 pub mod macos;
 
+#[cfg(target_os = "windows")]
+pub mod windows;
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Sensitive Paths (shared across all platforms)
 // ═══════════════════════════════════════════════════════════════════════════
@@ -334,6 +337,18 @@ pub struct SandboxPolicy {
     /// network access is disabled. An empty list denies TCP egress.
     #[serde(default)]
     pub allowed_connect_tcp_ports: Vec<u16>,
+    /// TCP destination ports the workload may reach on *any* host when
+    /// unrestricted network access is disabled. Seatbelt cannot filter by host
+    /// name, so this is a port-scoped grant; a build uses it for HTTPS to the
+    /// crate and source hosts its declaration names.
+    #[serde(default)]
+    pub allowed_connect_remote_tcp_ports: Vec<u16>,
+    /// Whether the in-sandbox shim may continue under namespace-only
+    /// containment when Landlock is unavailable. Only a process launched inside
+    /// an operator-declared disposable container boundary sets this. Older
+    /// serialized policies omit the field and keep Landlock required.
+    #[serde(default)]
+    pub landlock_optional: bool,
     /// Whether this sandbox is in "development mode" (more permissive)
     pub development_mode: bool,
     /// IPC socket paths that must be allowed through the Sandbox.
@@ -352,6 +367,8 @@ impl SandboxPolicy {
             allow_network: true,
             allowed_bind_tcp_ports: Vec::new(),
             allowed_connect_tcp_ports: Vec::new(),
+            allowed_connect_remote_tcp_ports: Vec::new(),
+            landlock_optional: false,
             development_mode: false,
             ipc_socket_paths: Vec::new(),
         }
@@ -391,6 +408,16 @@ impl SandboxPolicy {
         self
     }
 
+    /// Allow namespace-only containment when Landlock is unavailable.
+    ///
+    /// This is the policy half of the disposable container boundary opt-in.
+    /// Defaults to false, including for policy files written before the field
+    /// existed: those keep today's fail-closed Landlock requirement.
+    pub fn with_landlock_optional(mut self, optional: bool) -> Self {
+        self.landlock_optional = optional;
+        self
+    }
+
     /// Allow the workload to bind selected TCP ports without enabling
     /// arbitrary TCP egress.
     pub fn allow_tcp_bind(mut self, ports: impl IntoIterator<Item = u16>) -> Self {
@@ -402,6 +429,14 @@ impl SandboxPolicy {
     /// the rest of TCP egress remains denied.
     pub fn allow_tcp_connect(mut self, ports: impl IntoIterator<Item = u16>) -> Self {
         self.allowed_connect_tcp_ports.extend(ports);
+        self
+    }
+
+    /// Port-scoped egress to any host. A build reaches the crate and source
+    /// hosts its declaration names; Seatbelt cannot filter by host name, so the
+    /// grant is the port, and the declaration is what bounds the vocabulary.
+    pub fn allow_tcp_connect_remote(mut self, ports: impl IntoIterator<Item = u16>) -> Self {
+        self.allowed_connect_remote_tcp_ports.extend(ports);
         self
     }
 
@@ -533,6 +568,27 @@ pub fn apply_sandbox(_policy: &SandboxPolicy) -> Result<SandboxResult> {
     ))
 }
 
+/// Render the SBPL profile a caller would launch a workload with.
+///
+/// The profile is data: the caller writes it and starts the workload through
+/// `sandbox-exec -f <profile>`, so a Run can state exactly which rules it
+/// applied. Building a profile is not applying it, and this function makes no
+/// claim that this process is allowed to apply one.
+#[cfg(target_os = "macos")]
+pub fn render_seatbelt_profile(policy: &SandboxPolicy) -> Result<String> {
+    anyhow::ensure!(
+        policy.file_write_paths.is_empty(),
+        "existing-file-only write policies require Linux Landlock"
+    );
+    Ok(macos::generate_sbpl_profile(policy))
+}
+
+/// A native desktop sandbox is only defined for macOS Seatbelt in this build.
+#[cfg(not(target_os = "macos"))]
+pub fn render_seatbelt_profile(_policy: &SandboxPolicy) -> Result<String> {
+    anyhow::bail!("a Seatbelt profile is only available on macOS")
+}
+
 /// Check if the current platform supports sandboxing
 pub fn is_sandbox_supported() -> bool {
     #[cfg(target_os = "linux")]
@@ -544,6 +600,18 @@ pub fn is_sandbox_supported() -> bool {
         true // macOS always has sandbox-exec
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        false
+    }
+}
+
+/// Whether this Linux kernel can enforce filesystem and TCP restrictions together.
+pub fn linux_tcp_sandbox_available() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux::is_landlock_tcp_supported()
+    }
+    #[cfg(not(target_os = "linux"))]
     {
         false
     }
@@ -700,6 +768,25 @@ mod tests {
         old.as_object_mut().unwrap().remove("file_write_paths");
         let restored: SandboxPolicy = serde_json::from_value(old).unwrap();
         assert!(restored.file_write_paths.is_empty());
+    }
+
+    #[test]
+    fn old_serialized_policies_do_not_gain_optional_landlock() {
+        let mut old = serde_json::to_value(SandboxPolicy::new()).unwrap();
+        assert_eq!(old["landlock_optional"], serde_json::json!(false));
+        old.as_object_mut().unwrap().remove("landlock_optional");
+        let restored: SandboxPolicy = serde_json::from_value(old).unwrap();
+        assert!(!restored.landlock_optional);
+    }
+
+    #[test]
+    fn landlock_optional_is_explicit_and_round_trips() {
+        assert!(!SandboxPolicy::new().landlock_optional);
+        let policy = SandboxPolicy::new().with_landlock_optional(true);
+        assert!(policy.landlock_optional);
+        let restored: SandboxPolicy =
+            serde_json::from_slice(&serde_json::to_vec(&policy).unwrap()).unwrap();
+        assert!(restored.landlock_optional);
     }
 
     #[test]

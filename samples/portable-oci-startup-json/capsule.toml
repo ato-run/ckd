@@ -11,7 +11,7 @@
 # answering 200); the startup requirement is the physical preparation signal
 # and never enters K, D identity, or a receipt observation.
 
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "SiYuan Notes"
@@ -19,7 +19,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 # SiYuan keeps its data, assets and configuration in one workspace directory.
@@ -27,7 +27,7 @@ path = "."
 # the Run.
 [[state]]
 id = "siyuan_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/siyuan/workspace"
 access = "read-write"
 
@@ -39,7 +39,7 @@ mode = "all"
 # own UI". The boot progress is NOT observed here.
 [[contract.observation]]
 id = "siyuan-serves"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -47,7 +47,7 @@ status = 200
 
 [[derivation]]
 id = "oci-linux-amd64"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["--workspace=/siyuan/workspace/"]
 cwd = "."
 guest_port = 6806

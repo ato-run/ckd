@@ -1,12 +1,12 @@
-//! Device-authorization login and the local Ato credential store.
+//! Device-authorization login and the local CLI credential store.
 //!
 //! The ato API exposes a browser-approved PKCE bridge at
 //! /v1/auth/bridge/{init,poll,exchange}. This module owns that protocol so
 //! the ato CLI and the object-graph upload tool share one implementation
 //! instead of carrying two copies of it.
 //!
-//! Credentials are stored per API origin in $ATO_HOME/credentials.json
-//! (~/.ato/credentials.json by default) and written atomically with
+//! Credentials are stored per API origin in $CKD_HOME/credentials.json
+//! (~/.ckd/credentials.json by default) and written atomically with
 //! owner-only permissions. The token is never printed or logged.
 
 use std::collections::BTreeMap;
@@ -20,8 +20,8 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-/// The default Ato API origin that `ato login` authenticates against.
-pub const DEFAULT_API_URL: &str = "https://api.ato.run";
+/// The default API origin that `ckd login` authenticates against.
+pub const DEFAULT_API_URL: &str = "https://api.openexplore.app";
 
 const CREDENTIALS_FILE_NAME: &str = "credentials.json";
 /// The API accepts at most 200 polls per bridge session.
@@ -243,11 +243,11 @@ pub struct CredentialStore {
     pub credentials: BTreeMap<String, StoredCredential>,
 }
 
-/// Canonical origin used as the credential key, e.g. https://api.ato.run.
+/// Canonical origin used as the credential key, e.g. https://api.openexplore.app.
 ///
 /// Trailing slashes, paths, and host case do not create separate entries.
 pub fn api_origin(api_url: &str) -> Result<String> {
-    let parsed = reqwest::Url::parse(api_url).context("invalid Ato API URL")?;
+    let parsed = reqwest::Url::parse(api_url).context("invalid API URL")?;
     Ok(parsed.origin().ascii_serialization())
 }
 
@@ -292,7 +292,7 @@ pub fn save_credential_at(path: &Path, api_url: &str, credential: &StoredCredent
 
 /// Resolve the Bearer token for `api_url`.
 ///
-/// An explicit token (the --auth-token flag or ATO_API_TOKEN) wins; it is
+/// An explicit token (the --auth-token flag or CKD_API_TOKEN) wins; it is
 /// returned without touching the credentials file. Otherwise the credential
 /// stored for the same API origin is used.
 pub fn resolve_token(explicit: Option<String>, api_url: &str) -> Result<String> {
@@ -307,7 +307,7 @@ fn resolve_token_at(path: &Path, explicit: Option<String>, api_url: &str) -> Res
         return Ok(credential.token);
     }
     bail!(
-        "no Ato credential for {}; run `ato login --api-url {} first`",
+        "no CLI credential for {}; run `ckd login --api-url {}` first",
         api_origin(api_url)?,
         api_url.trim_end_matches('/')
     )
@@ -316,12 +316,12 @@ fn resolve_token_at(path: &Path, explicit: Option<String>, api_url: &str) -> Res
 fn read_store(path: &Path) -> Result<CredentialStore> {
     match fs::read(path) {
         Ok(bytes) => serde_json::from_slice(&bytes)
-            .with_context(|| format!("read Ato credentials {}", path.display())),
+            .with_context(|| format!("read CLI credentials {}", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             Ok(CredentialStore::default())
         }
         Err(error) => {
-            Err(error).with_context(|| format!("read Ato credentials {}", path.display()))
+            Err(error).with_context(|| format!("read CLI credentials {}", path.display()))
         }
     }
 }
@@ -329,8 +329,8 @@ fn read_store(path: &Path) -> Result<CredentialStore> {
 fn write_store(path: &Path, store: &CredentialStore) -> Result<()> {
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent)
-        .with_context(|| format!("create Ato credentials directory {}", parent.display()))?;
-    let bytes = serde_json::to_vec_pretty(store).context("encode Ato credentials")?;
+        .with_context(|| format!("create CLI credentials directory {}", parent.display()))?;
+    let bytes = serde_json::to_vec_pretty(store).context("encode CLI credentials")?;
     let file_name = path
         .file_name()
         .and_then(|value| value.to_str())
@@ -342,7 +342,7 @@ fn write_store(path: &Path, store: &CredentialStore) -> Result<()> {
     ));
     let result = write_private_file(&temporary, &bytes).and_then(|()| {
         fs::rename(&temporary, path)
-            .with_context(|| format!("replace Ato credentials {}", path.display()))
+            .with_context(|| format!("replace CLI credentials {}", path.display()))
     });
     if result.is_err() {
         let _ = fs::remove_file(&temporary);
@@ -360,11 +360,11 @@ fn write_private_file(path: &Path, bytes: &[u8]) -> Result<()> {
     }
     let mut file = options
         .open(path)
-        .with_context(|| format!("create Ato credentials {}", path.display()))?;
+        .with_context(|| format!("create CLI credentials {}", path.display()))?;
     file.write_all(bytes)
-        .with_context(|| format!("write Ato credentials {}", path.display()))?;
+        .with_context(|| format!("write CLI credentials {}", path.display()))?;
     file.sync_all()
-        .with_context(|| format!("flush Ato credentials {}", path.display()))
+        .with_context(|| format!("flush CLI credentials {}", path.display()))
 }
 
 fn unix_now() -> u64 {
@@ -390,7 +390,7 @@ mod tests {
             token: token.to_owned(),
             handle: handle.map(ToOwned::to_owned),
             user_id: "user_1".to_owned(),
-            registry_url: "https://api.ato.run".to_owned(),
+            registry_url: "https://api.openexplore.app".to_owned(),
             expires_at: 1_800_000_000,
         }
     }
@@ -403,7 +403,7 @@ mod tests {
             access_token: "ato_dev_secret".to_owned(),
             handle: Some("koh".to_owned()),
             user_id: "user_1".to_owned(),
-            registry_url: "https://api.ato.run".to_owned(),
+            registry_url: "https://api.openexplore.app".to_owned(),
             expires_at: 1_800_000_000,
         };
         assert!(!format!("{device:?}").contains("ato_dev_secret"));
@@ -414,13 +414,13 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let path = credentials_path(directory.path());
         let saved = credential("ato_dev_one", Some("koh"));
-        save_credential_at(&path, "https://api.ato.run", &saved).unwrap();
+        save_credential_at(&path, "https://api.openexplore.app", &saved).unwrap();
         assert_eq!(
-            load_credential_at(&path, "https://api.ato.run").unwrap(),
+            load_credential_at(&path, "https://api.openexplore.app").unwrap(),
             Some(saved)
         );
         assert_eq!(
-            load_credential_at(&path, "https://staging.api.ato.run").unwrap(),
+            load_credential_at(&path, "https://stg-api.openexplore.app").unwrap(),
             None
         );
     }
@@ -431,16 +431,16 @@ mod tests {
         let path = credentials_path(directory.path());
         save_credential_at(
             &path,
-            "https://api.ato.run",
+            "https://api.openexplore.app",
             &credential("ato_dev_one", Some("koh")),
         )
         .unwrap();
         let raw: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-        let entry = &raw["credentials"]["https://api.ato.run"];
+        let entry = &raw["credentials"]["https://api.openexplore.app"];
         assert_eq!(entry["token"], "ato_dev_one");
         assert_eq!(entry["handle"], "koh");
         assert_eq!(entry["user_id"], "user_1");
-        assert_eq!(entry["registry_url"], "https://api.ato.run");
+        assert_eq!(entry["registry_url"], "https://api.openexplore.app");
         assert_eq!(entry["expires_at"], 1_800_000_000);
     }
 
@@ -450,32 +450,32 @@ mod tests {
         let path = credentials_path(directory.path());
         save_credential_at(
             &path,
-            "https://api.ato.run",
+            "https://api.openexplore.app",
             &credential("ato_dev_one", Some("koh")),
         )
         .unwrap();
         save_credential_at(
             &path,
-            "https://staging.api.ato.run",
+            "https://stg-api.openexplore.app",
             &credential("ato_dev_staging", None),
         )
         .unwrap();
         save_credential_at(
             &path,
-            "https://api.ato.run/",
+            "https://api.openexplore.app/",
             &credential("ato_dev_two", Some("koh")),
         )
         .unwrap();
 
         assert_eq!(
-            load_credential_at(&path, "https://api.ato.run")
+            load_credential_at(&path, "https://api.openexplore.app")
                 .unwrap()
                 .unwrap()
                 .token,
             "ato_dev_two"
         );
         assert_eq!(
-            load_credential_at(&path, "https://staging.api.ato.run")
+            load_credential_at(&path, "https://stg-api.openexplore.app")
                 .unwrap()
                 .unwrap()
                 .token,
@@ -488,12 +488,12 @@ mod tests {
     #[test]
     fn origins_ignore_trailing_slashes_paths_and_host_case() {
         assert_eq!(
-            api_origin("https://API.ato.run/").unwrap(),
-            "https://api.ato.run"
+            api_origin("https://API.openexplore.app/").unwrap(),
+            "https://api.openexplore.app"
         );
         assert_eq!(
-            api_origin("https://api.ato.run/v1/auth").unwrap(),
-            "https://api.ato.run"
+            api_origin("https://api.openexplore.app/v1/auth").unwrap(),
+            "https://api.openexplore.app"
         );
         assert_eq!(
             api_origin("http://localhost:8787/").unwrap(),
@@ -506,7 +506,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let path = credentials_path(directory.path());
         assert!(
-            load_credential_at(&path, "https://api.ato.run")
+            load_credential_at(&path, "https://api.openexplore.app")
                 .unwrap()
                 .is_none()
         );
@@ -519,12 +519,12 @@ mod tests {
         fs::write(&path, b"{\"credentials\":").unwrap();
         let error = save_credential_at(
             &path,
-            "https://api.ato.run",
+            "https://api.openexplore.app",
             &credential("ato_dev_one", Some("koh")),
         )
         .unwrap_err();
         assert!(
-            error.to_string().contains("read Ato credentials"),
+            error.to_string().contains("read CLI credentials"),
             "{error:#}"
         );
         assert_eq!(fs::read(&path).unwrap(), b"{\"credentials\":");
@@ -538,7 +538,7 @@ mod tests {
         let path = credentials_path(directory.path());
         save_credential_at(
             &path,
-            "https://api.ato.run",
+            "https://api.openexplore.app",
             &credential("ato_dev_one", Some("koh")),
         )
         .unwrap();
@@ -552,7 +552,12 @@ mod tests {
         let path = directory.path().join("unreadable.json");
         fs::write(&path, b"not json").unwrap();
         assert_eq!(
-            resolve_token_at(&path, Some("explicit".to_owned()), "https://api.ato.run").unwrap(),
+            resolve_token_at(
+                &path,
+                Some("explicit".to_owned()),
+                "https://api.openexplore.app"
+            )
+            .unwrap(),
             "explicit"
         );
     }
@@ -563,12 +568,12 @@ mod tests {
         let path = credentials_path(directory.path());
         save_credential_at(
             &path,
-            "https://staging.api.ato.run",
+            "https://stg-api.openexplore.app",
             &credential("ato_dev_stored", Some("koh")),
         )
         .unwrap();
         assert_eq!(
-            resolve_token_at(&path, None, "https://staging.api.ato.run/").unwrap(),
+            resolve_token_at(&path, None, "https://stg-api.openexplore.app/").unwrap(),
             "ato_dev_stored"
         );
     }
@@ -579,14 +584,14 @@ mod tests {
         let path = credentials_path(directory.path());
         save_credential_at(
             &path,
-            "https://staging.api.ato.run",
+            "https://stg-api.openexplore.app",
             &credential("ato_dev_stored", Some("koh")),
         )
         .unwrap();
-        let error = resolve_token_at(&path, None, "https://api.ato.run").unwrap_err();
+        let error = resolve_token_at(&path, None, "https://api.openexplore.app").unwrap_err();
         let message = error.to_string();
         assert!(
-            message.contains("run `ato login --api-url https://api.ato.run first`"),
+            message.contains("run `ckd login --api-url https://api.openexplore.app` first"),
             "{message}"
         );
         assert!(!message.contains("ato_dev_stored"), "{message}");

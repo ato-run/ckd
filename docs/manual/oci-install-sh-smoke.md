@@ -1,4 +1,4 @@
-# Manual smoke test: `ato run . --oci-install-sh`
+# Manual smoke test: `ckd run . --oci-install-sh`
 
 > **Historical manual test.** The command below belongs to the removed
 > repository/toolchain setup model and is not supported by the current CLI.
@@ -10,7 +10,7 @@ This guide walks through using Ato to extract `docker run` intent from an
 
 - Podman installed and ready (rootless preferred on macOS/Linux)
 - On macOS: `podman machine start` must complete before running
-- `ato` CLI built from `feat/oci-provider-model` branch (or later)
+- `ckd` CLI built from `feat/oci-provider-model` branch (or later)
 
 Verify Podman is available:
 
@@ -55,7 +55,7 @@ chmod +x install.sh
 ## First run — resolves images and writes lock
 
 ```sh
-ato run /tmp/blinko-test --oci-install-sh
+ckd run /tmp/blinko-test --oci-install-sh
 ```
 
 Expected diagnostics:
@@ -76,11 +76,11 @@ Expected diagnostics:
 ✅ [blinko-postgres] Resolved: sha256:<digest-prefix>
 🔍 [blinko-website] Resolving image digest: blinkospace/blinko:latest
 ✅ [blinko-website] Resolved: sha256:<digest-prefix>
-🔒 Lock written: ato.oci.lock.json
+🔒 Lock written: ckd.oci.lock.json
 🌐 OCI service 'blinko-website' available at http://127.0.0.1:<host-port>/
 ```
 
-A file `ato.oci.lock.json` is created in the current directory:
+A file `ckd.oci.lock.json` is created in the current directory:
 
 ```json
 {
@@ -112,7 +112,7 @@ A file `ato.oci.lock.json` is created in the current directory:
 ## Second run — reuses lock (no re-resolution)
 
 ```sh
-ato run /tmp/blinko-test --oci-install-sh
+ckd run /tmp/blinko-test --oci-install-sh
 ```
 
 Expected diagnostics:
@@ -131,11 +131,11 @@ Expected diagnostics:
 ⚠️  install.sh: DATABASE_URL rewritten to use service alias for blinko-postgres
 ♻️  [blinko-postgres] Reusing lock: postgres:14 → sha256:<digest-prefix>
 ♻️  [blinko-website] Reusing lock: blinkospace/blinko:latest → sha256:<digest-prefix>
-🔒 Lock written: ato.oci.lock.json
+🔒 Lock written: ckd.oci.lock.json
 🌐 OCI service 'blinko-website' available at http://127.0.0.1:<host-port>/
 ```
 
-The second run uses the pinned digest from `ato.oci.lock.json`.  Execution
+The second run uses the pinned digest from `ckd.oci.lock.json`.  Execution
 identity is identical to the first run (same digest, same platform, same
 provider semantics, same compose source hash).
 
@@ -145,7 +145,7 @@ Edit `install.sh` to change the Postgres image tag:
 
 ```sh
 sed -i '' 's/postgres:14/postgres:15/' install.sh
-ato run /tmp/blinko-test --oci-install-sh
+ckd run /tmp/blinko-test --oci-install-sh
 ```
 
 Expected:
@@ -154,7 +154,7 @@ Expected:
 Error [E-OCI-LOCK-DRIFT]: install.sh source hash has changed
   lock source_hash: sha256:abc...
   current source_hash: sha256:def...
-  Resolve: run `ato run . --oci-install-sh` again to refresh the lock.
+  Resolve: run `ckd run . --oci-install-sh` again to refresh the lock.
 ```
 
 Ato refuses to run with a stale lock.  The second invocation re-resolves and
@@ -165,7 +165,7 @@ updates the lock.
 Stop all containers started in the session:
 
 ```sh
-ato stop   # or Ctrl-C from the foreground session
+ckd stop   # or Ctrl-C from the foreground session
 ```
 
 Containers, the session-scoped network, and session-scoped volumes are

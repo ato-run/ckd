@@ -51,7 +51,7 @@ work D1 needs.
 
 The Ato runtime path was exercised locally on 2026-11-02 with an equivalent
 two-service group (public Stalwart image + locally built patched Missive):
-`ato run` served the client and the host browser signed in
+`ckd run` served the client and the host browser signed in
 ([record](../../docs/ops/mail-browser-ato-run-local-host-20261102.md)). This sample
 exists so that the same browser check can run on a Runner without waiting for
 the TLS/fixed-TCP work.
@@ -64,9 +64,9 @@ the TLS/fixed-TCP work.
 - The images are preloaded by digest; a digest/platform mismatch is an
   admission failure, not a Contract failure.
 
-## Local ato run note
+## Local ckd run note
 
-On a Linux host the capsule can be checked with `ato run` after substituting local
+On a Linux host the capsule can be checked with `ckd run` after substituting local
 image digests. One environment caveat: when the CLI itself runs inside a
 container as **root** (the macOS Docker-socket workaround), a writable state slot
 is rejected with `oci_writable_user_unauthorized` (the state directory would be

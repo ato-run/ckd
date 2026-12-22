@@ -13,7 +13,7 @@ memory/VRAM/scratch remain HostRequirement, external destinations remain
 phase-scoped NetworkRequirement. The view never claims measured readiness.
 Provider, price, physical machine and lease remain attempt evidence.
 
-`repository_evidence::inspect` and `ato form-inspect <directory>` provide
+`repository_evidence::inspect` and `ckd form-inspect <directory>` provide
 bounded source evidence, independently of the legacy detector and compiler.
 Python/Node/Rust manifest declarations, Docker exposed-port declarations and
 volume markers, Compose presence, GUI/TUI/Web/GPU/model dependency hints,

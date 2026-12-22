@@ -15,8 +15,11 @@ use crate::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub enum PortableExportProfile {
+    /// Keep dependency references. A clean host may need to download Python packages or OCI images.
     Thin,
+    /// Embed Python packages. OCI images may still need to be fetched.
     Cached,
+    /// Embed supported dependencies, including verified OCI archives. The target still needs its runtime.
     Offline,
 }
 
@@ -68,6 +71,11 @@ pub fn plan_portable_export(
     for route in &routes {
         match route.realization {
             PortableRealizationKind::StaticWeb => {}
+            PortableRealizationKind::NativeDesktop => {
+                if let Some(native) = &route.native {
+                    capabilities.insert(format!("native-desktop:{}", native.descriptor.platform()));
+                }
+            }
             PortableRealizationKind::LocalProcess => {
                 if let Some(version) = route.derivation.runtimes.get(PYTHON_RUNTIME) {
                     capabilities.insert(format!("python:{version}"));

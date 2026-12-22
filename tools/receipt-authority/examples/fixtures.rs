@@ -86,8 +86,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("fixture directory required")?;
     std::fs::create_dir_all(&directory)?;
     let contract: BoundContract = serde_json::from_value(json!({
-        "schema":"ato.contract/1", "requirements":[{
-            "id":"root", "verifier":"ato.contract.http@1", "port":"app.http",
+        "schema":"ckd.contract/1", "requirements":[{
+            "id":"root", "verifier":"ckd.contract.http@1", "port":"app.http",
             "method":"GET", "path":"/", "status":200
         }]
     }))?;

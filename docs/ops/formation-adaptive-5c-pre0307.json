@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-adaptive-acceptance/1",
+  "schema": "ckd.formation-adaptive-acceptance/1",
   "core_sha": "20d825bd5ff09e1e2238a4975299e896093c545c",
   "api_sha": "0eb8eb5caaa24d3889cea5481e6005d3bb8b603d",
   "api_base": "7d61b969a2a0dbf075539c066913eb686a95bb1e",
@@ -33,10 +33,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -85,7 +85,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -110,10 +110,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -469,7 +469,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -495,10 +495,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -588,10 +588,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -681,10 +681,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -774,10 +774,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -804,10 +804,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"
@@ -1138,7 +1138,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1164,10 +1164,10 @@
             "path": "/health",
             "port": "app.http",
             "status": 200,
-            "verifier": "ato.contract.http@1"
+            "verifier": "ckd.contract.http@1"
           }
         ],
-        "schema": "ato.contract/1"
+        "schema": "ckd.contract/1"
       },
       "runtime_constraint": {
         "kind": "any"

@@ -18,7 +18,7 @@ Consolidated report: [docs/recipes/initial-catalog-status.md](./initial-catalog-
 
 ### What is ready to demo
 
-- 34 pass-status recipes can be demoed with `ato run samples/recipes/<app>`
+- 34 pass-status recipes can be demoed with `ckd run samples/recipes/<app>`
 - AI showcase: flowise, langflow, anything-llm, n8n, lobe-chat, litellm
 - Multi-service: linkwarden, langfuse, umami, paperless-ngx, outline
 - All single-service apps start within 5 minutes (most < 60s)
@@ -45,7 +45,7 @@ Consolidated report: [docs/recipes/initial-catalog-status.md](./initial-catalog-
 - Readiness probe timing: `initial_delay_seconds`, `timeout_seconds`
 - Exec probes: `pg_isready`, `redis-cli ping` for internal services
 - State persistence across stop/restart
-- Clean teardown: `ato stop --all` removes containers, network, sessions
+- Clean teardown: `ckd stop --all` removes containers, network, sessions
 
 ### Top remaining blockers
 
@@ -197,7 +197,7 @@ After merging `feat/runtime-depends_on`, `feat/runtime-readiness-timing`:
 1. **Ato single-arch image resolver** — Ato rejects amd64-only images on arm64 host even though Podman/Docker can run them via emulation. Should emit clear error and expose `--allow-emulation` or automatic fallback. **→ Fixed in PR #223**
 2. **exec probe requires port field** — Schema mandates `port` on all probe types even when exec ignores it. Consider making `port` optional for exec probes. **→ Fixed in `feat/runtime-exec-probe-schema-cleanup`**
 3. **tcp_connect probes for internal services** — TCP probes always use `127.0.0.1:<port>` (host), so internal services not port-mapped to host will always fail. Documented; use exec probes for internal postgres/redis.
-4. **ato auto-overwrites invalid capsule.toml with --yes** — When recipe validation fails in auto-mode, Ato replaces the file. Recipe authors must validate manually before running with `--yes`.
+4. **ckd auto-overwrites invalid capsule.toml with --yes** — When recipe validation fails in auto-mode, Ato replaces the file. Recipe authors must validate manually before running with `--yes`.
 5. **macOS /tmp symlink rejected by Podman** — Podman on macOS does not resolve `/tmp` → `/private/tmp` for volume mounts. Any state path under `/tmp` fails with `statfs` error. **→ Fixed in PR #224**
 
 ---
@@ -253,8 +253,8 @@ db (postgres) → redis → weaviate → api + worker → web (main)
 - `depends_on` edges respected: db/redis/weaviate before api/worker, api before web
 - 50+ DB migrations (alembic) ran to completion under emulation
 - Dify web UI returned HTTP 200 (`/apps` page) after startup
-- `ato ps` showed session with correct URL
-- `ato stop --all` removed all 6 containers and network cleanly
+- `ckd ps` showed session with correct URL
+- `ckd stop --all` removed all 6 containers and network cleanly
 - No secrets leaked into recipe, lock, or docs
 
 ### Blockers

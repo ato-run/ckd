@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-pixel-producer-acceptance/1",
+  "schema": "ckd.native-pixel-producer-acceptance/1",
   "real_tigervnc": true,
   "transport": "authenticated_gateway",
   "expired_assertion_rejected": true,

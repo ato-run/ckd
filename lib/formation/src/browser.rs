@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 
-pub const BROWSER_CONTRACT_V0_SCHEMA: &str = "ato.browser-contract/0";
+pub const BROWSER_CONTRACT_V0_SCHEMA: &str = "ckd.browser-contract/0";
 pub const BROWSER_TASK_KIND: &str = "browser.task";
 /// v0 normalization: the prompt becomes one criterion, word for word.
 pub const NORMALIZATION_V0_IDENTITY: &str = "v0.identity";
@@ -109,7 +109,7 @@ impl BrowserContractV0 {
     }
 }
 
-pub const EFFECTIVE_CONTRACT_V0_SCHEMA: &str = "ato.effective-contract/0";
+pub const EFFECTIVE_CONTRACT_V0_SCHEMA: &str = "ckd.effective-contract/0";
 
 /// The Contract a Formation actually verified, when a browser Contract is
 /// part of it.
@@ -181,9 +181,13 @@ pub struct BrowserVerificationRequest {
     /// profile lives here, so anything the verifier leaves running can be
     /// found by it and stopped.
     pub scratch_dir: String,
+    /// An optional Ato-owned interactive operator mailbox in the scratch
+    /// directory. The legacy helper exchange omits this field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operation_session: Option<String>,
 }
 
-pub const BROWSER_VERIFIER_PROTOCOL: &str = "ato.browser-verifier/0";
+pub const BROWSER_VERIFIER_PROTOCOL: &str = "ckd.browser-verifier/0";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

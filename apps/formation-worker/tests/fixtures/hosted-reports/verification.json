@@ -43,7 +43,7 @@
         "outcome": "failed"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }

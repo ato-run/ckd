@@ -9,13 +9,13 @@
 # port is declared, not detected; and `[[state]]` exists because this says so —
 # without it `/data` would be scratch space that vanishes when the app sleeps,
 # which is data loss wearing a friendly face.
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 # ── the route ───────────────────────────────────────────────────────────────
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -24,13 +24,13 @@ version = "3.12.7"
 
 [[state]]
 id = "app_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = [
   "/opt/ato/toolchains/python/3.12.7/bin/python3",
@@ -42,7 +42,7 @@ APP_DB_PATH = "/data/app.sqlite"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
@@ -55,7 +55,7 @@ guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -65,7 +65,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]

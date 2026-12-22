@@ -151,7 +151,7 @@ class ChatTests(unittest.TestCase):
                          ("failed", "", "Invalid inference stream"))
 
     def test_restart_marks_incomplete_generation_interrupted_without_execution(self):
-        raw = {"schema": "ato.gpu-chat-history/1", "jobs": [{"request_id": str(uuid.uuid4()), "prompt": "pending", "text": "part",
+        raw = {"schema": "ckd.gpu-chat-history/1", "jobs": [{"request_id": str(uuid.uuid4()), "prompt": "pending", "text": "part",
                 "phase": "generating", "error": None, "created_at": "2026-10-08T00:00:00+00:00", "sequence": 4}]}
         restored = app.Chat(Path(self.root.name) / "restored", self.path, raw)
         self.assertEqual(restored.jobs[0]["phase"], "interrupted")

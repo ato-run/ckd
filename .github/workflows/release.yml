@@ -43,6 +43,7 @@ on:
   push:
     tags:
       - 'v*'
+      - '!v*-stg' # staging prereleases use release-staging.yml, never Homebrew
 
 jobs:
   # Run 'dist plan' (or host) to determine what tasks we need to do
@@ -269,6 +270,11 @@ jobs:
       - name: Create GitHub Release
         env:
           PRERELEASE_FLAG: "${{ fromJson(steps.host.outputs.manifest).announcement_is_prerelease && '--prerelease' || '' }}"
+          # ckd restarts at 0.1.0 in a repository that still holds the ato-cli
+          # v0.9.x releases. Left to GitHub, "latest" can be chosen by version
+          # and stay on ato-cli, so a stable ckd release is marked latest
+          # explicitly; a prerelease never is.
+          LATEST_FLAG: "${{ fromJson(steps.host.outputs.manifest).announcement_is_prerelease && '--latest=false' || '--latest' }}"
           ANNOUNCEMENT_TITLE: "${{ fromJson(steps.host.outputs.manifest).announcement_title }}"
           ANNOUNCEMENT_BODY: "${{ fromJson(steps.host.outputs.manifest).announcement_github_body }}"
           RELEASE_COMMIT: "${{ github.sha }}"
@@ -286,6 +292,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" \
               $PRERELEASE_FLAG \
+              $LATEST_FLAG \
               --title "$ANNOUNCEMENT_TITLE" \
               --notes-file "$RUNNER_TEMP/notes.txt" \
               --draft=false
@@ -294,6 +301,7 @@ jobs:
             gh release create "$TAG" \
               --target "$RELEASE_COMMIT" \
               $PRERELEASE_FLAG \
+              $LATEST_FLAG \
               --title "$ANNOUNCEMENT_TITLE" \
               --notes-file "$RUNNER_TEMP/notes.txt" \
               artifacts/*
@@ -307,8 +315,8 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PLAN: ${{ needs.plan.outputs.val }}
-      GITHUB_USER: "axo bot"
-      GITHUB_EMAIL: "admin+bot@axo.dev"
+      GITHUB_USER: "github-actions[bot]"
+      GITHUB_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
     if: ${{ !fromJson(needs.plan.outputs.val).announcement_is_prerelease || fromJson(needs.plan.outputs.val).publish_prereleases }}
     steps:
       - uses: actions/checkout@v6

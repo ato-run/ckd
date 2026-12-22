@@ -30,8 +30,8 @@ def main():
                    close_fds=True, check=True)
     plan = json.loads(Path(command[command.index('--plan') + 1]).read_text())
     maximum = plan['model_budget']['max_requester_invocations']
-    expected_keys = set(plan.get('credential_keys', ['DEEPSEEK_API_KEY', 'ATO_DECISION_JEV_API_KEY']))
-    if expected_keys not in ({'DEEPSEEK_API_KEY'}, {'DEEPSEEK_API_KEY', 'ATO_DECISION_JEV_API_KEY'}):
+    expected_keys = set(plan.get('credential_keys', ['DEEPSEEK_API_KEY', 'CKD_DECISION_JEV_API_KEY']))
+    if expected_keys not in ({'DEEPSEEK_API_KEY'}, {'DEEPSEEK_API_KEY', 'CKD_DECISION_JEV_API_KEY'}):
         raise ValueError('unsupported key scope')
     if not 0 < maximum <= 110:
         raise ValueError('delivery budget')

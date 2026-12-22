@@ -6,9 +6,9 @@ profile, Contract schema or execution identity.
 ## Authoring and identity
 
 `[[contract.observation]]` may target any declared logical Port of an OCI
-service group. The existing `ato.contract.http@1` GET verifier observes HTTP
+service group. The existing `ckd.contract.http@1` GET verifier observes HTTP
 responses over that Port's transport. Internal Ports retain their existing
-`ato.tcp@1` transport and remain internal: adding an observation does not publish
+`ckd.tcp@1` transport and remain internal: adding an observation does not publish
 a service. Single-container/process routes continue to require their Surface
 Port. A Port must exist in every declared D for that K; selection cannot rewrite
 K or substitute an observation from another Port.

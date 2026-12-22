@@ -2,7 +2,7 @@
 //!
 //! This is the composition that turns Ato's execution primitives — Kernel,
 //! ObjectStore, adapters, materializers, the Record pipeline — into a running
-//! local Computation. It previously lived inside the `ato` CLI as private
+//! local Computation. It previously lived inside the `ckd` CLI as private
 //! modules, which meant executing a Computation locally required being the CLI.
 //! The code is unchanged; only its address is.
 //!

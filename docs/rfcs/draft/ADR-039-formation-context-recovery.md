@@ -8,7 +8,7 @@ Evidence: [c0 ledger](../../ops/formation-context-recovery-c0-2026-09-27.md).
 
 E1 did not establish model efficacy. Recover lost **lexical evidence**, without
 adding authority, a selector, a model invocation, or an execution/repair loop.
-`ato.formation-generation-context/2` is an explicit new type in
+`ckd.formation-generation-context/2` is an explicit new type in
 `generation_context::v2`. Context/1 keeps its exact fields and semantics,
 including oversized-file rejection and UTF-8-only scanning. The lexer and marker
 summarizer are shared; version-specific decoding and validation are separate.

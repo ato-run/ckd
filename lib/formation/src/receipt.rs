@@ -16,13 +16,15 @@ use std::collections::BTreeSet;
 
 use crate::authoring::{
     BoundContract, HTTP_CONTRACT_VERIFIER, INSTANCE_SNAPSHOT_CONTRACT_VERIFIER,
-    SCENARIO_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, WORKSPACE_CONTRACT_VERIFIER,
+    SCENARIO_CONTRACT_VERIFIER, TERMINAL_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER,
+    WORKSPACE_CONTRACT_VERIFIER,
 };
 use crate::scenario::is_scenario_ref;
 use crate::verify::{
     CONTRACT_VERIFICATION_RECEIPT_SCHEMA, CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2,
     CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3, CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4,
-    ContractVerificationReceipt, ReceiptObservation, ReceiptOutcome,
+    CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5, ContractVerificationReceipt, ReceiptObservation,
+    ReceiptOutcome,
 };
 
 /// What the receiver assigned: the attempt a receipt must be about.
@@ -49,7 +51,18 @@ fn reject(code: &'static str, detail: impl Into<String>) -> ReceiptRejection {
     }
 }
 
-/// A certificate serial as `ato.contract.tls@1` evidence states it: the DER
+/// A `sha256:<64 lowercase hex>` reference, as terminal evidence states the
+/// digest of the bytes it captured.
+fn is_sha256_ref(value: &str) -> bool {
+    value.strip_prefix("sha256:").is_some_and(|digest| {
+        digest.len() == 64
+            && digest
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    })
+}
+
+/// A certificate serial as `ckd.contract.tls@1` evidence states it: the DER
 /// INTEGER content as lowercase hex bytes, no separators.
 fn is_serial_hex(value: &str) -> bool {
     !value.is_empty()
@@ -83,6 +96,7 @@ pub fn accept_receipt(
         CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2,
         CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3,
         CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4,
+        CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5,
     ];
     if !known.contains(&schema) {
         return Err(reject("receipt_schema_unknown", receipt.schema.clone()));
@@ -98,10 +112,11 @@ pub fn accept_receipt(
     if carries_tls
         && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3
         && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4
+        && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5
     {
         return Err(reject(
             "receipt_tls_evidence_schema",
-            "certificate evidence requires ato.contract-verification-receipt/3 or /4",
+            "certificate evidence requires ckd.contract-verification-receipt/3, /4 or /5",
         ));
     }
     // Connector evidence is exactly what /4 exists for. An older schema that
@@ -112,10 +127,24 @@ pub fn accept_receipt(
             || execution.relay_container_id.is_some()
             || execution.platform_emulated.is_some()
     });
-    if carries_connector && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4 {
+    if carries_connector
+        && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4
+        && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5
+    {
         return Err(reject(
             "receipt_connector_evidence_schema",
-            "connector evidence requires ato.contract-verification-receipt/4",
+            "connector evidence requires ckd.contract-verification-receipt/4 or /5",
+        ));
+    }
+    // Native execution evidence is exactly what /5 exists for.
+    let carries_native = receipt
+        .execution
+        .as_ref()
+        .is_some_and(|execution| execution.native.is_some());
+    if carries_native && schema != CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5 {
+        return Err(reject(
+            "receipt_native_evidence_schema",
+            "native execution evidence requires ckd.contract-verification-receipt/5",
         ));
     }
     if receipt.contract_ref != assignment.contract_ref {
@@ -311,6 +340,47 @@ fn check_observation(
             }
             if !tls.handshake_completed {
                 return inconsistent("a satisfied TLS verdict has no completed handshake");
+            }
+        }
+        TERMINAL_CONTRACT_VERIFIER => {
+            // A terminal verdict's evidence is the exchange, not an HTTP
+            // request: the operation path, how many bytes came back and the
+            // digest of exactly those bytes. A digest in K must be the digest
+            // that was measured, and a satisfied exchange must have captured
+            // something.
+            let operation = requirement.path.as_deref().unwrap_or_default();
+            if evidence.method.is_some()
+                || evidence.status.is_some()
+                || evidence.input.is_some()
+                || evidence.digest.is_some()
+                || evidence.tls.is_some()
+            {
+                return inconsistent(
+                    "terminal evidence carries only the operation path, the captured byte \
+                     count and its digest",
+                );
+            }
+            if evidence.path.as_deref() != Some(operation) {
+                return inconsistent("the evidence is not for the operation K observes");
+            }
+            let Some(captured) = evidence.captured_bytes else {
+                return inconsistent("no captured byte count was recorded");
+            };
+            if captured == 0 {
+                return inconsistent("a terminal exchange captured no bytes");
+            }
+            let Some(digest) = evidence.body_sha256.as_deref() else {
+                return inconsistent("no captured digest was observed");
+            };
+            if !is_sha256_ref(digest) {
+                return inconsistent("the captured digest is not a sha256 reference");
+            }
+            if requirement
+                .body_digest
+                .as_deref()
+                .is_some_and(|expected| expected != digest)
+            {
+                return inconsistent("the captured bytes are not the output K requires");
             }
         }
         SCENARIO_CONTRACT_VERIFIER => {
@@ -535,11 +605,12 @@ pub fn accept_verified_route(
 mod tests {
     use super::*;
     use crate::authoring::BoundRequirement;
+    use crate::verify::VerificationNativeEvidence;
     use crate::verify::{RuntimeHttpObservation, RuntimeObservation, verify_runtime};
 
     fn contract() -> BoundContract {
         BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![
                 BoundRequirement {
                     id: "root".to_owned(),
@@ -584,6 +655,7 @@ mod tests {
             scenarios: Vec::new(),
 
             tls: Vec::new(),
+            terminal: Vec::new(),
         };
         let mut receipt = ContractVerificationReceipt::from_attempt(
             "sha256:k",
@@ -791,7 +863,7 @@ mod tests {
 
     fn scenario_contract() -> BoundContract {
         BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "crud".to_owned(),
                 verifier: SCENARIO_CONTRACT_VERIFIER.to_owned(),
@@ -922,5 +994,47 @@ mod tests {
             check_scenario(&missing_transcript).unwrap_err().code,
             "receipt_evidence_inconsistent"
         );
+    }
+
+    fn native_evidence(receipt: &mut ContractVerificationReceipt) {
+        receipt.execution.as_mut().unwrap().native = Some(VerificationNativeEvidence {
+            artifact_ref: format!("sha256:{}", "a".repeat(64)),
+            materialized_tree_digest: format!("sha256:{}", "b".repeat(64)),
+            entry: "app/run.sh".to_owned(),
+            signature_policy: "require-valid-or-local-override".to_owned(),
+            signature_target: "executable".to_owned(),
+            verified_target: "app/run.sh".to_owned(),
+            codesign_verify: "valid".to_owned(),
+            signature_kind: "adhoc".to_owned(),
+            codesign_detail: None,
+            gatekeeper: "rejected".to_owned(),
+            gatekeeper_detail: Some("rejected".to_owned()),
+            local_override: true,
+            sandbox: "seatbelt".to_owned(),
+            enforced_read_only: vec!["/run/artifact".to_owned()],
+            enforced_read_write: vec!["/run/state/data".to_owned()],
+            enforced_inbound_ports: vec![18080],
+            process_group: Some(4242),
+            window_containment: "not enforced in this increment".to_owned(),
+        });
+    }
+
+    #[test]
+    fn a_native_receipt_is_v5_and_accepted_without_changing_the_verdict() {
+        let baseline = issued(200);
+        let mut receipt = baseline.clone();
+        native_evidence(&mut receipt);
+        receipt.schema = crate::verify::CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5.to_owned();
+        assert_eq!(check(&receipt), Ok(()));
+        // Execution evidence is additional: it never changes a verdict.
+        assert_eq!(receipt.fully_satisfied, baseline.fully_satisfied);
+        assert_eq!(receipt.observations, baseline.observations);
+    }
+
+    #[test]
+    fn native_evidence_in_an_older_schema_is_refused() {
+        let mut receipt = issued(200);
+        native_evidence(&mut receipt);
+        assert_eq!(code(&receipt), "receipt_native_evidence_schema");
     }
 }

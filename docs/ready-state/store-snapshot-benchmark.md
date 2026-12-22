@@ -18,8 +18,8 @@ eligibility → build → boot → verify → snapshot → seal → no-secret sc
 Binary: `snapshot`'s `store_bench`.
 
 ```sh
-sudo -E env ATO_READY_STATE_BENCH=1 ATO_FC_BIN=~/bin/firecracker ATO_FC_KERNEL=~/bin/vmlinux \
-  ATO_FC_WORK=/tmp/ato-fc-store ATO_FC_ROOTFS_READONLY=1 \
+sudo -E env CKD_READY_STATE_BENCH=1 CKD_FC_BIN=~/bin/firecracker CKD_FC_KERNEL=~/bin/vmlinux \
+  CKD_FC_WORK=/tmp/ato-fc-store CKD_FC_ROOTFS_READONLY=1 \
   target/release/store_bench --capsules capsules.json --iterations 5 --out out/
 ```
 
@@ -37,7 +37,7 @@ sudo -E env ATO_READY_STATE_BENCH=1 ATO_FC_BIN=~/bin/firecracker ATO_FC_KERNEL=~
   harness only measures. Exclude: `secrets_required`, `[bindings.*]`, `[external.*]`,
   OAuth, user-file, large-model, GPU capsules.
 
-See `benchmarks/ready-state/store-bench/capsules.example.json`.
+See `benchmarks/ready-state/store-bench/capsules.example.json` in the [archive](https://github.com/ato-run/ato-archive-2026-11/tree/45f5ed4274336c9ffa94208874c052c39f9bcdac/benchmarks/ready-state/store-bench) (removed from the 0.1.0 tree).
 
 ## Output
 

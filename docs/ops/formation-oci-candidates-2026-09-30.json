@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-oci-candidate-comparison/1",
+  "schema": "ckd.formation-oci-candidate-comparison/1",
   "date": "2026-09-30",
   "code_pin": "b43eaa0c55be0229d55b8d82054d355b616d04b1",
   "scope": "exactly three existing D1/cohort pins; static archive reads and bounded manifest metadata only",

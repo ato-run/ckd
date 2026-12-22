@@ -38,12 +38,12 @@ test_gpu_env_detect() {
 # Automated: capsule with GPU hint runs (or fails gracefully without GPU)
 # ---------------------------------------------------------------------------
 test_gpu_fallback_no_crash() {
-    local out="$ATO_TEST_TMP/gpu_fallback.txt"
+    local out="$CKD_TEST_TMP/gpu_fallback.txt"
     # A capsule that declares GPU capability should degrade to CPU gracefully
     # when no GPU is present, rather than panic
-    if ! command -v ato &>/dev/null; then skip "gpu-fallback (ato not installed)"; return; fi
+    if ! command -v ato &>/dev/null; then skip "gpu-fallback (ckd not installed)"; return; fi
     # We test with a simple source capsule that requests gpu; expect a clean error not a panic
-    local tmp_dir="$ATO_TEST_TMP/gpu-fallback-capsule"
+    local tmp_dir="$CKD_TEST_TMP/gpu-fallback-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -57,8 +57,8 @@ runtime = "source/python"
 gpu = "prefer"
 EOF
     provision_python_capsule "$tmp_dir"
-    # ato run hangs after capsule exits (known bug), check output instead
-    run_cmd 20 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$tmp_dir" || true
+    # ckd run hangs after capsule exits (known bug), check output instead
+    run_cmd 20 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$tmp_dir" || true
     if grep -q "ok" "$out"; then
         pass "GPU 'prefer' capsule runs on CPU when no GPU available"
     else
@@ -78,7 +78,7 @@ EOF
 test_macos_metal() {
     checklist "macOS Metal — Llama 3.1 8B on Apple Silicon" \
         "Use a Mac with M1/M2/M3/M4 chip" \
-        "Run: ato run ato.run/samples/llama-chat (or equivalent GPU capsule)" \
+        "Run: ckd run ato.run/samples/llama-chat (or equivalent GPU capsule)" \
         "Confirm model loads within expected time (8GB VRAM: <2min, 16GB: <1min)" \
         "Monitor Activity Monitor → GPU History during inference" \
         "GPU broker respects memory budget (no OOM kill)" \
@@ -104,10 +104,10 @@ test_amd_rocm() {
 test_gpu_no_fallback() {
     checklist "CPU fallback when GPU unavailable" \
         "On a machine with NO GPU, run a capsule requiring gpu = 'require'" \
-        "Confirm ato prints a clear actionable error (not a panic)" \
+        "Confirm ckd prints a clear actionable error (not a panic)" \
         "Error message names the missing capability and suggests remediation" \
         "On a machine with NO GPU, run a capsule with gpu = 'prefer'" \
-        "Confirm ato falls back to CPU automatically with an info message"
+        "Confirm ckd falls back to CPU automatically with an info message"
 }
 
 test_gpu_memory_budget() {

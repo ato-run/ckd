@@ -1,4 +1,4 @@
-//! Layer 2: the immutable `ato.static-web-manifest/v1` delivery contract.
+//! Layer 2: the immutable `ckd.static-web-manifest/v1` delivery contract.
 //!
 //! The manifest deliberately contains only immutable output facts. Mutable
 //! host assignment, delivery state, headers, and deployment credentials belong
@@ -8,25 +8,52 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::net::IpAddr;
 
+use crate::bundle::{MAX_FILE_COUNT, MAX_FILE_SIZE, MAX_TOTAL_SIZE};
+use crate::media_types::is_allowed_media_type;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use unicode_normalization::UnicodeNormalization;
 use url::Url;
 
 /// Schema tag shared with the static-content Worker.
-pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ato.static-web-manifest/v1";
+pub const STATIC_WEB_MANIFEST_V1_SCHEMA: &str = "ckd.static-web-manifest/v1";
 
-/// The only embedding origins v1 recognizes, in the only permitted order.
+/// The embedding origins a v1 manifest is produced with, in the only permitted
+/// order (byte-identical with the ato-api mirror and the ato-contents edge):
+/// the company site and the OpenExplore app hosts (production, staging).
 pub const STATIC_WEB_FRAME_ANCESTORS_V1: &[&str] = &[
+    "https://ato.run",
+    "https://openexplore.app",
+    "https://stg.openexplore.app",
+];
+/// The set manifests were produced with from 2026-11 until the hosted app
+/// moved to OpenExplore (2026-12). These are historical bytes inside
+/// content-addressed manifests: accepted so those manifests stay readable,
+/// never produced, and never rewritten.
+pub const STATIC_WEB_FRAME_ANCESTORS_ATO_APP_V1: &[&str] = &[
+    "https://ato.run",
+    "https://app.ato.run",
+    "https://stg-app.ato.run",
+];
+/// The set baked into manifests published before 2026-11; it still lists the
+/// retired Store origin. Historical bytes like the set above: accepted, never
+/// produced, never rewritten.
+pub const STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1: &[&str] = &[
     "https://ato.run",
     "https://app.ato.run",
     "https://staging.store.ato.run",
     "https://stg-app.ato.run",
 ];
+/// Every frame-ancestor list a v1 manifest may carry, each exactly and in
+/// order; the produced set first. The shared corpus in
+/// `tests/fixtures/static-web-frame-ancestors-v1/` pins the same lists in the
+/// ato-api mirror and the ato-contents edge.
+pub const STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1: &[&[&str]] = &[
+    STATIC_WEB_FRAME_ANCESTORS_V1,
+    STATIC_WEB_FRAME_ANCESTORS_ATO_APP_V1,
+    STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1,
+];
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
-const MAX_FILE_COUNT: usize = 10_000;
-const MAX_FILE_SIZE: u64 = 64 * 1024 * 1024;
-const MAX_TOTAL_SIZE: u64 = 1024 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum StaticWebManifestError {
@@ -34,6 +61,10 @@ pub enum StaticWebManifestError {
     InvalidSchema,
     #[error("static web manifest field '{0}' must be non-empty")]
     EmptyField(&'static str),
+    #[error(
+        "static web manifest materialization_id must contain at most 128 ASCII letters, digits, underscores, or hyphens"
+    )]
+    InvalidMaterializationId,
     #[error("static web manifest path is invalid: {0}")]
     InvalidPath(String),
     #[error("static web manifest contains no entry file")]
@@ -113,7 +144,7 @@ impl StaticWebManifestV1 {
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
         {
-            return Err(StaticWebManifestError::EmptyField("materialization_id"));
+            return Err(StaticWebManifestError::InvalidMaterializationId);
         }
         validate_relative_path(&self.entry_path)?;
         if self.files.is_empty()
@@ -164,33 +195,6 @@ pub fn validate_relative_path(path: &str) -> Result<(), StaticWebManifestError> 
         return Err(StaticWebManifestError::InvalidPath(path.to_owned()));
     }
     Ok(())
-}
-
-pub fn is_allowed_media_type(media_type: &str) -> bool {
-    matches!(
-        media_type,
-        "application/javascript; charset=utf-8"
-            | "application/json; charset=utf-8"
-            | "application/wasm"
-            | "application/octet-stream"
-            // Live-artifact compatibility; see `media_type_for`. Kept in
-            // the same order as that table so the two lists stay readable
-            // side by side.
-            | "application/vnd.ms-fontobject"
-            | "font/woff"
-            | "font/woff2"
-            | "image/avif"
-            | "image/gif"
-            | "image/jpeg"
-            | "image/png"
-            | "image/svg+xml"
-            | "image/webp"
-            | "image/x-icon"
-            | "text/css; charset=utf-8"
-            | "text/html; charset=utf-8"
-            | "text/javascript; charset=utf-8"
-            | "text/plain; charset=utf-8"
-    )
 }
 
 pub fn validate_connect_source(value: &str) -> Result<(), StaticWebManifestError> {
@@ -358,13 +362,16 @@ fn validate_security(security: &StaticWebSecurityV1) -> Result<(), StaticWebMani
             "security.connect_src must be sorted in ASCII dictionary order".to_owned(),
         ));
     }
-    let expected = STATIC_WEB_FRAME_ANCESTORS_V1
-        .iter()
-        .map(|origin| (*origin).to_owned())
-        .collect::<Vec<_>>();
-    if security.frame_ancestors != expected {
+    let matches = |set: &&[&str]| {
+        security
+            .frame_ancestors
+            .iter()
+            .map(String::as_str)
+            .eq(set.iter().copied())
+    };
+    if !STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1.iter().any(matches) {
         return Err(StaticWebManifestError::InvalidFrameAncestor(
-            "frame_ancestors must equal the fixed v1 trust set".to_owned(),
+            "frame_ancestors must equal a fixed v1 trust set".to_owned(),
         ));
     }
     Ok(())
@@ -376,6 +383,26 @@ mod tests {
     use sha2::Digest as _;
 
     #[test]
+    fn distinguishes_empty_and_invalid_materialization_ids() {
+        let mut manifest: StaticWebManifestV1 = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-manifest-jcs-v1/input.json"
+        ))
+        .unwrap();
+        manifest.materialization_id.clear();
+        assert_eq!(
+            manifest.validate(),
+            Err(StaticWebManifestError::EmptyField("materialization_id"))
+        );
+        for id in ["invalid id".to_string(), "a".repeat(129)] {
+            manifest.materialization_id = id;
+            assert_eq!(
+                manifest.validate(),
+                Err(StaticWebManifestError::InvalidMaterializationId)
+            );
+        }
+    }
+
+    #[test]
     fn golden_fixture_is_exact_jcs_and_has_expected_digest() {
         let input = include_str!("../tests/fixtures/static-web-manifest-jcs-v1/input.json");
         let expected = include_str!("../tests/fixtures/static-web-manifest-jcs-v1/canonical.json");
@@ -384,7 +411,7 @@ mod tests {
         assert_eq!(canonical, expected.trim_end_matches('\n').as_bytes());
         assert_eq!(
             format!("sha256:{:x}", sha2::Sha256::digest(&canonical)),
-            "sha256:c61c17155f2594c1c32fda225bb5c552d611f5c916b95e904f55afa6b7b69543"
+            "sha256:1f07ab30abca6355929140028e8ae8b107ce9539d91014708cec97dc01ea8c38"
         );
     }
 
@@ -429,7 +456,53 @@ mod tests {
         manifest.security.connect_src.reverse();
         assert!(manifest.validate().is_err());
         manifest.security.connect_src.reverse();
+        // The fixture carries the pre-2026-11 set; it stays accepted.
+        assert_eq!(
+            manifest.security.frame_ancestors,
+            STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1
+        );
+        assert!(manifest.validate().is_ok());
+        let produced = StaticWebSecurityV1::producer_policy(Vec::new()).unwrap();
+        assert_eq!(produced.frame_ancestors, STATIC_WEB_FRAME_ANCESTORS_V1);
+        let legacy = manifest.security.frame_ancestors.clone();
+        manifest.security.frame_ancestors = produced.frame_ancestors.clone();
+        assert!(manifest.validate().is_ok());
+        manifest.security.frame_ancestors.reverse();
+        assert!(manifest.validate().is_err());
+        manifest.security.frame_ancestors = legacy;
         manifest.security.frame_ancestors.pop();
         assert!(manifest.validate().is_err());
+    }
+
+    #[test]
+    fn frame_ancestor_sets_match_the_shared_corpus() {
+        let valid: Vec<Vec<String>> = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-frame-ancestors-v1/valid.json"
+        ))
+        .unwrap();
+        let invalid: Vec<Vec<String>> = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-frame-ancestors-v1/invalid.json"
+        ))
+        .unwrap();
+        // The corpus is the contract: exactly these lists, the produced set first.
+        let accepted: Vec<Vec<String>> = STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1
+            .iter()
+            .map(|set| set.iter().map(|origin| (*origin).to_owned()).collect())
+            .collect();
+        assert_eq!(accepted, valid);
+        assert_eq!(valid[0], STATIC_WEB_FRAME_ANCESTORS_V1);
+
+        let mut manifest: StaticWebManifestV1 = serde_json::from_str(include_str!(
+            "../tests/fixtures/static-web-manifest-jcs-v1/input.json"
+        ))
+        .unwrap();
+        for list in valid {
+            manifest.security.frame_ancestors = list.clone();
+            assert!(manifest.validate().is_ok(), "{list:?} must be accepted");
+        }
+        for list in invalid {
+            manifest.security.frame_ancestors = list.clone();
+            assert!(manifest.validate().is_err(), "{list:?} must be refused");
+        }
     }
 }

@@ -1,6 +1,6 @@
 # OCI service group proof
 
-Two services in one `ato.oci@1` Derivation:
+Two services in one `ckd.oci@1` Derivation:
 
 - `backend` — `traefik/whoami`, listening on guest port 8081. It declares the
   `data` filesystem state, mounted read-write at `/data`.
@@ -12,12 +12,12 @@ Both images are pinned to `linux/amd64` and the group runs on one `--internal`
 Docker network.
 
 ```sh
-ato pack samples/oci-service-group-proof -o oci.capsule
-ato run oci.capsule --no-open --verification-receipt mac.json
+ckd pack samples/oci-service-group-proof -o oci.capsule
+ckd run oci.capsule --no-open --verification-receipt mac.json
 ```
 
-`ato pack` prints, per declared Derivation, whether **this** host can run it and
-why. `ato run` refuses before realizing anything when it cannot, with the same
+`ckd pack` prints, per declared Derivation, whether **this** host can run it and
+why. `ckd run` refuses before realizing anything when it cannot, with the same
 reason code.
 
 ## Platform matrix

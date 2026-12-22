@@ -40,7 +40,7 @@ terms; each Derivation D composes the components that realize it.
 | K6 | Outbound delivery succeeds under the declared conditions (Stage 1: through the granted relay). |
 
 K names no product (Stalwart, Caddy) and no placement. Today's Contract
-verifiers cover HTTP (`ato.contract.http@1`), workspace and scenario
+verifiers cover HTTP (`ckd.contract.http@1`), workspace and scenario
 observations. K1, K2 and K5 need a TCP/TLS observation; that belongs to the
 Protocol/Adapter side as a product-agnostic observation, not a mail-specific
 Kernel feature.
@@ -73,7 +73,7 @@ change on every renewal.
 |---|---|---|
 | Stalwart | Dedicated Runner | The Capsule's execution component |
 | Caddy | Existing host | External Ingress / certificate source; delivered as a secret Binding (G2) |
-| SMTP relay | Independent service on the host | External-communication Binding (G1, `ato.tcp-egress@1`) |
+| SMTP relay | Independent service on the host | External-communication Binding (G1, `ckd.tcp-egress@1`) |
 | Persistent data | Runner Volume | Save / restore target |
 | DNS / PTR | Cloudflare / Hetzner | Environment-dependent external Binding |
 
@@ -103,12 +103,12 @@ certificate renewal reflected on every port (K5).
 ### Not added
 
 No new Capsule format and no mail-specific Kernel feature. D1 uses the
-existing fixed TCP, `ato.tcp-egress@1`, Runner Volume and Binding paths.
+existing fixed TCP, `ckd.tcp-egress@1`, Runner Volume and Binding paths.
 
 ### Capability to confirm
 
 D1's mail component is Stalwart. Because Stalwart cannot consume
-`ato.tcp-egress@1` itself, D1 also carries the existing generic transport
+`ckd.tcp-egress@1` itself, D1 also carries the existing generic transport
 Adapter (see Implementation findings); that two-service group already passed
 staging on 2026-09-20 and is not a new requirement. Composing Caddy is a D2
 precondition and is not required for D1.
@@ -126,7 +126,7 @@ Stalwart v0.16.22 source.
 
 1. **Outbound needs the generic transport Adapter as a second component.**
    Stalwart opens SMTP connections itself and does not use the SOCKS endpoint
-   that `ato.tcp-egress@1` provides (archived connectivity decision,
+   that `ckd.tcp-egress@1` provides (archived connectivity decision,
    2026-09-20). The existing byte-oriented Adapter
    (`ato-fixed-socks5-tls-adapter`, one compiled destination, verified TLS)
    is what consumes the grant. D1 is therefore Stalwart + that Adapter. This
@@ -137,13 +137,13 @@ Stalwart v0.16.22 source.
 2. **The certificate can reach Stalwart without a new Runner mount.**
    Stalwart's `Certificate.certificate` / `privateKey` accept
    `EnvironmentVariable` as well as `Text` and `File`. Delivering the pair as
-   `ato.secret@1` Bindings (env) reuses the existing secret path; durable
+   `ckd.secret@1` Bindings (env) reuses the existing secret path; durable
    Binding values are replaced by an owner re-run with new values, which
    starts a new Run. Decided 2026-11-02: use this path (see G2).
 3. **Fixed TCP PROXY v2 exists** (`client_address_transport`,
    `ecb0f6a4d`), so G4 needs configuration, not code.
-4. **Contract observations today:** `ato.contract.http@1`,
-   `ato.contract.scenario@1/2`, workspace and instance-snapshot. K1/K2/K5
+4. **Contract observations today:** `ckd.contract.http@1`,
+   `ckd.contract.scenario@1/2`, workspace and instance-snapshot. K1/K2/K5
    need a new TLS observation; it touches the Contract grammar, the bound
    Contract, the Rust verifier and receipt evidence, so it is its own slice.
    The design is settled in "S1 design decisions" below.
@@ -157,8 +157,8 @@ These decide the open questions that must be settled before the TLS
 observation is written. The implementation follows them; nothing here is
 deployed.
 
-- **Observation shape.** `ato.contract.tls@1` names a logical port (like
-  `ato.contract.http@1`), the host name the certificate must cover
+- **Observation shape.** `ckd.contract.tls@1` names a logical port (like
+  `ckd.contract.http@1`), the host name the certificate must cover
   (`server_name`), and how TLS starts (`start = "implicit" | "smtp-starttls"`).
   The runtime resolves the Port to the endpoint it actually realized and
   connects there. Neither an address nor a Runner is in K.
@@ -181,7 +181,7 @@ deployed.
   keeps byte-identical canonical bytes and therefore its existing
   `ContractRef`/`DerivationRef`.
 - **Receipt version.** A receipt that carries certificate evidence is
-  `ato.contract-verification-receipt/3`; /1 and /2 stay valid and unchanged
+  `ckd.contract-verification-receipt/3`; /1 and /2 stay valid and unchanged
   for receipts without it.
 - **Hosted observation transport.** The hosted validator observes TCP only on
   endpoints the control plane names for the Run (the public fixed-TCP
@@ -196,12 +196,12 @@ K3 (HTTPS admin / JMAP) and K5 for 443 are served by the host Caddy today, and
 D1 deliberately keeps Caddy outside the app as the certificate source. A
 Contract observation resolves a **logical Port of the candidate**, so an
 endpoint owned by the host Caddy is not something the Run could observe with
-`ato.contract.tls@1` as originally designed.
+`ckd.contract.tls@1` as originally designed.
 
 Decided 2026-11-02: **option 2** — a general, product-agnostic external endpoint
 Binding. The Derivation declares an operator-managed Binding and a
 binding-backed logical Port; the control plane resolves the authorized endpoint;
-the runtime reuses `ato.contract.tls@1` unchanged. K never names an IP, a
+the runtime reuses `ckd.contract.tls@1` unchanged. K never names an IP, a
 Runner, Caddy or a binding id. Unresolvable = unobserved = not
 `fully_satisfied`, so 443 gates the mail Capsule. No Kernel or Capsule-format
 feature is added.
@@ -214,8 +214,8 @@ those Ports belong to the app.
 
 | # | Slice | Repo | Environment |
 |---|---|---|---|
-| S1 | `ato.contract.tls@1` observation: `start = "implicit" \| "smtp-starttls"`, server name, chain/SAN/validity, presented serial in evidence; CLI and hosted verifiers from the same Rust authority | ato | local + CI |
-| S2 | Certificate as `ato.secret@1` Bindings; exporter with allowlist, validation and owner re-run | ato / host scripts | local, then staging |
+| S1 | `ckd.contract.tls@1` observation: `start = "implicit" \| "smtp-starttls"`, server name, chain/SAN/validity, presented serial in evidence; CLI and hosted verifiers from the same Rust authority | ato | local + CI |
+| S2 | Certificate as `ckd.secret@1` Bindings; exporter with allowlist, validation and owner re-run | ato / host scripts | local, then staging |
 | S3 | D1 sample `samples/ato-mail`: Stalwart + Adapter, fixed TCP 25/465/587/993 with PROXY v2, state slot, egress grant to the independent relay, K1–K6 | ato | staging dedicated Runner |
 | S4 | Independent outbound relay service (separate from the rollback container) and its Stage 1 grant | host config | staging, then production after approval |
 | S5 | Cutover / rollback scripts implementing the required steps, with queue and mailbox consistency records | ato `docs/ops` + scripts | staging rehearsal |
@@ -236,7 +236,7 @@ Decisions and gaps recorded while doing S2/S3:
 
 - **S2 detected blocker, now fixed in #1669**: the OCI environment channel refused
   any value containing a newline while the binding layer allowed one, so a PEM
-  `ato.secret@1` Binding could not reach D1. Multi-line values now travel as
+  `ckd.secret@1` Binding could not reach D1. Multi-line values now travel as
   `--env NAME` with the value in the docker client's environment (never argv);
   the staged env file is `0600`; NUL/CR stay refused. This is not a new Runner
   feature — it is the existing environment channel carrying what the binding
@@ -276,7 +276,7 @@ Decisions and gaps recorded while doing S2/S3:
   asserts the mailbox renders and writes `login.png`/`inbox.png`/`result.json`;
   `docs/ops/mail-browser-verification-runbook.md` defines pass criteria (K3
   receipt + browser evidence + Run/lease/attempt) and failure interpretation.
-  Validated locally against a Docker pair. `ato run` refuses OCI routes on
+  Validated locally against a Docker pair. `ckd run` refuses OCI routes on
   macOS ("OCI Container routes require a native Linux Docker host"), so the
   first Ato Run browser check is on the Linux dedicated Runner (Phase 5).
 - **Ato Run browser check passed locally (2026-11-02)**: the current Linux CLI
@@ -297,7 +297,7 @@ Decisions and gaps recorded while doing S2/S3:
   the recipe. This is what the dedicated Runner must preload before the first
   staging Run.
 - **Host browser against the local Ato Run (2026-11-02)**: a normal desktop
-  browser (host macOS Chrome) opened the client served by `ato run` through a
+  browser (host macOS Chrome) opened the client served by `ckd run` through a
   local-only socat forward and signed in with the demo account. Evidence:
   `docs/ops/mail-browser-ato-run-local-host-20261102.md` (S3 branch). Staging
   ingress, fixed TCP, TLS/K5, state, Bindings and 443 remain the staging gate.
@@ -307,7 +307,7 @@ Decisions and gaps recorded while doing S2/S3:
   D1's HostBoundary work. It is not the mail contract (D1 remains that); sign-in
   still needs a seeded account. The verification runbook points at it as the
   first way to execute the browser gate.
-- **Local ato run caveat for the browser slice (2026-11-02)**: the stateful
+- **Local ckd run caveat for the browser slice (2026-11-02)**: the stateful
   slice cannot be reproduced on the macOS Docker-socket workaround — running the
   CLI as root makes the writable state root-owned (`oci_writable_user_unauthorized`),
   and running it as uid 1000 cannot write the Docker Desktop bind mount (ENOENT).
@@ -356,9 +356,9 @@ Decisions and gaps recorded while doing S2/S3:
 
 ## Decision: add a dedicated Runner, do not replace the shared one
 
-The host's shared Runner is `ato runner serve` 0.8.0 (`ato_managed`, 4 slots).
+The host's shared Runner is `ckd runner serve` 0.8.0 (`ato_managed`, 4 slots).
 It serves production guest runs and sits beside eight production CPU VMs.
-Current `ato` has no `runner` command, so it cannot be upgraded in place, and
+Current `ckd` has no `runner` command, so it cannot be upgraded in place, and
 the API refuses to add HostBoundary to `ato_managed` shared slots. Fixed TCP,
 always-on and network controls exist only in
 `apps/connected-realization-worker`, and staging validated them on a
@@ -374,7 +374,7 @@ and CPU VMs stay untouched. Migrating the shared Runner is a separate project.
 ### Stage 1 (initial operation): existing fixed SMTP relay path
 
 Use the transport already accepted on staging (2026-09-20): the capsule-owned
-fixed-target transport Adapter with an `ato.tcp-egress@1` grant for **one
+fixed-target transport Adapter with an `ckd.tcp-egress@1` grant for **one
 exact `/32` and port**, and Stalwart's `MtaRoute` relay with SMTP AUTH and
 certificate verification. No arbitrary-destination egress is enabled.
 
@@ -418,7 +418,7 @@ Until Stage 2 is accepted, the app keeps using the Stage 1 relay.
 
 ## G2 — host-managed certificate, delivered as a secret Binding (decided 2026-11-02)
 
-Decision: the certificate and key reach Stalwart as `ato.secret@1`
+Decision: the certificate and key reach Stalwart as `ckd.secret@1`
 Bindings, read by Stalwart through `EnvironmentVariable` references. No new
 Runner mount is added. The earlier read-only host directory design (option
 b) is withdrawn.
@@ -465,7 +465,7 @@ Caddy (user caddy) ── obtains/renews ──▶ Caddy storage (never shared o
 | Export validation fails | No re-run; alert. | Investigate the source; rerun manually. |
 | Re-run fails or the new Run is not ready | The API keeps the previous Run's outcome visible; alert on serial mismatch. | Re-run with the previous values (kept by the exporter as `*.prev`, root-only). |
 | Expired certificate served | Incident. | Re-run with the latest valid pair from Caddy. |
-| Caddyfile regenerated by `ato runner setup` (import line lost) | Renewal for the mail domain stops. | Interim: the exporter checks that the mail site is configured and alerts. Long term: register the mail site through the host's own Caddy configuration mechanism. |
+| Caddyfile regenerated by `ckd runner setup` (import line lost) | Renewal for the mail domain stops. | Interim: the exporter checks that the mail site is configured and alerts. Long term: register the mail site through the host's own Caddy configuration mechanism. |
 
 ## G3–G5 (unchanged)
 

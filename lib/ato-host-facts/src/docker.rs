@@ -7,8 +7,8 @@
 //! shared with the daemon, and whether a requested platform can run there.
 //!
 //! Nothing in this module pulls an image, creates a container, or touches the
-//! workload. That is what makes it usable in a preflight: `ato pack` and
-//! `ato run` must be able to say "this host cannot run that route, here is
+//! workload. That is what makes it usable in a preflight: `ckd pack` and
+//! `ckd run` must be able to say "this host cannot run that route, here is
 //! why" before any of it happens.
 
 use std::collections::BTreeMap;
@@ -200,8 +200,9 @@ impl DockerFacts {
         if !self.cli_present {
             return vec![Reason::new(
                 ReasonCode::DockerBinaryMissing,
-                "the docker CLI is not on PATH, so no container route can run here; install \
-                 Docker (or point PATH at its CLI) and re-run `ato pack`",
+                "The Docker CLI was not found on PATH. Install Docker, make sure `docker` is on PATH, \
+                 and start Docker Desktop or Docker Engine. Run `docker info` to check that the \
+                 daemon is reachable, then retry the original command.",
             )];
         }
         if !self.daemon_reachable {
@@ -228,8 +229,9 @@ impl DockerFacts {
             return vec![Reason::new(
                 code,
                 format!(
-                    "the docker CLI is installed but no daemon answered ({detail}); start Docker \
-                     Desktop or Docker Engine and re-run"
+                    "the Docker CLI could not reach the daemon ({detail}). Check that Docker Desktop or \
+                     Docker Engine is running and that `docker info` succeeds, then retry the \
+                     original command."
                 ),
             )];
         }
@@ -255,7 +257,7 @@ impl DockerFacts {
         vec![Reason::new(
             ReasonCode::DockerUnavailable,
             "the daemon answered but the facts needed to reach its container network were not \
-             available; re-run with `ato --verbose` to see the probe",
+             available; check the active Docker context with `docker context show` and `docker info`",
         )]
     }
 
@@ -561,7 +563,7 @@ fn platform_support(
 }
 
 /// Read this host once. Bounded: a daemon that hangs is not allowed to hang
-/// `ato pack`.
+/// `ckd pack`.
 pub fn probe(requested_platforms: &[String]) -> DockerFacts {
     const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
     let cli_path = find_on_path("docker");
@@ -903,6 +905,11 @@ mod tests {
             missing.bridge_reasons()[0].code,
             ReasonCode::DockerBinaryMissing
         );
+
+        let recovery = &missing.bridge_reasons()[0].message;
+        assert!(recovery.contains("`docker info`"));
+        assert!(recovery.contains("retry the original command"));
+        assert!(!recovery.contains("ckd pack"));
 
         let unreachable = fixture(
             Err(

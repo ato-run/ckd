@@ -1,98 +1,169 @@
-# Ato
+# CKD
 
-Atoは、参照可能な地点から作業を保存・共有・継続するためのコンピューティングインターフェースです。計算モデルと、Capsuleを扱うランタイム・CLIを組み合わせています。
+**世界には、まだ触ったことのないソフトウェアがたくさんある。動かしてみよう。**
 
-[ato.run](https://ato.run/)は、動作するソフトウェアの発見、試用、保存、共有のためにAto上に構築されたWebサービスです。このリポジトリにはランタイム、CLI、Adapter、関連ツールが含まれます。[About Ato](https://ato.run/about/) · [English](README.md)
+古いマシンから救い出されたゲーム。週末に作られた小さな道具。READMEのスクリーンショットだけで終わらせるには惜しいオープンソースのアプリ。
 
-## なぜAtoなのか
+それを試して、自分のコンピュータで動くようにして、次の人へ渡す。毎回ゼロからやり直さずに、そうできたらどうでしょう。
 
-作業は多くの場合、プロセス、マシン、ソースツリー、特定のスナップショットに結び付いています。別の場所に移すには、環境を再構築し、結果が期待どおりに動くか確認しなければならないことがあります。Atoは、作業の同一性と、それを実現するプロセス・コンテナ・スナップショットなどの物理的な手段を分けるアプローチを探究しています。
+**CKDは、ソフトウェアを実行環境をまたいで動かし、保存し、続けるためのオープンソースの仕組みです。** アプリケーションに「何が必要か」のポータブルな記述と、それを満たす方法と、実際に何が動いたかの記録を与えます。独立したアプリをWorkspaceに並べ、明示的に許可したデータだけをやり取りさせ、作業の続きから再開できます。
 
-アプリケーションの共有、開発作業の継続、長時間のエージェントタスクの引き継ぎを、共通のインターフェースで扱うことを目指しています。これらはモデルのユースケースであり、すべての状態や引き継ぎが現在サポートされているという意味ではありません。以下の例では、現在の静的アプリケーションの検証経路を試せます。
+私たちが作りたいのは、ランタイム以上のものです。**人がお互いのためにソフトウェアを動くようにする場所**です。
 
-## 基本概念
+[**76秒のデモを見る**](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4) · [今のリリースを動かす](#今すぐckdを試す) · [次に作るもの](#次の実験capsule-hub) · [English](README.md) · [OpenExplore](https://ato.run/)
 
-- **Computation**：現在地点から継続可能な計算・作業。
-- **Capsule**：封印された、不変で参照可能な継続地点。保存・共有でき、実現する物理的な方法はその同一性を定義しません。
-- **Run**：Capsuleを再開して計算を進める実行。同じCapsuleから複数のRunを始め、それぞれ異なる未来へ進められます。
+[![タスクボード、カレンダー、ホワイトボードを並べたCKDのWorkspace](docs/assets/oss-quick-start/demo-poster.png)](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4)
 
-ポータブルアプリケーションでは、**Contract**が観測可能な要件を記述し、**Derivation**がその実現方法を宣言します。検証**receipt**は、Runで得られた観測結果を記録します。詳細は[Computation](docs/concepts/computation.md)と[アプリケーション契約](docs/concepts/application-contracts.md)を参照してください。
+## ひとつの仕組みに、思いがけない使い方がたくさん
 
-## クイックスタート
+エミュレーターを蘇らせたい人もいるでしょう。自分のノートPCでしか動かないアプリを持っている人も。すばらしいオープンソースを見つけたのに、手順書を読むほうが使うより長くかかる人も。
 
-### ato.runを試す
+私たちは、面白いのは**誰かが動かせた後**だと考えています。
 
-ブラウザで[ato.run](https://ato.run/)の公開ソフトウェアを探すか、[2048を試せます](https://ato.run/?view=discover&detail=discover%3Adiscover-2048)。
+- **動かす。** 役に立つもの、変なもの、美しいもの、ただ楽しいものを試す。
+- **新しい場所で動くようにする。** 別のOS、別のマシン、自分のサーバーで。
+- **動かし方を共有する。** 次の人が同じパズルを解き直さなくていいように。
+- **その上に積み上げる。** ソフトウェアを作った人と、動くようにした人の両方をクレジットする。
 
-### CLIを試す
+目的は、すべてのアプリをCKDのアプリに作り変えることではありません。**既存のソフトウェアをそのままに、動かす・組み合わせる・共有するのを簡単にすることです。**
 
-[rust-toolchain.toml](rust-toolchain.toml)で指定されたRustツールチェーンをインストールし、リポジトリをcloneしてCLIをビルドし、同梱の静的アプリケーションbundleを実行します。
+## 今すぐCKDを試す
 
-```sh
-git clone https://github.com/ato-run/ato.git
-cd ato
-cargo build -p ato-cli --bin ato --locked
-mkdir -p .tmp/getting-started
-target/debug/ato run samples/interop-static.capsule --no-open \
-  --verification-receipt .tmp/getting-started/receipt.json
-```
+**v0.9.1で使えること:** 3つの独立したアプリでできた既製のWorkspaceを起動し、実際のデータを編集し、Checkpointして停止し、同じWorkspaceを再開します。Rustツールチェーンも`npm`もアカウントも不要です。
 
-CLIはbundleを検証し、宣言された実行経路で実現して、ソースの同一性とHTTP応答をContractに照らし合わせ、receiptを書き出します。成功後、`.tmp/getting-started/receipt.json`で選択されたDerivationと観測結果を確認できます。必要な観測がすべて満たされると`fully_satisfied`は`true`になります。`--no-open`はブラウザを開かずに検証して終了します。詳細、他の経路、失敗時の境界は[Getting started](docs/guides/getting-started.md)を参照してください。公開済みのCLI成果物は[GitHub Releases](https://github.com/ato-run/ato/releases)にあります。
+### 1. CLIをインストールする
 
-例えば、Python 3でreceiptを確認できます。成功時の出力例は次のとおりです。
+**macOS / Linux（Homebrew）**
 
 ```sh
-python3 -c 'import json; r=json.load(open(".tmp/getting-started/receipt.json")); print("fully_satisfied:", r["fully_satisfied"]); [print(o["id"] + ":", o["outcome"]) for o in r["observations"]]'
+brew install ato-run/ato/ato
 ```
 
-```text
-fully_satisfied: True
-app-proof: satisfied
-source-identity: satisfied
+**Linux / macOS（Homebrewなし）**
+
+```sh
+curl -fsSL https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-installer.sh | sh
 ```
 
-この静的な例は、一般的なホスト間移植性やプロセスメモリの復元を実証するものではありません。
+**Windows x86_64:** [v0.9.4のMSI](https://github.com/ato-run/ckd/releases/download/v0.9.4/ato-cli-x86_64-pc-windows-msvc.msi)をインストールします。
 
-## 現在の状況
+```sh
+ckd --version # 0.9.4
+```
 
-Atoは実験的なプロジェクトです。このリポジトリには計算オブジェクト、ライフサイクルコマンド、Adapter、ポータブルbundleの処理、上記の静的な検証例が含まれます。Python、OCI、GPU、状態、外部サービスには、それぞれ宣言された経路とホストでの実行許可が必要です。コードの存在はato.run本番での利用可能性を意味しません。
+CKDはComputation、Contract、Derivationの略です。このソースからは `ckd` CLI をビルドできます。
 
-異なるホスト間の汎用的な復元、プロセスメモリの復元、AIによる自律的なFormationは研究・開発段階です。すべてのアプリがどこでも動く保証や、Docker・Nixなどのツールの代替を目的とするものではありません。Contractの一致だけでは、状態の継続や副作用の安全性は保証されません。[互換性](docs/concepts/compatibility.md)と[状態の継続性](docs/concepts/state-continuity.md)を参照してください。
+新しいプロジェクトの設定ファイルは `ckd.toml` です。既存の `capsule.toml` も使用できます。プロジェクト直下にはどちらか一方だけを置いてください。配布ファイルの拡張子は `.capsule` のままです。
 
-## ロードマップと作業管理
+### 2. 誰かが作ったWorkspaceを取ってくる
 
-作業は[GitHub Issues](https://github.com/ato-run/ato/issues)（ボードを使う場合はGitHub Projects）で管理します。このリポジトリにMarkdownのロードマップは置きません。[アーカイブ済みのロードマップ](docs/archive/2026/legacy/OPEN_ISSUES_ROADMAP.md)は履歴として残した資料で、更新しません。
+リリースには、ビルド済みのCapsule 3つと、そのSHA-256 digestを固定した`workspace.toml`が入っています。コンパイルは不要です。
 
-## ドキュメント
+```sh
+curl -LO https://github.com/ato-run/ato-samples/releases/download/v0.9.1/ato-oss-quick-start-v0.9.1.tar.gz
+curl -LO https://github.com/ato-run/ato-samples/releases/download/v0.9.1/ato-oss-quick-start-v0.9.1.tar.gz.sha256
+shasum -a 256 -c ato-oss-quick-start-v0.9.1.tar.gz.sha256
+tar xzf ato-oss-quick-start-v0.9.1.tar.gz
+cd ato-oss-quick-start-v0.9.1
+```
 
-一般的な利用者向けドキュメントは[ato.runのドキュメント](https://ato.run/docs/)が所有します。このリポジトリはランタイム、CLI、仕様、運用の技術ドキュメントを所有します（[ドキュメント目次](docs/README.md)）。
+### 3. 自分のものにする
 
-- [Getting started](docs/guides/getting-started.md)・[Formationガイド](docs/guides/formation.md)
-- [基本概念](docs/concepts/computation.md)・[アプリケーション契約](docs/concepts/application-contracts.md)・[用語集](docs/glossary-reference.md)
-- [アーキテクチャ](docs/architecture/README.md)・[仕様](docs/specifications/README.md)
-- [Runnerとホスティング](docs/guides/runner-hosting.md)・[運用](docs/operations/README.md)・[ドキュメント目次](docs/README.md)
+```sh
+ckd workspace open workspace.toml --local-data --checkpoint-out workspace.checkpoint.toml
+```
 
-## 貢献とライセンス
+CKDがローカルCoordinatorを起動し、ブラウザでWorkspaceを開きます。**タスクボード＋カレンダー＋ホワイトボード**が横に並びます。
 
-[貢献方法](CONTRIBUTING.md)と[GitHub issues](https://github.com/ato-run/ato/issues)を参照してください。
+何か描いてみてください。期限付きのタスクを追加すると、カレンダーに表示されます。アプリは独立したままです。カレンダーが見るのは宣言された期限のprojectionだけで、タスクボードのdocument全体は見ません。
 
-プロジェクトが作成したコードは[Mozilla Public License 2.0](LICENSE)（`MPL-2.0`）で提供します。第三者のコード、依存ライブラリ、上流コードを含むパッチ、独自のライセンス表示がある資料には、それぞれの条件が引き続き適用されます。例えば、CPythonのfixture、WiXテンプレート、リリースワークフローは上流のライセンスを、AODDスキルはMITライセンスを維持します。CLIの[Apacheライセンス本文](apps/cli/LICENSE-APACHE)はWiXテンプレートおよび過去に配布されたバージョンのために保持しています。過去に付与されたライセンスは引き続き有効です。
+作業中は**Checkpoint**（または**Ctrl-S**）を押し、終わったら**Stop and save**を押します。
 
-このコードのライセンスは、Capsule Process Modelの理論文書に新たなライセンスを付与するものではありません。
+### 4. 続きから再開する
 
-<!-- Compatibility anchors from the previous documentation entry. -->
-<a id="ato"></a>
-<a id="主なユースケース"></a>
-<a id="設計原則everything-can-be-a-capsule"></a>
-<a id="コアモデル"></a>
-<a id="capsule--run--replay--continue"></a>
-<a id="core--kernel-と-adapter"></a>
-<a id="materialization"></a>
-<a id="背景にある計算理論"></a>
-<a id="基本ライフサイクル"></a>
-<a id="capsuletoml-の例"></a>
-<a id="プロジェクトのスコープ"></a>
-<a id="現在の実装状態"></a>
-<a id="capsule-run-replay-continue"></a>
-<a id="core-kernel-と-adapter"></a>
-<a id="設計原則：everything-can-be-a-capsule"></a>
+```sh
+ckd workspace open workspace.toml --checkpoint workspace.checkpoint.toml \
+  --local-data --checkpoint-out workspace.checkpoint.toml
+```
+
+データと分割レイアウトが戻ります。復元できないペインがある場合、空のペインを黙って出すのではなく、CKDは再開自体を失敗させます。
+
+**別のコンピュータで続けるには？** `workspace.toml`、Capsule一式、checkpoint（**`.state/`を含む**）をコピーし、同じ再開コマンドを実行します。Capsuleのバイト列は、テストしたmacOS・Linux・Windowsのビルド間で同一です。2台で同じデータを同時に使うには、`--coordinator`と`--token`で同じCoordinatorにつなぎます。そのleaseが2人目の同時writerを防ぎ、引き継ぎ時にepochを進めます。checkpointをオフラインでコピーしても、live writerの権限は移りません。
+
+### 76秒で全体を見る
+
+[字幕付き・音声なしのデモを見る](https://ato-run.github.io/ato-samples/media/ato-quick-start-demo-v0.9.1.mp4): 描く、タスクを作る、その期限がカレンダーに出る、Checkpointする、停止する、再開する。
+
+公開済みの`ato 0.9.1` CLIとv0.9.1のサンプルbundleを使い、macOS arm64で収録しました。同じコマンドとbundleは[macOS / Linux / Windowsの受入証跡](docs/ops/oss-quick-start-local-e2e-20261110.md)でも確認しています。[サンプルのリリースをダウンロード](https://github.com/ato-run/ato-samples/releases/tag/v0.9.1)（デモのSHA-256: `27a6c6a94825d1c2ae4ea5f259febe0d5c5ee4670d6a6c99321b7bea382b37c6`）。
+
+## 次の実験：Capsule Hub
+
+**これは私たちが目指している方向であり、v0.9.1の機能ではありません。**
+
+面白そうなものを見つけて、こう打つところを想像してください。
+
+```sh
+# 構想中の体験 — v0.9.1ではまだ使えないコマンド
+ckd run capsules/game-sample
+```
+
+正しいアーカイブを探し回る必要も、10ステップのセットアップ手順もありません。ただ、**これ何をするんだろう。動かしてみよう。**
+
+もし自分のマシンで動かなかったら？ どのコンピュータも同じふりをする代わりに、CKDは互換性のある**Derivation**を探したり、同じ**Contract**を満たす新しいDerivationを作る手助けをしたりできるかもしれません。誰かがやり方を見つけたら、その経路は次の人のために公開できるものになります。
+
+それが**Capsule Hub**の考え方です。動かせるソフトウェア、共有された環境、そしてそれを動かすための様々な方法が集まるコミュニティのレジストリです。
+
+- **Capsuleを公開する。** 他の人が見つけて試せるように。
+- **Derivationを提供する。** 元の作品の所有権を取らずに、別のマシンや環境向けに。
+- **検証済みの経路と実験を区別する。** 信頼、権限、実行の証拠を明示して。
+- **クレジットを付けたままにする。** 元の作者、パッケージした人、移植した人、その後の貢献者へ。
+
+私たちが欲しいのは、*動くかもしれない*ソフトウェアのディレクトリではありません。**動くようにすること**、そしてその発見を共有することに夢中になれるコミュニティです。持続するエコシステムには、ソフトウェアを作り、移植し、保守する人がそれを続ける理由も必要です。貢献と報酬の仕組みは、これからコミュニティと一緒に設計します。
+
+**変なプロジェクトを持ってきてください。役に立つものも。ここで動くとは誰も思わなかったものも。**
+
+## CKDはソフトウェアをどう捉えるか
+
+1コマンドで動かすという遊び心のある目標の下には、厳密なモデルがあります。
+
+| 概念 | 意味 |
+| --- | --- |
+| **Computation** | 今いる地点から続けられる作業。 |
+| **Capsule** | 封印された、不変で参照可能な継続地点。物理的な実現手段からは独立している。 |
+| **Run** | Capsuleを再開し、計算を進めること。 |
+| **Contract (K)** | 互換な実現として観測上成り立つべきこと。 |
+| **Derivation (D)** | ある環境でそのContractを実現する、宣言された方法。 |
+| **Receipt** | Runで実際に起きたことの観測記録。 |
+
+この区別が大切です。**1つのContractは、異なるDerivationを持てます。** ポータビリティとは違いがないふりをすることではなく、その違いを人が取り組み、共有できるものにすることです。
+
+[Computation](docs/concepts/computation.md)と[アプリケーション契約](docs/concepts/application-contracts.md)を参照してください。
+
+## できていること、まだ先のこと
+
+魔法を約束するより、正直なプロトタイプを見せたいと考えています。
+
+**v0.9.1では:**
+
+- Workspace shellが扱うのは**Static Webペインのみ**です。native/processペインは明示的に拒否されます。surface hostは本リリースに含まれません。
+- Checkpointはペインのデータ、分割レイアウト、アクティブペインを復元します。ペイン内のスクロール位置やテキスト選択は復元しません。
+- Excalidrawは、shellのCheckpointの前に、自身の**Save checkpoint**操作が必要です。未保存の編集は取り込まれません。
+- サンプルのTask Boardには小さなlegacy local-state移行が含まれます。ウォークスルーで重要なデータのやり取りは、宣言されたoperationを使います。
+- live writerの引き継ぎには共有Coordinatorが必要です。checkpointのコピーはオフラインでの継続です。
+- ローカルのウォークスルーに本番サービスは不要で、GitHubからのリリース資産のダウンロード以外に外部接続はありません。
+
+**このリリースにまだ含まれないもの:** Capsule Hubでの公開・発見、構想中の`ckd run capsules/...`ショートカット、非対応ホストでの自動的な再Formation、Workspace shellのnative/processペイン。
+
+## 面白いところを一緒に作ろう
+
+意外な場所で動かしてみたいソフトウェアがありますか？ 共有したいDerivationは？ 1行のコマンドで済むべき問題は？
+
+**Issueを開いてください。実験を共有してください。動かせたものを見せてください。** 元の作者の仕事も、ソフトウェアをポータブルにする人の仕事も、目に見える形でクレジットされるべきです。
+
+IssueとPull Requestを歓迎します。リポジトリの流れは`feature branch → dev → stg → main`です。ローカルの確認方法はガイドを参照してください。
+
+**さらに見る:** [クイックスタートのウォークスルー](docs/guides/quick-start-first-workspace.md) · [ソースからビルド](docs/guides/getting-started.md) · [3 OSのテスト証跡](docs/ops/oss-quick-start-local-e2e-20261110.md) · [サンプルのソース](https://github.com/ato-run/ato-samples) · [コンセプト](docs/concepts/) · [RFC](docs/rfcs/)
+
+---
+
+**ソフトウェアは、実際に動かせるともっと面白い。**

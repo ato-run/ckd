@@ -12,10 +12,10 @@ Their whole-file SHA-256 values normally differ. A dependency's immutable
 identity is its content digest (and, for an OCI image, the selected platform
 and digest-pinned image manifest); a source URL is only a retrieval hint.
 
-`ato.portable-application/1` wire v3 continues to mean a completely embedded
+`ckd.portable-application/1` wire v3 continues to mean a completely embedded
 declared object closure. Its schema, decoder, digests, and existing fixtures
 are not reinterpreted as a sparse bundle. Wire v4 uses
-`ato.portable-application/2` and a separate `portability` transport manifest.
+`ckd.portable-application/2` and a separate `portability` transport manifest.
 The manifest names the profile and the exact set of external blob references
 with retrieval hints. Semantic structured objects, including K, Application,
 D, and tree descriptors, remain embedded so that a validator can prove their
@@ -42,7 +42,7 @@ The export planner derives embedded/external counts and bytes, required host
 capabilities, and estimated encoded size. A caller-provided
 `network_required: false` is not accepted as evidence. The selected profile
 and sources are excluded from K and D. A CLI receipt for wire v4 uses
-`ato.contract-verification-receipt/2`, identifies its portability profile,
+`ckd.contract-verification-receipt/2`, identifies its portability profile,
 records each actual external fetch in `execution.dependency_fetches`, and
 records an embedded OCI image load when one occurred. Wire-v3 receipts retain v1.
 Cache-hit provenance and OCI image acquisition provenance remain to be added.

@@ -53,7 +53,7 @@ fn explicit_consumers_only_receive_their_readonly_inputs_and_independent_outputs
     assert!(!mounts[0].writable);
     assert_eq!(mounts[1].host_path, outputs.join("backend"));
     assert!(mounts[1].writable);
-    assert_eq!(environment["ATO_INPUT_PATH_MODELS"], "/.ato-data/inputs/0");
+    assert_eq!(environment["ATO_INPUT_PATH_MODELS"], "/.ckd-data/inputs/0");
     mounts.clear();
     environment.clear();
     attach(

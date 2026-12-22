@@ -24,7 +24,7 @@ Status: implementation verified locally; no staging upload
 - Separate ComputationRef, graph-index digest, object digest, and
   materialization descriptor identities.
 - Deterministic adjacency and strict closure/object limits.
-- New explicit `ato upload` command with no production URL default.
+- New explicit `ckd upload` command with no production URL default.
 - Exact prepare-response closure validation.
 - Bounded concurrent PUT (1–32), retryable error classification, and stable
   idempotency key.
@@ -34,7 +34,7 @@ Status: implementation verified locally; no staging upload
 - VM uploads re-read the canonical descriptor from the local closure and bind
   its existing target ComputationRef, VM descriptor ref, and sealed
   RecordFrontier ref into the uploader receipt before publication can proceed.
-- Existing `ato encap` / local `.capsule` compatibility retained.
+- Existing `ckd encap` / local `.capsule` compatibility retained.
 
 ## Local verification
 

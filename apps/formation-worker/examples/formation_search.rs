@@ -11,9 +11,9 @@ use ato_formation_worker::runtime_network::{
 };
 use std::path::Path;
 
-/// Acceptance-only provider (ATO_ACCEPTANCE_DECISION_PROVIDER): answers with
+/// Acceptance-only provider (CKD_ACCEPTANCE_DECISION_PROVIDER): answers with
 /// a fixed offered index, a label that was not offered, nothing, or an error.
-/// Every call is appended to ATO_ACCEPTANCE_DECISION_LOG so a restart can be
+/// Every call is appended to CKD_ACCEPTANCE_DECISION_LOG so a restart can be
 /// shown not to ask again.
 struct AcceptanceProvider {
     mode: String,
@@ -27,7 +27,7 @@ impl DecisionProvider for AcceptanceProvider {
             let answer = jev.decide(point);
             // Acceptance telemetry only: no key, source, raw response or receipt.
             // Use the production provider and its unchanged bounded projection.
-            let model = std::env::var("ATO_DECISION_JEV_MODEL")
+            let model = std::env::var("CKD_DECISION_JEV_MODEL")
                 .unwrap_or_else(|_| DEFAULT_DECISION_MODEL.to_owned());
             let request_bytes = serde_json::to_vec(&decision_request(&model, point))
                 .expect("serializable provider request")
@@ -193,7 +193,7 @@ impl ato_formation_worker::generation_provider::GenerationProvider
                 .and_then(|context| efficacy_entrypoint(&context.entrypoints));
             return match selected {
                 Some(id) => GenerationAnswer::Draft {
-                    draft: serde_json::json!({"schema":"ato.formation-derivation-draft/1",
+                    draft: serde_json::json!({"schema":"ckd.formation-derivation-draft/1",
                         "operation":"python_script", "entrypoint_id":id}),
                     provenance,
                 },
@@ -227,7 +227,7 @@ impl ato_formation_worker::generation_provider::GenerationProvider
         );
         GenerationAnswer::Draft {
             draft: serde_json::json!({
-                "schema": "ato.formation-derivation-draft/1",
+                "schema": "ckd.formation-derivation-draft/1",
                 "operation": "python_script",
                 "entrypoint_id": id,
             }),
@@ -265,7 +265,7 @@ impl ato_formation_worker::generation_provider::GenerationProvider
             let selected = efficacy_entrypoint_v2(&point.context.entrypoints);
             return match selected {
                 Some(id) => GenerationAnswer::Draft {
-                    draft: serde_json::json!({"schema":"ato.formation-derivation-draft/1",
+                    draft: serde_json::json!({"schema":"ckd.formation-derivation-draft/1",
                         "operation":"python_script", "entrypoint_id":id}),
                     provenance,
                 },
@@ -384,7 +384,7 @@ impl ato_formation_worker::generation_provider::GenerationProvider for RecordedG
         point: &ato_formation_worker::generation_provider::GenerationPoint,
     ) -> ato_formation_worker::generation_provider::GenerationAnswer {
         use ato_formation_worker::generation_provider::{self as generation, GenerationAnswer};
-        let model = std::env::var("ATO_GENERATION_JEV_MODEL")
+        let model = std::env::var("CKD_GENERATION_JEV_MODEL")
             .unwrap_or_else(|_| generation::DEFAULT_GENERATION_MODEL.into());
         let payload = match self.context {
             GenerationContextMode::V2 => generation::generation_request_v2(&model, point),
@@ -415,7 +415,7 @@ impl ato_formation_worker::generation_provider::GenerationProvider for RecordedG
         if self.context != GenerationContextMode::V3 {
             return GenerationAnswer::Fallback { reason: "invalid" };
         }
-        let model = std::env::var("ATO_GENERATION_JEV_MODEL")
+        let model = std::env::var("CKD_GENERATION_JEV_MODEL")
             .unwrap_or_else(|_| generation::DEFAULT_GENERATION_MODEL.into());
         let payload = generation::generation_request_v3(&model, point);
         let Ok(payload) = payload else {
@@ -447,7 +447,7 @@ fn main() -> Result<()> {
         &a[8..].iter().map(Into::into).collect::<Vec<_>>(),
         None,
         Path::new(&a[4]),
-        std::env::var("ATO_ACCEPTANCE_EXACT_RUNTIME")
+        std::env::var("CKD_ACCEPTANCE_EXACT_RUNTIME")
             .map(|runtime_id| RuntimeConstraintWire::Exact {
                 runtime_id,
                 environment_id: None,
@@ -459,8 +459,8 @@ fn main() -> Result<()> {
             generation: None,
             proposal: None,
             exploration: None,
-            // ATO_ACCEPTANCE_DECISION_POLICY="MAX_DECISIONS,TIMEOUT_MS"
-            decision: std::env::var("ATO_ACCEPTANCE_DECISION_POLICY")
+            // CKD_ACCEPTANCE_DECISION_POLICY="MAX_DECISIONS,TIMEOUT_MS"
+            decision: std::env::var("CKD_ACCEPTANCE_DECISION_POLICY")
                 .ok()
                 .map(|v| -> Result<_> {
                     let (max, timeout) = v.split_once(',').context("MAX,TIMEOUT_MS")?;
@@ -475,17 +475,17 @@ fn main() -> Result<()> {
         SatisfyBudget::ceilings(a[6].parse()?, "first_pass"),
         &a[5],
     )?;
-    if let Ok(entries) = std::env::var("ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS") {
+    if let Ok(entries) = std::env::var("CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS") {
         submission.authorize_generation(serde_json::from_str(&entries)?, 30_000)?;
     }
-    let generation_context = match std::env::var("ATO_ACCEPTANCE_GENERATION_CONTEXT").as_deref() {
+    let generation_context = match std::env::var("CKD_ACCEPTANCE_GENERATION_CONTEXT").as_deref() {
         Ok("v2") => GenerationContextMode::V2,
         Ok("v3") => GenerationContextMode::V3,
         Err(_) => GenerationContextMode::None,
         Ok(other) => anyhow::bail!("unknown generation context mode {other}"),
     };
     validate_generation_capture(
-        std::env::var("ATO_ACCEPTANCE_GENERATION_PROVIDER")
+        std::env::var("CKD_ACCEPTANCE_GENERATION_PROVIDER")
             .ok()
             .as_deref(),
         generation_context,
@@ -495,7 +495,7 @@ fn main() -> Result<()> {
         GenerationContextMode::V3 => submission.enable_generation_context_v2()?,
         GenerationContextMode::None => {}
     }
-    let generation_provider = std::env::var("ATO_ACCEPTANCE_GENERATION_PROVIDER").ok()
+    let generation_provider = std::env::var("CKD_ACCEPTANCE_GENERATION_PROVIDER").ok()
         .map(|mode| -> Result<Box<dyn ato_formation_worker::generation_provider::GenerationProvider>> {
             if mode == "jev_v3" {
                 Ok(Box::new(ato_formation_worker::generation_provider::JevGenerationProvider::from_env_v3(
@@ -514,7 +514,7 @@ fn main() -> Result<()> {
             }
         }).transpose()?;
     let generation_provider = generation_provider.map(|inner| {
-        if let Some(path) = std::env::var_os("ATO_ACCEPTANCE_GENERATION_INPUT") {
+        if let Some(path) = std::env::var_os("CKD_ACCEPTANCE_GENERATION_INPUT") {
             Box::new(RecordedGenerationProvider {
                 inner,
                 path: path.into(),
@@ -527,7 +527,7 @@ fn main() -> Result<()> {
     // Fault injection for the effect-uncertainty acceptance only: a requester
     // whose effect hint is wrong. The Runtime re-plans D and attests the real
     // class; nothing here changes K or D.
-    if let Ok(effects) = std::env::var("ATO_ACCEPTANCE_DECLARED_EFFECTS") {
+    if let Ok(effects) = std::env::var("CKD_ACCEPTANCE_DECLARED_EFFECTS") {
         for derivation in &mut submission.request.authorized_derivations {
             derivation.effects = effects.clone();
         }
@@ -535,12 +535,12 @@ fn main() -> Result<()> {
     let created = client.submit(&submission)?;
     std::fs::write(&a[7], serde_json::to_vec_pretty(&created)?)?;
     let id = created["satisfy_id"].as_str().context("satisfy id")?;
-    let settle = std::env::var("ATO_ACCEPTANCE_SETTLE_SECS")
+    let settle = std::env::var("CKD_ACCEPTANCE_SETTLE_SECS")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(300);
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(settle);
-    let provider = std::env::var("ATO_ACCEPTANCE_DECISION_PROVIDER")
+    let provider = std::env::var("CKD_ACCEPTANCE_DECISION_PROVIDER")
         .ok()
         .map(|mode| AcceptanceProvider {
             jev: (mode == "jev")
@@ -548,7 +548,7 @@ fn main() -> Result<()> {
                 .transpose()
                 .expect("live Jev acceptance configuration"),
             mode,
-            log: std::env::var_os("ATO_ACCEPTANCE_DECISION_LOG").map(Into::into),
+            log: std::env::var_os("CKD_ACCEPTANCE_DECISION_LOG").map(Into::into),
         });
     let mut answered = std::collections::BTreeSet::new();
     loop {
@@ -563,7 +563,7 @@ fn main() -> Result<()> {
                     &status,
                     provider.as_ref(),
                 )?
-                && let Some(path) = std::env::var_os("ATO_ACCEPTANCE_GENERATION_LOG")
+                && let Some(path) = std::env::var_os("CKD_ACCEPTANCE_GENERATION_LOG")
             {
                 use std::io::Write as _;
                 let mut log = std::fs::OpenOptions::new()
@@ -749,9 +749,9 @@ mod efficacy_provider_tests {
             ato_formation::generation_context::project_python("m2", source, source.len() as u64)
                 .unwrap();
         let point: GenerationPoint = serde_json::from_value(serde_json::json!({
-            "schema":"ato.formation-generation-point/2","revision":1,"expires_at":"2026-09-27T00:00:00Z",
+            "schema":"ckd.formation-generation-point/2","revision":1,"expires_at":"2026-09-27T00:00:00Z",
             "entrypoint_ids":["m2"],"failures":[],"context":{
-                "schema":"ato.formation-generation-context/1","entrypoints":[summary],
+                "schema":"ckd.formation-generation-context/1","entrypoints":[summary],
                 "project_summary":{"python":true,"node":false,"manifest":true,"lockfile":false,
                     "readme":false,"static_html":false,"regular_files":"one","python_files":"one"},
                 "failures":[],"inspections":[]

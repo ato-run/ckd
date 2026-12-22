@@ -365,7 +365,7 @@ impl HostedExplorationApi {
             "hosted source selection invalid"
         );
         let job: ato_ipc::formation::FormationJobV1 = serde_json::from_value(json!({
-            "protocol":"ato.formation-job.v1","job_id":"fjob_hosted_exploration","request_idempotency_key":"hosted-exploration-source",
+            "protocol":"ckd.formation-job.v1","job_id":"fjob_hosted_exploration","request_idempotency_key":"hosted-exploration-source",
             "source":{"kind":"uploaded_archive","archive_ref":format!("formation-source-archive:{job_id}"),"expected_archive_digest":digest,
                 "expected_source_tree_digest":tree,"subdirectory":""},
             "requested_outputs":["process_workspace"],"target":{"triple":"x86_64-linux-gnu","workspace_guest_root":"/app"},
@@ -777,7 +777,7 @@ mod tests {
                     6=>json!({"search_id":"search_123","satisfy_id":"sat_1","status":"running","search_state":state,"proposal_point":{"round_seq":1,"revision":1,"claimed":false},"proposal_round":{"round_seq":1,"status":"open"}}).to_string().into_bytes(),
                     7=>json!({"revision":2,"round_seq":1,"fence":"cccccccc-cccc-4ccc-cccc-cccccccccccc"}).to_string().into_bytes(),
                     8=>json!({"appended":true,"revision":1}).to_string().into_bytes(),
-                    9=>json!({"model":"claude-sonnet-4-6","stop_reason":"end_turn","content":[{"type":"text","text":"{\"schema\":\"ato.formation-proposal/1\",\"proposals\":[]}"}],"usage":{"input_tokens":20,"output_tokens":10}}).to_string().into_bytes(),
+                    9=>json!({"model":"claude-sonnet-4-6","stop_reason":"end_turn","content":[{"type":"text","text":"{\"schema\":\"ckd.formation-proposal/1\",\"proposals\":[]}"}],"usage":{"input_tokens":20,"output_tokens":10}}).to_string().into_bytes(),
                     10=>json!({"appended":true,"revision":2}).to_string().into_bytes(),
                     11=>json!({"outcome":"completed","revision":3}).to_string().into_bytes(),
                     _=>json!({"search_id":"search_123","satisfy_id":"sat_1","status":"unsatisfied","search_state":{"deadline_ms":now+60_000}}).to_string().into_bytes(),

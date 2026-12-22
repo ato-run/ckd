@@ -139,7 +139,7 @@ try {
   await browser.close();
 }
 fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify({
-  schema: 'ato.formation-static-browser-observation/1',
+  schema: 'ckd.formation-static-browser-observation/1',
   source_modified_for_test: false, browser_judgement_in_typed_K: false,
   external_network: 'requests denied before send; service workers and WebSockets blocked',
   applications: results,

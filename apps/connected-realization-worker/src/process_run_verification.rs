@@ -109,7 +109,7 @@ fn check_assignment<'a>(
     );
     let input = &derivation.inputs[0];
     ensure!(
-        input.protocol == "ato.workspace@1" && input.content_ref == assignment.source_closure_ref,
+        input.protocol == "ckd.workspace@1" && input.content_ref == assignment.source_closure_ref,
         "source lineage mismatch"
     );
     ensure!(
@@ -297,13 +297,13 @@ mod tests {
     fn example() -> (Assignment, RuntimeLaunchSpec) {
         let source = format!("sha256:{}", "a".repeat(64));
         let artifact = format!("sha256:{}", "b".repeat(64));
-        let contract: BoundContract = serde_json::from_value(json!({"schema":"ato.contract/1", "requirements":[
-            {"id":"root", "verifier":"ato.contract.http@1", "port":"app.http", "method":"GET", "path":"/", "status":200}
+        let contract: BoundContract = serde_json::from_value(json!({"schema":"ckd.contract/1", "requirements":[
+            {"id":"root", "verifier":"ckd.contract.http@1", "port":"app.http", "method":"GET", "path":"/", "status":200}
         ]})).unwrap();
-        let derivation: BoundDerivation = serde_json::from_value(json!({"schema":"ato.derivation/1", "inputs":[
-            {"id":"workspace", "protocol":"ato.workspace@1", "content_ref":source}],
-            "steps":[{"id":"serve", "protocol":"ato.process@1", "op":"serve", "argv":["python3"]}],
-            "ports":[{"id":"app.http", "protocol":"ato.http@1", "from":"serve", "guest_port":8000}], "state":[], "effects":"pure"})).unwrap();
+        let derivation: BoundDerivation = serde_json::from_value(json!({"schema":"ckd.derivation/1", "inputs":[
+            {"id":"workspace", "protocol":"ckd.workspace@1", "content_ref":source}],
+            "steps":[{"id":"serve", "protocol":"ckd.process@1", "op":"serve", "argv":["python3"]}],
+            "ports":[{"id":"app.http", "protocol":"ckd.http@1", "from":"serve", "guest_port":8000}], "state":[], "effects":"pure"})).unwrap();
         let k = contract.contract_ref().unwrap();
         let d = derivation.derivation_ref().unwrap();
         let assignment = Assignment {
@@ -316,14 +316,14 @@ mod tests {
             contract_ref: k.clone(),
             derivation_ref: d.clone(),
             frozen_input: FrozenVerificationInput {
-                schema: "ato.frozen-verification-input/1".into(),
+                schema: "ckd.frozen-verification-input/1".into(),
                 contract_ref: k,
                 derivation_ref: d,
                 contract,
                 derivation,
             },
         };
-        let spec = RuntimeLaunchSpec::parse(&json!({"protocol":"ato.runtime-launch-spec.v1",
+        let spec = RuntimeLaunchSpec::parse(&json!({"protocol":"ckd.runtime-launch-spec.v1",
             "context":{"run_id":"run1","compute_id":"cmp1","compute_schema_id":"schema1","compute_instance_id":"instance1"},
             "workspace":{"materialization_ref":artifact}, "realization":{"kind":"process","argv":["python3"]},
             "endpoints":[{"name":"http","protocol":"http","guest_port":8000,"allocation":"automatic"}],
@@ -417,27 +417,27 @@ mod tests {
         use ato_formation::authoring::{BindingContext, bind};
         let draft = ato_formation::capsule_toml::parse_capsule_toml(
             r#"
-            schema = "ato.capsule/1"
+            schema = "ckd.capsule/1"
             [[input]]
             id = "workspace"
-            use = "ato.workspace@1"
+            use = "ckd.workspace@1"
             path = "."
             [[runtime]]
             name = "python"
             version = "3.12.7"
             [[derive.step]]
             id = "app"
-            use = "ato.process@1"
+            use = "ckd.process@1"
             op = "serve"
             argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "server.py"]
             [[port]]
             id = "app.http"
-            use = "ato.http@1"
+            use = "ckd.http@1"
             from = "app"
             guest_port = 8080
             [[contract.require]]
             id = "root"
-            use = "ato.contract.http@1"
+            use = "ckd.contract.http@1"
             port = "app.http"
             method = "GET"
             path = "/"
@@ -445,7 +445,7 @@ mod tests {
             status = 200
             [[contract.require]]
             id = "source"
-            use = "ato.contract.workspace@1"
+            use = "ckd.contract.workspace@1"
             input = "workspace"
             [contract.require.expect]
             digest = "capture"
@@ -463,7 +463,7 @@ mod tests {
         assignment.contract_ref = contract.contract_ref().unwrap();
         assignment.derivation_ref = derivation.derivation_ref().unwrap();
         assignment.frozen_input = FrozenVerificationInput {
-            schema: "ato.frozen-verification-input/1".into(),
+            schema: "ckd.frozen-verification-input/1".into(),
             contract_ref: assignment.contract_ref.clone(),
             derivation_ref: assignment.derivation_ref.clone(),
             contract,

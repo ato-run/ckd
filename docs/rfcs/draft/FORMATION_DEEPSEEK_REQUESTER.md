@@ -29,8 +29,8 @@ remains the target: zero known D / no Preset; the live general-LLM gate has
 
 ## Versioned input and source authority
 
-`ato.formation-proposal-request/1` and fixed wire remain source-free, unchanged.
-D2-A `ato.formation-proposal-request/2` contains all /1 fields and
+`ckd.formation-proposal-request/1` and fixed wire remain source-free, unchanged.
+D2-A `ckd.formation-proposal-request/2` contains all /1 fields and
 `source_context: [{source_id, kind, logical_id, encoding, truncated,
 content_sha256, text}]`. `kind` is entrypoint/module; encoding is only `utf8`.
 
@@ -76,8 +76,8 @@ thinking disabled or enabled with low/high/max effort, output <=2048 tokens,
 timeout <=30s. The user message is canonical request/2 JSON; source is not
 re-embedded in prose. The fixed versioned system prompt is:
 
-- version: `ato.formation-candidate-producer-prompt/1`
-- SHA256: `a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50`
+- version: `ckd.formation-candidate-producer-prompt/1`
+- SHA256: `05f7f93afd6d8d4ec90db90504cfb0c2311a35330c7e2339d78ed65d40f8c6e2`
 
 The adapter extracts exact `choices[0].message.content` UTF-8 bytes only.
 No markdown stripping, substring extraction, field repair, second call or

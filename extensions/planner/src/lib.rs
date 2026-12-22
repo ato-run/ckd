@@ -308,7 +308,7 @@ mod tests {
 
     fn record(objects: &MemoryObjectStore) -> RecordEnvelopeV2 {
         RecordEnvelopeV2::seal(RecordBodyV2 {
-            protocol_id: ProtocolId::parse("ato.browser@1").unwrap(),
+            protocol_id: ProtocolId::parse("ckd.browser@1").unwrap(),
             operation_id: OperationId::parse("click").unwrap(),
             port_id: PortId::parse("ui.main").unwrap(),
             payload_ref: objects.put(b"{}").unwrap(),
@@ -374,7 +374,7 @@ mod tests {
         providers
             .register(Arc::new(Provider {
                 operations: vec![
-                    SupportedOperation::new("ato.browser@1", "click", 1, BTreeSet::new()).unwrap(),
+                    SupportedOperation::new("ckd.browser@1", "click", 1, BTreeSet::new()).unwrap(),
                 ],
             }))
             .unwrap();

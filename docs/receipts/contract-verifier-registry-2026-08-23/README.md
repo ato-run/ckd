@@ -18,8 +18,8 @@ Status: implementation complete; Draft PR open
 - hidden candidate activation separated from external Surface publication;
 - deterministic verifier lookup with fail-closed missing-verifier behavior;
 - cleanup on activation, Contract, publication, wait, and accepted-candidate drop paths;
-- canonical Contract carriage in `ato.replay@2` only;
-- legacy `ato.replay@1` wire compatibility retained;
+- canonical Contract carriage in `ckd.replay@2` only;
+- legacy `ckd.replay@1` wire compatibility retained;
 - HTTP Surface binding delayed until `publish`;
 - loopback HTTP and bounded workspace digest verifier extensions.
 

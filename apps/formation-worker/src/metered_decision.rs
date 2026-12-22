@@ -310,7 +310,7 @@ mod tests {
                 output_price: 0,
                 ceiling_usd_micros: 2753,
             },
-            credential_environment: "ATO_TEST_ABSENT_DECISION_KEY".into(),
+            credential_environment: "CKD_TEST_ABSENT_DECISION_KEY".into(),
         };
         let budget = Arc::new(
             CallBudget::create(&dir.path().join("journal"), config.budget.clone()).unwrap(),

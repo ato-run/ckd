@@ -27,9 +27,9 @@
         "needs_network": false
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:29f926103e12daa88b2f5bb313c1c5cd8d05acee2f3fa3567cf54537204c3fe8",
+    "derivation_ref": "sha256:3af1413767aeaba1448e5e4efe0130643c518614d27b5221b0e9fa03e6899624",
     "env": {
       "HOME": "/tmp",
       "MODE": "fixture",
@@ -50,7 +50,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -90,9 +91,9 @@
         "needs_network": false
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:f5870469a5a04bcc67c6b5cfb15c743c206f2afc691ff281bf50b5b1a5a1a5f3",
+    "derivation_ref": "sha256:47a20ef2e7e76ca2d0c525d67f2a6e0cdc897672a3a7bab3ab559aadf0c9c0a0",
     "env": {
       "MODE": "fixture",
       "PYTHONPATH": "/app/.venv/lib/python3.12/site-packages"
@@ -110,7 +111,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -137,9 +139,9 @@
         "needs_network": true
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:92680e9bd6e50e2fc9903e2575505733ecf8b08500655de00f7abc1a1e2ffcd8",
+    "derivation_ref": "sha256:47b68880becd3491bfcf7d8a1ee91ceeefbfc6de1faa3a9a878319ee1c457bd5",
     "env": {
       "HOME": "/tmp",
       "MODE": "fixture",
@@ -160,7 +162,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -198,9 +201,9 @@
         "needs_network": true
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:92680e9bd6e50e2fc9903e2575505733ecf8b08500655de00f7abc1a1e2ffcd8",
+    "derivation_ref": "sha256:47b68880becd3491bfcf7d8a1ee91ceeefbfc6de1faa3a9a878319ee1c457bd5",
     "env": {
       "HOME": "/tmp",
       "MODE": "fixture",
@@ -222,7 +225,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -252,9 +256,9 @@
         "needs_network": true
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:f922d6ba7ff6f6aaa479325a5e05d877575f8d53e92f2c0f61b62a889206c478",
+    "derivation_ref": "sha256:8d43ba5a74bc052b7a7b8b5a6cf2b23d3825939420444c677979ce25ea91dc30",
     "env": {
       "MODE": "fixture",
       "PYTHONPATH": "/app/.venv/lib/python3.12/site-packages"
@@ -272,7 +276,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {
@@ -285,9 +290,9 @@
   "static": {
     "argv": [],
     "build_steps": [],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:8b420195fe963552b85b5f6fadb2cc5c8ce5b72e7cc4df08c72895e31aeda5cd",
+    "derivation_ref": "sha256:2701350d3d43136935d0d8e7c4942d7bc09469fa1c7b343b884e9689675e40b2",
     "env": {},
     "provisions": [],
     "requirements": [],
@@ -320,9 +325,9 @@
         "needs_network": true
       }
     ],
-    "contract_ref": "sha256:496a17d2da79d20968ebecb0496c18c26e4efc68a52cdfd650e567cc7756c9aa",
+    "contract_ref": "sha256:6424c4a6953cfff6c1cf24f92d1e54f701f600fc98583ca69ff5625805803073",
     "cwd": "",
-    "derivation_ref": "sha256:92680e9bd6e50e2fc9903e2575505733ecf8b08500655de00f7abc1a1e2ffcd8",
+    "derivation_ref": "sha256:47b68880becd3491bfcf7d8a1ee91ceeefbfc6de1faa3a9a878319ee1c457bd5",
     "env": {
       "HOME": "/tmp",
       "MODE": "fixture",
@@ -344,7 +349,8 @@
       {
         "fact": "containment",
         "one_of": [
-          "bwrap+landlock"
+          "bwrap+landlock",
+          "bwrap+disposable-container"
         ]
       },
       {

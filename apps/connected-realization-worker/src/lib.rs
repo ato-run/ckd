@@ -1,7 +1,7 @@
 //! Connected control-plane consumer for hosted physical Realizations.
 //!
 //! This is deliberately an application component, not a revival of the old
-//! `ato runner serve` command. It consumes the current lease protocol, uses the
+//! `ckd runner serve` command. It consumes the current lease protocol, uses the
 //! shared runtime graph validator, asks `RealizationPlanner` to select a path,
 //! and reports ready only after Contract acceptance and Surface publication.
 
@@ -163,7 +163,7 @@ const BASE_RUNNER_CAPABILITIES: &[&str] = &[
 
 /// Capabilities that exist only when this host can actually run Firecracker.
 const FIRECRACKER_RUNNER_CAPABILITIES: &[&str] = &[
-    "materializer=ato.materialize.vm.snapshot@1",
+    "materializer=ckd.materialize.vm.snapshot@1",
     "backend=firecracker",
     "activity-coop-trace-v0",
 ];
@@ -184,7 +184,7 @@ fn runner_capabilities(
         capabilities.push(ato_ipc::runtime_launch::OCI_USER_RUNTIME_FEATURE);
         // A group is a capability of the OCI evaluator, not a separate ABI:
         // it is offered exactly where single-container OCI is, by a build that
-        // understands ato.runtime-launch-spec.v2.
+        // understands ckd.runtime-launch-spec.v2.
         capabilities.push(ato_ipc::oci_service_group::OCI_SERVICE_GROUP_RUNTIME_FEATURE);
         capabilities.push("runtime_feature=component_contract_observation_v1");
         // Volumes are their own feature: a group Runner is not a volume
@@ -194,11 +194,11 @@ fn runner_capabilities(
             capabilities.push(runtime_launch::volume::RUNNER_SINGLE_OCI_VOLUME_FEATURE);
         }
         if network_controls {
-            capabilities.push("network=ato.tcp-egress@1");
+            capabilities.push("network=ckd.tcp-egress@1");
             capabilities.push(runtime_launch::managed_embedding_relay::RUNTIME_FEATURE);
         }
         if network_controls && fixed_tcp {
-            capabilities.push("network=ato.fixed-tcp@1");
+            capabilities.push("network=ckd.fixed-tcp@1");
         }
     }
     capabilities
@@ -316,13 +316,13 @@ fn with_private_pixel_capability(
 
 fn supported_session_surfaces(native: bool, pixel: bool) -> serde_json::Value {
     let mut surfaces = vec![
-        serde_json::json!({"kind":"web","profiles":["ato.web-surface.v1"],"transports":["https"]}),
+        serde_json::json!({"kind":"web","profiles":["ckd.web-surface.v1"],"transports":["https"]}),
     ];
     if native {
-        surfaces.push(serde_json::json!({"kind":"terminal","profiles":["ato.terminal-surface.v1"],"transports":["terminal_websocket"]}));
+        surfaces.push(serde_json::json!({"kind":"terminal","profiles":["ckd.terminal-surface.v1"],"transports":["terminal_websocket"]}));
     }
     if pixel {
-        surfaces.push(serde_json::json!({"kind":"pixel_stream","profiles":["ato.pixel-stream.v1"],"transports":["rfb_websocket"]}));
+        surfaces.push(serde_json::json!({"kind":"pixel_stream","profiles":["ckd.pixel-stream.v1"],"transports":["rfb_websocket"]}));
     }
     serde_json::Value::Array(surfaces)
 }
@@ -545,7 +545,7 @@ const RUN_CONTROL_PATH: &str = "/.well-known/ato/control";
 const BROWSER_PRESENTATION_PATH: &str = "/.well-known/ato/browser/frame.jpg";
 const RUN_CONTROL_MAX_FRAME_BYTES: usize = 32 * 1024;
 const RUN_CONTROL_REQUEST_HEADER_MAX_BYTES: usize = 16 * 1024;
-const AUTHORING_SEMANTICS_ID: &str = "ato.authoring@1";
+const AUTHORING_SEMANTICS_ID: &str = "ckd.authoring@1";
 const SOURCE_READY_TIMEOUT: Duration = Duration::from_secs(30);
 type HmacSha256 = Hmac<Sha256>;
 
@@ -674,7 +674,7 @@ impl BrowserRecordSubmission for RunnerBrowserRecordSubmission {
                     .map_err(|error| error.to_string())?,
                 payload_version: 1,
                 required_features: BTreeSet::new(),
-                recorded_by: Some("ato.browser@1".to_owned()),
+                recorded_by: Some("ckd.browser@1".to_owned()),
                 stream: self.stream.clone(),
                 local_seq: self.next_local_seq.fetch_add(1, Ordering::Relaxed) + 1,
                 caused_by: Vec::new(),
@@ -809,7 +809,7 @@ struct RunControlRequest {
     protocol: String,
     operation: String,
     port: String,
-    /// Canonical `ato.browser@1` JSON. Keeping the operation payload as its
+    /// Canonical `ckd.browser@1` JSON. Keeping the operation payload as its
     /// protocol encoding avoids a second, control-product schema.
     payload: String,
 }
@@ -1352,57 +1352,57 @@ pub fn capture_capable_firecracker_backend(
 
 #[derive(Debug, Clone, Parser)]
 pub struct WorkerConfig {
-    #[arg(long, env = "ATO_API_URL")]
+    #[arg(long, env = "CKD_API_URL")]
     pub api_base: String,
-    #[arg(long, env = "ATO_RUNNER_ID", default_value = "")]
+    #[arg(long, env = "CKD_RUNNER_ID", default_value = "")]
     pub runner_id: String,
     /// Restrict this Runner to explicitly assigned runtime-launch leases.
     /// Other lease kinds carry no explicit routing evidence in this version.
     #[arg(
         long,
-        env = "ATO_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT",
+        env = "CKD_RUNNER_REQUIRE_EXPLICIT_RUNTIME_PLACEMENT",
         default_value_t = false
     )]
     pub require_explicit_runtime_placement: bool,
     #[arg(
         long,
-        env = "ATO_RUNNER_TOKEN",
+        env = "CKD_RUNNER_TOKEN",
         default_value = "",
         hide_env_values = true
     )]
     pub runner_token: String,
     /// Existing canonical runner credential JSON. Explicit CLI/env identity
     /// values, when provided, must exactly match this file.
-    #[arg(long, env = "ATO_RUNNER_CREDENTIALS_FILE")]
+    #[arg(long, env = "CKD_RUNNER_CREDENTIALS_FILE")]
     pub runner_credentials_file: Option<PathBuf>,
-    #[arg(long, env = "ATO_RUNNER_PUBLIC_BASE_URL")]
+    #[arg(long, env = "CKD_RUNNER_PUBLIC_BASE_URL")]
     pub public_base_url: Option<String>,
-    #[arg(long, env = "ATO_RUNTIME_WORK_ROOT")]
+    #[arg(long, env = "CKD_RUNTIME_WORK_ROOT")]
     pub work_root: PathBuf,
     /// Loopback port consumed by the existing per-slot ingress.
     #[arg(
         long,
-        env = "ATO_RUNTIME_SURFACE_LISTEN",
+        env = "CKD_RUNTIME_SURFACE_LISTEN",
         default_value = "127.0.0.1:8420"
     )]
     pub surface_listen: SocketAddr,
     /// Candidate-internal loopback relay used by Contract verifiers.
     #[arg(
         long,
-        env = "ATO_RUNTIME_HIDDEN_SURFACE_LISTEN",
+        env = "CKD_RUNTIME_HIDDEN_SURFACE_LISTEN",
         default_value = "127.0.0.1:18420"
     )]
     pub hidden_surface_listen: SocketAddr,
     /// Explicit opt-in after API receipt/access counterpart is installed.
-    #[arg(long, env = "ATO_RUNNER_NATIVE_TERMINAL", default_value_t = false)]
+    #[arg(long, env = "CKD_RUNNER_NATIVE_TERMINAL", default_value_t = false)]
     pub native_terminal: bool,
     #[command(flatten)]
     pub native_pixel: native_pixel_config::NativePixelConfig,
-    #[arg(long, env = "ATO_NATIVE_SURFACE_IDLE_SECS", default_value_t = 300)]
+    #[arg(long, env = "CKD_NATIVE_SURFACE_IDLE_SECS", default_value_t = 300)]
     pub native_surface_idle_secs: u64,
     /// Host-reachable guest endpoint behind the candidate-internal relay. This
     /// is physical runtime configuration and never participates in identity.
-    #[arg(long, env = "ATO_RUNTIME_SURFACE_TARGET")]
+    #[arg(long, env = "CKD_RUNTIME_SURFACE_TARGET")]
     pub surface_target: SocketAddr,
     /// Firecracker TAP host CIDR.
     ///
@@ -1410,53 +1410,53 @@ pub struct WorkerConfig {
     /// source/replay realization path never reads it. Requiring it at startup
     /// made every Runner a Firecracker Runner, which kept the worker off hosts
     /// that can serve the source/replay path perfectly well (macOS Desktop).
-    #[arg(long, env = "ATO_FC_TAP_HOST_CIDR")]
+    #[arg(long, env = "CKD_FC_TAP_HOST_CIDR")]
     pub tap_host_cidr: Option<String>,
-    #[arg(long, env = "ATO_RUNNER_SLOT_ID", default_value = "0")]
+    #[arg(long, env = "CKD_RUNNER_SLOT_ID", default_value = "0")]
     pub slot_id: String,
     /// Host-wide capacity advertised to the control plane. Multiple worker
     /// processes may share one Runner credential when each owns a distinct
     /// physical slot (ports, TAP network, and slot id).
-    #[arg(long, env = "ATO_RUNNER_MAX_SLOTS", default_value_t = 1)]
+    #[arg(long, env = "CKD_RUNNER_MAX_SLOTS", default_value_t = 1)]
     pub max_slots: u32,
     /// Required only by roots that explicitly compose a Browser Computation.
-    #[arg(long, env = "ATO_BROWSER_CHROME")]
+    #[arg(long, env = "CKD_BROWSER_CHROME")]
     pub browser_chrome: Option<PathBuf>,
     /// Runner-scoped HMAC verification key for short-lived API-issued
     /// Run-control capabilities. The control-plane root is never installed on
     /// a Runner. Required only for Browser-aware Hosted Runs.
-    #[arg(long, env = "ATO_RUN_CONTROL_VERIFICATION_KEY", hide_env_values = true)]
+    #[arg(long, env = "CKD_RUN_CONTROL_VERIFICATION_KEY", hide_env_values = true)]
     pub run_control_verification_key: Option<String>,
     /// Host-wide root for Runner-local persistent volumes, shared by every
     /// slot worker of this Runner. Unset: volume-backed Runs are neither
     /// advertised nor accepted. Never under a lease or work directory.
-    #[arg(long, env = "ATO_RUNNER_STATE_VOLUME_ROOT")]
+    #[arg(long, env = "CKD_RUNNER_STATE_VOLUME_ROOT")]
     pub state_volume_root: Option<PathBuf>,
     /// Enable the isolated raw-TCP broker. Disabled by default; capability is
     /// advertised only when Docker admission also passes.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_CONTROLS", default_value_t = false)]
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_CONTROLS", default_value_t = false)]
     pub network_controls: bool,
     /// Comma-separated exact sockets this slot may own as fixed listeners.
-    #[arg(long, env = "ATO_RUNTIME_FIXED_TCP_ALLOWLIST", default_value = "")]
+    #[arg(long, env = "CKD_RUNTIME_FIXED_TCP_ALLOWLIST", default_value = "")]
     pub fixed_tcp_allowlist: String,
     /// How a `process` workload is isolated. `namespace` (default) needs
     /// bubblewrap. `host-boundary` is for a dedicated machine that cannot
     /// create namespaces: the machine is the boundary, and the workload runs
     /// as `workload_uid:workload_gid` under Landlock.
-    #[arg(long, env = "ATO_RUNNER_ISOLATION", value_enum, default_value_t = IsolationMode::Namespace)]
+    #[arg(long, env = "CKD_RUNNER_ISOLATION", value_enum, default_value_t = IsolationMode::Namespace)]
     pub isolation: IsolationMode,
     /// The unprivileged user a host-boundary workload runs as. Required in
     /// that mode; must not be root.
-    #[arg(long, env = "ATO_RUNNER_WORKLOAD_UID")]
+    #[arg(long, env = "CKD_RUNNER_WORKLOAD_UID")]
     pub workload_uid: Option<u32>,
-    #[arg(long, env = "ATO_RUNNER_WORKLOAD_GID")]
+    #[arg(long, env = "CKD_RUNNER_WORKLOAD_GID")]
     pub workload_gid: Option<u32>,
     #[arg(long)]
     pub once: bool,
     /// Rotate this Runner's device key once, before serving. The rotation is
     /// signed with the current key; if the control plane refuses it the old key
     /// is kept and the worker exits with the error.
-    #[arg(long, env = "ATO_RUNNER_ROTATE_DEVICE_KEY", default_value_t = false)]
+    #[arg(long, env = "CKD_RUNNER_ROTATE_DEVICE_KEY", default_value_t = false)]
     pub rotate_device_key: bool,
 }
 
@@ -1479,9 +1479,9 @@ impl IsolationMode {
 /// The single-use token a freshly provisioned machine starts with. Read from
 /// the environment only: a command-line argument is visible to every user of
 /// the host through `/proc/<pid>/cmdline`.
-const ENROLLMENT_TOKEN_ENV: &str = "ATO_RUNNER_ENROLLMENT_TOKEN";
+const ENROLLMENT_TOKEN_ENV: &str = "CKD_RUNNER_ENROLLMENT_TOKEN";
 #[cfg(unix)]
-const CREDENTIALS_FILE_ENV: &str = "ATO_RUNNER_CREDENTIALS_FILE";
+const CREDENTIALS_FILE_ENV: &str = "CKD_RUNNER_CREDENTIALS_FILE";
 
 /// Exchange an enrollment token for this Runner's identity, then start over
 /// without the token.
@@ -2887,7 +2887,7 @@ impl ConnectedWorker {
                         std::fs::write(
                             process_host.runtime_root.join("runtime-start-failure.json"),
                             serde_json::to_vec(
-                                &serde_json::json!({"schema":"ato.runtime-start-failure/1",
+                                &serde_json::json!({"schema":"ckd.runtime-start-failure/1",
                                 "stop_confirmed":true, "stop":&failure.stop, "error_code":error_code}),
                             )?,
                         )?;
@@ -3130,7 +3130,14 @@ impl ConnectedWorker {
             let declaration = ato_runtime_attempt::native_launch::NativeLaunchDeclaration::decode(
                 oci.native_surface.as_ref().expect("Native declaration"),
             )?;
-            observation_targets.insert(declaration.adapter.probe_port, native.observation_addr());
+            observation_targets.insert(
+                declaration
+                    .adapter
+                    .probe_port
+                    .clone()
+                    .context("the v1 native probe Port")?,
+                native.observation_addr(),
+            );
         }
         let _surface_gate = TcpProxy::start_with_mux(
             self.config.surface_listen,
@@ -3772,7 +3779,7 @@ fn cleanup_lease_directory(lease_root: &Path) -> Result<()> {
 }
 
 fn activity_surface_id(run_id: &str, lease_id: &str) -> String {
-    let scope = format!("ato.activity.surface.v0\0{run_id}\0{lease_id}");
+    let scope = format!("ckd.activity.surface.v0\0{run_id}\0{lease_id}");
     let digest = <Sha256 as sha2::Digest>::digest(scope.as_bytes());
     format!("surface_{}", URL_SAFE_NO_PAD.encode(digest))
 }
@@ -4020,7 +4027,7 @@ fn validate_exported_web_port(
         .get(&port)
         .context("exported Port is absent from the root Computation")?;
     ensure!(
-        definition.protocol.as_str() == "ato.http@1" && definition.role.as_str() == "server",
+        definition.protocol.as_str() == "ckd.http@1" && definition.role.as_str() == "server",
         "exported Port is not the realized Web server boundary"
     );
     Ok(())
@@ -4271,7 +4278,7 @@ fn source_launch_spec(
                 &adapter.ready_path,
                 &adapter.config,
             );
-            adapter.use_adapter == "ato.process@1"
+            adapter.use_adapter == "ckd.process@1"
         }),
         "source Replay v0 admits only the process Adapter inside the sandbox"
     );
@@ -4294,10 +4301,10 @@ fn source_launch_spec(
         .config
         .port
         .iter()
-        .filter(|port| !port.internal && port.protocol == "ato.http@1" && port.role == "server")
+        .filter(|port| !port.internal && port.protocol == "ckd.http@1" && port.role == "server")
         .collect::<Vec<_>>();
     let [web_port] = web_ports.as_slice() else {
-        bail!("source Replay v0 requires exactly one exported ato.http@1 server Port");
+        bail!("source Replay v0 requires exactly one exported ckd.http@1 server Port");
     };
     ensure!(
         web_port.node == process.id && !web_port.id.is_empty(),
@@ -4783,10 +4790,10 @@ fn start_hosted_browser_runtime(
         return Ok(None);
     };
     let chrome = chrome.context(
-        "Browser-aware Hosted Run requires ATO_BROWSER_CHROME to name an absolute Chrome executable",
+        "Browser-aware Hosted Run requires CKD_BROWSER_CHROME to name an absolute Chrome executable",
     )?;
     let run_control_verification_key = run_control_verification_key
-        .context("Browser-aware Hosted Run requires ATO_RUN_CONTROL_VERIFICATION_KEY")?;
+        .context("Browser-aware Hosted Run requires CKD_RUN_CONTROL_VERIFICATION_KEY")?;
     let browser_target_url = url::Url::parse(browser_target_url)
         .context("Hosted Browser document endpoint is invalid")?;
     ensure!(
@@ -4798,7 +4805,7 @@ fn start_hosted_browser_runtime(
     let browser_origin = browser_target_url.origin().ascii_serialization();
     ensure!(
         chrome.is_absolute() && chrome.is_file(),
-        "Browser-aware Hosted Run requires ATO_BROWSER_CHROME to name an absolute Chrome executable"
+        "Browser-aware Hosted Run requires CKD_BROWSER_CHROME to name an absolute Chrome executable"
     );
     let records_root = lease_root.join("records");
     let pipeline = ato_record_writer::RecordPipeline::start(
@@ -4957,7 +4964,7 @@ fn restore_vm_path(
     // routed a VM lease to a Runner that said it could take one.
     let tap_host_cidr = physical.tap_host_cidr.ok_or_else(|| {
         anyhow::anyhow!(
-            "this Runner has no Firecracker configuration (ATO_FC_TAP_HOST_CIDR)              and cannot restore a VM-snapshot Capsule"
+            "this Runner has no Firecracker configuration (CKD_FC_TAP_HOST_CIDR)              and cannot restore a VM-snapshot Capsule"
         )
     })?;
     let root = ComputationRef::parse(&graph.report().root_computation_ref)?;
@@ -5215,7 +5222,7 @@ fn emit_coop_trace(trace_id: Option<&str>, stage: &str, started_at: Instant) {
     eprintln!(
         "{}",
         serde_json::json!({
-            "event":"ato.coop.trace",
+            "event":"ckd.coop.trace",
             "trace_id":trace_id,
             "component":"connected-realization-worker",
             "stage":stage,
@@ -5586,7 +5593,7 @@ impl HttpRunnerApi {
             "arch": std::env::consts::ARCH,
             "max_slots": config.max_slots,
             "active_slots": active_slots,
-            "agent_version": runner_agent_version(env!("CARGO_PKG_VERSION"), option_env!("ATO_BUILD_COMMIT"), option_env!("ATO_BUILD_ID"), option_env!("ATO_BUILD_DIRTY") == Some("clean")),
+            "agent_version": runner_agent_version(env!("CARGO_PKG_VERSION"), option_env!("CKD_BUILD_COMMIT"), option_env!("CKD_BUILD_ID"), option_env!("CKD_BUILD_DIRTY") == Some("clean")),
             // Observability, not scheduling truth: whether this slot finished
             // reconciling its previous incarnation's leftovers. An
             // unrecovered slot claims nothing, so the control plane can tell
@@ -6039,8 +6046,8 @@ impl RuntimeGraphSource for LeaseGraphSource {
             .bearer_auth(&self.token)
             .send()?
             .error_for_status()?;
-        ensure_header(&response, "x-ato-object-graph-id", &self.graph_id)?;
-        ensure_header(&response, "x-ato-content-ref", reference.as_str())?;
+        ensure_header(&response, "x-ckd-object-graph-id", &self.graph_id)?;
+        ensure_header(&response, "x-ckd-content-ref", reference.as_str())?;
         let bytes = response.bytes()?.to_vec();
         ensure!(
             bytes.len() as u64 == expected_size,
@@ -6060,10 +6067,10 @@ struct GraphIdentityHeaders {
 impl GraphIdentityHeaders {
     fn from_response(response: &Response) -> Result<Self> {
         Ok(Self {
-            bundle_id: header(response, "x-ato-bundle-id")?,
-            root: header(response, "x-ato-root-computation-ref")?,
-            graph_id: header(response, "x-ato-object-graph-id")?,
-            index_digest: header(response, "x-ato-bundle-index-digest")?,
+            bundle_id: header(response, "x-ckd-bundle-id")?,
+            root: header(response, "x-ckd-root-computation-ref")?,
+            graph_id: header(response, "x-ckd-object-graph-id")?,
+            index_digest: header(response, "x-ckd-bundle-index-digest")?,
         })
     }
 
@@ -6111,14 +6118,14 @@ enum ProxyTarget {
     Unix(PathBuf),
 }
 
-/// `x-ato-run-assertion` — the control plane's per-request proof that a
+/// `x-ckd-run-assertion` — the control plane's per-request proof that a
 /// request arriving at this slot's public ingress already passed the app
 /// proxy's authentication and authorization. The slot port is reachable from
 /// the internet through the Runner's ingress, so without this proof a direct
 /// hit on the slot hostname bypasses the instance host's auth boundary
 /// entirely. The gate strips the header before forwarding: the workload never
 /// sees the credential it was admitted by.
-const RUN_ASSERTION_HEADER: &str = "x-ato-run-assertion";
+const RUN_ASSERTION_HEADER: &str = "x-ckd-run-assertion";
 
 /// The session-surface WebSocket connect path. It bypasses the HTTP gate on
 /// VM guests only: the in-guest surface gateway verifies its own
@@ -7243,7 +7250,7 @@ mod tests {
     }
 
     fn e2e_chrome() -> PathBuf {
-        std::env::var_os("ATO_BROWSER_E2E_CHROME")
+        std::env::var_os("CKD_BROWSER_E2E_CHROME")
             .map(PathBuf::from)
             .filter(|path| path.is_file())
             .or_else(|| {
@@ -7259,7 +7266,7 @@ mod tests {
                 .map(PathBuf::from)
                 .find(|path| path.is_file())
             })
-            .expect("P0-B Browser E2E requires Chrome; set ATO_BROWSER_E2E_CHROME")
+            .expect("P0-B Browser E2E requires Chrome; set CKD_BROWSER_E2E_CHROME")
     }
 
     fn counter_server() -> (SocketAddr, Arc<AtomicBool>, JoinHandle<()>) {
@@ -7790,7 +7797,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
     #[test]
     fn surface_listener_must_be_hidden_loopback() {
         let config = WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: "runner".to_owned(),
             runner_token: "token".to_owned(),
             require_explicit_runtime_placement: false,
@@ -7823,7 +7830,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
     #[test]
     fn advertised_host_capacity_is_bounded() {
         let mut config = WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: "runner".to_owned(),
             runner_token: "token".to_owned(),
             require_explicit_runtime_placement: false,
@@ -7863,11 +7870,11 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         let credentials = directory.path().join("credentials.json");
         fs::write(
             &credentials,
-            br#"{"api_base":"https://staging.api.ato.run","runner_id":"runner-file","runner_token":"token-file"}"#,
+            br#"{"api_base":"https://stg-api.openexplore.app","runner_id":"runner-file","runner_token":"token-file"}"#,
         )
         .unwrap();
         let mut config = WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: String::new(),
             runner_token: String::new(),
             require_explicit_runtime_placement: false,
@@ -7929,7 +7936,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
     #[test]
     fn ready_receipt_reports_the_published_proxy_port() {
         let config = WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: "runner_1".to_owned(),
             runner_token: "token".to_owned(),
             require_explicit_runtime_placement: false,
@@ -7969,7 +7976,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         assert!(process_only.contains(&"execution_abi=process"));
         assert!(!process_only.contains(&"execution_abi=oci"));
         assert!(process_only.contains(&"isolation=untrusted-v1"));
-        assert!(process_only.contains(&"materializer=ato.materialize.vm.snapshot@1"));
+        assert!(process_only.contains(&"materializer=ckd.materialize.vm.snapshot@1"));
         assert!(process_only.contains(&"backend=firecracker"));
         assert!(
             runner_capabilities(false, true, false, false, false).contains(&"execution_abi=oci")
@@ -7990,13 +7997,13 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         assert!(!runner_capabilities(false, true, false, false, false).contains(&volume));
         assert!(!process_only.contains(&volume));
         let network = runner_capabilities(false, true, false, true, true);
-        assert!(network.contains(&"network=ato.tcp-egress@1"));
-        assert!(network.contains(&"network=ato.fixed-tcp@1"));
+        assert!(network.contains(&"network=ckd.tcp-egress@1"));
+        assert!(network.contains(&"network=ckd.fixed-tcp@1"));
     }
 
     fn capability_test_config(tap_host_cidr: Option<&str>) -> WorkerConfig {
         WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: "runner".to_owned(),
             runner_token: "token".to_owned(),
             require_explicit_runtime_placement: false,
@@ -8172,7 +8179,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         );
         assert!(capabilities.contains(&"execution_abi=process"));
         assert!(capabilities.contains(&"isolation=untrusted-v1"));
-        assert!(capabilities.contains(&"materializer=ato.materialize.vm.snapshot@1"));
+        assert!(capabilities.contains(&"materializer=ckd.materialize.vm.snapshot@1"));
         assert!(capabilities.contains(&"backend=firecracker"));
     }
 
@@ -8190,7 +8197,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         );
         assert!(capabilities.contains(&"execution_abi=process"));
         assert!(capabilities.contains(&"isolation=untrusted-v1"));
-        assert!(!capabilities.contains(&"materializer=ato.materialize.vm.snapshot@1"));
+        assert!(!capabilities.contains(&"materializer=ckd.materialize.vm.snapshot@1"));
         assert!(!capabilities.contains(&"backend=firecracker"));
     }
 
@@ -8221,7 +8228,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
     fn activity_executor_is_advertised_only_when_browser_runtime_is_available() {
         let chrome = tempfile::NamedTempFile::new().unwrap();
         let mut config = WorkerConfig {
-            api_base: "https://staging.api.ato.run".to_owned(),
+            api_base: "https://stg-api.openexplore.app".to_owned(),
             runner_id: "runner_1".to_owned(),
             runner_token: "token".to_owned(),
             require_explicit_runtime_placement: false,
@@ -8724,7 +8731,7 @@ globalThis.__ATO_WEBMCP_FIXTURE_TOOLS__=[{
         // assertion line inside the body — none of it is header data, and a
         // single TCP read can deliver all of it with the headers.
         let mut body = vec![0xFF, 0xFE, 0x00, 0x80];
-        body.extend_from_slice(b"\r\nx-ato-run-assertion: forged-in-body\r\n");
+        body.extend_from_slice(b"\r\nx-ckd-run-assertion: forged-in-body\r\n");
         body.extend_from_slice(&[0x00; 64]);
         body.extend_from_slice(&[0xAB; 64]);
 

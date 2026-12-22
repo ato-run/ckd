@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text())
-    assert plan["schema"] == "ato.formation-node-build-remeasurement/1"
+    assert plan["schema"] == "ckd.formation-node-build-remeasurement/1"
     assert plan["network"] == "denied"
     assert plan["candidate_producer"] == plan["decision_provider"] == "off"
     assert plan["model_calls"] == 0 and len(plan["applications"]) == 8
@@ -60,7 +60,7 @@ def main():
         assert observation["result"]["status"] != "unclassified_error"
         records.append({**app, "observation_sha256": digest(output), "observation": observation})
         print(json.dumps({"app": app["name"], "result": observation["result"]}), flush=True)
-    result = {"schema": "ato.formation-node-build-remeasurement-results/1",
+    result = {"schema": "ckd.formation-node-build-remeasurement-results/1",
               "execution_sha": revision, "plan_sha256": digest(args.plan),
               "binary_hashes": binary_hashes, "applications": records,
               "model_calls": 0, "network": "denied"}

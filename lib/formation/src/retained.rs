@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
-pub const RETAINED_SCHEMA: &str = "ato.retained-candidate/1";
+pub const RETAINED_SCHEMA: &str = "ckd.retained-candidate/1";
 pub const MAX_DESCRIPTOR_BYTES: usize = 1024 * 1024;
 
 /// Physical namespace key for one Source-declared logical slot. This is Adapter
@@ -247,7 +247,7 @@ impl RetainedCandidateV1 {
             .derivation
             .inputs
             .iter()
-            .filter(|i| i.protocol == "ato.workspace@1")
+            .filter(|i| i.protocol == "ckd.workspace@1")
             .collect();
         if workspaces.is_empty()
             || workspaces
@@ -268,14 +268,14 @@ impl RetainedCandidateV1 {
         match &self.shape {
             RetainedShape::StaticWeb => {
                 if serve.protocol != BROWSER_PROTOCOL
-                    || self.validation_profile != "ato.retained-static-web/1"
+                    || self.validation_profile != "ckd.retained-static-web/1"
                 {
                     return Err(RetainedError("static_shape"));
                 }
             }
             RetainedShape::ProcessWorkspace { binding } => {
                 if serve.protocol != PROCESS_PROTOCOL
-                    || self.validation_profile != "ato.retained-process-workspace/1"
+                    || self.validation_profile != "ckd.retained-process-workspace/1"
                     || self.materialization_ref != self.artifact.content_ref
                 {
                     return Err(RetainedError("process_shape"));
@@ -393,7 +393,7 @@ mod tests {
             base_contract: k,
             browser_contract: None,
             creation_attempt_id: "original-attempt".into(),
-            validation_profile: "ato.retained-static-web/1".into(),
+            validation_profile: "ckd.retained-static-web/1".into(),
         }
     }
     #[test]

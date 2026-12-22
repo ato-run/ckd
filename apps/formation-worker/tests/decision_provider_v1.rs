@@ -203,7 +203,7 @@ fn an_oversized_request_is_never_sent() {
 fn the_decision_key_is_separate_from_the_browser_judge_key() {
     // SAFETY: this test alone touches these variables.
     unsafe {
-        std::env::remove_var("ATO_DECISION_JEV_API_KEY");
+        std::env::remove_var("CKD_DECISION_JEV_API_KEY");
         std::env::set_var("JEV_API_KEY", "judge-key");
     }
     assert!(JevDecisionProvider::from_env(Duration::from_secs(1)).is_err());

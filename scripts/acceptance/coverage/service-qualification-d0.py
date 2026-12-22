@@ -74,7 +74,7 @@ def main():
            "outside_catalog_by_kind": {k: v for k, v in kinds.items() if k not in CATALOG},
            "catalog_kind_but_version_unsatisfiable": sorted(a["name"] for a in apps if a["primary_runtime_kind"] in CATALOG and not a["runtime_in_current_catalog"])}
     assert agg["runtime_in_current_catalog"] + sum(agg["outside_catalog_by_kind"].values()) + len(agg["catalog_kind_but_version_unsatisfiable"]) == len(apps)
-    ledger = {"schema": "ato.formation-service-qualification-d0/2", "wave": "6b-D0", "base": "461fa78cd871ccf376267b1115dcf46a54b13019",
+    ledger = {"schema": "ckd.formation-service-qualification-d0/2", "wave": "6b-D0", "base": "461fa78cd871ccf376267b1115dcf46a54b13019",
               "input": "the 41 non-success sources with a preregistered service/process shape in formation-coverage-50 (same pinned archives; nothing re-fetched)",
               "method": "static reading of root manifests, lockfiles, version files, Dockerfiles, compose files and declared Python constraints (setup.py python_requires, poetry python); no execution, install or model call",
               "runtime_catalog": CATALOG, "ato_defaults_when_undeclared": DEFAULT,
@@ -87,7 +87,7 @@ def main():
               "guess_prohibitions": ["no port inferred from framework/start script/README",
                                      "no argv from main.py, cmd/, framework name or README shell",
                                      "Dockerfile CMD/EXPOSE is container (OCI Adapter) metadata, not a native launch/port declaration"],
-              "correction": {"previous_schema": "ato.formation-service-qualification-d0/1 (d7375c68)",
+              "correction": {"previous_schema": "ckd.formation-service-qualification-d0/1 (d7375c68)",
                              "error": "runtime_in_current_catalog was derived from free text and was true for 17 uncatalogued Go/PHP/Rust/Ruby/JVM/.NET sources (27/41 claimed)",
                              "extraction_gap_fixed": "declared Python constraints in setup.py/poetry (SearXNG, changedetection.io, PdfDing, Shynet) were previously recorded as unpinned"},
               "model_calls": 0, "deploy": "none", "remote_migration": "none", "applications": sorted(apps, key=lambda a: a["index"])}

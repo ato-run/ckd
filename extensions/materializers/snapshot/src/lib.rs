@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 pub const SNAPSHOT_MATERIALIZATION_VERSION: u32 = 1;
-pub const SNAPSHOT_MATERIALIZER_ID: &str = "ato.snapshot@1";
-pub const WORKSPACE_SNAPSHOT_MATERIALIZER_ID: &str = "ato.materialize.workspace.snapshot@1";
+pub const SNAPSHOT_MATERIALIZER_ID: &str = "ckd.snapshot@1";
+pub const WORKSPACE_SNAPSHOT_MATERIALIZER_ID: &str = "ckd.materialize.workspace.snapshot@1";
 const MAX_MATERIALIZATION_BYTES: u64 = 64 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -494,10 +494,10 @@ mod tests {
             .encode(&computation, &context)
             .unwrap();
 
-        assert_eq!(SnapshotMaterializer.id(), "ato.snapshot@1");
+        assert_eq!(SnapshotMaterializer.id(), "ckd.snapshot@1");
         assert_eq!(
             WorkspaceSnapshotMaterializer.id(),
-            "ato.materialize.workspace.snapshot@1"
+            "ckd.materialize.workspace.snapshot@1"
         );
         assert_eq!(
             SnapshotMaterializer.verify(&legacy, &context).unwrap(),

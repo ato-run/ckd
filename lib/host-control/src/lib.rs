@@ -1,6 +1,6 @@
 //! Host-agnostic execution supervision.
 //!
-//! The `ato` CLI is the SOLE owner of Capsule execution, isolation, and
+//! The `ckd` CLI is the SOLE owner of Capsule execution, isolation, and
 //! runner control. This crate does NOT execute Capsules — it *supervises*: it
 //! drives the CLI as a child process behind a host-agnostic seam so any host
 //! (the desktop shell today; others later) can drive it without re-implementing

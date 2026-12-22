@@ -14,7 +14,7 @@ Status: implemented。共有Session入口とSkillはmainへマージ済み。実
 
 旧`provider: codex_session`、`model: codex-session`、prompt versionおよびconfig digestの解釈を保持する。追加metadataがない過去configのcanonical bytesを変えない。過去測定pin、成功D、失敗Search、UNKNOWN、receipt、台帳は再保存・再解釈しない。途中でエージェントやmodelを黙って切り替えない。
 
-共通推論入力は既存`ato.formation-reasoning-input/1`、応答は既存`ato.formation-proposal/1`の`inspect_source`/`propose_derivation`/`modify_derivation`/`unsupported`を使う。Session応答は入力digestとexchangeへ結合する。エージェント別の探索、validator、認可、予算実装は追加しない。
+共通推論入力は既存`ckd.formation-reasoning-input/1`、応答は既存`ckd.formation-proposal/1`の`inspect_source`/`propose_derivation`/`modify_derivation`/`unsupported`を使う。Session応答は入力digestとexchangeへ結合する。エージェント別の探索、validator、認可、予算実装は追加しない。
 
 ## 境界
 

@@ -10,11 +10,14 @@ use std::{io::Read, path::PathBuf};
 
 #[derive(Debug, Args)]
 pub(super) struct InputArgs {
+    /// Search ID printed by `ckd form --runtime-network` when it reports needs_input.
     #[arg(long)]
     search_id: String,
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_API")]
+    /// Coordinator URL used by the original Formation command.
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_API")]
     api: String,
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_TOKEN_FILE")]
+    /// File holding the requesting account's token for that Coordinator.
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_TOKEN_FILE")]
     token_file: PathBuf,
     /// Zero-based item in the inspect response's required array.
     #[arg(long)]
@@ -22,8 +25,10 @@ pub(super) struct InputArgs {
     /// Read the value from stdin, never from an argument or environment.
     #[arg(long,requires_all=["item","reuse"],conflicts_with="credential_id")]
     value_stdin: bool,
+    /// ID of an existing reusable credential shown for this pending item.
     #[arg(long, requires = "item", conflicts_with = "value_stdin")]
     credential_id: Option<String>,
+    /// Limit a new value to this Formation, or register it for explicit reuse.
     #[arg(long,value_parser=["this_formation","reusable"])]
     reuse: Option<String>,
     /// Required for reusable values. Saved once; retry never extends expiry.
@@ -99,7 +104,7 @@ pub(super) fn run(args: InputArgs) -> Result<()> {
                 now.checked_add(args.expires_in_seconds.unwrap() * 1000)
                     .context("input expiry overflow")?
             };
-            let saved = json!({"schema":"ato.formation-input-checkpoint/1","identity":identity,"request_id":new_search_id(entropy),"expires_at_ms":expiry});
+            let saved = json!({"schema":"ckd.formation-input-checkpoint/1","identity":identity,"request_id":new_search_id(entropy),"expires_at_ms":expiry});
             let parent = path
                 .parent()
                 .filter(|p| !p.as_os_str().is_empty())
@@ -142,7 +147,7 @@ pub(super) fn run(args: InputArgs) -> Result<()> {
     println!(
         "{}",
         serde_json::to_string_pretty(
-            &json!({"binding":result,"search_budget":view["search_budget"],"resume":"Repeat the original ato form command with its existing exploration config and journal; the deadline and budget remain unchanged."})
+            &json!({"binding":result,"search_budget":view["search_budget"],"resume":"Repeat the original ckd form command with its existing exploration config and journal; the deadline and budget remain unchanged."})
         )?
     );
     Ok(())

@@ -1,7 +1,7 @@
 # Portable Application Bundle v3
 
 Status: Draft  
-Profile: `ato.portable-application/1`  
+Profile: `ckd.portable-application/1`  
 Wire version: `3`
 
 ## Scope
@@ -19,7 +19,7 @@ profile.
 ## Identity and transport
 
 `index.root_contract_ref` is the CapsuleId. It is the SHA-256 digest of the JCS
-canonical `ato.contract/1` object. The SHA-256 of the complete `.capsule` bytes
+canonical `ckd.contract/1` object. The SHA-256 of the complete `.capsule` bytes
 is transport integrity and provenance only. These values are never cast or
 substituted for one another.
 
@@ -38,7 +38,7 @@ Formation may seal a candidate when every requirement is either satisfied or
 deferred to a named runtime verifier. Interoperability succeeds only when an
 actual run returns `fully_satisfied=true`; a deferred result is not success.
 Both local and hosted execution emit
-`ato.contract-verification-receipt/1`. The receipt records the bundle hash,
+`ckd.contract-verification-receipt/1`. The receipt records the bundle hash,
 ContractRef, DerivationRef, target, and per-requirement verdicts.
 
 For an HTTP body digest, Formation proves the exact artifact path exists and
@@ -57,7 +57,7 @@ DerivationRef.
 ## Initial acceptance fixture
 
 `samples/interop-static-k` contains `index.html`, `proof.txt`, and the existing
-`ato.capsule/1` authoring grammar. The generated `samples/interop-static.capsule`
+`ckd.capsule/1` authoring grammar. The generated `samples/interop-static.capsule`
 bytes are used
 unchanged by CLI-local and hosted tests. The Contract binds source identity and
 requires `GET /proof.txt` to return status 200 with the SHA-256 of the exact

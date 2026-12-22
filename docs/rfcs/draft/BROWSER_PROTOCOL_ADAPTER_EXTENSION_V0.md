@@ -4,7 +4,7 @@ Status: Draft — Experimental extension contract
 
 ## Scope and stability
 
-`ato.browser@1` is an experimental Protocol Adapter extension. It is not one
+`ckd.browser@1` is an experimental Protocol Adapter extension. It is not one
 of the accepted built-in v1 Adapters and carries no compatibility promise
 beyond the release slice explicitly validated by this RFC. Registration through
 `ato-adapter-api` does not promote it to built-in status.
@@ -26,7 +26,7 @@ Materialization, or a new Semantic Core primitive.
 
 ## Protocol role
 
-The Protocol identifier is `ato.browser@1`.
+The Protocol identifier is `ckd.browser@1`.
 
 - `server` is the application endpoint that receives Browser interaction.
 - `controller` is the Browser computation endpoint that applies interaction.

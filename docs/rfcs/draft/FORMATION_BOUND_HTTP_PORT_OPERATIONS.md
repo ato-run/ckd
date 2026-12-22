@@ -20,7 +20,7 @@ execution. Normal Run, risk assessment and publication are separate decisions.
 
 Only the already assigned logical Port's loopback endpoint is a transport
 target. Proposals cannot name hosts, absolute URLs, redirects, query credentials
-or private filesystem paths. Runtime `ato.http@1` execute authority must be
+or private filesystem paths. Runtime `ckd.http@1` execute authority must be
 declared in addition to bind authority. A capability is advertised only where
 the operation implementation and required input-grant path are bound.
 

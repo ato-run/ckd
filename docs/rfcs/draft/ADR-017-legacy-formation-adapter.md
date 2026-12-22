@@ -1,6 +1,6 @@
 # ADR-017 — Legacy Formation Adapter
 
-Status: draft · Scope: `ato` (builder), `ato-api` (Formation Plane)
+Status: draft · Scope: `ckd` (builder), `ato-api` (Formation Plane)
 
 ## Context
 
@@ -10,7 +10,7 @@ builder daemon that exists **only** on the pre-restructure `crates/` topology
 `authoring_runtime`, `wizard_api`, `wizard_wire`, source archive transport,
 upload, claim eligibility, static web producer/emit/transport).
 
-Current `ato` has no counterpart. `nightly`'s `tools/snapshot-builder` is a
+Current `ckd` has no counterpart. `nightly`'s `tools/snapshot-builder` is a
 27-line snapshot registration CLI; `main` carries the static web producer
 *library* (restored by #1316) but no daemon.
 

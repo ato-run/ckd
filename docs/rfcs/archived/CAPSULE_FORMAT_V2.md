@@ -15,7 +15,7 @@ related:
 > **Archived:** This document describes the legacy Ato distribution artifact.
 > It is not an authority for the State + I/O Capsule Protocol. The portable
 > Protocol container is defined by
-> [`CAPSULE_BUNDLE_V1.md`](../../archive/rfcs-legacy-accepted/protocol/CAPSULE_BUNDLE_V1.md).
+> [`CAPSULE_BUNDLE_V1.md`](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-accepted/protocol/CAPSULE_BUNDLE_V1.md).
 
 **配布物（.capsule）の標準フォーマット**を実装・運用向けに要約したもの。
 > 旧 ADR `docs/adr/2026-01-18_000001_capsule-format-v2.md` は廃止済み。ソースコードの実装 (`apps/ato-cli/core/src/packers/capsule.rs`) を正本とする。
@@ -36,7 +36,7 @@ related:
 3. `sbom.spdx.json`（SPDX-2.3 形式の SBOM）
 4. `signature.json`（RFC 8785 JCS で正規化する JSON 署名メタ、SBOM ハッシュ参照を含む）
 5. `payload.tar.zst`（Zstd 圧縮された内側 TAR）
-6. `payload.v3.manifest.json`（オプション、CAS チャンク manifest、`ATO_EXPERIMENTAL_V3_PACK=1` 時のみ）
+6. `payload.v3.manifest.json`（オプション、CAS チャンク manifest、`CKD_EXPERIMENTAL_V3_PACK=1` 時のみ）
 7. `README.md`（オプション、nearest ancestor から自動取得）
 
 > `packers/capsule.rs:30-39` — アーカイブ構造コメントと実装

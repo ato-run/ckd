@@ -9,13 +9,13 @@ semantics remain independent of that surface.
 
 | Path | Start here | Evidence boundary |
 |---|---|---|
-| local portable execution | [Getting started](getting-started.md), `ato run` | actual local receipt for selected D |
-| durable local Instance | `ato app import`, `start`, `inspect`, `stop`, `export`; [draft](../rfcs/draft/PORTABLE_LOCAL_INSTANCE.md) | Instance data and Run-scoped receipts; profile-specific snapshot support |
+| local portable execution | [Getting started](getting-started.md), `ckd run` | actual local receipt for selected D |
+| durable local Instance | `ckd app import`, `start`, `inspect`, `stop`, `export`; [draft](../rfcs/draft/PORTABLE_LOCAL_INSTANCE.md) | Instance data and Run-scoped receipts; profile-specific snapshot support |
 | user-owned Connected Runner | [Enrollment guide](connected-runner-self-host.md) | registration is distinct from runtime/isolation/storage admission |
 | hosted portable execution | existing bundle intake → quarantine/validation → Hosted Run | deployed API/validator/Runner plus actual Run receipt |
 | hosted source Formation | [Formation guide](formation.md) | source approval and formation result are distinct from Hosted Run verification |
 
-Use `ato-connected-realization-worker`, not the retired `ato runner serve` or
+Use `ato-connected-realization-worker`, not the retired `ckd runner serve` or
 `login` commands. Doctor output alone does not certify workload execution,
 GPU support, public routing or durable storage. A logical HTTP Port is resolved
 to that Run's dynamic endpoint; it need not be a file in the bundle.

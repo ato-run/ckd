@@ -1,13 +1,13 @@
 # Hermetic Desktop relaunch smoke
 
 This note describes how to drive a fully local, no-network smoke of the
-installed-app relaunch flow using `ato install --from-local` (issue #561). The
+installed-app relaunch flow using `ckd install --from-local` (issue #561). The
 goal is a deterministic regression for: install a fixture → start ato-desktop →
 launch the installed app by its install profile key / capsule handle → verify it
 reaches Ready in a WebView → close → relaunch.
 
 `--from-local` builds a `.capsule` from a local capsule directory with **no**
-registry / GitHub / network access and installs it into the current `ATO_HOME`
+registry / GitHub / network access and installs it into the current `CKD_HOME`
 reusing the normal install + installed-state-ledger pipeline. The resulting app
 relaunches through the same installed relaunch path as any registry/GitHub
 install. It is a regression harness, not a general package importer.
@@ -15,21 +15,21 @@ install. It is a regression harness, not a general package importer.
 ## 0. Build the CLI and Desktop
 
 ```bash
-cargo build -p ato-cli --bin ato
+cargo build -p ckd --bin ato
 # Desktop is built/run from its own crate (see crates/ato-desktop/CLAUDE.md).
 ```
 
-## 1. Create a hermetic ATO_HOME
+## 1. Create a hermetic CKD_HOME
 
-Use a throwaway home so nothing touches your real `~/.ato`:
+Use a throwaway home so nothing touches your real `~/.ckd`:
 
 ```bash
-export ATO_HOME="$(mktemp -d /tmp/ato-from-local.XXXXXX)"
-export ATO_TELEMETRY=0
+export CKD_HOME="$(mktemp -d /tmp/ato-from-local.XXXXXX)"
+export CKD_TELEMETRY=0
 # Optional belt-and-suspenders: point remote URLs at an unroutable address so any
 # accidental fetch fails fast instead of reaching the real Store/GitHub.
-export ATO_STORE_API_URL="http://127.0.0.1:1"
-export ATO_GITHUB_API_BASE_URL="http://127.0.0.1:1"
+export CKD_STORE_API_URL="http://127.0.0.1:1"
+export CKD_GITHUB_API_BASE_URL="http://127.0.0.1:1"
 ```
 
 ## 2. Install the fixture from local
@@ -57,19 +57,19 @@ echo "IPK=$IPK"     # ipk_<32 hex>
 Sanity-check the hermetic store and installed-state DB:
 
 ```bash
-find "$ATO_HOME" -maxdepth 4 -type f | sort | head
+find "$CKD_HOME" -maxdepth 4 -type f | sort | head
 # expect:
-#   $ATO_HOME/instances/instances/app_*/app.json
-#   $ATO_HOME/instances/revisions/rev_*/artifact_manifest.json
-#   $ATO_HOME/state/installed_state.sqlite3
-#   $ATO_HOME/store/local/basic-web/0.1.0/basic-web-0.1.0.capsule
+#   $CKD_HOME/instances/instances/app_*/app.json
+#   $CKD_HOME/instances/revisions/rev_*/artifact_manifest.json
+#   $CKD_HOME/state/installed_state.sqlite3
+#   $CKD_HOME/store/local/basic-web/0.1.0/basic-web-0.1.0.capsule
 ```
 
 ## 3. Start ato-desktop
 
-Start the Desktop GPUI host bound to the same `ATO_HOME` (see
+Start the Desktop GPUI host bound to the same `CKD_HOME` (see
 `crates/ato-desktop/CLAUDE.md` for the canonical run command). Keep the
-`ATO_HOME`/`ATO_TELEMETRY` env exported above so Desktop and the CLI share the
+`CKD_HOME`/`CKD_TELEMETRY` env exported above so Desktop and the CLI share the
 hermetic state.
 
 ## 4. Launch by ipk / handle
@@ -101,7 +101,7 @@ Smoke checklist:
 
 1. The guest WebView reaches Ready and renders the marker text.
 2. Closing the window stops the session cleanly.
-3. Re-issuing the launch (`ato launch "$IPK"` or `ato://app/<ipk>`) relaunches
+3. Re-issuing the launch (`ckd launch "$IPK"` or `ato://app/<ipk>`) relaunches
    the same installed revision (pinned `current_revision`), not a fresh install.
 
 ## Launch-condition fixture (deferred / heavy)
@@ -111,7 +111,7 @@ Smoke checklist:
 `state` (`UserGrantRequired`) and `port` claims for driving:
 
 ```bash
-ato launch "capsule://local/launch-conditions?state.data=prompt&port.main=18891"
+ckd launch "capsule://local/launch-conditions?state.data=prompt&port.main=18891"
 ```
 
 The manifest schema only permits `state_bindings` on OCI targets, so this

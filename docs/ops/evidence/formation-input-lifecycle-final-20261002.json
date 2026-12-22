@@ -1,12 +1,12 @@
 {
-  "schema": "ato.formation-final-protected-input-lifecycle-controls/1",
+  "schema": "ckd.formation-final-protected-input-lifecycle-controls/1",
   "execution_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
   "API_pin": "02a9e58bbf2f8b27c6f976107995c5c14f662a8f",
   "scope": "Actual isolated Coordinator/Runtime fixed Source input controls; not autonomous OSS/provider acceptance",
   "controller_sha256": "4d16a162f56395f6d639ec3faf6e6647bf5427c6078a0dbe2785f749b2ca13bd",
   "controls": [
     {
-      "schema": "ato.formation-protected-input-lifecycle-control/1",
+      "schema": "ckd.formation-protected-input-lifecycle-control/1",
       "case": "expired",
       "requester_reason": "expired",
       "candidate_count": 0,
@@ -29,7 +29,7 @@
         "01M3XXV60XCQK2DFA37D77VWTP"
       ],
       "budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-02T09:06:37.735Z",
         "deadline_at": "2026-10-02T09:07:07.735Z",
@@ -65,7 +65,7 @@
       "raw_proof_sha256": "489125249d5ce1f930653dbafdceb30a1ba859e5d0eb5ead4a5e49f713477e6c"
     },
     {
-      "schema": "ato.formation-protected-input-lifecycle-control/1",
+      "schema": "ckd.formation-protected-input-lifecycle-control/1",
       "case": "revoked",
       "requester_reason": "revoked",
       "candidate_count": 0,
@@ -88,7 +88,7 @@
         "01M3XXWVKCMRBK3MQAGAMQ3KNZ"
       ],
       "budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-02T09:07:32.599Z",
         "deadline_at": "2026-10-02T09:08:02.599Z",
@@ -124,7 +124,7 @@
       "raw_proof_sha256": "71a5b6bfe165715f7de91d5385a62e3887fda714e05e76b40c03d70e32fd9d21"
     },
     {
-      "schema": "ato.formation-protected-input-lifecycle-control/1",
+      "schema": "ckd.formation-protected-input-lifecycle-control/1",
       "case": "ambiguous",
       "requester_reason": "ambiguous_scope",
       "candidate_count": 2,
@@ -147,7 +147,7 @@
         "01M3XXYHHH7K139SSM8JKGF83K"
       ],
       "budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-02T09:08:27.708Z",
         "deadline_at": "2026-10-02T09:08:57.708Z",

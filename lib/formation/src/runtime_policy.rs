@@ -352,13 +352,13 @@ mod tests {
         if !step_runtimes.as_object().is_none_or(|map| map.is_empty()) {
             steps.push(serde_json::json!({
                 "id": "app",
-                "protocol": "ato.process@1",
+                "protocol": "ckd.process@1",
                 "op": "serve",
                 "runtimes": step_runtimes,
             }));
         }
         serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": runtimes, "steps": steps, "ports": [], "state": [],
             "effects": "pure"
         }))
@@ -521,7 +521,7 @@ mod tests {
 
     fn route_with_step(step: serde_json::Value) -> BoundDerivation {
         serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {"node": "22.23.4"}, "steps": [step],
             "ports": [], "state": [], "effects": "pure"
         }))
@@ -530,7 +530,7 @@ mod tests {
 
     fn serve_step(extra: serde_json::Value) -> serde_json::Value {
         let mut step = serde_json::json!({
-            "id": "app", "protocol": "ato.process@1", "op": "serve", "argv": ["node", "app.js"]
+            "id": "app", "protocol": "ckd.process@1", "op": "serve", "argv": ["node", "app.js"]
         });
         if let Some(map) = extra.as_object() {
             for (key, value) in map {
@@ -603,10 +603,10 @@ mod tests {
         // No `node` runtime key at all, only the absolute reference: the gate
         // must still see what would actually run.
         let derivation: BoundDerivation = serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {"python": "3.12.7"},
             "steps": [{
-                "id": "app", "protocol": "ato.process@1", "op": "serve",
+                "id": "app", "protocol": "ckd.process@1", "op": "serve",
                 "argv": ["/opt/ato/toolchains/node/18.20.4/bin/node", "app.js"]
             }],
             "ports": [], "state": [], "effects": "pure"

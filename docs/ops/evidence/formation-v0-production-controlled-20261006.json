@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-v0-production-acceptance/1",
+  "schema": "ckd.formation-v0-production-acceptance/1",
   "measurement_id": "formation-v0-production-control-20261006-01",
   "production_gate_passed": true,
   "release_complete": false,
@@ -38,7 +38,7 @@
     "permission": "functional_verification_required",
     "retained_ref": "sha256:89d129740b97a67e33b18945bc0621b770a7aa19c8454dca929effe444605a2f",
     "runtime_id": "01M46JKKJN1HMDF5FGV2ZGT5KT",
-    "schema": "ato.formation-source-result-view/1",
+    "schema": "ckd.formation-source-result-view/1",
     "search_id": "search_4cacc8480fcfd7a16402cfd56dc73f1f",
     "source_closure_ref": "sha256:b9db4119bba874e6777fc4fe0c5bb6d40e6b85d68d6a6d471f30227a704f12b5",
     "source_result_ref": "sha256:faba34a45849091822e606acd87cd75777cd83cb0c83d8070def25f648e3d97e",
@@ -79,7 +79,7 @@
     "saved_typed_HTTP_observations": true
   },
   "Runtime": {
-    "schema": "ato.formation-production-runtime-proof/1",
+    "schema": "ckd.formation-production-runtime-proof/1",
     "attempts": [
       {
         "attempt_id": "01M46K8BECS1V4KC0ZD0YQXM0X",

@@ -7,6 +7,7 @@
 
 mod bundle;
 mod manifest;
+mod media_types;
 mod output;
 mod receipt;
 
@@ -16,10 +17,13 @@ pub use bundle::{
     produce_static_web_bundle, produce_static_web_bundle_guarded,
 };
 pub use manifest::{
-    STATIC_WEB_FRAME_ANCESTORS_V1, STATIC_WEB_MANIFEST_V1_SCHEMA, StaticWebFileV1,
-    StaticWebManifestError, StaticWebManifestV1, StaticWebRoutingV1, StaticWebSecurityV1,
-    canonical_jcs_bytes, canonicalize_connect_sources, is_allowed_media_type,
+    STATIC_WEB_FRAME_ANCESTORS_ACCEPTED_V1, STATIC_WEB_FRAME_ANCESTORS_V1,
+    STATIC_WEB_MANIFEST_V1_SCHEMA, StaticWebFileV1, StaticWebManifestError, StaticWebManifestV1,
+    StaticWebRoutingV1, StaticWebSecurityV1, canonical_jcs_bytes, canonicalize_connect_sources,
     validate_connect_source, validate_relative_path,
+};
+pub use media_types::{
+    STATIC_WEB_MEDIA_TYPES_V1, is_allowed_media_type, portable_tree_media_type_for,
 };
 pub use output::{
     ExtractedStaticWebOutput, INSTANCE_STATE_BRIDGE_PATH, INSTANCE_STATE_ELEMENT_ID,

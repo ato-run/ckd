@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-verification/1",
+  "schema": "ckd.formation-exploration-verification/1",
   "exact_base_ci": {
     "sha": "e494e9375cf1151fc2884d545047dfbdad52c2cc",
     "run": 36661620211,

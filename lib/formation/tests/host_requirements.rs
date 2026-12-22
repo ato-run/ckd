@@ -49,7 +49,7 @@ fn a_route_without_a_host_condition_keeps_its_exact_bytes_and_ref() {
     // before the member existed. Pinned so that no later change moves it.
     assert_eq!(
         d.derivation_ref().unwrap(),
-        "sha256:f1fa06d6b516942042f0535e02560d944778ba8e3553d67114341d9e5a0e6a56"
+        "sha256:f8b85e0c3761b3143af1019ffd05229955e9f1346d61e40c7d933426494621a9"
     );
 }
 
@@ -106,7 +106,7 @@ fn malformed_or_unknown_host_conditions_are_refused() {
         assert!(requirements.validate().is_err(), "{host}");
     }
     for host in [
-        serde_json::json!({"os":"windows","arch":"x86_64"}),
+        serde_json::json!({"os":"solaris","arch":"x86_64"}),
         serde_json::json!({"os":"linux","arch":"x86_64","gpu":true}),
         serde_json::json!({"os":"linux","arch":"x86_64","accelerators":[{"vendor":"amd","count":1,"min_vram_mib":1}]}),
         serde_json::json!({"arch":"x86_64"}),

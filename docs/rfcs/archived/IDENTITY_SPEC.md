@@ -131,13 +131,13 @@ pub fn did_to_public_key(did: &str) -> Result<[u8; 32]>;
 **CLI コマンド:**
 ```bash
 # 鍵生成
-ato keygen --name default --json
+ckd keygen --name default --json
 
 # 鍵一覧
 ato key list
 
 # 署名
-ato sign <artifact> --key default
+ckd sign <artifact> --key default
 ```
 
 ### 4.3 User Key (ato-desktop)
@@ -211,7 +211,7 @@ sequenceDiagram
     participant CLI as ato-cli
     participant Archive as .sync/.capsule
 
-    Author->>CLI: ato sign <archive>
+    Author->>CLI: ckd sign <archive>
     CLI->>Archive: Read manifest.toml
     CLI->>CLI: Parse TOML → JSON
     CLI->>CLI: Canonicalize (JCS)
@@ -385,7 +385,7 @@ sequenceDiagram
 
 ### 7.3 Phase A-3: 署名フロー統合
 
-- [ ] `ato sign` コマンドの `did:key` 対応
+- [ ] `ckd sign` コマンドの `did:key` 対応
 - [ ] `[signature]` セクションのTOMLシリアライズ
 - [ ] `sync-format` への検証ロジック追加
 
@@ -443,4 +443,4 @@ sequenceDiagram
 - [did:key Method Specification](https://w3c-ccg.github.io/did-method-key/)
 - [RFC 8785 - JSON Canonicalization Scheme](https://tools.ietf.org/html/rfc8785)
 - [Ed25519 Signature Algorithm](https://ed25519.cr.yp.to/)
-- [TRUST_AND_KEYS.md](../../archive/rfcs-legacy-accepted/TRUST_AND_KEYS.md)
+- [TRUST_AND_KEYS.md](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-accepted/TRUST_AND_KEYS.md)

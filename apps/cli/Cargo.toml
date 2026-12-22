@@ -1,38 +1,43 @@
 [package]
-name = "ato-cli"
-version = "0.8.1"
+name = "ckd"
+version = "0.1.0-stg"
 edition = "2024"
-description = "Ato command line interface for addressable computations"
+description = "CKD command line interface for addressable computations"
 authors = ["ato-run"]
 homepage = "https://ato.run"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 build = "build.rs"
 
 [package.metadata.ato-architecture]
 layer = "app"
 
 [package.metadata.wix]
-upgrade-guid = "91E1EDBC-3923-4EB3-8AD9-02239A1537BA"
-path-guid = "6DBB2927-20CD-429F-BAD0-687E62082ED6"
+upgrade-guid = "54F5EDCC-CFAB-4AD5-85FF-DF797E0E6FFD"
+path-guid = "D0291D06-C40D-4822-9E58-EBB073BCB347"
 license = false
 eula = false
 
+# The library keeps its crate name; only the package and its artifacts are `ckd`.
+[lib]
+name = "ato_cli"
+path = "src/lib.rs"
+
 [[bin]]
-name = "ato"
+name = "ckd"
 path = "src/main.rs"
 
 [[bin]]
-name = "ato-object-graph-upload"
-path = "src/bin/ato-object-graph-upload.rs"
+name = "ckd-object-graph-upload"
+path = "src/bin/ckd-object-graph-upload.rs"
 
 [[bin]]
-name = "ato-activity-mcp"
-path = "src/bin/ato-activity-mcp.rs"
+name = "ckd-activity-mcp"
+path = "src/bin/ckd-activity-mcp.rs"
 
 [[bin]]
-name = "ato-formation-session-mcp"
-path = "src/bin/ato-formation-session-mcp.rs"
+name = "ckd-formation-session-mcp"
+path = "src/bin/ckd-formation-session-mcp.rs"
 
 [dependencies]
 anyhow = "1"
@@ -47,6 +52,7 @@ ato-adapter-pty = { path = "../../extensions/adapters/pty", version = "0.1.0" }
 ato-adapter-workspace = { path = "../../extensions/adapters/workspace", version = "0.1.0" }
 ato-browser-semantics = { path = "../../extensions/semantics/browser", version = "0.1.0" }
 ato-computation = { path = "../../lib/computation", version = "0.1.0" }
+ato-coordinator = { path = "../../services/coordinator", version = "0.1.0" }
 ato-formation = { path = "../../lib/formation", version = "0.1.0" }
 ato-ipc = { path = "../../lib/ipc", version = "0.1.0" }
 ato-kernel = { path = "../../lib/kernel", version = "0.1.0" }
@@ -68,27 +74,39 @@ ato-contracts = { path = "../../extensions/contracts", version = "0.1.0" }
 ato-formation-worker = { path = "../formation-worker", version = "0.1.0" }
 base64 = "0.22"
 blake3 = "1"
-clap = { version = "4.5", features = ["derive", "env"] }
+clap = { version = "4.5", features = ["derive", "env", "string"] }
 dirs = "5"
+fs2 = "0.4"
 getrandom = "0.3"
 hmac = "0.12"
+rpassword = "7.5.4"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_jcs = "0.1"
 sha2 = "0.10"
 signal-hook = "0.3"
+strsim = "0.11"
 socket2 = "=0.6.4"
 tempfile = "3"
 toml = "0.8"
+serde_yaml_ng = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading"] }
 
 [dev-dependencies]
 assert_cmd = "2"
+# The real coordinator library (same code the `ato-capsulehub` binary runs) is
+# exercised in-process by tests/hub_e2e.rs. Test-only: it must never become a
+# CLI dependency.
+capsulehub = { path = "../../services/capsulehub" }
 predicates = "3"
 tempfile = "3"
+tokio = { version = "1", features = ["full"] }
+
+[build-dependencies]
+cc = "1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-node-build-qualification/1",
+  "schema": "ckd.formation-node-build-qualification/1",
   "baseline_merge": "d63345cc236f6eb036b25fdf56383e71c680cdc2",
   "cohort_plan_sha256": "09dd673a79b73e561dc872e75268008c4703615097a1019495ed652e51e7f556",
   "qualification_only": true,

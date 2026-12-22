@@ -16,7 +16,7 @@ check signed in and rendered the mailbox through the Run's public app URL.
 | Lease | `01M6DFH52GK700PDMDBQ4HNT0W` |
 | Attempt | `pav_01M6DFH5V7RE0RSB9S5K0PYHPP` |
 | Surface | `ready`, endpoint `https://s0-rstg002.ato.run` |
-| App URL | `https://cinst-5xiptbfrwsswoict.stg-app.ato.run/` |
+| App URL | `https://cinst-5xiptbfrwsswoict.stg.openexplore.app/` |
 | K | `webmail-health` `/health` 200, `webmail-ui` `/login` 200 — both satisfied |
 | Receipt | `fully_satisfied: true` ([run.json](evidence/mail-browser-staging-20261102/run.json)) |
 
@@ -26,7 +26,7 @@ check signed in and rendered the mailbox through the Run's public app URL.
 session supplied as a Bearer header and the test-only recovery-admin account:
 
 - `signedIn: true`
-- `inboxUrl: https://cinst-5xiptbfrwsswoict.stg-app.ato.run/inbox`
+- `inboxUrl: https://cinst-5xiptbfrwsswoict.stg.openexplore.app/inbox`
 - title (app proxy display name): "ato-mail browser slice: Missive over Stalwart JMAP"
 - Evidence: [login.png](evidence/mail-browser-staging-20261102/login.png),
   [inbox.png](evidence/mail-browser-staging-20261102/inbox.png),

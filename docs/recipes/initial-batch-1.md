@@ -7,7 +7,7 @@ Validation run for the first public-facing Ato recipe batch using OCI provider s
 **Platform:** Darwin arm64 (Apple Silicon)
 **Podman:** 5.7.1
 **Ato:** 0.5.2
-**ATO_HOME policy:** fresh `mktemp -d /tmp/ato-recipe-batch1.XXXXXX` per run
+**CKD_HOME policy:** fresh `mktemp -d /tmp/ato-recipe-batch1.XXXXXX` per run
 
 ---
 
@@ -50,7 +50,7 @@ The no-lock compat path resolves the mutable tag to this digest before pull/star
 **What Ato proved:**
 - OCI single-service recipe with persistent filesystem state works end-to-end
 - Dynamic port allocation prevents conflicts on developer machines
-- `ato stop --all` correctly tears down container and network
+- `ckd stop --all` correctly tears down container and network
 
 **Recipe path:** explicit `capsule.toml` with `[targets.app]` + `[services.main]`
 
@@ -151,10 +151,10 @@ that have a built-in `CMD`/`ENTRYPOINT`. All OCI recipes failed with "requires e
 **Tests added:** `oci_without_entrypoint_returns_stub_spec`, `oci_explicit_entrypoint_overrides_builtin_cmd`,
 `non_oci_source_without_entrypoint_or_run_command_fails`
 
-### Fix 2: OCI image resolved at runtime when `ato.lock.json` absent (compat path)
+### Fix 2: OCI image resolved at runtime when `ckd.lock.json` absent (compat path)
 
 **File:** `crates/ato-cli/src/adapters/runtime/executors/oci_multi_service.rs`
-**Problem:** When running from `capsule.toml` (no `ato.lock.json`), the executor's
+**Problem:** When running from `capsule.toml` (no `ckd.lock.json`), the executor's
 `plan.lock` is `AtoLock::default()` with no `oci_images` entries. The executor bailed
 with "OCI image for target 'app' is not resolved in the lock file".
 **Fix:** Added fallback: when no lock entry is found for a target, `provider.resolve_image()`
@@ -221,7 +221,7 @@ Multi-service recipes (Flowise, Dify, Langfuse) should wait for `oci_compose` pa
 **What Ato proved:**
 - OCI single-service recipe with persistent filesystem state works end-to-end
 - Dynamic port allocation prevents conflicts on developer machines
-- `ato stop --all` correctly tears down container and network
+- `ckd stop --all` correctly tears down container and network
 
 **Recipe path:** explicit `capsule.toml` with `[targets.app]` + `[services.main]`
 
@@ -323,7 +323,7 @@ that have a built-in `CMD`/`ENTRYPOINT`. All OCI recipes failed with "requires e
 ### Bug 2: OCI image not resolved for `capsule.toml` compat path
 
 **File:** `crates/ato-cli/src/adapters/runtime/executors/oci_multi_service.rs`
-**Problem:** When running from `capsule.toml` (no `ato.lock.json`), the executor's
+**Problem:** When running from `capsule.toml` (no `ckd.lock.json`), the executor's
 `plan.lock` is `AtoLock::default()` with no `oci_images` entries. The executor bailed
 with "OCI image for target 'app' is not resolved in the lock file".
 **Fix:** Moved provider readiness check before image map building; added fallback to
@@ -349,7 +349,7 @@ resolve the image ref from `service.runtime.runtime().image` at runtime using
 2. **Dynamic port allocation** prevents conflicts on developer machines automatically
 3. **Persistent filesystem state** survives across stop/restart correctly
 4. **Network isolation** — each session gets its own bridge network, torn down on stop
-5. **Clean ATO_HOME** — isolated `/tmp/ato-recipe-batch1.*` per run, no cross-contamination
+5. **Clean CKD_HOME** — isolated `/tmp/ato-recipe-batch1.*` per run, no cross-contamination
 
 ---
 

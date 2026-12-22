@@ -70,7 +70,7 @@ input is [the fixture](fixtures/native-geany-linux-amd64-20261104.toml), built
 with the experimental `__native-bundle` command and an empty `main.py`. The
 image reference identifies a locally held, digest-pinned image; this does not
 make the image available to a registered staging Runner. The ignored test takes
-the bundle via `ATO_NATIVE_PIXEL_TEST_BUNDLE` in addition to the explicit app
+the bundle via `CKD_NATIVE_PIXEL_TEST_BUNDLE` in addition to the explicit app
 and helper archive paths. This remains a direct adapter test, not a Formation
 or hosted attempt.
 
@@ -150,9 +150,9 @@ No staging lease, hosted receipt or browser session was involved.
 
 The current staging Runner only reports its package version, so that value
 cannot identify its deployed commit or build. A candidate change adds optional
-semver build metadata to `agent_version` when `ATO_BUILD_COMMIT` is a canonical
-40-character commit and `ATO_BUILD_DIRTY=clean`; an optional alphanumeric
-`ATO_BUILD_ID` can identify the build within the API's length limit. This is a
+semver build metadata to `agent_version` when `CKD_BUILD_COMMIT` is a canonical
+40-character commit and `CKD_BUILD_DIRTY=clean`; an optional alphanumeric
+`CKD_BUILD_ID` can identify the build within the API's length limit. This is a
 build-supplied claim, not an attestation of the binary. A deployment must still
 verify the clean source, actual executable digest, and the API-reported value.
 An absent or invalid commit, a dirty/unknown build, or oversized metadata keeps

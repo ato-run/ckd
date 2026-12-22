@@ -28,13 +28,13 @@ fn main() {
             println!("cargo:rerun-if-changed={path}");
         }
     }
-    println!("cargo:rerun-if-env-changed=ATO_BUILD_ID");
+    println!("cargo:rerun-if-env-changed=CKD_BUILD_ID");
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
 
-    println!("cargo:rustc-env=ATO_BUILD_COMMIT={}", commit());
-    println!("cargo:rustc-env=ATO_BUILD_DIRTY={}", dirty());
-    println!("cargo:rustc-env=ATO_BUILD_ID={}", build_id());
-    println!("cargo:rustc-env=ATO_BUILD_RUSTC={}", rustc());
+    println!("cargo:rustc-env=CKD_BUILD_COMMIT={}", commit());
+    println!("cargo:rustc-env=CKD_BUILD_DIRTY={}", dirty());
+    println!("cargo:rustc-env=CKD_BUILD_ID={}", build_id());
+    println!("cargo:rustc-env=CKD_BUILD_RUSTC={}", rustc());
 }
 
 /// The commit, or `unknown` — never a guess.
@@ -57,10 +57,10 @@ fn dirty() -> String {
 
 /// Whatever the build system calls this build, when it says so.
 ///
-/// A CI run id, a release tag — supplied through `ATO_BUILD_ID`. Absent for a
+/// A CI run id, a release tag — supplied through `CKD_BUILD_ID`. Absent for a
 /// developer build, which is the honest answer there.
 fn build_id() -> String {
-    std::env::var("ATO_BUILD_ID").unwrap_or_else(|_| "unknown".to_owned())
+    std::env::var("CKD_BUILD_ID").unwrap_or_else(|_| "unknown".to_owned())
 }
 
 fn rustc() -> String {

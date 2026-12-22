@@ -15,7 +15,7 @@ mail delivery for the real domain has not been touched.
 | Import | `pai_01M6DGBGWS0W2B86T3Y32BA4RQ` |
 | Run | `run_01M6DGBH1YDTTDZ7TM9MMYYAXB` |
 | Lease | `01M6DGBH1Y4MVXTYNNSPP61ASJ` |
-| App URL | `https://01m6dgf04cn7vtcybf350vxq0a.stg-app.ato.run/` |
+| App URL | `https://01m6dgf04cn7vtcybf350vxq0a.stg.openexplore.app/` |
 | K | `webmail-health` 200, `webmail-ui` 200 — satisfied |
 | Receipt | [run.json](evidence/mail-browser-staging-testuser-20261102/run.json) |
 

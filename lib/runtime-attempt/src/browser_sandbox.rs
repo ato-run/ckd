@@ -292,14 +292,14 @@ impl BrowserVerifierSandboxSpec {
                 format!("{GUEST_NODE_ROOT}/bin:{GUEST_NODE_ROOT}:/usr/bin:/bin"),
             ),
             (
-                "ATO_BROWSER_CHROME_PATH".to_owned(),
+                "CKD_BROWSER_CHROME_PATH".to_owned(),
                 GUEST_CHROME_LAUNCHER.to_owned(),
             ),
             (
-                "ATO_BROWSER_LAUNCHER_SOCKET".to_owned(),
+                "CKD_BROWSER_LAUNCHER_SOCKET".to_owned(),
                 format!("{GUEST_SCRATCH}/{LAUNCHER_SOCKET_NAME}"),
             ),
-            ("ATO_VERIFIER_SECRETS_FD".to_owned(), SECRETS_FD.to_string()),
+            ("CKD_VERIFIER_SECRETS_FD".to_owned(), SECRETS_FD.to_string()),
         ];
         env.extend(settings.iter().cloned());
         for (name, value) in env {
@@ -323,6 +323,10 @@ impl BrowserVerifierSandboxSpec {
         chrome: ChromeSandbox,
     ) -> Result<Vec<String>> {
         let mut argv = Self::base_argv(scratch)?;
+        if scratch.join("operator").is_dir() {
+            // Keep the owner's command mailbox out of the browser's namespace.
+            argv.extend(["--tmpfs".to_owned(), format!("{GUEST_SCRATCH}/operator")]);
+        }
         argv.extend([
             "--ro-bind".to_owned(),
             utf8(&self.chrome_root)?,

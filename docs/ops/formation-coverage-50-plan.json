@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coverage-50-plan/1",
+  "schema": "ckd.formation-coverage-50-plan/1",
   "wave": "6b-C",
   "frozen_at": "2026-09-29",
   "selection_outcomes_observed": false,

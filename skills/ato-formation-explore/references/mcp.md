@@ -6,7 +6,7 @@
 ato-formation-session-mcp --connection /absolute/path/to/session-connection.json
 ```
 
-この起動はSearchを作らない。所有者の`ato form --session-bridge ...`が準備済みであることを確認する。MCP serverは起動時のファイルpath、Search、configuration、agent、capabilityを固定し、再接続時に同じファイルからloopback addressだけを更新する。model tool引数から別接続先へ切り替えられない。
+この起動はSearchを作らない。所有者の`ckd form --session-bridge ...`が準備済みであることを確認する。MCP serverは起動時のファイルpath、Search、configuration、agent、capabilityを固定し、再接続時に同じファイルからloopback addressだけを更新する。model tool引数から別接続先へ切り替えられない。
 
 | Tool | 引数 | 結果 |
 |---|---|---|

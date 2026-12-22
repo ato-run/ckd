@@ -1,6 +1,6 @@
-# `ato.contract.tls@1` — S1 implementation record (2026-11-02)
+# `ckd.contract.tls@1` — S1 implementation record (2026-11-02)
 
-Status: implemented in the `ato` repository, verified by local build/tests.
+Status: implemented in the `ckd` repository, verified by local build/tests.
 Not deployed, not run against staging or production. Language: en.
 
 This is slice S1 of the self-hosted mail plan (plan PR ato-run/ato#1665):
@@ -13,7 +13,7 @@ name") can be decided by the runtime instead of by reading exported files.
 ```toml
 [[contract.observation]]
 id = "imaps"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "stalwart.imaps"      # a logical Port the Derivation declares
 server_name = "mail.ato.run" # lowercase DNS name the certificate must cover
 start = "implicit"           # or "smtp-starttls"
@@ -65,7 +65,7 @@ Behavior:
 - A certificate that was presented but fails a check is still recorded, so the
   receipt says which certificate was served.
 - Receipts carrying certificate evidence use
-  `ato.contract-verification-receipt/3`; /1 and /2 are still accepted and
+  `ckd.contract-verification-receipt/3`; /1 and /2 are still accepted and
   unchanged for receipts without it.
 - PROXY v2 is not handled by the verifier: the Runner's fixed-TCP listener
   inserts it toward the workload, exactly as it does for a remote client.
@@ -133,4 +133,4 @@ Phase 1 integration of S1, verified locally and recorded here honestly:
    there. The portable-application (OCI/service-group) hosted path is the one
    that uses `tcp_endpoints`.
 5. **443.** K5 for HTTPS can be observed as an implicit TLS handshake on the
-   Port; the HTTP response itself stays with `ato.contract.http@1` (K3).
+   Port; the HTTP response itself stays with `ckd.contract.http@1` (K3).

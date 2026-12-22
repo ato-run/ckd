@@ -1,14 +1,14 @@
 //! The root-owned allowlist that bounds what this tool may ever export.
 //!
 //! One line is one (Instance, domain) pair plus the four things the renewal
-//! path needs: where the pair lives on the host, and which two ato.secret@1
+//! path needs: where the pair lives on the host, and which two ckd.secret@1
 //! Binding ids receive it. Nothing else about an Instance is readable from
 //! here - no Bundle, no Contract, no account - so a compromised root-side tool
 //! is still bounded by the file's contents.
 //!
 //! Format (v1):
 //!
-//!   allowlist = "ato.cert-export.allowlist/1"
+//!   allowlist = "ckd.cert-export.allowlist/1"
 //!   # instance_id   domain        cert-path        key-path        cert-binding   key-binding
 //!   i_01J8ZQ0K      mail.ato.run  /srv/certs/mail.ato.run.crt  /srv/certs/mail.ato.run.key  mail_cert_pem  mail_key_pem
 //!
@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-pub const HEADER: &str = "ato.cert-export.allowlist/1";
+pub const HEADER: &str = "ckd.cert-export.allowlist/1";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
@@ -217,7 +217,7 @@ mod tests {
     #[test]
     fn a_missing_or_unknown_header_is_refused() {
         assert!(parse("i_01J8ZQ0K mail.ato.run /a.crt /a.key c k\n").is_err());
-        assert!(parse("allowlist = \"ato.cert-export.allowlist/2\"\n").is_err());
+        assert!(parse("allowlist = \"ckd.cert-export.allowlist/2\"\n").is_err());
     }
 
     #[test]

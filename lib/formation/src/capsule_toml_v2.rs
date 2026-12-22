@@ -1,7 +1,7 @@
-//! Strict `ato.capsule/2` authoring frontend for the portable Application v0
+//! Strict `ckd.capsule/2` authoring frontend for the portable Application v0
 //! profile.
 //!
-//! This is deliberately a separate grammar from `ato.capsule/1`. The v1
+//! This is deliberately a separate grammar from `ckd.capsule/1`. The v1
 //! parser still produces one `AuthoringDraft`; this parser produces one
 //! Application, one Contract and N named route drafts. Route labels are
 //! authoring metadata and are not part of a bound Derivation identity.
@@ -11,19 +11,34 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 
 use crate::authoring::{
-    ClientAddressTransport, EffectClass, PROCESS_PROTOCOL, SCENARIO_CONTRACT_VERIFIER,
-    STATE_FILESYSTEM_PROTOCOL, TCP_EGRESS_PROTOCOL, TLS_CONTRACT_VERIFIER, TlsStart,
+    BROWSER_PROTOCOL, ClientAddressTransport, EffectClass, PROCESS_PROTOCOL,
+    SCENARIO_CONTRACT_VERIFIER, STATE_FILESYSTEM_PROTOCOL, StateSaveDeclaration,
+    TCP_EGRESS_PROTOCOL, TERMINAL_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, TlsStart,
     WORKSPACE_PROTOCOL, validate_tls_server_name,
 };
 use crate::model_set::MODEL_SET_PROTOCOL;
+use crate::native_desktop::{
+    NATIVE_ARCH_RUNTIME, NATIVE_ARTIFACT_RUNTIME, NATIVE_ENTRY_RUNTIME, NATIVE_OS_RUNTIME,
+    NATIVE_PROTOCOL, NATIVE_REMOTE_URL_RUNTIME, NATIVE_RUNTIME_PREFIX, NATIVE_SOURCE_URL_RUNTIME,
+    NativeArch, NativeArtifactFormat, NativeOs, NativeSignaturePolicy, NativeSignatureTarget,
+    native_bundle_root, valid_native_entry,
+};
+use crate::native_surface::{
+    NativePresentation, NativeProbeOperation, NativeSurfaceAdapter, terminal_size_in_bounds,
+};
 use crate::requirements::HostRequirement;
 
-pub const CAPSULE_SCHEMA_V2: &str = "ato.capsule/2";
-pub const OCI_PROTOCOL: &str = "ato.oci@1";
+pub const CAPSULE_SCHEMA_V2: &str = "ckd.capsule/2";
+pub const OCI_PROTOCOL: &str = "ckd.oci@1";
+/// The one native Surface presentation a v2 ckd.native@1 route can drive
+/// today. The Adapter owns the PTY, so no HTTP probe Port exists.
+pub const NATIVE_TERMINAL_SURFACE_KIND: &str = "terminal";
+/// The logical transport a v2 native Terminal Port declares.
+pub const NATIVE_TERMINAL_PORT_PROTOCOL: &str = crate::native_surface::TERMINAL_PORT_PROTOCOL;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum CapsuleTomlV2Error {
-    #[error("capsule.toml is not valid ato.capsule/2 TOML: {0}")]
+    #[error("capsule.toml is not valid ckd.capsule/2 TOML: {0}")]
     Syntax(String),
     #[error("capsule.toml v2 is invalid at {path}: {message}")]
     Invalid { path: String, message: String },
@@ -47,13 +62,30 @@ pub struct PortableAuthoringDraftV2 {
     pub observations: Vec<PortableHttpObservationDraftV2>,
     pub derivations: Vec<PortableDerivationDraftV2>,
     pub effects: EffectClass,
-    /// `ato.model-set@1` inputs every route consumes (at most two in v0).
+    /// `ckd.model-set@1` inputs every route consumes (at most two in v0).
     pub model_sets: Vec<PortableModelSetInputDraftV2>,
-    /// `ato.contract.scenario@1` observations. Each names a source-relative
+    /// `ckd.contract.scenario@1` observations. Each names a source-relative
     /// scenario file the bundle builder canonicalises and carries.
     pub scenarios: Vec<PortableScenarioDraftV2>,
-    /// `ato.contract.tls@1` observations: the certificate a port presents.
+    /// `ckd.contract.tls@1` observations: the certificate a port presents.
     pub tls_observations: Vec<PortableTlsObservationDraftV2>,
+    /// ckd.contract.terminal@1 observations: one declared terminal exchange
+    /// of a v2 native Terminal surface.
+    pub terminal_observations: Vec<PortableTerminalObservationDraftV2>,
+}
+
+/// A Terminal observation as authored. It names the logical Terminal Port and
+/// the declared operation path whose captured bytes it observes, plus the
+/// optional digest those bytes must have. It never names an expected answer
+/// that a run could fabricate: the digest is of measured bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PortableTerminalObservationDraftV2 {
+    pub id: String,
+    pub port: String,
+    /// The declared operation path this observation observes.
+    pub operation: String,
+    /// The sha256 reference of the captured bytes, when the author pins one.
+    pub body_digest: Option<String>,
 }
 
 /// A TLS observation as authored. It names a logical port, the host name the
@@ -101,6 +133,9 @@ pub struct PortableStateDraftV2 {
     /// `Some(false)` when the author says the slot does not need a fixed
     /// mount. `None` is the pre-existing fixed-mount declaration.
     pub mount_required: Option<bool>,
+    /// The save format this slot is written in. `None` declares nothing and
+    /// binds exactly as it did before `[state.save]` existed.
+    pub save: Option<StateSaveDeclaration>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -116,12 +151,49 @@ pub struct PortableHttpObservationDraftV2 {
 pub enum PortableDerivationKindV2 {
     Process,
     Oci,
-    /// Several `ato.oci@1` serving steps realized together on one Runner.
+    /// Several `ckd.oci@1` serving steps realized together on one Runner.
     OciServiceGroup,
-    /// Several `ato.process@1` serving steps realized together by one
+    /// Several `ckd.process@1` serving steps realized together by one
     /// supervisor. Authoring-only classification: the bound route is the same
     /// `BoundStep`/`BoundPort` shape, plus each consumer step's `peer_ports`.
     ProcessServiceGroup,
+    /// One `ckd.browser@1` step serving the workspace tree as files. The
+    /// bound route is the same single-step static profile the v1 frontend
+    /// builds; this kind only lets one source declare it next to other routes.
+    StaticWeb,
+    /// One `ckd.native@1` serving step: a digest-pinned desktop executable for
+    /// exactly one operating system and architecture.
+    Native,
+}
+
+/// A native route as authored: the source-relative artifact file and the
+/// logical facts that become the step's `ckd.native.*` runtimes entries. The
+/// bundle builder reads the artifact and replaces `artifact_path` with the
+/// blob digest; the path itself is never bundled.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PortableNativeDraftV2 {
+    pub os: String,
+    pub arch: String,
+    pub entry: String,
+    /// The bundle-carried artifact, when the route declares one. A remote or
+    /// source route names its artifact through `facts` instead.
+    pub artifact_path: Option<String>,
+    pub format: Option<String>,
+    pub signature: Option<String>,
+    /// `executable` (default, omitted) or `bundle`.
+    pub signature_target: Option<String>,
+    /// The optional `ckd.native.*` facts this route states beyond os, arch and
+    /// entry: a remote reference, a source build, or a signature/format
+    /// override. The bundle builder merges them with the derived facts and
+    /// validates the union as one descriptor.
+    pub facts: BTreeMap<String, String>,
+    /// The optional Terminal surface this route drives.
+    ///
+    /// A route that declares one is observed through its declared terminal
+    /// exchanges: the Adapter owns the PTY and the route opens no listening
+    /// socket, so it declares no guest TCP port and no HTTP probe Port. A
+    /// route that omits one addresses its app over HTTP exactly as before.
+    pub native_surface: Option<NativeSurfaceAdapter>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -140,6 +212,12 @@ pub struct PortableDerivationDraftV2 {
     /// Derivation. Validated; absent means no host condition.
     pub host: Option<HostRequirement>,
     pub startup: Option<crate::requirements::StartupRequirement>,
+    /// `ckd.browser@1` only: the entry document inside the workspace tree.
+    pub entry: Option<String>,
+    /// `ckd.browser@1` only: whether an unknown path falls back to `entry`.
+    pub spa_fallback: bool,
+    /// `ckd.native@1` only: the artifact and its platform facts.
+    pub native: Option<PortableNativeDraftV2>,
 }
 
 /// One serving step of a service group (OCI or native process). Authoring
@@ -173,7 +251,7 @@ struct Document {
     schema: String,
     application: Application,
     /// Optional only for the transformation-only candidate parse. The normal
-    /// `ato pack` parse still requires it (see `parse_capsule_toml_v2`).
+    /// `ckd pack` parse still requires it (see `parse_capsule_toml_v2`).
     #[serde(default)]
     contract: Option<Contract>,
     #[serde(default)]
@@ -234,10 +312,10 @@ struct Observation {
     body_digest: Option<String>,
     #[serde(default)]
     scenario: Option<String>,
-    /// `ato.contract.tls@1` only: the host name the certificate must cover.
+    /// `ckd.contract.tls@1` only: the host name the certificate must cover.
     #[serde(default)]
     server_name: Option<String>,
-    /// `ato.contract.tls@1` only: `implicit` or `smtp-starttls`.
+    /// `ckd.contract.tls@1` only: `implicit` or `smtp-starttls`.
     #[serde(default)]
     start: Option<String>,
 }
@@ -250,7 +328,7 @@ struct Input {
     protocol: String,
     #[serde(default = "default_workspace_path")]
     path: String,
-    /// Required for, and only for, `ato.model-set@1`: the pinned digest.
+    /// Required for, and only for, `ckd.model-set@1`: the pinned digest.
     #[serde(default, rename = "ref")]
     content_ref: Option<String>,
 }
@@ -278,6 +356,24 @@ struct State {
     /// existing capsule's canonical bytes exactly as they were.
     #[serde(default)]
     mount_required: Option<bool>,
+    /// `[state.save]`: the format and version this state slot is written in.
+    /// Omitted, and never written when omitted, keeps every existing capsule's
+    /// canonical bytes exactly as they were.
+    #[serde(default)]
+    save: Option<StateSave>,
+}
+
+/// `[state.save]` inside a `[[state]]` entry. The same declaration the v1
+/// frontend carries: a format identifier, the version this route writes, and
+/// the versions it reads unchanged. A route that omits the table declares
+/// nothing — it does not claim a common format.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StateSave {
+    format: String,
+    version: u32,
+    #[serde(default)]
+    compatible_versions: Vec<u32>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -298,6 +394,51 @@ struct Derivation {
     host: Option<HostRequirement>,
     #[serde(default)]
     startup: Option<crate::requirements::StartupRequirement>,
+    // ── `ckd.browser@1` only ─────────────────────────────────────────
+    /// The entry document inside the workspace tree.
+    #[serde(default)]
+    entry: Option<String>,
+    /// Whether an unknown path is served from `entry`.
+    #[serde(default)]
+    spa_fallback: Option<bool>,
+    // ── `ckd.native@1` only ──────────────────────────────────────────
+    /// Source-relative artifact file. It is bundled as a payload blob, never
+    /// fetched at run time, and excluded from the workspace tree.
+    #[serde(default)]
+    artifact: Option<String>,
+    #[serde(default)]
+    os: Option<String>,
+    #[serde(default)]
+    arch: Option<String>,
+    #[serde(default)]
+    format: Option<String>,
+    #[serde(default)]
+    signature: Option<String>,
+    /// `executable` (default) or `bundle`: what the signature verdict covers.
+    #[serde(default)]
+    signature_target: Option<String>,
+    /// The optional native Surface this route drives. A terminal surface is
+    /// the only presentation a v2 native route authors today.
+    #[serde(default)]
+    native_surface: Option<NativeSurfaceTable>,
+}
+
+/// `[derivation.native_surface]` on an `ckd.native@1` route.
+///
+/// The operation vocabulary is the existing `terminal_exchange` one: the same
+/// keys, the same byte and time bounds and the same JSON shape the v1 native
+/// Adapter validates. It is parsed as that type rather than redefined, so an
+/// operation cannot come to mean two things. No `probe_port` exists here: a
+/// v2 native Terminal route has no HTTP endpoint, so a declaration that names
+/// one is an unknown field and is refused.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeSurfaceTable {
+    kind: String,
+    port: String,
+    cols: u16,
+    rows: u16,
+    operations: Vec<NativeProbeOperation>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -395,7 +536,7 @@ fn validate_relative(path: &str, field: &str) -> Result<(), CapsuleTomlV2Error> 
 
 /// Parse the deliberately bounded portable v0 authoring grammar.
 ///
-/// `ato pack` and every normal authoring path require a `[contract]` section:
+/// `ckd pack` and every normal authoring path require a `[contract]` section:
 /// a portable Application is sealed by the Contract it declares.
 pub fn parse_capsule_toml_v2(text: &str) -> Result<PortableAuthoringDraftV2, CapsuleTomlV2Error> {
     parse_capsule_toml_v2_impl(text, true)
@@ -597,10 +738,25 @@ fn parse_capsule_toml_v2_impl(
                     "must be false when present; omit it when the slot needs a fixed mount",
                 ));
             }
+            let save = match state.save {
+                None => None,
+                Some(save) => {
+                    let declaration = StateSaveDeclaration {
+                        format: save.format,
+                        version: save.version,
+                        compatible_versions: save.compatible_versions,
+                    };
+                    declaration
+                        .validate()
+                        .map_err(|message| invalid("state.save", message))?;
+                    Some(declaration)
+                }
+            };
             Ok(PortableStateDraftV2 {
                 id: state.id,
                 mount: state.mount,
                 mount_required: state.mount_required,
+                save,
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -612,7 +768,8 @@ fn parse_capsule_toml_v2_impl(
 
     // A declared Contract must still be exactly what the normal grammar
     // allows; only its absence is tolerated in candidate mode.
-    let (observations, scenarios, tls_observations) = match document.contract {
+    let (observations, scenarios, tls_observations, terminal_observations) = match document.contract
+    {
         Some(contract) => {
             if contract.mode != ContractMode::All || contract.observation.is_empty() {
                 return Err(invalid(
@@ -630,8 +787,8 @@ fn parse_capsule_toml_v2_impl(
                 Some("source-bound") => {
                     return Err(invalid(
                         "contract.identity",
-                        "ato.capsule/2 cannot bind a source identity; use behavioral, or omit the \
-                         key and author a workspace observation in ato.capsule/1",
+                        "ckd.capsule/2 cannot bind a source identity; use behavioral, or omit the \
+                         key and author a workspace observation in ckd.capsule/1",
                     ));
                 }
                 Some(other) => {
@@ -647,6 +804,7 @@ fn parse_capsule_toml_v2_impl(
             let mut observations = Vec::new();
             let mut scenarios = Vec::new();
             let mut tls_observations = Vec::new();
+            let mut terminal_observations = Vec::new();
             for observation in contract.observation {
                 validate_id("contract.observation.id", &observation.id)?;
                 if !observation_ids.insert(observation.id.clone()) {
@@ -656,7 +814,7 @@ fn parse_capsule_toml_v2_impl(
                     ));
                 }
                 match observation.verifier.as_str() {
-                    "ato.contract.http@1" => {
+                    "ckd.contract.http@1" => {
                         if observation.scenario.is_some() {
                             return Err(invalid(
                                 "contract.observation",
@@ -673,7 +831,7 @@ fn parse_capsule_toml_v2_impl(
                         if method != "GET" {
                             return Err(invalid(
                                 "contract.observation",
-                                "portable v0 supports GET ato.contract.http@1 on app.http",
+                                "portable v0 supports GET ckd.contract.http@1 on app.http",
                             ));
                         }
                         let (Some(path), Some(status)) = (observation.path, observation.status)
@@ -784,16 +942,61 @@ fn parse_capsule_toml_v2_impl(
                             start,
                         });
                     }
+                    TERMINAL_CONTRACT_VERIFIER => {
+                        if observation.method.is_some()
+                            || observation.status.is_some()
+                            || observation.scenario.is_some()
+                            || observation.server_name.is_some()
+                            || observation.start.is_some()
+                        {
+                            return Err(invalid(
+                                "contract.observation",
+                                "a terminal observation states only `port`, `path` and an optional `body_digest`",
+                            ));
+                        }
+                        let Some(operation) = observation.path else {
+                            return Err(invalid(
+                                "contract.observation.path",
+                                "a terminal observation names the declared operation path it observes",
+                            ));
+                        };
+                        if !operation.starts_with('/') {
+                            return Err(invalid(
+                                "contract.observation.path",
+                                "a terminal operation path is an absolute probe path",
+                            ));
+                        }
+                        if let Some(digest) = &observation.body_digest
+                            && !is_sha256_ref(digest)
+                        {
+                            return Err(invalid(
+                                "contract.observation.body_digest",
+                                "must be sha256:<64 lowercase hex>",
+                            ));
+                        }
+                        terminal_observations.push(PortableTerminalObservationDraftV2 {
+                            id: observation.id,
+                            port: observation.port,
+                            operation,
+                            body_digest: observation.body_digest,
+                        });
+                    }
                     _ => {
                         return Err(invalid(
                             "contract.observation",
-                            "portable v0 supports ato.contract.http@1, \
-                             ato.contract.scenario@1 and ato.contract.tls@1",
+                            "portable v0 supports ckd.contract.http@1, \
+                             ckd.contract.scenario@1, ckd.contract.tls@1 and \
+                             ckd.contract.terminal@1",
                         ));
                     }
                 }
             }
-            (observations, scenarios, tls_observations)
+            (
+                observations,
+                scenarios,
+                tls_observations,
+                terminal_observations,
+            )
         }
         None if require_contract => {
             return Err(invalid(
@@ -803,7 +1006,7 @@ fn parse_capsule_toml_v2_impl(
         }
         // A derivation-candidate manifest binds to the frozen Contract; it
         // declares no K of its own.
-        None => (Vec::new(), Vec::new(), Vec::new()),
+        None => (Vec::new(), Vec::new(), Vec::new(), Vec::new()),
     };
 
     if document.derivation.is_empty() || document.derivation.len() > 16 {
@@ -841,11 +1044,11 @@ fn parse_capsule_toml_v2_impl(
                 }
                 if !matches!(
                     derivation.protocol.as_str(),
-                    PROCESS_PROTOCOL | OCI_PROTOCOL
+                    PROCESS_PROTOCOL | OCI_PROTOCOL | NATIVE_PROTOCOL
                 ) {
                     return Err(invalid(
                         "derivation.startup",
-                        "startup is supported only by a process route or a single OCI route",
+                        "startup is supported only by a process, native or single OCI route",
                     ));
                 }
                 // A single route declares exactly one Port, `app.http`. Naming
@@ -860,6 +1063,15 @@ fn parse_capsule_toml_v2_impl(
             if let Some(host) = &host {
                 host.validate()
                     .map_err(|e| invalid("derivation.host", e.0))?;
+                // A native route's platform is pinned by its own descriptor
+                // (`os`/`arch`). Two declarations could disagree, and the
+                // admission probe reads the descriptor, so refuse the second.
+                if derivation.protocol == NATIVE_PROTOCOL {
+                    return Err(invalid(
+                        "derivation.host",
+                        "a native route declares its platform as os/arch, not as a host condition",
+                    ));
+                }
             }
             let route = if derivation.service.is_empty() {
                 parse_single_route(derivation)
@@ -874,6 +1086,14 @@ fn parse_capsule_toml_v2_impl(
         })
         .collect::<Result<Vec<_>, _>>()?;
 
+    validate_terminal_observations(
+        &derivations,
+        &terminal_observations,
+        &observations,
+        &scenarios,
+        &tls_observations,
+    )?;
+
     Ok(PortableAuthoringDraftV2 {
         title: document.application.title,
         surface_path: document.application.surface_path,
@@ -885,6 +1105,7 @@ fn parse_capsule_toml_v2_impl(
         model_sets,
         scenarios,
         tls_observations,
+        terminal_observations,
     })
 }
 
@@ -919,26 +1140,408 @@ fn validate_oci_platform(field: &str, platform: Option<&String>) -> Result<(), C
     Ok(())
 }
 
+/// Compile a `[derivation.native_surface]` table into the Adapter catalog the
+/// physical Adapter will validate again.
+///
+/// The bytes, the delimiter, the output bound and the deadline are checked by
+/// [`NativeSurfaceAdapter::validate_catalog`] — the same function the v1
+/// Adapter and the hosted gateway call — so a v2 declaration cannot acquire a
+/// bound the v1 one does not have.
+fn parse_native_surface(
+    table: NativeSurfaceTable,
+) -> Result<NativeSurfaceAdapter, CapsuleTomlV2Error> {
+    if table.kind != NATIVE_TERMINAL_SURFACE_KIND {
+        return Err(invalid(
+            "derivation.native_surface.kind",
+            "a v2 native route authors only a terminal surface; a pixel stream is not observed here",
+        ));
+    }
+    if !terminal_size_in_bounds(table.cols, table.rows) {
+        return Err(invalid(
+            "derivation.native_surface",
+            "terminal geometry must be 2..=500 columns and 2..=200 rows",
+        ));
+    }
+    let adapter = NativeSurfaceAdapter {
+        surface: NativePresentation::Terminal {
+            port: table.port,
+            cols: table.cols,
+            rows: table.rows,
+        },
+        probe_port: None,
+        operations: table.operations,
+    };
+    adapter
+        .validate_catalog()
+        .map_err(|error| invalid("derivation.native_surface", error))?;
+    Ok(adapter)
+}
+
+/// A terminal route is observed by exactly its declared operations.
+///
+/// K may not name an operation the Adapter will not perform, and every
+/// operation must be named by K: an operation nothing observes would let a
+/// run report `fully_satisfied` while it never typed the input. An HTTP, TLS
+/// or scenario observation cannot observe a route with no listening socket,
+/// so it is refused instead of being recorded as an unobservable promise.
+fn validate_terminal_observations(
+    derivations: &[PortableDerivationDraftV2],
+    terminal: &[PortableTerminalObservationDraftV2],
+    http: &[PortableHttpObservationDraftV2],
+    scenarios: &[PortableScenarioDraftV2],
+    tls: &[PortableTlsObservationDraftV2],
+) -> Result<(), CapsuleTomlV2Error> {
+    let routes = derivations
+        .iter()
+        .filter_map(|route| {
+            route
+                .native
+                .as_ref()
+                .and_then(|native| native.native_surface.as_ref())
+                .map(|surface| (route.label.as_str(), surface))
+        })
+        .collect::<Vec<_>>();
+    if routes.is_empty() {
+        if let Some(observation) = terminal.first() {
+            return Err(invalid(
+                "contract.observation",
+                format!(
+                    "ckd.contract.terminal@1 {} observes a native terminal surface; no route \
+                     declares one",
+                    observation.id
+                ),
+            ));
+        }
+        return Ok(());
+    }
+    // Several Routes may realize the same Contract: a pre-built program and the
+    // same program built from source are one Contract observed through the same
+    // exchanges. They must agree on the terminal Port and on every operation, so
+    // whichever Route a Run selects observes exactly K.
+    let port = routes[0].1.surface.port();
+    if routes
+        .iter()
+        .any(|(_, adapter)| adapter.surface.port() != port)
+    {
+        return Err(invalid(
+            "derivation.native_surface",
+            "native terminal routes declare the same terminal Port",
+        ));
+    }
+    let operations = routes[0].1.operation_paths().collect::<BTreeSet<&str>>();
+    for (label, adapter) in routes.iter().skip(1) {
+        let declared = adapter.operation_paths().collect::<BTreeSet<&str>>();
+        if declared != operations {
+            return Err(invalid(
+                "derivation.native_surface",
+                format!(
+                    "native terminal route {label:?} declares different operations than the \
+                     first terminal route"
+                ),
+            ));
+        }
+    }
+    if !http.is_empty() || !scenarios.is_empty() || !tls.is_empty() {
+        return Err(invalid(
+            "contract.observation",
+            "a native terminal surface opens no listening socket; its observations are ckd.contract.terminal@1 only",
+        ));
+    }
+    let mut observed = BTreeSet::new();
+    for observation in terminal {
+        if observation.port != port {
+            return Err(invalid(
+                "contract.observation.port",
+                format!("a terminal observation names the route terminal Port {port:?}"),
+            ));
+        }
+        if !operations.contains(observation.operation.as_str()) {
+            return Err(invalid(
+                "contract.observation.path",
+                "a terminal observation names no declared operation",
+            ));
+        }
+        if !observed.insert(observation.operation.as_str()) {
+            return Err(invalid(
+                "contract.observation",
+                "each declared terminal operation is observed exactly once",
+            ));
+        }
+    }
+    if let Some(missing) = operations.difference(&observed).next() {
+        return Err(invalid(
+            "contract.observation",
+            format!("declared operation {missing:?} has no terminal observation"),
+        ));
+    }
+    Ok(())
+}
+
 fn parse_single_route(
     derivation: Derivation,
 ) -> Result<PortableDerivationDraftV2, CapsuleTomlV2Error> {
-    let argv = derivation.argv.unwrap_or_default();
-    let cwd = derivation.cwd.unwrap_or_default();
-    let env = derivation.env.unwrap_or_default();
-    let guest_port = derivation.guest_port.unwrap_or(0);
-    validate_argv("derivation.argv", &argv)?;
-    if guest_port == 0 {
-        return Err(invalid(
-            "derivation.guest_port",
-            "must be between 1 and 65535",
-        ));
-    }
-    validate_relative(&cwd, "derivation.cwd")?;
-    validate_env("derivation.env", &env)?;
-    let kind = match derivation.protocol.as_str() {
+    let Derivation {
+        id,
+        protocol,
+        runtimes,
+        argv,
+        cwd,
+        env,
+        guest_port,
+        entry,
+        spa_fallback,
+        artifact,
+        os,
+        arch,
+        format,
+        signature,
+        signature_target,
+        native_surface,
+        ..
+    } = derivation;
+    let argv = argv.unwrap_or_default();
+    let cwd = cwd.unwrap_or_default();
+    let env = env.unwrap_or_default();
+    // Each single-route Adapter owns a disjoint slice of the grammar. A field
+    // another Adapter defines is refused rather than ignored, so a declaration
+    // cannot mean two things.
+    let has_native_fields = artifact.is_some()
+        || os.is_some()
+        || arch.is_some()
+        || format.is_some()
+        || signature.is_some()
+        || signature_target.is_some()
+        || native_surface.is_some();
+    let has_web_fields = entry.is_some() || spa_fallback.is_some();
+    // Validated through the same bounded catalog the physical Adapter applies,
+    // before anything is bound: an operation this build cannot honour is a
+    // declaration failure, not a launch failure.
+    let native_surface = native_surface.map(parse_native_surface).transpose()?;
+    let mut static_entry = None;
+    let mut static_spa_fallback = false;
+    let mut native = None;
+    let kind = match protocol.as_str() {
+        BROWSER_PROTOCOL => {
+            if !runtimes.is_empty()
+                || !argv.is_empty()
+                || !cwd.is_empty()
+                || !env.is_empty()
+                || guest_port.is_some()
+                || has_native_fields
+            {
+                return Err(invalid(
+                    "derivation",
+                    "a static-web route declares only its entry document",
+                ));
+            }
+            let Some(entry) = entry else {
+                return Err(invalid(
+                    "derivation.entry",
+                    "a static-web route names its entry document",
+                ));
+            };
+            validate_relative(&entry, "derivation.entry")?;
+            if entry == "." {
+                return Err(invalid(
+                    "derivation.entry",
+                    "must name an entry document, not the source root",
+                ));
+            }
+            static_entry = Some(entry);
+            static_spa_fallback = spa_fallback.unwrap_or(false);
+            PortableDerivationKindV2::StaticWeb
+        }
+        NATIVE_PROTOCOL => {
+            // A native route's optional facts are `ckd.native.*` entries: the
+            // remote reference, the source build, or a format/signature
+            // override. os, arch and entry are the route's own fields, and the
+            // bundle artifact is `artifact`, so none of those may be repeated
+            // here.
+            for key in runtimes.keys() {
+                let dedicated = matches!(
+                    key.as_str(),
+                    NATIVE_OS_RUNTIME
+                        | NATIVE_ARCH_RUNTIME
+                        | NATIVE_ENTRY_RUNTIME
+                        | NATIVE_ARTIFACT_RUNTIME
+                );
+                if !key.starts_with(NATIVE_RUNTIME_PREFIX) || dedicated {
+                    return Err(invalid(
+                        "derivation.runtimes",
+                        "a native route declares only optional ckd.native.* facts here; os, arch, \
+                         entry and the bundle artifact are route fields",
+                    ));
+                }
+            }
+            if !argv.is_empty() || !cwd.is_empty() || !env.is_empty() {
+                return Err(invalid(
+                    "derivation",
+                    "a native route declares no argv, cwd or env; its facts are artifact, os, \
+                     arch, entry, signature and the optional ckd.native.* runtimes",
+                ));
+            }
+            if spa_fallback.is_some() {
+                return Err(invalid(
+                    "derivation.spa_fallback",
+                    "spa_fallback is not a native fact; entry names the executable",
+                ));
+            }
+            // A Terminal surface opens no listening socket, so it promises no
+            // guest port: the Adapter owns the PTY. Every other native route
+            // still declares the loopback port its app serves.
+            match (
+                guest_port,
+                native_surface.is_some()
+                    || runtimes
+                        .get(crate::native_desktop::NATIVE_PRESENTATION_RUNTIME)
+                        .is_some_and(|value| value == "local-window"),
+            ) {
+                (Some(port), false) if port != 0 => port,
+                (Some(_), false) => {
+                    return Err(invalid(
+                        "derivation.guest_port",
+                        "must be between 1 and 65535",
+                    ));
+                }
+                (None, false) => {
+                    return Err(invalid(
+                        "derivation.guest_port",
+                        "a native route declares the loopback port its app serves",
+                    ));
+                }
+                (None, true) => 0,
+                (Some(_), true) => {
+                    return Err(invalid(
+                        "derivation.guest_port",
+                        "a native terminal or local-window surface opens no app listening socket; omit guest_port",
+                    ));
+                }
+            };
+            let os = os
+                .as_deref()
+                .and_then(NativeOs::parse)
+                .ok_or_else(|| invalid("derivation.os", "must be `macos` or `windows`"))?;
+            let arch = arch
+                .as_deref()
+                .and_then(NativeArch::parse)
+                .ok_or_else(|| invalid("derivation.arch", "must be `aarch64` or `x86_64`"))?;
+            // The bundle artifact is optional because a route may name a remote
+            // reference or a source build instead. Exactly one artifact source
+            // is required and the descriptor validator decides that, so this
+            // layer only checks the shape of what is present.
+            if let Some(artifact) = artifact.as_deref() {
+                validate_relative(artifact, "derivation.artifact")?;
+                if artifact == "." || !artifact.ends_with(".tar.gz") {
+                    return Err(invalid(
+                        "derivation.artifact",
+                        "must be a .tar.gz file relative to the source root",
+                    ));
+                }
+            }
+            if artifact.is_none()
+                && !runtimes.contains_key(NATIVE_REMOTE_URL_RUNTIME)
+                && !runtimes.contains_key(NATIVE_SOURCE_URL_RUNTIME)
+            {
+                return Err(invalid(
+                    "derivation.artifact",
+                    "a native route names a bundle artifact, a remote reference or a source build",
+                ));
+            }
+            let entry = entry.ok_or_else(|| {
+                invalid(
+                    "derivation.entry",
+                    "a native route names the executable inside its artifact",
+                )
+            })?;
+            if !valid_native_entry(&entry) {
+                return Err(invalid(
+                    "derivation.entry",
+                    "must be a traversal-free path relative to the artifact root",
+                ));
+            }
+            let format = match format.as_deref() {
+                None => None,
+                Some(value) => {
+                    let parsed = NativeArtifactFormat::parse(value).ok_or_else(|| {
+                        invalid(
+                            "derivation.format",
+                            "must be `tar.gz`, or `zip`/`dmg` for a remote reference",
+                        )
+                    })?;
+                    // A bundle-carried artifact is a tarball; another packed
+                    // form only exists as a remote reference this Adapter
+                    // fetches and unpacks.
+                    if parsed != NativeArtifactFormat::TarGz && artifact.as_deref().is_some() {
+                        return Err(invalid(
+                            "derivation.format",
+                            "a bundle-carried artifact must be a `tar.gz`",
+                        ));
+                    }
+                    Some(parsed.as_str().to_owned())
+                }
+            };
+            let signature = match signature.as_deref() {
+                None => None,
+                Some(value) => Some(
+                    NativeSignaturePolicy::parse(value)
+                        .ok_or_else(|| {
+                            invalid(
+                                "derivation.signature",
+                                "must be `require-valid` or `require-valid-or-local-override`",
+                            )
+                        })?
+                        .as_str()
+                        .to_owned(),
+                ),
+            };
+            let signature_target = match signature_target.as_deref() {
+                None => None,
+                Some(value) => {
+                    let target = NativeSignatureTarget::parse(value).ok_or_else(|| {
+                        invalid(
+                            "derivation.signature_target",
+                            "must be `executable` or `bundle`",
+                        )
+                    })?;
+                    if target.is_bundle() && native_bundle_root(&entry).is_none() {
+                        return Err(invalid(
+                            "derivation.signature_target",
+                            "`bundle` requires the entry to be inside an `.app` bundle in the artifact",
+                        ));
+                    }
+                    Some(target.as_str().to_owned())
+                }
+            };
+            native = Some(PortableNativeDraftV2 {
+                os: os.as_str().to_owned(),
+                arch: arch.as_str().to_owned(),
+                entry,
+                artifact_path: artifact,
+                format,
+                signature,
+                signature_target,
+                facts: runtimes.clone(),
+                native_surface,
+            });
+            PortableDerivationKindV2::Native
+        }
         PROCESS_PROTOCOL => {
-            if derivation
-                .runtimes
+            if has_native_fields || has_web_fields {
+                return Err(invalid(
+                    "derivation",
+                    "entry, artifact, os, arch, format and signature are not process facts",
+                ));
+            }
+            validate_argv("derivation.argv", &argv)?;
+            if !matches!(guest_port, Some(1..=u16::MAX)) {
+                return Err(invalid(
+                    "derivation.guest_port",
+                    "must be between 1 and 65535",
+                ));
+            }
+            validate_relative(&cwd, "derivation.cwd")?;
+            validate_env("derivation.env", &env)?;
+            if runtimes
                 .get("python")
                 .is_none_or(|value| value.trim().is_empty())
             {
@@ -950,12 +1553,24 @@ fn parse_single_route(
             PortableDerivationKindV2::Process
         }
         OCI_PROTOCOL => {
-            validate_oci_image("derivation.runtimes", derivation.runtimes.get("oci.image"))
+            if has_native_fields || has_web_fields {
+                return Err(invalid(
+                    "derivation",
+                    "entry, artifact, os, arch, format and signature are not OCI facts",
+                ));
+            }
+            validate_argv("derivation.argv", &argv)?;
+            if !matches!(guest_port, Some(1..=u16::MAX)) {
+                return Err(invalid(
+                    "derivation.guest_port",
+                    "must be between 1 and 65535",
+                ));
+            }
+            validate_relative(&cwd, "derivation.cwd")?;
+            validate_env("derivation.env", &env)?;
+            validate_oci_image("derivation.runtimes", runtimes.get("oci.image"))
                 .and_then(|()| {
-                    validate_oci_platform(
-                        "derivation.runtimes",
-                        derivation.runtimes.get("oci.platform"),
-                    )
+                    validate_oci_platform("derivation.runtimes", runtimes.get("oci.platform"))
                 })
                 .map_err(|_| {
                     invalid(
@@ -968,21 +1583,27 @@ fn parse_single_route(
         other => {
             return Err(invalid(
                 "derivation.use",
-                format!("{other:?} is unsupported; use {PROCESS_PROTOCOL:?} or {OCI_PROTOCOL:?}"),
+                format!(
+                    "{other:?} is unsupported; use {PROCESS_PROTOCOL:?}, {OCI_PROTOCOL:?}, \
+                     {BROWSER_PROTOCOL:?} or {NATIVE_PROTOCOL:?}"
+                ),
             ));
         }
     };
     Ok(PortableDerivationDraftV2 {
-        label: derivation.id,
+        label: id,
         kind,
-        runtimes: derivation.runtimes,
+        runtimes,
         argv,
         cwd,
         env,
-        guest_port,
+        guest_port: guest_port.unwrap_or(0),
         services: Vec::new(),
         host: None,
         startup: None,
+        entry: static_entry,
+        spa_fallback: static_spa_fallback,
+        native,
     })
 }
 
@@ -1104,6 +1725,20 @@ fn parse_service_group(
             "a native process service group declares every runtime per service",
         ));
     }
+    if derivation.entry.is_some()
+        || derivation.spa_fallback.is_some()
+        || derivation.artifact.is_some()
+        || derivation.os.is_some()
+        || derivation.arch.is_some()
+        || derivation.format.is_some()
+        || derivation.signature.is_some()
+        || derivation.signature_target.is_some()
+    {
+        return Err(invalid(
+            "derivation",
+            "entry, artifact, os, arch, format and signature belong to a single serving route",
+        ));
+    }
     let services = compile_services(derivation.service, state_ids, binding_ids, adapter)?;
     Ok(PortableDerivationDraftV2 {
         label: derivation.id,
@@ -1119,6 +1754,9 @@ fn parse_service_group(
         services,
         host: None,
         startup: None,
+        entry: None,
+        spa_fallback: false,
+        native: None,
     })
 }
 
@@ -1327,7 +1965,7 @@ mod tests {
     use super::*;
 
     const TWO_PROCESS_ROUTES: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Authored echo"
@@ -1335,7 +1973,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -1343,14 +1981,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "python-a"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -1359,7 +1997,7 @@ env = { ROUTE = "a" }
 
 [[derivation]]
 id = "python-b"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -1394,12 +2032,12 @@ default = "pure"
             ("bad ref", base.replace(&pinned, "sha256:ABC")),
             ("source root", base.replace("path = \"models/probe.model-set.json\"", "path = \".\"")),
             ("escapes", base.replace("models/probe.model-set.json", "../x.json")),
-            ("unknown protocol", base.replace("ato.model-set@1", "ato.model-set@2")),
+            ("unknown protocol", base.replace("ckd.model-set@1", "ckd.model-set@2")),
             (
                 "three model sets",
                 base.replace(
                     "[contract]",
-                    &format!("[[input]]\nid = \"more\"\nuse = \"ato.model-set@1\"\npath = \"m.json\"\nref = \"{pinned}\"\n\n[[input]]\nid = \"third\"\nuse = \"ato.model-set@1\"\npath = \"t.json\"\nref = \"{pinned}\"\n\n[contract]"),
+                    &format!("[[input]]\nid = \"more\"\nuse = \"ckd.model-set@1\"\npath = \"m.json\"\nref = \"{pinned}\"\n\n[[input]]\nid = \"third\"\nuse = \"ckd.model-set@1\"\npath = \"t.json\"\nref = \"{pinned}\"\n\n[contract]"),
                 ),
             ),
         ] {
@@ -1415,7 +2053,7 @@ default = "pure"
             .clone();
         let add = |id: &str| {
             base.replace("[contract]", &format!(
-            "[[input]]\nid = \"{id}\"\nuse = \"ato.model-set@1\"\npath = \"software.json\"\nref = \"{pinned}\"\n\n[contract]"
+            "[[input]]\nid = \"{id}\"\nuse = \"ckd.model-set@1\"\npath = \"software.json\"\nref = \"{pinned}\"\n\n[contract]"
         ))
         };
         let draft = parse_capsule_toml_v2(&add("software")).unwrap();
@@ -1456,7 +2094,7 @@ default = "pure"
     #[test]
     fn v2_never_accepts_an_unpinned_oci_image() {
         let oci = TWO_PROCESS_ROUTES
-            .replace("use = \"ato.process@1\"", "use = \"ato.oci@1\"")
+            .replace("use = \"ckd.process@1\"", "use = \"ckd.oci@1\"")
             .replace("runtimes = { python = \"3.12\" }", "runtimes = { \"oci.image\" = \"python:latest\", \"oci.platform\" = \"linux/amd64\" }");
         assert!(
             parse_capsule_toml_v2(&oci)
@@ -1467,37 +2105,37 @@ default = "pure"
     }
 
     const SERVICE_GROUP: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Group"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[binding]]
 id = "admin_secret"
-protocol = "ato.secret@1"
+protocol = "ckd.secret@1"
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
 [contract]
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]
@@ -1535,27 +2173,27 @@ default = "pure"
     }
 
     const PROCESS_SERVICE_GROUP: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Native group"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "native-group"
-use = "ato.process@1"
+use = "ckd.process@1"
 runtimes = {}
 
 [[derivation.service]]
@@ -1679,6 +2317,152 @@ default = "pure"
         );
     }
 
+    fn valid_state_save() -> toml::Value {
+        let mut save = toml::map::Map::new();
+        save.insert(
+            "format".into(),
+            toml::Value::String("app.notes.save".into()),
+        );
+        save.insert("version".into(), toml::Value::Integer(2));
+        save.insert(
+            "compatible_versions".into(),
+            toml::Value::Array(vec![toml::Value::Integer(1)]),
+        );
+        toml::Value::Table(save)
+    }
+
+    fn state_save_document(save: toml::Value) -> String {
+        let mut document: toml::Value = SERVICE_GROUP.parse().unwrap();
+        document["state"][0]
+            .as_table_mut()
+            .unwrap()
+            .insert("save".into(), save);
+        toml::to_string(&document).unwrap()
+    }
+
+    #[test]
+    fn a_state_save_declaration_is_carried_and_round_trips() {
+        let text = state_save_document(valid_state_save());
+        let draft = parse_capsule_toml_v2(&text).unwrap();
+        let save = draft.state[0]
+            .save
+            .clone()
+            .expect("the [state.save] declaration is carried");
+        assert_eq!(save.format, "app.notes.save");
+        assert_eq!(save.version, 2);
+        assert_eq!(save.compatible_versions, vec![1]);
+
+        // The v2 frontend has no renderer; re-serialising the parsed TOML and
+        // parsing again must produce the same declaration.
+        let round_tripped =
+            parse_capsule_toml_v2(&toml::to_string(&text.parse::<toml::Value>().unwrap()).unwrap())
+                .unwrap();
+        assert_eq!(round_tripped.state[0].save, draft.state[0].save);
+    }
+
+    #[test]
+    fn an_absent_state_save_declaration_stays_none() {
+        let draft = parse_capsule_toml_v2(SERVICE_GROUP).unwrap();
+        assert_eq!(
+            draft.state[0].save, None,
+            "omission declares nothing; it does not claim a common format"
+        );
+    }
+
+    #[test]
+    fn an_invalid_state_save_declaration_is_refused() {
+        let mut empty_format = toml::map::Map::new();
+        empty_format.insert("format".into(), toml::Value::String(String::new()));
+        empty_format.insert("version".into(), toml::Value::Integer(1));
+
+        let mut bad_identifier = valid_state_save();
+        bad_identifier
+            .as_table_mut()
+            .unwrap()
+            .insert("format".into(), toml::Value::String("app notes!".into()));
+
+        let mut zero_version = valid_state_save();
+        zero_version
+            .as_table_mut()
+            .unwrap()
+            .insert("version".into(), toml::Value::Integer(0));
+
+        let mut unsorted = valid_state_save();
+        unsorted.as_table_mut().unwrap().insert(
+            "compatible_versions".into(),
+            toml::Value::Array(vec![toml::Value::Integer(2), toml::Value::Integer(1)]),
+        );
+
+        let mut duplicate = valid_state_save();
+        duplicate.as_table_mut().unwrap().insert(
+            "compatible_versions".into(),
+            toml::Value::Array(vec![toml::Value::Integer(1), toml::Value::Integer(1)]),
+        );
+
+        let mut names_itself = valid_state_save();
+        names_itself.as_table_mut().unwrap().insert(
+            "compatible_versions".into(),
+            toml::Value::Array(vec![toml::Value::Integer(2)]),
+        );
+
+        let mut zero_compatible = valid_state_save();
+        zero_compatible.as_table_mut().unwrap().insert(
+            "compatible_versions".into(),
+            toml::Value::Array(vec![toml::Value::Integer(0)]),
+        );
+
+        for (what, save) in [
+            ("empty format", toml::Value::Table(empty_format)),
+            ("bad format identifier", bad_identifier),
+            ("zero version", zero_version),
+            ("unsorted compatible versions", unsorted),
+            ("duplicate compatible versions", duplicate),
+            ("compatible version names itself", names_itself),
+            ("zero compatible version", zero_compatible),
+        ] {
+            let error = parse_capsule_toml_v2(&state_save_document(save)).unwrap_err();
+            assert!(error.to_string().contains("state.save"), "{what}: {error}");
+        }
+    }
+
+    #[test]
+    fn a_malformed_state_save_table_is_refused_not_defaulted() {
+        // Missing required fields are a syntax error, not defaults.
+        for save in [
+            toml::Value::Table(toml::map::Map::new()),
+            toml::Value::Table(toml::map::Map::from_iter([(
+                "format".to_owned(),
+                toml::Value::String("app.notes.save".into()),
+            )])),
+        ] {
+            assert!(parse_capsule_toml_v2(&state_save_document(save)).is_err());
+        }
+
+        // An unknown field inside [state.save] is refused like everywhere else.
+        let mut unknown = valid_state_save();
+        unknown
+            .as_table_mut()
+            .unwrap()
+            .insert("extra".into(), toml::Value::Boolean(true));
+        assert!(parse_capsule_toml_v2(&state_save_document(unknown)).is_err());
+    }
+
+    #[test]
+    fn a_state_save_on_a_non_filesystem_slot_is_refused() {
+        let mut document: toml::Value = state_save_document(valid_state_save()).parse().unwrap();
+        document["state"][0].as_table_mut().unwrap().insert(
+            "use".into(),
+            toml::Value::String("ckd.state.other@1".into()),
+        );
+
+        let error = parse_capsule_toml_v2(&toml::to_string(&document).unwrap()).unwrap_err();
+
+        assert!(
+            error.to_string().contains("ckd.state.filesystem@1"),
+            "a save declaration cannot ride a non-filesystem slot: {error}"
+        );
+    }
+
     #[test]
     fn mount_required_true_is_refused_instead_of_being_a_second_spelling() {
         let mut document: toml::Value = SERVICE_GROUP.parse().unwrap();
@@ -1756,8 +2540,8 @@ default = "pure"
     fn couples_tcp_egress_to_an_explicit_external_effect() {
         let egress = SERVICE_GROUP
             .replace(
-                "protocol = \"ato.secret@1\"",
-                "protocol = \"ato.tcp-egress@1\"",
+                "protocol = \"ckd.secret@1\"",
+                "protocol = \"ckd.tcp-egress@1\"",
             )
             .replace("default = \"pure\"", "default = \"requires-confirmation\"");
         let draft = parse_capsule_toml_v2(&egress).unwrap();
@@ -1788,7 +2572,7 @@ default = "pure"
                 "{ \"oci.platform\" = \"linux/amd64\" }",
                 "{ \"oci.platform\" = \"linux/amd64\", \"oci.image\" = \"x@sha256:1\" }",
             )),
-            ("process services", SERVICE_GROUP.replace("use = \"ato.oci@1\"", "use = \"ato.process@1\"")),
+            ("process services", SERVICE_GROUP.replace("use = \"ckd.oci@1\"", "use = \"ckd.process@1\"")),
             ("service platform", SERVICE_GROUP.replace(
                 "example/web@sha256:2222222222222222222222222222222222222222222222222222222222222222\"",
                 "example/web@sha256:2222222222222222222222222222222222222222222222222222222222222222\", \"oci.platform\" = \"linux/amd64\"",
@@ -1822,7 +2606,7 @@ default = "pure"
     const SCENARIO_OBSERVATION: &str = r#"
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 "#;
@@ -1846,7 +2630,7 @@ scenario = "scenarios/crud.json"
         let base = TWO_PROCESS_ROUTES.replace(
             r#"[[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
@@ -1869,7 +2653,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
@@ -1922,7 +2706,7 @@ status = 200
             (
                 "unknown verifier",
                 with_scenario(TWO_PROCESS_ROUTES)
-                    .replace("ato.contract.scenario@1", "ato.contract.scenario@2"),
+                    .replace("ckd.contract.scenario@1", "ckd.contract.scenario@2"),
             ),
         ] {
             assert!(parse_capsule_toml_v2(&text).is_err(), "{what} was accepted");
@@ -1945,7 +2729,7 @@ status = 200
             "[[derivation]]",
             r#"[[contract.observation]]
 id = "imaps"
-use = "ato.contract.tls@1"
+use = "ckd.contract.tls@1"
 port = "app.http"
 server_name = "mail.example"
 start = "smtp-starttls"
@@ -1995,7 +2779,7 @@ start = "smtp-starttls"
 
     /// One single-container route whose user URL and startup URL differ.
     const OCI_STARTUP: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "Notes"
@@ -2003,26 +2787,26 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
 [contract]
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "oci"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 argv = ["serve"]
 cwd = "."
 guest_port = 6806
@@ -2169,5 +2953,292 @@ timeout_ms = 60000
             "timeout_ms = 120000\nexpect_status = 200\nmax_body_bytes = 4096",
         );
         assert!(parse_capsule_toml_v2(&bounded).is_ok());
+    }
+
+    const NATIVE_MIXED: &str = r#"
+schema = "ckd.capsule/2"
+
+[application]
+title = "Native mixed"
+surface_path = "/"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[contract]
+mode = "all"
+
+[[contract.observation]]
+id = "proof"
+use = "ckd.contract.http@1"
+port = "app.http"
+path = "/proof.txt"
+status = 200
+
+[[derivation]]
+id = "web"
+use = "ckd.browser@1"
+runtimes = {}
+entry = "index.html"
+
+[[derivation]]
+id = "native-macos"
+use = "ckd.native@1"
+runtimes = {}
+guest_port = 18080
+artifact = "dist/app-macos.tar.gz"
+os = "macos"
+arch = "aarch64"
+entry = "app/run.sh"
+signature = "require-valid-or-local-override"
+
+[[derivation]]
+id = "native-windows"
+use = "ckd.native@1"
+runtimes = {}
+guest_port = 18080
+artifact = "dist/app-windows.tar.gz"
+os = "windows"
+arch = "x86_64"
+entry = "app/run.bat"
+format = "tar.gz"
+
+[effects]
+default = "pure"
+"#;
+
+    #[test]
+    fn one_source_can_declare_a_static_and_two_native_routes() {
+        let draft = parse_capsule_toml_v2(NATIVE_MIXED).unwrap();
+        assert_eq!(draft.derivations.len(), 3);
+        let web = &draft.derivations[0];
+        assert_eq!(web.kind, PortableDerivationKindV2::StaticWeb);
+        assert_eq!(web.entry.as_deref(), Some("index.html"));
+        assert!(!web.spa_fallback);
+        assert!(web.native.is_none());
+        let macos = &draft.derivations[1];
+        assert_eq!(macos.kind, PortableDerivationKindV2::Native);
+        assert_eq!(macos.guest_port, 18080);
+        let native = macos.native.as_ref().unwrap();
+        assert_eq!(native.os, "macos");
+        assert_eq!(native.arch, "aarch64");
+        assert_eq!(
+            native.artifact_path.as_deref(),
+            Some("dist/app-macos.tar.gz")
+        );
+        assert_eq!(native.entry, "app/run.sh");
+        assert_eq!(
+            native.signature.as_deref(),
+            Some("require-valid-or-local-override")
+        );
+        assert!(native.format.is_none());
+        let windows = draft.derivations[2].native.as_ref().unwrap();
+        assert_eq!(windows.format.as_deref(), Some("tar.gz"));
+        assert!(windows.signature.is_none());
+    }
+
+    #[test]
+    fn native_authoring_refuses_a_descriptor_it_cannot_honour() {
+        for (what, mutation) in [
+            (
+                "unknown use",
+                NATIVE_MIXED.replace("use = \"ckd.native@1\"", "use = \"ckd.native@2\""),
+            ),
+            (
+                "missing artifact",
+                NATIVE_MIXED.replace("artifact = \"dist/app-macos.tar.gz\"\n", ""),
+            ),
+            (
+                "absolute artifact",
+                NATIVE_MIXED.replace(
+                    "artifact = \"dist/app-macos.tar.gz\"",
+                    "artifact = \"/etc/app.tar.gz\"",
+                ),
+            ),
+            (
+                "traversing artifact",
+                NATIVE_MIXED.replace(
+                    "artifact = \"dist/app-macos.tar.gz\"",
+                    "artifact = \"../app.tar.gz\"",
+                ),
+            ),
+            (
+                "not tar.gz",
+                NATIVE_MIXED.replace(
+                    "artifact = \"dist/app-macos.tar.gz\"",
+                    "artifact = \"dist/app.zip\"",
+                ),
+            ),
+            (
+                "absolute entry",
+                NATIVE_MIXED.replace("entry = \"app/run.sh\"", "entry = \"/app/run.sh\""),
+            ),
+            (
+                "traversing entry",
+                NATIVE_MIXED.replace("entry = \"app/run.sh\"", "entry = \"../run.sh\""),
+            ),
+            (
+                "unknown os",
+                NATIVE_MIXED.replace("os = \"macos\"", "os = \"linux\""),
+            ),
+            (
+                "unknown arch",
+                NATIVE_MIXED.replace("arch = \"aarch64\"", "arch = \"amd64\""),
+            ),
+            (
+                "unknown format",
+                NATIVE_MIXED.replace("format = \"tar.gz\"", "format = \"zip\""),
+            ),
+            (
+                "unknown signature policy",
+                NATIVE_MIXED.replace(
+                    "signature = \"require-valid-or-local-override\"",
+                    "signature = \"verify-and-record\"",
+                ),
+            ),
+            (
+                "missing guest port",
+                NATIVE_MIXED.replace("guest_port = 18080\nartifact", "artifact"),
+            ),
+            (
+                "zero guest port",
+                NATIVE_MIXED.replace("guest_port = 18080", "guest_port = 0"),
+            ),
+            (
+                "native runtime fact",
+                NATIVE_MIXED.replace(
+                    "use = \"ckd.native@1\"\nruntimes = {}",
+                    "use = \"ckd.native@1\"\nruntimes = { python = \"3.12\" }",
+                ),
+            ),
+            (
+                "host condition on a native route",
+                NATIVE_MIXED.replace(
+                    "os = \"macos\"\narch = \"aarch64\"",
+                    "os = \"macos\"\narch = \"aarch64\"\nhost = { os = \"macos\", arch = \"aarch64\" }",
+                ),
+            ),
+            (
+                "process field on a native route",
+                NATIVE_MIXED.replace(
+                    "entry = \"app/run.bat\"",
+                    "entry = \"app/run.bat\"\nargv = [\"run\"]",
+                ),
+            ),
+        ] {
+            let result = parse_capsule_toml_v2(&mutation);
+            // One case replaces a protocol the mixed source does not contain;
+            // it must still be refused (as a syntax/shape error or a route
+            // error), never silently accepted.
+            assert!(result.is_err(), "{what} was accepted");
+        }
+    }
+
+    #[test]
+    fn a_static_route_without_an_entry_is_refused() {
+        let text = NATIVE_MIXED.replace(
+            "use = \"ckd.browser@1\"\nruntimes = {}\nentry = \"index.html\"",
+            "use = \"ckd.browser@1\"\nruntimes = {}",
+        );
+        assert!(parse_capsule_toml_v2(&text).is_err());
+    }
+
+    const NATIVE_BUNDLE_TARGET: &str = r#"
+schema = "ckd.capsule/2"
+
+[application]
+title = "Native bundle target"
+surface_path = "/"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[contract]
+mode = "all"
+
+[[contract.observation]]
+id = "proof"
+use = "ckd.contract.http@1"
+port = "app.http"
+path = "/proof.txt"
+status = 200
+
+[[derivation]]
+id = "native-macos"
+use = "ckd.native@1"
+runtimes = {}
+guest_port = 18080
+artifact = "artifacts/app-macos.tar.gz"
+os = "macos"
+arch = "aarch64"
+entry = "MyApp.app/Contents/MacOS/MyApp"
+signature = "require-valid-or-local-override"
+signature_target = "bundle"
+
+[effects]
+default = "pure"
+"#;
+
+    #[test]
+    fn a_native_route_can_declare_a_bundle_signature_target() {
+        let draft = parse_capsule_toml_v2(NATIVE_BUNDLE_TARGET).unwrap();
+        let native = draft.derivations[0].native.as_ref().unwrap();
+        assert_eq!(native.signature_target.as_deref(), Some("bundle"));
+        assert_eq!(native.entry, "MyApp.app/Contents/MacOS/MyApp");
+
+        // Omitting the key keeps the pre-existing declaration and byte form.
+        let without = NATIVE_BUNDLE_TARGET.replace("signature_target = \"bundle\"\n", "");
+        let draft = parse_capsule_toml_v2(&without).unwrap();
+        assert!(
+            draft.derivations[0]
+                .native
+                .as_ref()
+                .unwrap()
+                .signature_target
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_bundle_signature_target_is_refused_where_it_cannot_hold() {
+        for (what, text) in [
+            (
+                "unknown target",
+                NATIVE_BUNDLE_TARGET.replace(
+                    "signature_target = \"bundle\"",
+                    "signature_target = \"codesign\"",
+                ),
+            ),
+            (
+                "bundle without an app ancestor",
+                NATIVE_BUNDLE_TARGET.replace(
+                    "entry = \"MyApp.app/Contents/MacOS/MyApp\"",
+                    "entry = \"app/run.sh\"",
+                ),
+            ),
+            (
+                "bundle needs an entry inside it",
+                NATIVE_BUNDLE_TARGET.replace(
+                    "entry = \"MyApp.app/Contents/MacOS/MyApp\"",
+                    "entry = \"MyApp.app\"",
+                ),
+            ),
+            (
+                "target on a static-web route",
+                NATIVE_BUNDLE_TARGET.replace(
+                    "use = \"ckd.native@1\"",
+                    "use = \"ckd.browser@1\"",
+                ).replace(
+                    "artifact = \"artifacts/app-macos.tar.gz\"\nos = \"macos\"\narch = \"aarch64\"\n",
+                    "",
+                ),
+            ),
+        ] {
+            assert!(parse_capsule_toml_v2(&text).is_err(), "{what}");
+        }
     }
 }

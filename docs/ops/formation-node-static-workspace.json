@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-node-static-workspace-ledger/1",
+  "schema": "ckd.formation-node-static-workspace-ledger/1",
   "base": {
     "pr": 1440,
     "merge": "a6033ecfb768f8aa00f08fd6cf489a25e0d04483"
@@ -47,7 +47,7 @@
               "apps/*",
               "tools/*"
             ],
-            "schema": "ato.formation-workspace-inventory/1",
+            "schema": "ckd.formation-workspace-inventory/1",
             "workspaces": [
               {
                 "package_name": "web",
@@ -82,11 +82,11 @@
                 ]
               }
             ],
-            "schema": "ato.formation-proposal/1"
+            "schema": "ckd.formation-proposal/1"
           },
           "proposal": {
             "base_contract_ref": "sha256:7b5250adf7783de1c5175354affa8c46cd8d591a509c984c35f75060e66bec50",
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355\"\n\n[[derive.step]]\nargv = [\"yarn\", \"install\", \"--frozen-lockfile\"]\ncwd = \".\"\nid = \"install\"\nnetwork = \"dependency-resolution\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\nargv = [\"yarn\", \"run\", \"build\"]\ncwd = \"apps/web\"\nid = \"build\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"site\"\nop = \"serve\"\nroot = \"apps/web/dist\"\nsource = \"workspace\"\nspa_fallback = true\nuse = \"ato.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"site\"\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"node\"\nversion = \"20.20.2\"\n\n[[runtime]]\nname = \"yarn\"\nversion = \"1.22.22\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355\"\n\n[[derive.step]]\nargv = [\"yarn\", \"install\", \"--frozen-lockfile\"]\ncwd = \".\"\nid = \"install\"\nnetwork = \"dependency-resolution\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\nargv = [\"yarn\", \"run\", \"build\"]\ncwd = \"apps/web\"\nid = \"build\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"site\"\nop = \"serve\"\nroot = \"apps/web/dist\"\nsource = \"workspace\"\nspa_fallback = true\nuse = \"ckd.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"site\"\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"node\"\nversion = \"20.20.2\"\n\n[[runtime]]\nname = \"yarn\"\nversion = \"1.22.22\"\n",
             "derivation_ref": "sha256:218c22fdf6f5e038197ec7e601b6c102c03f407fb412f647a20af313e94967b0",
             "proposal_id": "proposal-content:sha256:8d373a8d9b6d36d99b30a583f3d7e392a5a0e1106c4253867d8ea2c1ede937c4",
             "search_candidate": {
@@ -124,16 +124,16 @@
                   "path": "/",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 },
                 {
                   "digest": "sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355",
                   "id": "source-identity",
                   "input": "workspace",
-                  "verifier": "ato.contract.workspace@1"
+                  "verifier": "ckd.contract.workspace@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -146,7 +146,7 @@
                   ]
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -158,7 +158,7 @@
               "kind": "exact",
               "runtime_id": "local"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "workspace-acceptance"
           },
           "result": {
@@ -225,7 +225,7 @@
                         "outcome": "satisfied"
                       }
                     ],
-                    "schema": "ato.contract-verification-receipt/1",
+                    "schema": "ckd.contract-verification-receipt/1",
                     "target": {
                       "kind": "formation-runtime"
                     }
@@ -269,7 +269,7 @@
             "platform.arch": "aarch64",
             "platform.os": "linux"
           },
-          "schema": "ato.formation-workspace-acceptance/1",
+          "schema": "ckd.formation-workspace-acceptance/1",
           "selection": "w_0"
         }
       },
@@ -292,7 +292,7 @@
               "apps/*",
               "tools/*"
             ],
-            "schema": "ato.formation-workspace-inventory/1",
+            "schema": "ckd.formation-workspace-inventory/1",
             "workspaces": [
               {
                 "package_name": "web",
@@ -327,11 +327,11 @@
                 ]
               }
             ],
-            "schema": "ato.formation-proposal/1"
+            "schema": "ckd.formation-proposal/1"
           },
           "proposal": {
             "base_contract_ref": "sha256:7b5250adf7783de1c5175354affa8c46cd8d591a509c984c35f75060e66bec50",
-            "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355\"\n\n[[derive.step]]\nargv = [\"yarn\", \"install\", \"--frozen-lockfile\"]\ncwd = \".\"\nid = \"install\"\nnetwork = \"dependency-resolution\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\nargv = [\"yarn\", \"run\", \"build\"]\ncwd = \"apps/web\"\nid = \"build\"\nop = \"exec\"\nuse = \"ato.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"site\"\nop = \"serve\"\nroot = \"apps/web/dist\"\nsource = \"workspace\"\nspa_fallback = true\nuse = \"ato.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"site\"\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"node\"\nversion = \"20.20.2\"\n\n[[runtime]]\nname = \"yarn\"\nversion = \"1.22.22\"\n",
+            "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355\"\n\n[[derive.step]]\nargv = [\"yarn\", \"install\", \"--frozen-lockfile\"]\ncwd = \".\"\nid = \"install\"\nnetwork = \"dependency-resolution\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\nargv = [\"yarn\", \"run\", \"build\"]\ncwd = \"apps/web\"\nid = \"build\"\nop = \"exec\"\nuse = \"ckd.process@1\"\n\n[[derive.step]]\ncwd = \".\"\nentry = \"index.html\"\nid = \"site\"\nop = \"serve\"\nroot = \"apps/web/dist\"\nsource = \"workspace\"\nspa_fallback = true\nuse = \"ckd.browser@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"site\"\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"node\"\nversion = \"20.20.2\"\n\n[[runtime]]\nname = \"yarn\"\nversion = \"1.22.22\"\n",
             "derivation_ref": "sha256:218c22fdf6f5e038197ec7e601b6c102c03f407fb412f647a20af313e94967b0",
             "proposal_id": "proposal-content:sha256:8d373a8d9b6d36d99b30a583f3d7e392a5a0e1106c4253867d8ea2c1ede937c4",
             "search_candidate": {
@@ -369,16 +369,16 @@
                   "path": "/",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 },
                 {
                   "digest": "sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355",
                   "id": "source-identity",
                   "input": "workspace",
-                  "verifier": "ato.contract.workspace@1"
+                  "verifier": "ckd.contract.workspace@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -391,7 +391,7 @@
                   ]
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -403,7 +403,7 @@
               "kind": "exact",
               "runtime_id": "local"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "workspace-acceptance"
           },
           "result": {
@@ -454,7 +454,7 @@
             "platform.arch": "aarch64",
             "platform.os": "linux"
           },
-          "schema": "ato.formation-workspace-acceptance/1",
+          "schema": "ckd.formation-workspace-acceptance/1",
           "selection": "w_0"
         }
       },
@@ -477,7 +477,7 @@
               "apps/*",
               "tools/*"
             ],
-            "schema": "ato.formation-workspace-inventory/1",
+            "schema": "ckd.formation-workspace-inventory/1",
             "workspaces": [
               {
                 "package_name": "web",
@@ -512,7 +512,7 @@
                 ]
               }
             ],
-            "schema": "ato.formation-proposal/1"
+            "schema": "ckd.formation-proposal/1"
           },
           "proposal_outcomes": "[Rejected(ProposalError(\"proposal_id_unauthorized\"))]",
           "provider_request": {
@@ -525,16 +525,16 @@
                   "path": "/",
                   "port": "app.http",
                   "status": 200,
-                  "verifier": "ato.contract.http@1"
+                  "verifier": "ckd.contract.http@1"
                 },
                 {
                   "digest": "sha256:7432349af342b57c5490fc1bacefe2478e3c920736e23fb97ebf8690238ac355",
                   "id": "source-identity",
                   "input": "workspace",
-                  "verifier": "ato.contract.workspace@1"
+                  "verifier": "ckd.contract.workspace@1"
                 }
               ],
-              "schema": "ato.contract/1"
+              "schema": "ckd.contract/1"
             },
             "inspection_evidence": [],
             "known_derivations": [],
@@ -547,7 +547,7 @@
                   ]
                 }
               ],
-              "schema": "ato.formation-operation-catalog/1"
+              "schema": "ckd.formation-operation-catalog/1"
             },
             "remaining_budget": {
               "attempts_remaining": 4,
@@ -559,10 +559,10 @@
               "kind": "exact",
               "runtime_id": "local"
             },
-            "schema": "ato.formation-proposal-request/1",
+            "schema": "ckd.formation-proposal-request/1",
             "search_id": "workspace-acceptance"
           },
-          "schema": "ato.formation-workspace-acceptance/1",
+          "schema": "ckd.formation-workspace-acceptance/1",
           "selection": "w_9",
           "terminal": "proposal_not_admitted"
         }

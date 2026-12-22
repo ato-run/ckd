@@ -1,24 +1,16 @@
-# cargo-dist configuration for the `ato-run/ato` monorepo.
+# cargo-dist configuration for the `ato-run/ckd` repository.
 #
-# **Scope**: this file is intentionally CLI-only. The Desktop bundle
-# is built by the `xtask` crate driven by `desktop-release.yml`, NOT
-# by cargo-dist. Mixing both would force cargo-dist to crawl the GPUI
-# / WebKit native deps, which it isn't designed to package.
+# **Scope**: CLI-only. The Desktop is released from `ato-run/ato-desktop`.
 #
-# The `packages = ["ato-cli"]` line is the load-bearing scope filter:
+# The `packages = ["ckd"]` line is the load-bearing scope filter:
 # without it, cargo-dist would pick up every workspace member and try
-# to publish artifacts for `ato-desktop`, `xtask`, `lock-draft-engine`,
-# etc. With it, only the `ato-cli` binary feeds the Homebrew Formula
-# and CLI MSI installer.
+# to publish artifacts for them.
+# The `ckd` package ships the `ckd` CLI executable into the `ckd-<target>`
+# archives, the `ckd` Homebrew Formula, the shell installer and the CLI MSI
+# installer. It is versioned on its own from 0.1.0; the old `ato-cli` releases
+# (v0.9.x and earlier) in the same repository are a different product.
 #
-# Tag prefix routing:
-#   - `v*`             → triggers cargo-dist's release.yml AND
-#                        .github/workflows/desktop-release.yml (unified).
-#                        desktop-release.yml's publish-release job waits
-#                        for the cargo-dist release to exist, then appends
-#                        .dmg/.msi/.AppImage artifacts to the same release.
-#   - `ato-desktop-v*` → triggers .github/workflows/desktop-release.yml
-#                        alone (legacy desktop-only release path).
+# `v*` tags trigger cargo-dist's release.yml.
 
 [workspace]
 members = ["cargo:."]
@@ -32,7 +24,7 @@ ci = "github"
 # Restrict cargo-dist to the Capsule lifecycle CLI. Physical adapters and
 # materializers are linked into that product assembly; no Provider binary is
 # part of the default lifecycle.
-packages = ["ato-cli"]
+packages = ["ckd"]
 # Build only the required packages, and individually
 precise-builds = true
 # The installers to generate for each app
@@ -47,3 +39,7 @@ allow-dirty = ["ci"]
 targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 # Where to host releases
 hosting = "github"
+
+[dist.github-custom-runners]
+# GitHub retired the macos-14 image dist defaults to for this target.
+aarch64-apple-darwin = "macos-15"

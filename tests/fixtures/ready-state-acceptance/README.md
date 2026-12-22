@@ -63,13 +63,13 @@ the build to work.
 
 ## Building the guest image
 
-Built through the **existing** v1 recipe producer (`ato build` on a
+Built through the **existing** v1 recipe producer (`ckd build` on a
 `schema_version = "1"` manifest) — assemble → export → digest contents → pack.
 No bespoke rootfs path exists for this fixture, deliberately: a guest built a
 different way would not be evidence about the lane that ships.
 
 ```sh
-ato build --json                 # emits the v1 receipt incl. guest_image
+ckd build --json                 # emits the v1 receipt incl. guest_image
 ```
 
 ## `[seal_at]` and the hardcoded address
@@ -90,9 +90,9 @@ begins each test with `pkill -9 firecracker` and `ip link del fctap0`, which
 kills production VMs and deletes the production builder's tap. Use:
 
 ```sh
-ATO_FC_BIN=/usr/local/bin/firecracker \
-ATO_FC_KERNEL=/var/lib/ato/kernel/vmlinux-5.10.223 \
-ATO_FC_TEST_ROOTFS=/tmp/atoe2e-rootfs/guest.ext4 \
+CKD_FC_BIN=/usr/local/bin/firecracker \
+CKD_FC_KERNEL=/var/lib/ato/kernel/vmlinux-5.10.223 \
+CKD_FC_TEST_ROOTFS=/tmp/atoe2e-rootfs/guest.ext4 \
 scripts/e2e/ready-state-acceptance-e2e.sh 10
 ```
 

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-independent-api-source-acceptance/1",
+  "schema": "ckd.formation-independent-api-source-acceptance/1",
   "measurement_id": "formation-independent-api-svg-20261004",
   "provider": "deepseek",
   "model": "deepseek-flash",

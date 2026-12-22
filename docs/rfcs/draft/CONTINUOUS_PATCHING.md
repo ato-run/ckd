@@ -90,7 +90,7 @@ trigger (CVE / dependency advisory / base-image update)
 |---|---|
 | candidate bundle validation | existing capsule-bundle quarantine/validator |
 | Contract receipt | existing verification-job claim/observe/ack |
-| state continuity | `ato.state-continuity-evidence/1` + SCE probes |
+| state continuity | `ckd.state-continuity-evidence/1` + SCE probes |
 | side effects | existing migration EffectPolicy |
 | switch | `adoptDerivation` single batch + CAS guard (0365) |
 | quiescence | snapshot quiescence proof (0366) |

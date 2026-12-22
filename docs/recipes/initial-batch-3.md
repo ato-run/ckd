@@ -1,7 +1,7 @@
 # Recipe Batch 3 — AODD Results
 
 Branch: `feat/initial-recipe-batch-3`  
-ATO_HOME: clean per-run (`~/.ato-batch3-<unique>`)  
+CKD_HOME: clean per-run (`~/.ckd-batch3-<unique>`)  
 OS/Arch: macOS darwin/arm64  
 Ato version: v0.5.2
 
@@ -73,7 +73,7 @@ can exceed the default readiness probe timeout. This is an upstream image size
 issue, not an Ato runtime bug. Mitigation options:
 
 1. Increase `timeout_seconds` for first-run heavy apps (per-target control).
-2. Add a `prefetch` step or recipe note to pull images before first `ato run`.
+2. Add a `prefetch` step or recipe note to pull images before first `ckd run`.
 3. Track as follow-up: "Add first-run pull-time note to multi-service recipes."
 
 ### Stirling-PDF auth-on-by-default
@@ -119,11 +119,11 @@ AI showcase spike (separate branch):
 
 ```
 cargo fmt --all                             ✅
-cargo check -p capsule -p ato-cli     ✅
-cargo test -p ato-cli oci_multi_service    ✅
-cargo test -p ato-cli oci_session          ✅
-cargo test -p ato-cli oci_compose          ✅
-cargo test -p ato-cli oci_provider         ✅
+cargo check -p capsule -p ckd     ✅
+cargo test -p ckd oci_multi_service    ✅
+cargo test -p ckd oci_session          ✅
+cargo test -p ckd oci_compose          ✅
+cargo test -p ckd oci_provider         ✅
 cargo test -p capsule docker_run_script ✅
 cargo test -p capsule oci_compose_lock  ✅
 git diff --check                           ✅

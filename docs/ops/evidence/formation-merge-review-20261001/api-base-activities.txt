@@ -14,11 +14,11 @@
      → Route(s) read custom request header(s) covered by NEITHER list:
   - "x-request-id" (src/index.ts:1163)
   - "x-request-id" (src/routes/runners.ts:1276)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:168)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:170)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:575)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:600)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:641)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:168)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:170)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:575)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:600)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:641)
 If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in src/cors_headers.ts — otherwise real-browser requests are rejected at preflight while every server-side test stays green (the #245 incident). If ONLY non-browser clients (CLI, runner RPC, curl, edge infra) send it, add it to NON_BROWSER_HEADERS in src/tests/node/cors-headers-audit.test.ts with a justification comment.: expected [ …(7) ] to deeply equal []
    ✓ CORS allowHeaders audit (#246) > no header sits in both lists (a stale NON_BROWSER_HEADERS entry hides drift) 0ms
    ✓ CORS allowHeaders audit (#246) > the #245 regression header stays preflight-allowed 0ms
@@ -97,11 +97,11 @@ stack: 101974fa7 101977c27 1014d4cb3 10111f300 10087e09c
 AssertionError: Route(s) read custom request header(s) covered by NEITHER list:
   - "x-request-id" (src/index.ts:1163)
   - "x-request-id" (src/routes/runners.ts:1276)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:168)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:170)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:575)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:600)
-  - "x-ato-attempt-fence" (src/routes/runtime_network.ts:641)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:168)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:170)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:575)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:600)
+  - "x-ckd-attempt-fence" (src/routes/runtime_network.ts:641)
 If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in src/cors_headers.ts — otherwise real-browser requests are rejected at preflight while every server-side test stays green (the #245 incident). If ONLY non-browser clients (CLI, runner RPC, curl, edge infra) send it, add it to NON_BROWSER_HEADERS in src/tests/node/cors-headers-audit.test.ts with a justification comment.: expected [ …(7) ] to deeply equal []
 
 - Expected
@@ -121,27 +121,27 @@ If a BROWSER client sends the header, add it to ALLOWED_CORS_REQUEST_HEADERS in 
 +   },
 +   {
 +     "file": "src/routes/runtime_network.ts",
-+     "header": "x-ato-attempt-fence",
++     "header": "x-ckd-attempt-fence",
 +     "line": 168,
 +   },
 +   {
 +     "file": "src/routes/runtime_network.ts",
-+     "header": "x-ato-attempt-fence",
++     "header": "x-ckd-attempt-fence",
 +     "line": 170,
 +   },
 +   {
 +     "file": "src/routes/runtime_network.ts",
-+     "header": "x-ato-attempt-fence",
++     "header": "x-ckd-attempt-fence",
 +     "line": 575,
 +   },
 +   {
 +     "file": "src/routes/runtime_network.ts",
-+     "header": "x-ato-attempt-fence",
++     "header": "x-ckd-attempt-fence",
 +     "line": 600,
 +   },
 +   {
 +     "file": "src/routes/runtime_network.ts",
-+     "header": "x-ato-attempt-fence",
++     "header": "x-ckd-attempt-fence",
 +     "line": 641,
 +   },
 + ]

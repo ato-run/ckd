@@ -2,7 +2,7 @@
 //!
 //! The packer is a library function (`ato_portable_application::build_static_bundle`);
 //! these tests guard the thin CLI surface only: it must consume the current
-//! `ato.capsule/1` static route grammar, produce a deterministic wire v3
+//! `ckd.capsule/1` static route grammar, produce a deterministic wire v3
 //! bundle, and refuse inputs the packer would refuse.
 
 use std::fs;
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use assert_cmd::Command;
 
 fn ato() -> Command {
-    Command::cargo_bin("ato").expect("the ato binary is built for integration tests")
+    Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests")
 }
 
 fn sample() -> PathBuf {
@@ -122,6 +122,98 @@ fn refuses_a_directory_without_an_authoring_file() {
     );
 }
 
+#[test]
+fn packs_a_single_html_source_from_a_preset_and_runs_it() {
+    let root = tempfile::tempdir().expect("temporary root");
+    let source = root.path().join("site");
+    fs::create_dir(&source).unwrap();
+    fs::write(
+        source.join("index.html"),
+        "<!doctype html><h1>Preset app</h1>",
+    )
+    .unwrap();
+    let capsule = root.path().join("preset.capsule");
+    let packed = ato()
+        .args([
+            "__static-bundle",
+            source.to_str().unwrap(),
+            "--title",
+            "Preset app",
+            "-o",
+            capsule.to_str().unwrap(),
+            "--preset",
+            "single-html",
+        ])
+        .output()
+        .expect("ato __static-bundle runs");
+    assert!(
+        packed.status.success(),
+        "packing a preset source must succeed: {}",
+        String::from_utf8_lossy(&packed.stderr)
+    );
+    assert!(capsule.exists(), "the packed bundle exists");
+    // `ckd run --no-open` is the existing static-web end-to-end: the Run
+    // observes the app over real loopback HTTP and writes the Contract
+    // receipt. The preset's root observation must be a real 200, not a claim.
+    let home = root.path().join("home");
+    let receipt_path = root.path().join("receipt.json");
+    let run = ato()
+        .env("CKD_HOME", &home)
+        .arg("run")
+        .arg(&capsule)
+        .arg("--no-open")
+        .arg("--verification-receipt")
+        .arg(&receipt_path)
+        .output()
+        .expect("ckd run runs");
+    assert!(
+        run.status.success(),
+        "the packed preset app must run: stdout={} stderr={}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(&receipt_path).expect("receipt exists")).unwrap();
+    assert_eq!(receipt["fully_satisfied"], true);
+    let root_observation = receipt["observations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|observation| observation["id"] == "root")
+        .expect("the preset's root observation is in the receipt");
+    assert_eq!(root_observation["outcome"], "satisfied");
+    assert_eq!(root_observation["evidence"]["status"], 200);
+}
+
+#[test]
+fn refuses_a_preset_when_the_source_has_a_manifest() {
+    let output_dir = tempfile::tempdir().expect("temporary output directory");
+    let output = output_dir.path().join("static.capsule");
+    let run = ato()
+        .args([
+            "__static-bundle",
+            sample().to_str().unwrap(),
+            "--title",
+            "Manifest and preset",
+            "-o",
+            output.to_str().unwrap(),
+            "--preset",
+            "static-files",
+        ])
+        .output()
+        .expect("ato __static-bundle runs");
+    assert!(
+        !run.status.success(),
+        "--preset on a sourced manifest must be refused"
+    );
+    let stderr = String::from_utf8_lossy(&run.stderr);
+    assert!(
+        stderr.contains("--preset is only for a source without ckd.toml or capsule.toml"),
+        "{stderr}"
+    );
+    assert!(!output.exists(), "no bundle may be written on refusal");
+}
+
 fn copy_dir(src: &Path, dst: &Path) {
     fs::create_dir_all(dst).unwrap();
     for entry in fs::read_dir(src).unwrap() {
@@ -178,4 +270,131 @@ fn v1_rejects_binary_media_and_v2_carries_it() {
         String::from_utf8_lossy(&v2.stderr)
     );
     assert!(out_v2.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn local_formation_prints_a_working_static_preview_command() {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Command as ProcessCommand, Stdio};
+    use std::time::Duration;
+
+    let root = tempfile::tempdir().unwrap();
+    let home = root.path().join("ato-home");
+    let source = root.path().join("source");
+    let destination = root.path().join("formed site's output");
+    fs::create_dir(&source).unwrap();
+    fs::write(
+        source.join("index.html"),
+        "<!doctype html><h1>Formed site</h1>",
+    )
+    .unwrap();
+    fs::write(source.join("style.css"), "h1 { color: blue }").unwrap();
+    let formed = ato()
+        .env("CKD_HOME", &home)
+        .arg("form")
+        .arg(&source)
+        .arg("--out")
+        .arg(&destination)
+        .output()
+        .unwrap();
+    let summary = String::from_utf8_lossy(&formed.stderr);
+    assert!(formed.status.success(), "{summary}");
+    let result: serde_json::Value = serde_json::from_slice(&formed.stdout).unwrap();
+    assert_eq!(result["status"], "formed");
+    let command = summary
+        .lines()
+        .find_map(|line| line.strip_prefix("Preview it with: "))
+        .unwrap();
+    let mut preview = ProcessCommand::new("/bin/sh")
+        .env("CKD_HOME", &home)
+        .env(
+            "PATH",
+            Path::new(env!("CARGO_BIN_EXE_ckd")).parent().unwrap(),
+        )
+        .args(["-c", &format!("exec {command} --no-open")])
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let stdout = preview.stdout.take().unwrap();
+    let (send, receive) = std::sync::mpsc::channel();
+    let reader = std::thread::spawn(move || {
+        let mut stdout = BufReader::new(stdout);
+        let mut line = String::new();
+        let output = stdout.read_line(&mut line).map(|_| line);
+        let _ = send.send(output);
+        // The child also prints shutdown instructions after the URL. Keep
+        // draining the pipe until it exits so that write cannot hit EPIPE.
+        std::io::copy(&mut stdout, &mut std::io::sink())
+    });
+    let result = (|| -> anyhow::Result<_> {
+        let line = receive.recv_timeout(Duration::from_secs(10))??;
+        let url = line
+            .trim()
+            .strip_prefix("Preview: ")
+            .ok_or_else(|| anyhow::anyhow!("missing preview URL: {line:?}"))?;
+        let client = reqwest::blocking::Client::builder()
+            .no_proxy()
+            .timeout(Duration::from_secs(5))
+            .build()?;
+        let html = client.get(url).send()?.error_for_status()?.text()?;
+        let css = client
+            .get(format!("{url}/style.css"))
+            .send()?
+            .error_for_status()?
+            .text()?;
+        Ok((url.to_owned(), html, css))
+    })();
+    // SAFETY: send SIGTERM to the specific child started above.
+    unsafe { libc::kill(preview.id().try_into().unwrap(), libc::SIGTERM) };
+    let status = preview.wait().unwrap();
+    reader.join().unwrap().unwrap();
+    assert!(status.success(), "{status}");
+    let (url, html, css) = result.unwrap();
+    assert!(url.starts_with("http://127.0.0.1:"), "{url}");
+    assert!(html.contains("Formed site"), "{html}");
+    assert_eq!(css, "h1 { color: blue }");
+
+    let bundles = destination.join("bundles");
+    let artifact = fs::read_dir(bundles)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let blob = fs::read_dir(artifact.join("blobs/sha256"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    fs::write(blob, "tampered").unwrap();
+    let refused = ato()
+        .env("CKD_HOME", home)
+        .args(["form-preview", "--no-open"])
+        .arg(artifact)
+        .output()
+        .unwrap();
+    assert!(!refused.status.success());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("blob digest/size mismatch"));
+    assert!(refused.stdout.is_empty());
+}
+
+#[test]
+fn local_formation_reports_missing_source_requirements_on_stderr() {
+    let root = tempfile::tempdir().unwrap();
+    let source = root.path().join("empty");
+    fs::create_dir(&source).unwrap();
+    let formed = ato()
+        .arg("form")
+        .arg(source)
+        .arg("--out")
+        .arg(root.path().join("output"))
+        .args(["--max-attempts", "1", "--json"])
+        .output()
+        .unwrap();
+    assert!(!formed.status.success());
+    let result: serde_json::Value = serde_json::from_slice(&formed.stdout).unwrap();
+    assert_eq!(result["status"], "no_verified_route");
+    assert!(String::from_utf8_lossy(&formed.stderr).contains("index.html"));
 }

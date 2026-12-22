@@ -4,27 +4,27 @@ use ato_formation::generation::*;
 use std::collections::BTreeMap;
 
 const BASE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "python"
 version = "3.12.7"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "/app/broken.py"]
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -32,7 +32,7 @@ path = "/"
 status = 200
 [[contract.require]]
 id = "source"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 [contract.require.expect]
 digest = "capture"
@@ -247,14 +247,14 @@ fn paths_ids_schema_and_domain_sizes_are_bounded() {
 fn even_owner_supplied_unsafe_parent_shapes_are_outside_this_language() {
     let variants = [
         BASE.replace("op = \"serve\"", "op = \"serve\"\nenv = { TOKEN = \"SECRET_CANARY\" }"),
-        BASE.replace("schema = \"ato.capsule/1\"", "schema = \"ato.capsule/1\"\n[effects]\ndefault = \"non-repeatable\""),
+        BASE.replace("schema = \"ckd.capsule/1\"", "schema = \"ckd.capsule/1\"\n[effects]\ndefault = \"non-repeatable\""),
         BASE.replace("\"-B\", \"/app/broken.py\"", "\"-c\", \"print(1)\""),
         BASE.replace("/opt/ato/toolchains/python/3.12.7/bin/python3", "/usr/bin/python3"),
         BASE.replace("op = \"serve\"", "op = \"serve\"\ncwd = \"../outside\""),
         BASE.replace("version = \"3.12.7\"", "version = \">=3.12\""),
         BASE.replace("version = \"3.12.7\"", "version = \"3.12.7+untrusted\""),
-        format!("{BASE}\n[[state]]\nid = \"data\"\nuse = \"ato.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n"),
-        BASE.replace("[[derive.step]]", "[[derive.step]]\nid = \"prep\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"/bin/sh\", \"-c\", \"true\"]\nnetwork = \"dependency-resolution\"\n[[derive.step]]"),
+        format!("{BASE}\n[[state]]\nid = \"data\"\nuse = \"ckd.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n"),
+        BASE.replace("[[derive.step]]", "[[derive.step]]\nid = \"prep\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"/bin/sh\", \"-c\", \"true\"]\nnetwork = \"dependency-resolution\"\n[[derive.step]]"),
     ];
     for text in variants {
         let error = generate(&text, &policy(&text)).unwrap_err();
@@ -276,7 +276,7 @@ fn parser_failures_never_return_secret_source_diagnostics() {
             "op = \"serve\"",
             "op = \"serve\"\nbindings = [\"SECRET_CANARY\"]",
         ),
-        BASE.replace("schema = \"ato.capsule/1\"", "schema = \"SECRET_CANARY\""),
+        BASE.replace("schema = \"ckd.capsule/1\"", "schema = \"SECRET_CANARY\""),
         "SECRET_CANARY = [".into(),
     ] {
         let error = compile(&scope, &text, &closure(), &k, &draft()).unwrap_err();

@@ -52,7 +52,7 @@ test_environment_fingerprint() {
 # Automated: basic capsule run on current architecture
 # ---------------------------------------------------------------------------
 test_basic_run_this_platform() {
-    local dir="$ATO_TEST_TMP/longtail-basic"
+    local dir="$CKD_TEST_TMP/longtail-basic"
     mkdir -p "$dir"
     cat > "$dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -62,10 +62,10 @@ type = "app"
 run = "python3 -c 'import platform; print(platform.machine(), platform.system())'"
 runtime = "source/python"
 EOF
-    local out="$ATO_TEST_TMP/longtail_basic.txt"
+    local out="$CKD_TEST_TMP/longtail_basic.txt"
     provision_python_capsule "$dir"
-    # ato run hangs after capsule exits (known bug), check output content instead
-    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$dir" || true
+    # ckd run hangs after capsule exits (known bug), check output content instead
+    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$dir" || true
     local capsule_out
     capsule_out=$(grep -vE "⚠️|Auto-provisioning|Provision|Using CPython|Creating virtual|Audited|Metrics|Dangerous" "$out" | head -1)
     if [ -n "$capsule_out" ] && ! grep -qiE "E[0-9]{3,}:|×|error:|failed" "$out"; then
@@ -120,7 +120,7 @@ test_apple_silicon_rosetta() {
 }
 
 # ---------------------------------------------------------------------------
-# Automated: NixOS — ato binary runs (FHS compat)
+# Automated: NixOS — ckd binary runs (FHS compat)
 # ---------------------------------------------------------------------------
 test_nixos_fhs() {
     if [ ! -f /etc/NIXOS ] && ! grep -qi "NixOS" /etc/os-release 2>/dev/null; then
@@ -128,14 +128,14 @@ test_nixos_fhs() {
         return
     fi
     info "Running on NixOS — checking FHS compatibility"
-    local out="$ATO_TEST_TMP/nixos_fhs.txt"
-    if run_cmd 10 "$out" ato --version; then
-        pass "ato binary runs on NixOS (FHS wrapper or patchelf applied correctly)"
+    local out="$CKD_TEST_TMP/nixos_fhs.txt"
+    if run_cmd 10 "$out" ckd --version; then
+        pass "ckd binary runs on NixOS (FHS wrapper or patchelf applied correctly)"
     else
         if grep -qi "No such file\|cannot execute\|ELF\|interpreter" "$out"; then
-            fail "ato on NixOS" "FHS binary issue: $(tail -3 "$out") — wrap with nix-ld or patchelf"
+            fail "ckd on NixOS" "FHS binary issue: $(tail -3 "$out") — wrap with nix-ld or patchelf"
         else
-            fail "ato on NixOS" "$(tail -3 "$out")"
+            fail "ckd on NixOS" "$(tail -3 "$out")"
         fi
     fi
 }
@@ -164,9 +164,9 @@ type = "app"
 run = "python3 -c 'print(\"cloud ok\")'"
 runtime = "source/python"
 EOF
-    local out="$ATO_TEST_TMP/cloud_sync.txt"
+    local out="$CKD_TEST_TMP/cloud_sync.txt"
     provision_python_capsule "$dir"
-    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$dir" || true
+    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$dir" || true
     if grep -q "cloud ok" "$out"; then
         pass "Capsule runs from cloud-synced home directory ($sync_dir)"
     else
@@ -192,7 +192,7 @@ test_windows10_support() {
     win_ver=$(cmd.exe /c ver 2>/dev/null | grep -oE "10\.[0-9]+\.[0-9]+\.[0-9]+" | head -1)
     if [ -n "$win_ver" ]; then
         info "Windows version: $win_ver"
-        pass "Windows 10 detected — confirm ato release notes list Win10 as supported"
+        pass "Windows 10 detected — confirm ckd release notes list Win10 as supported"
     fi
 }
 
@@ -202,9 +202,9 @@ test_windows10_support() {
 test_arm_linux() {
     if uname -m | grep -qi "aarch64\|arm"; then
         checklist "ARM Linux (this machine is ARM — run these checks)" \
-            "Run: ato run <sample-capsule> — confirm it works natively on arm64" \
+            "Run: ckd run <sample-capsule> — confirm it works natively on arm64" \
             "No Rosetta / QEMU emulation required for standard capsules" \
-            "ato binary is the arm64 build (not emulated x86_64)" \
+            "ckd binary is the arm64 build (not emulated x86_64)" \
             "Confirm GPU passthrough works if this is AWS Graviton (inferentia/trainium if applicable)"
     else
         skip "ARM Linux test — current machine is $(uname -m)"
@@ -217,10 +217,10 @@ test_arm_linux() {
 test_mdm_managed_mac() {
     checklist "Enterprise MDM-managed Mac (Jamf / Kandji)" \
         "On a Mac enrolled in MDM, launch ato-desktop" \
-        "Confirm MDM profile does not block ~/.ato/ directory creation" \
-        "Confirm MDM does not quarantine ato binary (check /var/log/system.log for MDM block events)" \
-        "Confirm SIP (System Integrity Protection) does not interfere with ato sandboxing" \
-        "FileVault enabled — ato works normally on encrypted home directory"
+        "Confirm MDM profile does not block ~/.ckd/ directory creation" \
+        "Confirm MDM does not quarantine ckd binary (check /var/log/system.log for MDM block events)" \
+        "Confirm SIP (System Integrity Protection) does not interfere with ckd sandboxing" \
+        "FileVault enabled — ckd works normally on encrypted home directory"
 }
 
 # ---------------------------------------------------------------------------
@@ -228,11 +228,11 @@ test_mdm_managed_mac() {
 # ---------------------------------------------------------------------------
 test_encrypted_home() {
     checklist "Encrypted home directory (FileVault / BitLocker / LUKS)" \
-        "On a machine with encrypted home, run ato after full unlock" \
+        "On a machine with encrypted home, run ckd after full unlock" \
         "Capsule runs normally — no key/permission errors from encrypted filesystem" \
-        "~/.ato/keys/ stores signing keys correctly on encrypted volume" \
-        "After reboot + unlock, ato runs without requiring re-initialization" \
-        "FileVault (macOS): no issues with XPC services accessing encrypted ~/.ato/"
+        "~/.ckd/keys/ stores signing keys correctly on encrypted volume" \
+        "After reboot + unlock, ckd runs without requiring re-initialization" \
+        "FileVault (macOS): no issues with XPC services accessing encrypted ~/.ckd/"
 }
 
 # ---------------------------------------------------------------------------
@@ -242,9 +242,9 @@ test_old_macos() {
     checklist "Old macOS — minimum supported version" \
         "Check the release notes for the declared minimum macOS version" \
         "On a machine running the minimum macOS version, install and run ato" \
-        "ato binary launches without 'requires newer OS' error from Gatekeeper" \
+        "ckd binary launches without 'requires newer OS' error from Gatekeeper" \
         "All features work (no API usage that requires a newer OS than declared minimum)" \
-        "On macOS older than minimum: ato shows a clear 'unsupported OS' error at launch"
+        "On macOS older than minimum: ckd shows a clear 'unsupported OS' error at launch"
 }
 
 test_environment_fingerprint

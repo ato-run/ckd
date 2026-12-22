@@ -4,13 +4,13 @@
 > page — how a restored Ready-State microVM receives its runtime bindings **after**
 > restore and **before** user traffic, **without ever putting a secret into the
 > snapshot**. There is **no** code here: no `BindingGuardMode::Serve` wiring, no
-> `ato run` behavior change, no guest-agent yet. It is the anchor a later **Phase
+> `ckd run` behavior change, no guest-agent yet. It is the anchor a later **Phase
 > 8a** implementation PR cites. The #837 binding-required guard stays **fail-closed**
 > until this contract is approved and implemented.
 
 ## Why
 
-`ato run` long-lived serving (#845/#850) works for **no-binding** capsules. A capsule
+`ckd run` long-lived serving (#845/#850) works for **no-binding** capsules. A capsule
 that declares `[secrets.*]` / `[bindings.*]` / `[external.*]` is rejected *before*
 restore by the #837 guard (`ensure_no_unwired_runtime_bindings`,
 `BindingGuardMode::VerifyOnly` / `Serve`) because there is no mechanism to deliver
@@ -40,7 +40,7 @@ directly into guest tmpfs; it hands the agent a session-scoped lease over vsock,
 the agent materializes it **inside** the guest:
 
 ```
-host (ato run)  ──vsock──▶  guest-agent  ──writes──▶  /run/ato/bindings/<name>  (tmpfs, 0600)
+host (ckd run)  ──vsock──▶  guest-agent  ──writes──▶  /run/ato/bindings/<name>  (tmpfs, 0600)
                                          └─(optional)─▶  local metadata endpoint (vsock/link-local)
 ```
 
@@ -94,7 +94,7 @@ workload lifecycle:
   **fresh** workload with the real env → health → expose. The value lives only on
   tmpfs and in the running process's environment, never in the snapshot.
 
-**Value never enters the agent's heap.** A KVM spike (`spikes/firecracker-supervisor/`)
+**Value never enters the agent's heap.** A KVM spike ([`spikes/firecracker-supervisor/`](https://github.com/ato-run/ato-archive-2026-11/tree/45f5ed4274336c9ffa94208874c052c39f9bcdac/spikes/firecracker-supervisor), archived)
 found that composing the env inside the long-lived agent left the value resident in
 guest RAM (the agent is init; its heap is never freed, so `init_on_free` can't zero
 it). The agent therefore hands the workload child a plan of tmpfs **paths**, and the
@@ -128,13 +128,13 @@ trivially satisfied at restore, preserving #850 behavior.)
 | **renew** | host pushes a renewed lease over vsock before expiry; agent atomically replaces the tmpfs file. |
 | **expiry (no renew)** | agent scrubs the binding (tmpfs wipe / endpoint 403); the bound-ready gate drops → traffic stops. |
 | **revoke** | host can revoke a lease at any time; agent scrubs immediately. |
-| **`ato stop`** | host requests the agent **revoke the lease + scrub the tmpfs bindings**, then tears the VM/tap/overlay down (the #845/#850 cross-process teardown). **Never re-seals.** |
+| **`ckd stop`** | host requests the agent **revoke the lease + scrub the tmpfs bindings**, then tears the VM/tap/overlay down (the #845/#850 cross-process teardown). **Never re-seals.** |
 
 ## No-secret-in-snapshot proof (Phase 8a acceptance)
 
 A Phase 8a implementation must **demonstrate**, not just assert, the invariants:
 
-- after a **bound** run + `ato stop`, the on-disk Ready-State artifact (CAS / manifest
+- after a **bound** run + `ckd stop`, the on-disk Ready-State artifact (CAS / manifest
   / overlay) still **scans clean** (no-secret scanner over all layers) — the lease
   never leaked back into CAS, the overlay, or a re-seal;
 - a guest-side check that `/run/ato/bindings/*` is tmpfs (not a persistent mount) and
@@ -153,7 +153,7 @@ Runner, CRIU. The #837 guard continues to reject these fail-closed.
 
 ## Non-goals (this contract)
 
-No implementation PR, no code, no `BindingGuardMode::Serve` wiring, no `ato run`
+No implementation PR, no code, no `BindingGuardMode::Serve` wiring, no `ckd run`
 behavior change, no guest-agent build, no KVM. This document is the design anchor;
 Phase 8a is a separate PR that cites it.
 

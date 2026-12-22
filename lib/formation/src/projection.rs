@@ -25,7 +25,7 @@
 //! ## Preparation steps
 //!
 //! A route this worker executes is `exec* serve`: zero or more
-//! `ato.process@1` `exec` steps, in authored order, then exactly one serving
+//! `ckd.process@1` `exec` steps, in authored order, then exactly one serving
 //! step. The execs are the build — each runs to completion before the next —
 //! and the serve is the realization. An `exec` after the serve is refused:
 //! the model here is build → materialize → realize, and a step after the
@@ -124,7 +124,7 @@ pub fn project(
             return Err(ProjectionError::UnsupportedStep {
                 protocol: step.protocol.clone(),
                 op: step.op.clone(),
-                detail: "this worker executes `ato.process@1` `exec` steps and one serving step, \
+                detail: "this worker executes `ckd.process@1` `exec` steps and one serving step, \
                      and a step that is silently skipped is a route that did something else",
             });
         }
@@ -423,11 +423,11 @@ mod tests {
     }
 
     const FIXTURE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 
 [[runtime]]
 name = "python"
@@ -435,12 +435,12 @@ version = "3.12.7"
 
 [[state]]
 id = "app_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "main.py"]
 
@@ -449,13 +449,13 @@ APP_DB_PATH = "/data/app.sqlite"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 
@@ -541,7 +541,7 @@ status = 200
     fn a_preparation_step_before_the_serve_becomes_a_build_step() {
         let projected = project_text(&FIXTURE.replace(
             "[[derive.step]]\nid = \"app\"",
-            "[[derive.step]]\nid = \"deps\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"uv\", \"sync\"]\n\n[[derive.step]]\nid = \"app\"",
+            "[[derive.step]]\nid = \"deps\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"uv\", \"sync\"]\n\n[[derive.step]]\nid = \"app\"",
         ))
         .expect("projects");
         assert_eq!(projected.build_steps.len(), 1);
@@ -554,7 +554,7 @@ status = 200
     fn a_preparation_step_after_the_serve_is_refused_by_name() {
         let error = project_text(&FIXTURE.replace(
             "[[port]]",
-            "[[derive.step]]\nid = \"late\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"true\"]\n\n[[port]]",
+            "[[derive.step]]\nid = \"late\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"true\"]\n\n[[port]]",
         ))
         .unwrap_err();
         assert_eq!(error.code(), "projection_step_order");

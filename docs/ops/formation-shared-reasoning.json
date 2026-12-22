@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-shared-reasoning-ledger/1",
+  "schema": "ckd.formation-shared-reasoning-ledger/1",
   "scope": "Codex-first two-OSS prototype append; not 100-app remeasurement",
   "implemented": true,
   "acceptance_complete": false,

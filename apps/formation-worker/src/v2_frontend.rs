@@ -1,15 +1,15 @@
-//! Hosted Formation frontend for `ato.capsule/2` sources.
+//! Hosted Formation frontend for `ckd.capsule/2` sources.
 //!
 //! A v1 job compiles intent into a plan and lets the Runtime build it. A v2
 //! source already declares a portable application — workspace, state,
 //! observations, scenarios and one or more Derivations — so nothing here
 //! infers an application. The frontend:
 //!
-//! 1. parses the document with the same strict grammar `ato pack` uses;
+//! 1. parses the document with the same strict grammar `ckd pack` uses;
 //! 2. materializes the control plane's copy of the manifest into the attempt's
 //!    source root (the bundle's workspace digest excludes `capsule.toml`, so
 //!    this does not change the source closure);
-//! 3. builds the bundle with the SAME builder `ato pack` calls — a second
+//! 3. builds the bundle with the SAME builder `ckd pack` calls — a second
 //!    builder would be a second answer;
 //! 4. proves the authored state / observations / scenarios reached the bundle,
 //!    and fails closed when one did not;
@@ -28,7 +28,7 @@ use anyhow::{Context, Result};
 use ato_formation::authoring::{
     HTTP_CONTRACT_VERIFIER, SCENARIO_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, TlsStart,
 };
-use ato_formation::capsule_toml::{CAPSULE_FILE_NAME, declared_schema};
+use ato_formation::capsule_toml::{declared_schema, manifest_path};
 use ato_formation::capsule_toml_v2::{
     CAPSULE_SCHEMA_V2, PortableAuthoringDraftV2, parse_capsule_toml_v2,
 };
@@ -64,7 +64,7 @@ pub const CAPSULE_V2_CONTRACT_NOT_SATISFIED: &str = "capsule_v2_contract_not_sat
 /// Whether a job's authored document declares the v2 frontend.
 ///
 /// Routing only: the parser decides validity. A document that declares
-/// `ato.capsule/2` gets the v2 frontend; other documents reach the v1 parser,
+/// `ckd.capsule/2` gets the v2 frontend; other documents reach the v1 parser,
 /// which can subsequently route an explicitly declared native Surface here.
 pub(crate) fn owns(manifest: &str) -> Result<bool, FormationFailure> {
     Ok(declared_schema(manifest).map_err(FormationFailure::from)?
@@ -117,7 +117,13 @@ pub(crate) fn run(mut request: V2Request<'_>) -> Result<JobOutcome> {
     // 1. The control plane's copy is the document it accepted and recorded.
     //    `capsule.toml` is excluded from the bundle's workspace digest, so
     //    writing it here cannot change the source closure or the tree.
-    let manifest_path = request.source_root.join(CAPSULE_FILE_NAME);
+    let manifest_path = manifest_path(request.source_root).map_err(|error| {
+        formation_failure(
+            CAPSULE_V2_MANIFEST_NOT_MATERIALIZED,
+            FailureStage::Authoring,
+            error.to_string(),
+        )
+    })?;
     fs::write(&manifest_path, request.manifest).map_err(|error| {
         formation_failure(
             CAPSULE_V2_MANIFEST_NOT_MATERIALIZED,
@@ -129,7 +135,7 @@ pub(crate) fn run(mut request: V2Request<'_>) -> Result<JobOutcome> {
         )
     })?;
 
-    // 2. Same builder as `ato pack`. No second compiler.
+    // 2. Same builder as `ckd pack`. No second compiler.
     let (bundle_bytes, bundle) = if let Some(title) = request.native_title {
         ato_portable_application::build_native_bundle(request.source_root, &manifest_path, title)
     } else {
@@ -415,7 +421,7 @@ fn verify_semantics(
         ));
     }
 
-    // Scenarios must survive as `ato.contract.scenario@1` requirements with
+    // Scenarios must survive as `ckd.contract.scenario@1` requirements with
     // their canonical object in the closure: the existing verifier executes
     // from those, so a scenario that only parsed is not a scenario that runs.
     let authored_scenarios = draft
@@ -435,7 +441,7 @@ fn verify_semantics(
             &bound_scenarios,
         ));
     }
-    // A TLS observation must survive as an `ato.contract.tls@1` requirement
+    // A TLS observation must survive as an `ckd.contract.tls@1` requirement
     // that still names the same port, host name and start mode. A requirement
     // that parsed but lost its name would observe a certificate nobody asked
     // about.
@@ -604,7 +610,7 @@ fn compose_result(
                 "state_key": slot.id,
                 "mount_target": slot.mount,
                 "access": "read_write",
-                "protocol": "ato.state.filesystem@1",
+                "protocol": "ckd.state.filesystem@1",
             })
         })
         .collect::<Vec<_>>();
@@ -622,7 +628,7 @@ fn compose_result(
     );
 
     Ok(serde_json::json!({
-        "protocol": "ato.formation-result.v2",
+        "protocol": "ckd.formation-result.v2",
         "job_id": request.attempt.job_id,
         "attempt_id": request.attempt.attempt_id,
         "attempt_fence": request.attempt.attempt_fence,
@@ -883,6 +889,7 @@ mod tests {
             receipt: Some(receipt.clone()),
             outcomes: outcomes.clone(),
             failure: None,
+            dropped_files: Vec::new(),
         };
         PortableBundleAttemptOutcome {
             attempt,
@@ -964,7 +971,7 @@ mod tests {
     }
 
     const PROCESS_TOML: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "V2 unit"
@@ -972,12 +979,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
@@ -986,20 +993,20 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[contract.observation]]
 id = "crud"
-use = "ato.contract.scenario@1"
+use = "ckd.contract.scenario@1"
 port = "app.http"
 scenario = "scenarios/crud.json"
 
 [[derivation]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -1010,7 +1017,7 @@ default = "pure"
 "#;
 
     const TWO_ROUTES_TOML: &str = r#"
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 [application]
 title = "V2 two routes"
@@ -1018,7 +1025,7 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [contract]
@@ -1026,14 +1033,14 @@ mode = "all"
 
 [[contract.observation]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/"
 status = 200
 
 [[derivation]]
 id = "first"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -1041,7 +1048,7 @@ runtimes = { python = "3.12" }
 
 [[derivation]]
 id = "second"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "other.py"]
 cwd = "."
 guest_port = 8001
@@ -1052,7 +1059,7 @@ default = "pure"
 "#;
 
     const SCENARIO: &str = r#"{
-  "schema": "ato.scenario/1",
+  "schema": "ckd.scenario/1",
   "verifier_version": 1,
   "isolation": { "fresh_instance": true, "network": "candidate-only" },
   "limits": { "step_timeout_ms": 5000, "total_timeout_ms": 60000, "max_body_bytes": 1048576 },
@@ -1082,12 +1089,12 @@ default = "pure"
 
     #[test]
     fn routing_reads_only_the_declared_schema() {
-        assert!(!owns(r#"schema = "ato.capsule/1""#).expect("v1 routes elsewhere"));
+        assert!(!owns(r#"schema = "ckd.capsule/1""#).expect("v1 routes elsewhere"));
         assert!(owns(PROCESS_TOML).expect("v2 routes here"));
         // A schema this build does not read stays on the v1 path, whose parser
         // refuses it as `unsupported_capsule_schema`; the v2 frontend does not
         // claim it and cannot invent a third grammar.
-        assert!(!owns(r#"schema = "ato.capsule/3""#).expect("unknown routes nowhere new"));
+        assert!(!owns(r#"schema = "ckd.capsule/3""#).expect("unknown routes nowhere new"));
         assert!(owns("not toml at all").is_err());
     }
 
@@ -1137,7 +1144,7 @@ default = "pure"
         let manifest = fs::read_to_string(with_state.join("capsule.toml")).expect("manifest");
         let draft = parse_capsule_toml_v2(&manifest).expect("parses");
         let stateless = PROCESS_TOML.replace(
-            "[[state]]\nid = \"data\"\nuse = \"ato.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n",
+            "[[state]]\nid = \"data\"\nuse = \"ckd.state.filesystem@1\"\nmount = \"/data\"\naccess = \"read-write\"\n",
             "",
         );
         assert_ne!(stateless, PROCESS_TOML);

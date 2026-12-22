@@ -13,17 +13,23 @@
 //! | `--api-base` | control plane base URL (required) |
 //! | `--work-root` | worker-owned directory; holds `worker-update.json` |
 //! | `--worker-id` | identity this process claims as |
-//! | `--queue` | `all` (default), `source-only`, `hosted-preparation`, or `hosted-exploration`; dedicated queues require a pinned runner identity |
+//! | `--queue` | `all` (default), `source-only`, `hosted-preparation`, `hosted-exploration`, or `private` (private-formation jobs only, no source-archive polling); dedicated queues require a pinned runner identity |
 //! | `--poll-ms` | idle poll interval (default 2000) |
 //! | `--heartbeat-ms` | lifecycle/identity report interval (default 15000) |
 //! | `--expect-version` | refuse to serve unless the binary reports this version |
 //! | `--expect-digest` | refuse to serve unless the binary's sha256 is this |
+//! | `--containment-boundary` | `none` (default) or `disposable-container`: opt into namespace-only containment when Landlock is unavailable on a one-job disposable container host |
+//! | `--max-jobs` | stop claiming after this many jobs, then exit 0 once the job finishes and is reported (default unlimited) |
+//! | `--exit-when-idle` | exit 0 when a poll returns no job (default keep polling) |
 //!
-//! The token is `ATO_FORMATION_TOKEN`.
+//! `--containment-boundary` is also accepted by the one-shot form.
+//!
+//! The token is `CKD_FORMATION_TOKEN`.
 //!
 //! ## Non-claiming exit codes
 //!
-//! - `0` — finished normally (`--version`, or a one-shot job that succeeded).
+//! - `0` — finished normally (`--version`, a one-shot job that succeeded, or
+//!   `serve` stopping after `--max-jobs` or `--exit-when-idle`).
 //! - `74` — rollback required or the local update journal is quarantined. No
 //!   work was claimed; an operator must reconcile the binary and the journal.
 //!   See `docs/ops/formation-worker-update-lifecycle.md`.
@@ -57,6 +63,7 @@ use ato_formation_worker::sandbox::{BuildLimits, require_containment};
 use ato_formation_worker::source_archive::{
     SourceArchiveApi, SourceArchiveClaimOutcome, materialize_source_archive,
 };
+use ato_runtime_attempt::containment::{self, ContainmentBoundary};
 
 /// What produced this binary.
 ///
@@ -81,10 +88,10 @@ impl BuildIdentity {
     fn compiled() -> Self {
         Self {
             version: env!("CARGO_PKG_VERSION"),
-            commit: env!("ATO_BUILD_COMMIT"),
-            dirty: env!("ATO_BUILD_DIRTY"),
-            build_id: env!("ATO_BUILD_ID"),
-            rustc: env!("ATO_BUILD_RUSTC"),
+            commit: env!("CKD_BUILD_COMMIT"),
+            dirty: env!("CKD_BUILD_DIRTY"),
+            build_id: env!("CKD_BUILD_ID"),
+            rustc: env!("CKD_BUILD_RUSTC"),
         }
     }
 
@@ -182,6 +189,10 @@ fn main() -> Result<()> {
 
     if args.get(1).is_some_and(|arg| arg == "source-archive") {
         return source_archive_one(&args[2..]);
+    }
+
+    if args.get(1).is_some_and(|arg| arg == "runtime-network") {
+        return runtime_network_serve(&args[2..]);
     }
 
     run_one(&args[1..])
@@ -472,7 +483,7 @@ fn source_archive_one(args: &[String]) -> Result<()> {
         .to_owned();
     let root = PathBuf::from(flag(args, "--work-root").context("--work-root is required")?);
     let worker_id = flag(args, "--worker-id").unwrap_or("formation-source-archive");
-    let token = std::env::var("ATO_FORMATION_TOKEN").context("ATO_FORMATION_TOKEN is required")?;
+    let token = std::env::var("CKD_FORMATION_TOKEN").context("CKD_FORMATION_TOKEN is required")?;
     let api =
         ato_formation_worker::source_archive::SourceArchiveApi::new(base.clone(), token.clone())?;
     let fetcher = PinnedSourceFetcher::new(base, token)?;
@@ -538,9 +549,13 @@ fn serve(args: &[String]) -> Result<()> {
     let expect_version = flag(args, "--expect-version");
     let expect_digest = flag(args, "--expect-digest");
     let queue = queue_mode(args)?;
+    let boundary = parse_containment_boundary(args)?;
+    let max_jobs = parse_max_jobs(args)?;
+    let exit_when_idle = parse_exit_when_idle(args)?;
+    containment::enable(boundary)?;
     let source_only = queue == QueueMode::SourceOnly;
-    let token = std::env::var("ATO_FORMATION_TOKEN")
-        .map_err(|_| anyhow!("ATO_FORMATION_TOKEN is required"))?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
 
     // First line in the journal, before anything can fail. The deployment
     // record pairs this with the binary's SHA-256; together they answer "what
@@ -549,6 +564,9 @@ fn serve(args: &[String]) -> Result<()> {
     eprintln!("[formation] {compiled}");
     let identity = compiled.into_binary_identity()?;
     eprintln!("[formation] serving api={api_base} worker_id={worker_id}");
+    if boundary != ContainmentBoundary::None {
+        eprintln!("[formation] containment boundary={}", boundary.as_str());
+    }
     // The digest is what the control plane and the operator compare; printing
     // it here saves a `sha256sum` on the host after a swap.
     eprintln!("[formation] binary sha256={}", identity.sha256);
@@ -576,14 +594,20 @@ fn serve(args: &[String]) -> Result<()> {
     } else {
         None
     };
-    let source_api = match SourceArchiveApi::new(api_base.clone(), token.clone()) {
-        Ok(api) => Some(api),
-        Err(error) if source_only => {
-            return Err(error.context("source-only polling is unavailable for this API origin"));
-        }
-        Err(_) => {
-            eprintln!("[formation] source-only polling unavailable for this API origin");
-            None
+    // The private Formation worker serves private jobs only and has no
+    // egress, so it never polls the source-archive queue.
+    let source_api = if queue == QueueMode::Private {
+        None
+    } else {
+        match SourceArchiveApi::new(api_base.clone(), token.clone()) {
+            Ok(api) => Some(api),
+            Err(error) if source_only => {
+                return Err(error.context("source-only polling is unavailable for this API origin"));
+            }
+            Err(_) => {
+                eprintln!("[formation] source-only polling unavailable for this API origin");
+                None
+            }
         }
     };
     let shim = std::env::current_exe().context("cannot locate this worker's own binary")?;
@@ -738,6 +762,9 @@ fn serve(args: &[String]) -> Result<()> {
     let mut refusal: Option<ClaimRefusal> = None;
     let mut poll_source = true;
     let mut prefer_exploration = true;
+    let mut handled_jobs: u64 = 0;
+    let mut clean_exit: Option<&'static str> = None;
+    let limit_reached = |handled: u64| max_jobs.is_some_and(|max| handled >= max);
     loop {
         // Checked before every claim: after a stop or a drain directive the
         // worker must never take another attempt fence.
@@ -760,7 +787,14 @@ fn serve(args: &[String]) -> Result<()> {
             };
             if preferred {
                 match drive() {
-                    Ok(true) => continue,
+                    Ok(true) => {
+                        handled_jobs += 1;
+                        if limit_reached(handled_jobs) {
+                            clean_exit = Some("max jobs reached");
+                            break;
+                        }
+                        continue;
+                    }
                     Ok(false) => {}
                     Err(_) => {
                         eprintln!("[formation] hosted exploration unavailable or stopped");
@@ -778,6 +812,11 @@ fn serve(args: &[String]) -> Result<()> {
             {
                 Ok(true) => {
                     println!("[formation] hosted source preparation completed");
+                    handled_jobs += 1;
+                    if limit_reached(handled_jobs) {
+                        clean_exit = Some("max jobs reached");
+                        break;
+                    }
                     continue;
                 }
                 Ok(false) => {}
@@ -794,10 +833,21 @@ fn serve(args: &[String]) -> Result<()> {
                     break;
                 }
                 match drive() {
-                    Ok(true) => continue,
+                    Ok(true) => {
+                        handled_jobs += 1;
+                        if limit_reached(handled_jobs) {
+                            clean_exit = Some("max jobs reached");
+                            break;
+                        }
+                        continue;
+                    }
                     Ok(false) => {}
                     Err(_) => eprintln!("[formation] hosted exploration unavailable or stopped"),
                 }
+            }
+            if exit_when_idle {
+                clean_exit = Some("worker is idle");
+                break;
             }
             pause(&state, idle);
             continue;
@@ -808,6 +858,10 @@ fn serve(args: &[String]) -> Result<()> {
         // physical materializer; it never enters the application build lane.
         let source_polled = (source_only || poll_source) && source_api.is_some();
         poll_source = !poll_source;
+        // Whether a source poll this pass found no work. A failed poll is not
+        // idle; a source queue that was not asked this pass is only quiet when
+        // this API origin has no source queue at all.
+        let mut source_quiet = !source_polled && source_api.is_none();
         if let Some(source_api) = source_api.as_ref().filter(|_| source_polled) {
             match source_api.claim_next_controlled(worker_id) {
                 Ok(SourceArchiveClaimOutcome::Work(claim)) => {
@@ -830,15 +884,23 @@ fn serve(args: &[String]) -> Result<()> {
                         }
                     }
                     *lock(&state.current_attempt) = None;
+                    handled_jobs += 1;
+                    if limit_reached(handled_jobs) {
+                        clean_exit = Some("max jobs reached");
+                        break;
+                    }
                     continue;
                 }
-                Ok(SourceArchiveClaimOutcome::Idle) => {}
+                Ok(SourceArchiveClaimOutcome::Idle) => source_quiet = true,
                 Ok(SourceArchiveClaimOutcome::Stopped(stop)) => {
                     refusal = Some(stop);
                     state.drain_requested.store(true, Ordering::SeqCst);
                     break;
                 }
-                Err(_) => eprintln!("[formation] source claim failed"),
+                Err(_) => {
+                    source_quiet = false;
+                    eprintln!("[formation] source claim failed");
+                }
             }
             // A heartbeat may have requested drain while the source poll was
             // in flight. Do not ask the other queue after that directive.
@@ -851,6 +913,10 @@ fn serve(args: &[String]) -> Result<()> {
         // Dedicated source workers must never consume the normal Formation
         // queue. Give the source-only endpoint the same bounded idle interval.
         if source_only {
+            if exit_when_idle && source_quiet {
+                clean_exit = Some("worker is idle");
+                break;
+            }
             pause(&state, idle);
             continue;
         }
@@ -861,6 +927,10 @@ fn serve(args: &[String]) -> Result<()> {
         let work = match api.claim_next_controlled(worker_id) {
             Ok(ClaimOutcome::Work(work)) => work,
             Ok(ClaimOutcome::Idle) => {
+                if exit_when_idle && source_quiet {
+                    clean_exit = Some("worker is idle");
+                    break;
+                }
                 if source_polled || source_api.is_none() {
                     pause(&state, idle);
                 }
@@ -972,6 +1042,11 @@ fn serve(args: &[String]) -> Result<()> {
         // The in-flight job has been executed and reported; a stop that arrived
         // while it ran is honoured before the next claim.
         *lock(&state.current_attempt) = None;
+        handled_jobs += 1;
+        if limit_reached(handled_jobs) {
+            clean_exit = Some("max jobs reached");
+            break;
+        }
     }
 
     let directive = lock(&state.directive).clone();
@@ -979,6 +1054,19 @@ fn serve(args: &[String]) -> Result<()> {
         || directive
             .as_ref()
             .is_some_and(|directive| directive.drain || update_is_pending(directive, &identity));
+
+    if let Some(reason) = clean_exit
+        && !stopping_for_update
+        && !STOP_REQUESTED.load(Ordering::SeqCst)
+        && !state.drain_requested.load(Ordering::SeqCst)
+    {
+        // A finite serve ends here, after the last job has been reported. The
+        // outer container is torn down after this exit; do not claim more work
+        // and do not report a drain (exit 75) that the operator never asked for.
+        state.heartbeat_stopped.store(true, Ordering::SeqCst);
+        eprintln!("[formation] {reason}; exited 0");
+        return Ok(());
+    }
 
     if stopping_for_update {
         let target = match &refusal {
@@ -1039,8 +1127,13 @@ fn run_one(args: &[String]) -> Result<()> {
     let capsule_revision_id = need("--capsule-revision-id")?;
     let work_root = PathBuf::from(need("--work-root")?);
     let worker_id = flag(args, "--worker-id").unwrap_or("formation-worker");
-    let token = std::env::var("ATO_FORMATION_TOKEN")
-        .map_err(|_| anyhow!("ATO_FORMATION_TOKEN is required"))?;
+    let boundary = parse_containment_boundary(args)?;
+    containment::enable(boundary)?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
+    if boundary != ContainmentBoundary::None {
+        eprintln!("[formation] containment boundary={}", boundary.as_str());
+    }
 
     // Refuse BEFORE claiming: a job this worker cannot contain should not
     // consume an attempt fence on its way to failing.
@@ -1176,6 +1269,10 @@ enum QueueMode {
     SourceOnly,
     HostedPreparation,
     HostedExploration,
+    /// The pinned private Formation worker: private jobs only, and never the
+    /// source-archive queue (private jobs carry no egress, so a source poll
+    /// could only fail and would burn another job's claim).
+    Private,
 }
 fn queue_mode(args: &[String]) -> Result<QueueMode> {
     let mut mode = None;
@@ -1200,10 +1297,168 @@ fn queue_mode(args: &[String]) -> Result<QueueMode> {
         Some("source-only") => Ok(QueueMode::SourceOnly),
         Some("hosted-preparation") => Ok(QueueMode::HostedPreparation),
         Some("hosted-exploration") => Ok(QueueMode::HostedExploration),
+        Some("private") => Ok(QueueMode::Private),
         _ => Err(anyhow!(
-            "--queue must be all, source-only, hosted-preparation, or hosted-exploration"
+            "--queue must be all, source-only, hosted-preparation, hosted-exploration, or private"
         )),
     }
+}
+
+/// `runtime-network serve`: join the Runtime Network as a managed Runtime and
+/// execute the attempts addressed to it, contained.
+///
+/// The same Runtime as `ckd runtime-network serve`, from this binary, so a
+/// disposable container host can run it without the whole CLI. Flags:
+/// `--api-base` (required), `--work-root` and `--out` (required),
+/// `--containment-boundary` (as for `serve`), `--max-attempts N` (exit 0 after
+/// N attempts), `--idle-exit-secs N` (exit 0 after N seconds without one),
+/// and `--exploration-sandbox PATH` (JSON: the operator's exploration ceiling,
+/// as for `ckd runtime-network serve`; without it no exploration attempt can
+/// run). The runner token is `CKD_FORMATION_TOKEN`.
+fn runtime_network_serve(args: &[String]) -> Result<()> {
+    if args.first().map(String::as_str) != Some("serve") {
+        return Err(anyhow!("usage: runtime-network serve --api-base URL --work-root DIR --out DIR"));
+    }
+    let args = &args[1..];
+    let api = flag(args, "--api-base")
+        .map(ToOwned::to_owned)
+        .ok_or_else(|| anyhow!("--api-base is required"))?;
+    let work_root =
+        PathBuf::from(flag(args, "--work-root").ok_or_else(|| anyhow!("--work-root is required"))?);
+    let out_dir = PathBuf::from(flag(args, "--out").ok_or_else(|| anyhow!("--out is required"))?);
+    let positive = |name: &str| -> Result<Option<u64>> {
+        flag(args, name)
+            .map(|value| {
+                value
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|n| *n > 0)
+                    .ok_or_else(|| anyhow!("{name} must be a positive integer"))
+            })
+            .transpose()
+    };
+    let max_tickets = positive("--max-attempts")?
+        .map(|n| u32::try_from(n).map_err(|_| anyhow!("--max-attempts is too large")))
+        .transpose()?;
+    let idle_exit = positive("--idle-exit-secs")?.map(Duration::from_secs);
+    let exploration = exploration_sandbox(args)?;
+    let boundary = parse_containment_boundary(args)?;
+    containment::enable(boundary)?;
+    let token = std::env::var("CKD_FORMATION_TOKEN")
+        .map_err(|_| anyhow!("CKD_FORMATION_TOKEN is required"))?;
+    let compiled = build_identity();
+    eprintln!("[runtime-network] {compiled}");
+    let identity = compiled.into_binary_identity()?;
+    eprintln!("[runtime-network] binary sha256={}", identity.sha256);
+    if boundary != ContainmentBoundary::None {
+        eprintln!("[runtime-network] containment boundary={}", boundary.as_str());
+    }
+    std::fs::create_dir_all(&work_root)?;
+    std::fs::create_dir_all(&out_dir)?;
+    ato_formation_worker::runtime_network::serve(&ato_formation_worker::runtime_network::ServeConfig {
+        api,
+        token,
+        work_root,
+        out_dir,
+        shim: std::env::current_exe().context("cannot locate this worker's own binary")?,
+        // The browser verifier needs Node and Chrome; this Runtime offers
+        // the HTTP verifier only and never advertises a browser.
+        browser_verifier: None,
+        poll: Duration::from_secs(2),
+        max_tickets,
+        idle_exit,
+        exploration,
+    })
+}
+
+/// The operator's exploration sandbox ceiling from `--exploration-sandbox PATH`.
+/// Absent means this Runtime runs no exploration attempt; the ceiling is never
+/// invented from the environment or widened past the file's value.
+fn exploration_sandbox(
+    args: &[String],
+) -> Result<Option<ato_formation_worker::runtime_network::ExplorationSandbox>> {
+    let Some(path) = flag(args, "--exploration-sandbox") else {
+        return Ok(None);
+    };
+    let bytes = std::fs::read(path).with_context(|| format!("cannot read {path}"))?;
+    Ok(Some(
+        serde_json::from_slice(&bytes)
+            .with_context(|| format!("invalid exploration sandbox JSON in {path}"))?,
+    ))
+}
+
+/// The operator's containment boundary: default `none` keeps fail-closed.
+fn parse_containment_boundary(args: &[String]) -> Result<ContainmentBoundary> {
+    let mut mode = None;
+    for (index, arg) in args.iter().enumerate() {
+        let value = if arg == "--containment-boundary" {
+            Some(args.get(index + 1).map(String::as_str).unwrap_or(""))
+        } else if let Some(value) = arg.strip_prefix("--containment-boundary=") {
+            Some(value)
+        } else if arg.starts_with("--containment-boundary") {
+            return Err(anyhow!("unrecognised --containment-boundary option"));
+        } else {
+            None
+        };
+        if let Some(value) = value
+            && mode.replace(value).is_some()
+        {
+            return Err(anyhow!(
+                "--containment-boundary must be specified at most once"
+            ));
+        }
+    }
+    match mode {
+        None | Some("none") => Ok(ContainmentBoundary::None),
+        Some("disposable-container") => Ok(ContainmentBoundary::DisposableContainer),
+        _ => Err(anyhow!(
+            "--containment-boundary must be none or disposable-container"
+        )),
+    }
+}
+
+/// At most this many jobs before `serve` exits 0. Omitted means no limit.
+fn parse_max_jobs(args: &[String]) -> Result<Option<u64>> {
+    let mut limit = None;
+    for (index, arg) in args.iter().enumerate() {
+        let value = if arg == "--max-jobs" {
+            Some(args.get(index + 1).map(String::as_str).unwrap_or(""))
+        } else if let Some(value) = arg.strip_prefix("--max-jobs=") {
+            Some(value)
+        } else if arg.starts_with("--max-jobs") {
+            return Err(anyhow!("unrecognised --max-jobs option"));
+        } else {
+            None
+        };
+        if let Some(value) = value {
+            if limit.is_some() {
+                return Err(anyhow!("--max-jobs must be specified at most once"));
+            }
+            let parsed = value
+                .parse::<u64>()
+                .ok()
+                .filter(|count| *count > 0)
+                .ok_or_else(|| anyhow!("--max-jobs must be a positive integer"))?;
+            limit = Some(parsed);
+        }
+    }
+    Ok(limit)
+}
+
+/// Exit 0 when a poll returns no job. Off by default, keeping the daemon loop.
+fn parse_exit_when_idle(args: &[String]) -> Result<bool> {
+    let mut enabled = false;
+    for arg in args {
+        if arg == "--exit-when-idle" {
+            if enabled {
+                return Err(anyhow!("--exit-when-idle must be specified at most once"));
+            }
+            enabled = true;
+        } else if arg.starts_with("--exit-when-idle") {
+            return Err(anyhow!("unrecognised --exit-when-idle option"));
+        }
+    }
+    Ok(enabled)
 }
 
 fn new_preparation_holder() -> Result<String> {
@@ -1261,6 +1516,10 @@ mod queue_tests {
             queue_mode(&args(&["--queue=hosted-exploration"])).unwrap(),
             QueueMode::HostedExploration
         );
+        assert_eq!(
+            queue_mode(&args(&["--queue=private"])).unwrap(),
+            QueueMode::Private
+        );
         for bad in [
             vec!["--queue"],
             vec!["--queue", "--worker-id"],
@@ -1281,6 +1540,46 @@ mod queue_tests {
         assert_eq!(a.len(), 36);
         assert_eq!(&a[14..15], "4");
         assert!(["8", "9", "a", "b"].contains(&&a[19..20]));
+    }
+}
+
+#[cfg(test)]
+mod exploration_sandbox_tests {
+    use super::exploration_sandbox;
+
+    #[test]
+    fn exploration_sandbox_is_absent_unless_configured_and_malformed_json_is_refused() {
+        let args = |values: &[&str]| values.iter().map(|v| (*v).to_owned()).collect::<Vec<_>>();
+        assert!(exploration_sandbox(&args(&[])).unwrap().is_none());
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("exploration.json");
+        std::fs::write(
+            &path,
+            r#"{"ceiling":{},"max_network_transfer_bytes_per_attempt":0}"#,
+        )
+        .unwrap();
+        let configured =
+            exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()]))
+                .unwrap()
+                .unwrap();
+        assert!(configured.ceiling.network.is_empty());
+        assert_eq!(configured.max_network_transfer_bytes_per_attempt, 0);
+        assert!(configured.source_oci.is_none());
+        // A ceiling that names a network target is still parsed; whether a
+        // ticket fits it is the claim gate's decision, not this parser's.
+        std::fs::write(
+            &path,
+            r#"{"ceiling":{"network":[{"phase":"runtime","host":"example.com","port":443}]},"max_network_transfer_bytes_per_attempt":1024}"#,
+        )
+        .unwrap();
+        let networked =
+            exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()]))
+                .unwrap()
+                .unwrap();
+        assert_eq!(networked.ceiling.network.len(), 1);
+        std::fs::write(&path, r#"{"ceiling":{}}"#).unwrap();
+        assert!(exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()])).is_err());
+        assert!(exploration_sandbox(&args(&["--exploration-sandbox", "/nonexistent/exploration.json"])).is_err());
     }
 }
 
@@ -1444,5 +1743,95 @@ mod update_lifecycle_tests {
             &directive(Some("0.1.1"), Some("not-a-digest".to_owned())),
             &running
         ));
+    }
+}
+#[cfg(test)]
+mod serve_flag_tests {
+    use super::{
+        ContainmentBoundary, parse_containment_boundary, parse_exit_when_idle, parse_max_jobs,
+    };
+
+    fn args(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| (*value).to_owned()).collect()
+    }
+
+    #[test]
+    fn containment_boundary_defaults_to_none_and_rejects_unknown_modes() {
+        assert_eq!(
+            parse_containment_boundary(&args(&[])).unwrap(),
+            ContainmentBoundary::None
+        );
+        assert_eq!(
+            parse_containment_boundary(&args(&["--containment-boundary", "none"])).unwrap(),
+            ContainmentBoundary::None
+        );
+        assert_eq!(
+            parse_containment_boundary(&args(&["--containment-boundary", "disposable-container"]))
+                .unwrap(),
+            ContainmentBoundary::DisposableContainer
+        );
+        assert_eq!(
+            parse_containment_boundary(&args(&[
+                "--api-base",
+                "https://example.invalid",
+                "--containment-boundary=disposable-container"
+            ]))
+            .unwrap(),
+            ContainmentBoundary::DisposableContainer
+        );
+        for bad in [
+            vec!["--containment-boundary"],
+            vec!["--containment-boundary", "--api-base"],
+            vec!["--containment-boundary", ""],
+            vec!["--containment-boundary", "disposable"],
+            vec!["--containment-boundary", "landlock"],
+            vec!["--containment-boundary=disposable"],
+            vec![
+                "--containment-boundary=disposable-container",
+                "--containment-boundary=none",
+            ],
+            vec!["--containment-boundary-extra", "disposable-container"],
+        ] {
+            assert!(parse_containment_boundary(&args(&bad)).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn max_jobs_defaults_to_unlimited_and_only_accepts_positive_decimals() {
+        assert_eq!(parse_max_jobs(&args(&[])).unwrap(), None);
+        assert_eq!(
+            parse_max_jobs(&args(&["--max-jobs", "1"])).unwrap(),
+            Some(1)
+        );
+        assert_eq!(
+            parse_max_jobs(&args(&["--api-base", "x", "--max-jobs=3"])).unwrap(),
+            Some(3)
+        );
+        for bad in [
+            vec!["--max-jobs"],
+            vec!["--max-jobs", "--exit-when-idle"],
+            vec!["--max-jobs", "0"],
+            vec!["--max-jobs=0"],
+            vec!["--max-jobs", "-1"],
+            vec!["--max-jobs", "two"],
+            vec!["--max-jobs=1.5"],
+            vec!["--max-jobs", "1", "--max-jobs=2"],
+            vec!["--max-jobs-limit", "1"],
+        ] {
+            assert!(parse_max_jobs(&args(&bad)).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn exit_when_idle_defaults_off_and_rejects_malformed_forms() {
+        assert!(!parse_exit_when_idle(&args(&[])).unwrap());
+        assert!(!parse_exit_when_idle(&args(&["--api-base", "x"])).unwrap());
+        assert!(parse_exit_when_idle(&args(&["--exit-when-idle"])).unwrap());
+        for bad in [
+            vec!["--exit-when-idle=true"],
+            vec!["--exit-when-idle", "--exit-when-idle"],
+        ] {
+            assert!(parse_exit_when_idle(&args(&bad)).is_err(), "{bad:?}");
+        }
     }
 }

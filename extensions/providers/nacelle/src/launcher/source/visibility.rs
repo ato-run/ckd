@@ -165,7 +165,7 @@ fn venv_base_install(venv_dir: &Path) -> Option<PathBuf> {
 ///
 /// nacelle's managed interpreters live at `<root>/bin/<exe>` — e.g.
 /// `~/.capsule/toolchains/python-3.11/python/bin/python3` or
-/// `~/.ato/toolchains/node-20/<dist>/bin/node`. The runtime loader needs
+/// `~/.ckd/toolchains/node-20/<dist>/bin/node`. The runtime loader needs
 /// siblings under `<root>/lib/` (libpython*.so, node's `lib/`, …); surfacing only
 /// the binary leaves those absent and the interpreter cannot start
 /// (`error while loading shared libraries: libpython3.x.so.1.0`).
@@ -256,9 +256,9 @@ mod tests {
         );
         assert_eq!(
             toolchain_install_root(&PathBuf::from(
-                "/home/u/.ato/toolchains/node-20/dist/bin/node"
+                "/home/u/.ckd/toolchains/node-20/dist/bin/node"
             )),
-            Some(PathBuf::from("/home/u/.ato/toolchains/node-20/dist"))
+            Some(PathBuf::from("/home/u/.ckd/toolchains/node-20/dist"))
         );
     }
 
@@ -282,7 +282,7 @@ mod tests {
         make_venv(tmp.path(), &base_bin);
         let target = target_with_source(tmp.path());
 
-        let toolchain = PathBuf::from("/home/u/.ato/toolchains/python-3.11/python/bin/python3");
+        let toolchain = PathBuf::from("/home/u/.ckd/toolchains/python-3.11/python/bin/python3");
         let plan = WorkloadVisibilityPlan::compute(&target, &toolchain);
 
         let venv = plan.venv.expect("venv must be detected");
@@ -291,7 +291,7 @@ mod tests {
             plan.read_paths,
             vec![
                 tmp.path().join("uv-python"),
-                PathBuf::from("/home/u/.ato/toolchains/python-3.11/python"),
+                PathBuf::from("/home/u/.ckd/toolchains/python-3.11/python"),
             ]
         );
     }
@@ -301,13 +301,13 @@ mod tests {
     fn compute_without_venv_still_surfaces_toolchain_root() {
         let tmp = tempfile::tempdir().unwrap();
         let target = target_with_source(tmp.path());
-        let toolchain = PathBuf::from("/home/u/.ato/toolchains/python-3.11/python/bin/python3");
+        let toolchain = PathBuf::from("/home/u/.ckd/toolchains/python-3.11/python/bin/python3");
         let plan = WorkloadVisibilityPlan::compute(&target, &toolchain);
 
         assert!(plan.venv.is_none());
         assert_eq!(
             plan.read_paths,
-            vec![PathBuf::from("/home/u/.ato/toolchains/python-3.11/python")]
+            vec![PathBuf::from("/home/u/.ckd/toolchains/python-3.11/python")]
         );
     }
 

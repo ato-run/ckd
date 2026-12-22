@@ -322,7 +322,7 @@ impl ActuatorProviderRegistry {
     }
 }
 
-pub const ADAPTER_PROTOCOL_ID: &str = "ato.adapter@1";
+pub const ADAPTER_PROTOCOL_ID: &str = "ckd.adapter@1";
 pub const ADAPTER_ADD_OPERATION: &str = "add";
 pub const ADAPTER_REMOVE_OPERATION: &str = "remove";
 pub const ADAPTER_CONFIGURE_OPERATION: &str = "configure";
@@ -1005,7 +1005,7 @@ mod tests {
         let objects = MemoryObjectStore::default();
         let control = Arc::new(TestControl::default());
         let provider = AdapterControlActuatorProvider::new(
-            "ato.adapter.control@1",
+            "ckd.adapter.control@1",
             Arc::clone(&control) as Arc<dyn AdapterControlPlane>,
         )
         .unwrap();
@@ -1050,7 +1050,7 @@ mod tests {
     fn adapter_control_payload_kind_must_match_record_operation() {
         let objects = MemoryObjectStore::default();
         let provider = AdapterControlActuatorProvider::new(
-            "ato.adapter.control@1",
+            "ckd.adapter.control@1",
             Arc::new(TestControl::default()),
         )
         .unwrap();

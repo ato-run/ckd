@@ -6,7 +6,7 @@ Comprehensive status of all Ato recipe catalog targets after Batches 1–3, Exha
 **Base:** post-merge of PRs #207, #213, #215, #216, #223, #224, #225, #226 (depends_on, readiness timing, platform emulation, exec probe cleanup)  
 **Date:** 2026-05-24  
 **Platform:** Darwin arm64 (Apple Silicon), Podman 5.7.1, Ato v0.5.2  
-**ATO_HOME policy:** fresh `mktemp -d "$HOME/.ato-catalog.XXXXXX"` per run
+**CKD_HOME policy:** fresh `mktemp -d "$HOME/.ckd-catalog.XXXXXX"` per run
 
 ---
 
@@ -30,7 +30,7 @@ Comprehensive status of all Ato recipe catalog targets after Batches 1–3, Exha
 - Readiness probe timing: `initial_delay_seconds`, `timeout_seconds`, `interval_seconds` per target
 - Exec probes: `pg_isready`, `redis-cli ping` for internal services
 - State persistence: SQLite, Postgres data, vector store, file storage across stop/restart
-- Clean teardown: `ato stop --all` removes all containers, network, session records
+- Clean teardown: `ckd stop --all` removes all containers, network, session records
 
 ### Top remaining blockers
 
@@ -209,7 +209,7 @@ The following are intentionally deferred from the initial catalog:
 
 ### What is ready to demo
 
-- 34 pass-status recipes can be demoed with `ato run samples/recipes/<app>`
+- 34 pass-status recipes can be demoed with `ckd run samples/recipes/<app>`
 - AI showcase lane: flowise, langflow, anything-llm, n8n, lobe-chat, litellm
 - Multi-service demos: linkwarden, langfuse, umami, paperless-ngx, outline
 - All single-service apps start within 5 minutes (most < 60s)

@@ -141,8 +141,8 @@ impl HttpValidatorApi {
 
     fn claimed(&self, request: RequestBuilder, claim_id: &str) -> RequestBuilder {
         self.authenticated(request)
-            .header("x-ato-validator-agent-id", self.agent_id.clone())
-            .header("x-ato-validation-claim-id", claim_id)
+            .header("x-ckd-validator-agent-id", self.agent_id.clone())
+            .header("x-ckd-validation-claim-id", claim_id)
     }
 
     fn url(&self, path: &str) -> String {

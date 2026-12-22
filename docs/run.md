@@ -3,7 +3,7 @@
 Status: Current technical reference.
 
 General CLI installation and quickstart are owned by the
-[ato.run CLI quickstart](https://ato.run/docs/cli-quickstart/). This page
+[ato.run CLI quickstart](https://openexplore.app/docs/cli-quickstart/). This page
 documents the computation-root wire and profile lifecycle itself.
 
 This page describes the computation-root CLI lifecycle and its local repository.
@@ -14,12 +14,12 @@ Capsule points. It does not infer a project from source, install toolchains, or
 run Git repositories and URLs.
 
 ```text
-ato init <capsule> [--initial-only]
-ato resume <capsule-selector> [--branch <name>]
-ato stop <capsule>
-ato encap <capsule-selector> --materialize <id>... -o <file.capsule>
-ato run <file.capsule>
-ato reform <existing.capsule> <new-source-dir> --out <dir> [--derivation <sha256:...>]
+ckd init <capsule> [--initial-only]
+ckd resume <capsule-selector> [--branch <name>]
+ckd stop <capsule>
+ckd encap <capsule-selector> --materialize <id>... -o <file.capsule>
+ckd run <file.capsule>
+ckd reform <existing.capsule> <new-source-dir> --out <dir> [--derivation <sha256:...>]
 ```
 
 `init` reads an explicit `capsule.toml`, seals the initial Computation, creates
@@ -40,14 +40,14 @@ The candidate manifest may omit `[contract]` (a derivation-candidate
 manifest); if it declares one it must canonicalize byte-for-byte to the frozen
 K, otherwise the command refuses with `candidate_contract_mismatch` before
 building or executing anything. It also refuses before building when K is
-source-bound (`ato.contract.workspace@1`). A new `--out` directory receives
+source-bound (`ckd.contract.workspace@1`). A new `--out` directory receives
 `candidate.capsule`, `receipt.json` and a `report.json` sidecar
-(`ato.transformation-candidate/1`); the input bundle and its receipts are never
-modified, and nothing is published or activated. `ato pack` still requires the
+(`ckd.transformation-candidate/1`); the input bundle and its receipts are never
+modified, and nothing is published or activated. `ckd pack` still requires the
 `[contract]` section.
 
 There are no current lifecycle commands for `lock`, `decap`, or `snapshot`.
-`ato run .` and `ato run github.com/owner/repository` belong to the superseded
+`ckd run .` and `ckd run github.com/owner/repository` belong to the superseded
 repository-execution model and are not accepted inputs.
 
 See the accepted [Capsule CLI Lifecycle](rfcs/accepted/CAPSULE_CLI_LIFECYCLE.md).

@@ -167,6 +167,13 @@ pub struct FormationAttempt {
     pub outcomes: AttemptOutcomes,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure: Option<AttemptFailure>,
+    /// Files of a static candidate's output root that are not in its
+    /// artifact because no media type serves them (`.gitignore`,
+    /// `capsule.toml`, a `.scss` source), sorted. Omitted when nothing was
+    /// left out. Reported here rather than only on stderr, so whoever reads
+    /// the result knows what the app does not contain.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dropped_files: Vec<String>,
 }
 
 /// Where one of an attempt's outcomes stands. Not a boolean: something that

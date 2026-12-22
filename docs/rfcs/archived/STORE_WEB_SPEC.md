@@ -7,14 +7,14 @@ ssot:
   - "apps/ato-store-web/"
 related:
   - "STORE_SPEC.md"
-  - "ATO_CLI_SPEC.md"
+  - "CKD_CLI_SPEC.md"
 ---
 
 # Store Web Specification
 
 > Historical reference: this document describes a past design, experiment or
 > component version. Its unresolved references are recorded in the
-> [acceptance review](../../archive/2026/documentation-reorganization/REVIEW-ACCEPTANCE.md). Use [current specification status](../../specifications/README.md)
+> [acceptance review](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/2026/documentation-reorganization/REVIEW-ACCEPTANCE.md). Use [current specification status](../../specifications/README.md)
 > before applying any command or contract here.
 
 ## 1. 目的
@@ -67,9 +67,9 @@ related:
 
 `/install.sh` は以下の環境変数を解釈する（Web build env とは独立）:
 
-- `ATO_RELEASE_BASE_URL`（default: `https://dl.ato.run`）
-- `ATO_INSTALL_DIR`（default: `~/.local/bin`）
-- `ATO_SKIP_CARGO_FALLBACK`（default: `0`）
+- `CKD_RELEASE_BASE_URL`（default: `https://dl.ato.run`）
+- `CKD_INSTALL_DIR`（default: `~/.local/bin`）
+- `CKD_SKIP_CARGO_FALLBACK`（default: `0`）
 
 ---
 
@@ -173,11 +173,11 @@ Proxy 要件:
 - Popular は `downloads DESC` の上位 8 件を表示し、カード導線は `/capsules/:publisher/:slug` に統一する。
 - Popular 取得失敗時は LP 全体を落とさず、空状態 (`No popular packages yet`) を表示する。
 - LP の CLI セクションは `curl -fsSL https://ato.run/install.sh | sh` を提示し、`/install.sh` を公開配信する。
-- `/github.com/:owner/:repo` は GitHub public repo を SSR で表示し、`capsule.toml` の有無と `ato run github.com/:owner/:repo` の primary CLI 導線を提示する。secondary CLI 導線は `ato decap github.com/:owner/:repo --into ./<repo>` とし、`ato install --from-gh-repo ...` は互換用途の補助導線に留める。
+- `/github.com/:owner/:repo` は GitHub public repo を SSR で表示し、`capsule.toml` の有無と `ckd run github.com/:owner/:repo` の primary CLI 導線を提示する。secondary CLI 導線は `ckd decap github.com/:owner/:repo --into ./<repo>` とし、`ckd install --from-gh-repo ...` は互換用途の補助導線に留める。
 - `/github.com/:owner/:repo` は canonical を `https://ato.run/github.com/:owner/:repo`（staging: `https://staging.ato.run/github.com/:owner/:repo`）に固定する。
 - `/s/:id` は share revision を表示し、上部の主 CTA を次の 2 つに固定する。
-  - `Try now` → immutable `ato run <revision_url>` または `ato run <revision_url> --entry <primary>`
-  - `Set up locally` → immutable `ato decap <revision_url> --into ./<root>`
+  - `Try now` → immutable `ckd run <revision_url>` または `ckd run <revision_url> --entry <primary>`
+  - `Set up locally` → immutable `ckd decap <revision_url> --into ./<root>`
 - production canonical host は `https://ato.run` とし、share page も `https://ato.run/s/:id` を公開 surface にする。staging は `https://staging.store.ato.run/s/:id` を維持する。
 - `/s/:id` の Overview には `entries[]` と env requirement を表示し、`Setup Guide` / `Spec` と分離する。
 - `/:owner/:repo` は GitHub import legacy route として `410 Gone` を返し、`/github.com/:owner/:repo` への移行案内のみを出す。
@@ -227,7 +227,7 @@ Public 詳細ページの Vouch 表示は以下を適用する。
 
 Dock UI（`/dock`）は library-first を基本とし、Three Gates は onboarding panel として縮退表示する。
 
-- `CLI Gate`: copyable command (`ato publish --artifact ...`) を表示し、`ato login` 済みなら My Dock が既定ターゲットになること、official Store は `--registry https://api.ato.run` または `--ci` が必要なことを明示する
+- `CLI Gate`: copyable command (`ckd publish --artifact ...`) を表示し、`ckd login` 済みなら My Dock が既定ターゲットになること、official Store は `--registry https://api.ato.run` または `--ci` が必要なことを明示する
 - `GitHub Gate`: `Manage Sources` / `Connect Repo` 導線
 - `D&D Gate`: precheck + presign upload + ingest（progress + retry）
 - `Premium Path`: Official Submission Checklist + status (`Queue / Changes Requested / Verified`)

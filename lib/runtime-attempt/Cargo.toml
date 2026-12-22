@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "The Runtime's attempt: admission, start record, execution, observation, verification and receipt"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 [package.metadata.dist]
 dist = false

@@ -10,14 +10,14 @@
   "fixtures": {
     "callback.cpp": "7b2813e2fbc97eec7a0d7fc49c4f3903647d826f220f4cfa21287c079fad98a9",
     "partial.callback.jsonl": "c71c9b21bf182aee06a6a76121527a338587c87fd6b31e3612ac87eecbc6faff",
-    "trial2.diagnostics.json": "dfbb6d3bec82b5033151e5531ac455b6046e07a16ba8ad9bcae7d80d021c1338",
+    "trial2.diagnostics.json": "9377812472ef8adedb84b4c76d58d7f4fc1884ba5085cfdc5d806d47cad0b1b0",
     "trial2.stderr.txt": "e69c2c6d60693e098fb9c7b62fab734528838aced0992a5b71b4054a0afd15a2",
     "placement-v5.callback.txt": "f785480177935dfbc35783f6311a3ca6ab4759f2bd8be958b9d95921aa41f83b",
     "full.callback.jsonl": "24440a61bd2a646f4e4a642f8b12e184b91f98c3270c1bbbf72b2b699c4f4b10",
     "summary-v4.callback.txt": "b1543b1baf1a13fc782a33892d4760a23f3dd96d17956527bb4fc72465d9f8ab",
     "suppressed-v3.callback.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cpu-negative.jsonl": "d711460f1ab9e3db1f09f7c8f3660c537c5f3a30cf99e7f6d2e02cc9a700a475",
-    "cpu-negative.audit.json": "ce9c6021fc883340eeab034c6d4b7df9a663acc360ee91943f0d2cd5bfc27310",
+    "cpu-negative.audit.json": "a04ab19e7cf4c1acbfa2d8ccdb3922ce3c7af372d3839c5d65f642a7d1e37efc",
     "fallback.callback.jsonl": "a90847675b27e802503d66d592174142d8dde2f4c5a704ba21bfdbdcdc1f7c6a",
     "callback-fallback.cpp": "54cdc83f0c211e505dd4bf584df8315fdd9e0dd28f1f05fefe120cd5e147187f"
   },

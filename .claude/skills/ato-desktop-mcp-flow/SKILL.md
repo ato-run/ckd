@@ -17,11 +17,11 @@ It is the *flow* companion to `ato-cli-desktop-testing`:
 
 | Skill | Scope |
 |-------|-------|
-| `ato-cli-desktop-testing` | hermetic env (`ATO_HOME`) setup, focused cargo tests, **transport-level** MCP smoke (`initialize` / `tools/list`), socket discovery |
+| `ato-cli-desktop-testing` | hermetic env (`CKD_HOME`) setup, focused cargo tests, **transport-level** MCP smoke (`initialize` / `tools/list`), socket discovery |
 | `ato-desktop-mcp-flow` (this) | the **tool sequences** that move a live desktop through actual user flows + how to inspect and where the surface stops |
 
 Start a hermetic run with `ato-cli-desktop-testing`, then use this skill to
-operate the desktop inside that same `ATO_HOME`.
+operate the desktop inside that same `CKD_HOME`.
 
 ## When To Use
 
@@ -43,8 +43,8 @@ transport-only sanity check (use `ato-cli-desktop-testing`).
    # → crates/ato-desktop/target/debug/ato-desktop{,-mcp}
    ```
 
-2. **Shared `ATO_HOME`.** The desktop publishes its socket to
-   `${ATO_HOME}/run/ato-desktop-current.json`; the MCP discovers it from the
+2. **Shared `CKD_HOME`.** The desktop publishes its socket to
+   `${CKD_HOME}/run/ato-desktop-current.json`; the MCP discovers it from the
    same path. Launch both inside one hermetic shell (see
    `ato-cli-desktop-testing` → "Hermetic desktop + MCP smoke flow").
 
@@ -108,13 +108,13 @@ reopen through its **durable identity** `ato://app/<install_profile_key>` and
 must **not** re-show the consent wizard.
 
 1. **Find the ipk** (there is no MCP tool to enumerate installs — read it
-   out-of-band from the hermetic `ATO_HOME`):
+   out-of-band from the hermetic `CKD_HOME`):
 
    ```bash
    # app_url is persisted in Start history (start-history.json) and derivable
    # from the install store under instances/.
    grep -rho 'ato://app/ipk_[a-z0-9_]*' \
-     "${ATO_HOME}/start-history.json" "${ATO_HOME}/instances" 2>/dev/null | sort -u
+     "${CKD_HOME}/start-history.json" "${CKD_HOME}/instances" 2>/dev/null | sort -u
    ```
 
 2. `host_dispatch_action {action:"NavigateToUrl", url:"ato://app/ipk_…"}`
@@ -123,7 +123,7 @@ must **not** re-show the consent wizard.
 Pass criteria:
 - the app window opens **without** a consent/review modal appearing
   (`host_take_screenshot` to confirm no wizard);
-- a live session is produced (verify with `ato app session list` /
+- a live session is produced (verify with `ckd app session list` /
   `stop_active_session` returning `had_active_session:true`).
 
 Fail-closed: a wrong/degraded ipk is **ignored** (logged
@@ -144,7 +144,7 @@ intended behavior, not a bug.
 
 `browser_*` cannot see host chrome or system-capsule windows. Use:
 
-- `host_take_screenshot {}` → writes a PNG under `${ATO_HOME}/aodd/`, returns
+- `host_take_screenshot {}` → writes a PNG under `${CKD_HOME}/aodd/`, returns
   `{ok, path}`. Read the file to see the real screen state.
 - `host_activate_app {process_name:"ato-desktop"}` then `host_press_key` for
   native keystrokes — only if Accessibility is granted; otherwise prefer
@@ -170,7 +170,7 @@ these by-design boundaries:
    `host_dispatch_action` actions where one exists; otherwise the gesture is
    not yet automatable.
 2. **No MCP tool enumerates installed apps / ipks.** Discover the ipk from the
-   hermetic `ATO_HOME` (flow B step 1).
+   hermetic `CKD_HOME` (flow B step 1).
 3. **Focus-mode `browser_navigate` (OpenUrl)** only targets the dock pane; use
    `host_dispatch_action {action:"NavigateToUrl"}` to open new capsules/apps.
 4. **`host_press_key` needs macOS Accessibility.** Use `host_dispatch_action`
@@ -179,7 +179,7 @@ these by-design boundaries:
 ## Verification checklist
 
 - [ ] both binaries built from the branch under test
-- [ ] desktop + MCP share the run's `ATO_HOME` (`run/ato-desktop-current.json` present)
+- [ ] desktop + MCP share the run's `CKD_HOME` (`run/ato-desktop-current.json` present)
 - [ ] each flow step driven through a real MCP tool (no manual desktop clicks)
 - [ ] launch gates cleared via `set_capsule_secrets` / `approve_execution_plan_consent`
 - [ ] installed-app reopen confirmed **without** a consent modal (flow B)
@@ -189,6 +189,6 @@ these by-design boundaries:
 
 Report concisely: which flow, the exact tool sequence run, where it advanced or
 stalled, whether any stall was a by-design gap above or a real defect, and the
-evidence (snapshot text, screenshot path under `${ATO_HOME}/aodd/`, session
+evidence (snapshot text, screenshot path under `${CKD_HOME}/aodd/`, session
 ids). For a frictions-into-development-input writeup, hand off to the `aodd`
 skill.

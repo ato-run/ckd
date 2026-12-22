@@ -5,7 +5,7 @@
 > **Current status (appended 2026-09-26).** Historical record of how authored `exec` steps first reached execution through the `EffectiveBuildPlan`. Since 2f (ato #1406, unmerged foundation stack) the active path lowers canonical D directly to `execution::ExecutionPlan`; authored steps are indexes into D (`BuildAction::Authored`), and `ProgramIntentV1` / `EffectiveBuildPlanV1` remain only as historical codecs for fixtures and diagnostics. The step semantics recorded here are unchanged.
 
 **Context**: P0 Formation benchmark (`docs/ops/formation-p0-benchmark-2026-09-23.md`):
-16 of 20 hand-written upstream Derivations use `ato.process@1` `op = "exec"`,
+16 of 20 hand-written upstream Derivations use `ckd.process@1` `op = "exec"`,
 which the grammar has always accepted and the projection refused
 (`projection_unsupported_step`). Code: `lib/formation/src/projection.rs`,
 `lib/formation/src/authoring.rs`, `lib/formation/src/intent.rs`,
@@ -37,7 +37,7 @@ split again), `cwd`, `env`, and a new optional `network`:
 ```toml
 [[derive.step]]
 id = "install"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["..."]
 network = "dependency-resolution"   # or "denied" (the default)
@@ -78,7 +78,7 @@ otherwise infer from the source; it is never added beside it:
 
 - Python process: no detected `uv sync` / `pip install -r` is planned
   (`DependencyPlan::Authored`); the provisioned interpreter still is.
-- Static (`ato.browser@1` serve): no detected package-manager build
+- Static (`ckd.browser@1` serve): no detected package-manager build
   (`static.build = none`); a route with authored execs that also names a
   platform compiler or package build is refused as ambiguous.
 

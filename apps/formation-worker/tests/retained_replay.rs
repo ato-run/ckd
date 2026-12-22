@@ -32,7 +32,7 @@ fn replay_case(kind: &str) {
     let scratch = tempfile::tempdir().unwrap();
     let manifest = if kind == "static" {
         std::fs::write(source.path().join("index.html"), "retained static").unwrap();
-        "schema = 'ato.capsule/1'\n[[input]]\nid='workspace'\nuse='ato.workspace@1'\npath='.'\n[[derive.step]]\nid='app'\nuse='ato.browser@1'\nop='serve'\nsource='workspace'\nroot=''\nentry='index.html'\n".to_owned()
+        "schema = 'ckd.capsule/1'\n[[input]]\nid='workspace'\nuse='ckd.workspace@1'\npath='.'\n[[derive.step]]\nid='app'\nuse='ckd.browser@1'\nop='serve'\nsource='workspace'\nroot=''\nentry='index.html'\n".to_owned()
     } else {
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/runtime-network/notes");
         ato_runtime_attempt::plan::copy_tree(&fixture, source.path()).unwrap();
@@ -51,7 +51,7 @@ fn replay_case(kind: &str) {
     };
     let manifest = if kind == "static" {
         manifest
-            + "[[port]]\nid='app.http'\nuse='ato.http@1'\nfrom='app'\n[[contract.require]]\nid='http'\nuse='ato.contract.http@1'\nport='app.http'\nmethod='GET'\npath='/'\n[contract.require.expect]\nstatus=200\n"
+            + "[[port]]\nid='app.http'\nuse='ckd.http@1'\nfrom='app'\n[[contract.require]]\nid='http'\nuse='ckd.contract.http@1'\nport='app.http'\nmethod='GET'\npath='/'\n[contract.require.expect]\nstatus=200\n"
     } else {
         manifest
     };
@@ -141,14 +141,14 @@ fn replay_case(kind: &str) {
                                 == ato_formation::intent::Lane::PythonProcess,
                         },
                     },
-                    "ato.retained-process-workspace/1",
+                    "ckd.retained-process-workspace/1",
                 )
             }
             ExecutedCandidate::StaticWeb { output } => (
                 pack_tree(&output.bundle.bundle_root).unwrap(),
                 output.manifest_digest.clone(),
                 RetainedShape::StaticWeb,
-                "ato.retained-static-web/1",
+                "ckd.retained-static-web/1",
             ),
         };
     let verified = DownloadedArchive::new(bytes.clone())
@@ -282,28 +282,28 @@ fn retained_process_fixture(
 ) -> (RetainedCandidateV1, std::path::PathBuf, tempfile::TempDir) {
     let closure = format!("sha256:{}", "a".repeat(64));
     let base_contract: BoundContract = serde_json::from_value(serde_json::json!({
-        "schema": "ato.contract/1",
+        "schema": "ckd.contract/1",
         "requirements": []
     }))
     .expect("a minimal contract");
     let base_contract_ref = base_contract.contract_ref().expect("contract ref");
     let derivation: BoundDerivation = serde_json::from_value(serde_json::json!({
-        "schema": "ato.derivation/1",
+        "schema": "ckd.derivation/1",
         "inputs": [{
             "id": "workspace",
-            "protocol": "ato.workspace@1",
+            "protocol": "ckd.workspace@1",
             "content_ref": closure,
         }],
         "runtimes": { "node": node_version },
         "steps": [{
             "id": "app",
-            "protocol": "ato.process@1",
+            "protocol": "ckd.process@1",
             "op": "serve",
             "argv": ["node", "app.js"],
         }],
         "ports": [{
             "id": "app.http",
-            "protocol": "ato.http@1",
+            "protocol": "ckd.http@1",
             "from": "app",
             "guest_port": 8000,
         }],
@@ -340,7 +340,7 @@ fn retained_process_fixture(
         base_contract,
         browser_contract: None,
         creation_attempt_id: "pre-catalog-change".into(),
-        validation_profile: "ato.retained-process-workspace/1".into(),
+        validation_profile: "ckd.retained-process-workspace/1".into(),
     };
     let canonical = descriptor.canonical_bytes().expect("canonical descriptor");
     let retained_ref = descriptor.retained_ref().expect("retained ref");

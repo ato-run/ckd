@@ -77,8 +77,8 @@ clear-journal:
   --force-terminal       allow removing rolled_back / quarantined journals
 
 Environment:
-  ATO_ADMIN_TOKEN        admin token for the update request (x-ato-admin-token)
-  ATO_ADMIN_BEARER       admin bearer token, used instead when set
+  CKD_ADMIN_TOKEN        admin token for the update request (x-ckd-admin-token)
+  CKD_ADMIN_BEARER       admin bearer token, used instead when set
 
 The script never runs the service, edits systemd units, or undrains. Those
 steps are printed as OPERATOR ACTION lines and must be done deliberately.
@@ -379,11 +379,11 @@ request_update() {
     info "  body: $body"
     if [ "$EXECUTE" -eq 1 ]; then
         local auth
-        if [ -n "${ATO_ADMIN_BEARER:-}" ]; then
-            auth=(-H "Authorization: Bearer ${ATO_ADMIN_BEARER}")
+        if [ -n "${CKD_ADMIN_BEARER:-}" ]; then
+            auth=(-H "Authorization: Bearer ${CKD_ADMIN_BEARER}")
         else
-            [ -n "${ATO_ADMIN_TOKEN:-}" ] || die "ATO_ADMIN_TOKEN (or ATO_ADMIN_BEARER) is required with --execute"
-            auth=(-H "x-ato-admin-token: ${ATO_ADMIN_TOKEN}")
+            [ -n "${CKD_ADMIN_TOKEN:-}" ] || die "CKD_ADMIN_TOKEN (or CKD_ADMIN_BEARER) is required with --execute"
+            auth=(-H "x-ckd-admin-token: ${CKD_ADMIN_TOKEN}")
         fi
         curl --fail-with-body -sS -X POST "$url" \
             -H "content-type: application/json" "${auth[@]}" --data "$body"

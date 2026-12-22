@@ -58,7 +58,7 @@ records ~119 ms; these record ~3.3 s, which is a real restore plus `seal_at`.
 ### Budget verdict recorded here
 
 Production allowance on that host was 60 s (`acceptance_config_for_seal_at`) +
-240 s (`ATO_FC_BOOT_TIMEOUT_S`) + 120 s slack = **420 s**, against 3.298 s
+240 s (`CKD_FC_BOOT_TIMEOUT_S`) + 120 s slack = **420 s**, against 3.298 s
 measured worst case — roughly 127× headroom, spread ±1.4%. Kept as-is.
 
 Caveat stated plainly: the E2E supplies its own `AcceptanceConfig`
@@ -83,17 +83,17 @@ window, so contention was not exercised under load.
 cd tests/fixtures/ready-state-acceptance
 #    rewrite [seal_at] with the run-unique guest IP first (no {addr} templating
 #    exists yet — ato#1158)
-ato build          # prints: Guest image: <path>.img
+ckd build          # prints: Guest image: <path>.img
 
 # 2. test binary — KVM hosts typically have firecracker but no cargo
 docker run --rm -v "$PWD":/src -w /src rust:1.96 \
   cargo test -p snapshot-builder --bin snapshot-builder --no-run
 
 # 3. the runs
-ATO_FC_BIN=/usr/local/bin/firecracker \
-ATO_FC_KERNEL=/var/lib/ato/kernel/vmlinux-5.10.223 \
-ATO_FC_TEST_ROOTFS=<guest image from step 1> \
-ATO_E2E_TEST_BIN=target/debug/deps/snapshot_builder-<hash> \
+CKD_FC_BIN=/usr/local/bin/firecracker \
+CKD_FC_KERNEL=/var/lib/ato/kernel/vmlinux-5.10.223 \
+CKD_FC_TEST_ROOTFS=<guest image from step 1> \
+CKD_E2E_TEST_BIN=target/debug/deps/snapshot_builder-<hash> \
 scripts/e2e/ready-state-acceptance-e2e.sh 10
 ```
 

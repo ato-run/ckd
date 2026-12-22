@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Linux Docker integration: target-only failure injection; no daemon changes.
-Usage: oci-stop-unconfirmed.py ATO_BINARY CAPSULE SCRATCH
+Usage: oci-stop-unconfirmed.py CKD_BINARY CAPSULE SCRATCH
 Uses each OCI derivation in CAPSULE, preserves evidence in SCRATCH, and finally
 removes only the container/network IDs captured from its own test runs.
 """
@@ -51,7 +51,7 @@ results = []
 for index, derivation in enumerate(json.loads(Path(capsule).read_bytes())['index']['derivations']):
     home = root / str(index)
     home.mkdir()
-    env['ATO_HOME'] = str(home)
+    env['CKD_HOME'] = str(home)
     def run(*args):
         return subprocess.run([binary, *args], env=env, capture_output=True,
                               text=True, timeout=180)

@@ -94,7 +94,7 @@ class OffloadEvidence:
             elif self.summary is not None:
                 state = 'invalid'
                 invalid_reason = 'placement_summary_mismatch'
-        return {'schema': 'ato.llama-layer-placement/1', 'engine_revision': ENGINE_REVISION,
+        return {'schema': 'ckd.llama-layer-placement/1', 'engine_revision': ENGINE_REVISION,
                 'source': 'b11429_jsonl_model_metadata_and_layer_device_assignments',
                 'state': state, 'model_layers': self.model_layers, 'target_total_layers': total,
                 'observed_layer_assignments': len(self.placements), 'observed_gpu_layer_assignments': gpu,

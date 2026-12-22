@@ -381,7 +381,7 @@ pub fn run_claimed_job_with_ledger(
             .context("private Formation requires bounded worker resources")?;
     }
     // ── schema routing ──────────────────────────────────────────────────────
-    // `ato.capsule/2` has a frontend of its own: it declares a portable
+    // `ckd.capsule/2` has a frontend of its own: it declares a portable
     // application instead of intent to plan. Reading only the discriminator
     // keeps the v1 path below byte-for-byte identical, and a document that
     // declares an unknown schema still reaches the v1 parser, which refuses it
@@ -621,6 +621,12 @@ pub fn run_claimed_job_with_ledger(
         .as_ref()
         .context("verified attempt has no receipt")?;
 
+    // What the static lane left out of the artifact, reported to the
+    // publisher with the result instead of only on the worker's stderr.
+    let diagnostics = match &executed {
+        ExecutedCandidate::StaticWeb { output } => dropped_files_diagnostics(&output.dropped_paths),
+        ExecutedCandidate::Process { .. } => Vec::new(),
+    };
     // Publishing owns no verification. Even a failed upload preserves the
     // satisfied receipt and all four independent outcomes in durable storage.
     let publication = (|| -> Result<(String, u64)> {
@@ -691,6 +697,7 @@ pub fn run_claimed_job_with_ledger(
         verification,
         receipt,
         &outcomes,
+        diagnostics,
     )?;
     std::fs::write(
         attempt_root.join("formation-result-v2.json"),
@@ -851,7 +858,7 @@ pub(crate) fn persist_hosted_outcome(
     use std::io::Write;
     std::fs::create_dir_all(root)?;
     let bytes = serde_json::to_vec_pretty(
-        &serde_json::json!({ "schema":"ato.hosted-formation-outcome/1", "attempt":attempt, "outcomes":outcomes }),
+        &serde_json::json!({ "schema":"ckd.hosted-formation-outcome/1", "attempt":attempt, "outcomes":outcomes }),
     )?;
     let mut pending = tempfile::NamedTempFile::new_in(root)?;
     pending.write_all(&bytes)?;
@@ -860,6 +867,34 @@ pub(crate) fn persist_hosted_outcome(
     #[cfg(unix)]
     std::fs::File::open(root)?.sync_all()?;
     Ok(())
+}
+
+/// Paths named in one diagnostic, at most. The count is always exact.
+const DROPPED_FILES_DIAGNOSTIC_PATHS: usize = 100;
+
+/// A warning naming the files a static candidate's artifact does not contain
+/// because no media type serves them. Empty when nothing was left out.
+fn dropped_files_diagnostics(dropped: &[String]) -> Vec<serde_json::Value> {
+    if dropped.is_empty() {
+        return Vec::new();
+    }
+    let shown = &dropped[..dropped.len().min(DROPPED_FILES_DIAGNOSTIC_PATHS)];
+    let more = dropped.len() - shown.len();
+    let mut message = format!(
+        "{} file(s) are not in the app because no media type serves them: {}",
+        dropped.len(),
+        shown.join(", ")
+    );
+    if more > 0 {
+        message.push_str(&format!(" and {more} more"));
+    }
+    vec![serde_json::json!({
+        "severity": "warning",
+        "code": "static_web_files_dropped",
+        "message": message,
+        "paths": shown,
+        "count": dropped.len(),
+    })]
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -879,6 +914,7 @@ fn compose_result(
     verification: &ContractVerification,
     receipt: &ContractVerificationReceipt,
     outcomes: &AttemptOutcomes,
+    diagnostics: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value> {
     let plan = &planned.plan;
     let serve = plan.serving(&planned.derivation);
@@ -944,7 +980,7 @@ fn compose_result(
     let formation_key = format!("v2:{inputs_digest}");
 
     let mut result = serde_json::json!({
-        "protocol": "ato.formation-result.v2",
+        "protocol": "ckd.formation-result.v2",
         "job_id": attempt.job_id,
         "attempt_id": attempt.attempt_id,
         "attempt_fence": attempt.attempt_fence,
@@ -962,8 +998,8 @@ fn compose_result(
             // Per lane: a consumer that reached for the wrong reader would
             // find a tar where it expected a bundle, and say so unhelpfully.
             "media_type": match plan.lane {
-                Lane::PythonProcess | Lane::Process => "application/vnd.ato.process-workspace.v1+tar",
-                Lane::StaticWeb => "application/vnd.ato.static-web-bundle.v1",
+                Lane::PythonProcess | Lane::Process => "application/vnd.ckd.process-workspace.v1+tar",
+                Lane::StaticWeb => "application/vnd.ckd.static-web-bundle.v1",
             },
             "digest": materialization_ref,
             "size_bytes": size_bytes,
@@ -979,7 +1015,7 @@ fn compose_result(
         "readiness_contracts": readiness_contracts,
         "state_slot_declarations": planned.derivation.state.iter().filter(|_| plan.lane.is_process()).map(|slot| serde_json::json!({
             "state_key": slot.id, "mount_target": slot.mount,
-            "access": "read_write", "protocol": "ato.state.filesystem@1",
+            "access": "read_write", "protocol": "ckd.state.filesystem@1",
         })).collect::<Vec<_>>(),
         "binding_requirements": [],
         "provenance": {
@@ -996,7 +1032,7 @@ fn compose_result(
             "isolation": if plan.lane == Lane::StaticWeb && plan.actions.is_empty() { "static-loopback;no-build" } else { network.provenance() },
             "field_origins": {},
         },
-        "diagnostics": [],
+        "diagnostics": diagnostics,
         // The Capsule this build formed, the route that formed it, and what
         // was actually decided about the Contract. Carried on the existing
         // result rather than in a new store: a receipt nobody can read beside
@@ -1091,28 +1127,28 @@ mod result_v2_readiness_tests {
     use super::*;
 
     const PROCESS_ROUTE: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/app/server.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -1195,8 +1231,35 @@ status = 200
             &verification,
             &receipt,
             &AttemptOutcomes::not_run("test"),
+            dropped_files_diagnostics(&[".gitignore".to_owned(), "capsule.toml".to_owned()]),
         )
         .expect("composes")
+    }
+
+    #[test]
+    fn dropped_static_files_are_a_result_diagnostic() {
+        let result = compose(&process_plan());
+        assert_eq!(
+            result["diagnostics"],
+            json!([{
+                "severity": "warning",
+                "code": "static_web_files_dropped",
+                "message": "2 file(s) are not in the app because no media type serves them: .gitignore, capsule.toml",
+                "paths": [".gitignore", "capsule.toml"],
+                "count": 2,
+            }])
+        );
+        assert!(dropped_files_diagnostics(&[]).is_empty());
+        let many: Vec<String> = (0..150).map(|n| format!("f{n:03}.scss")).collect();
+        let bounded = &dropped_files_diagnostics(&many)[0];
+        assert_eq!(bounded["count"], 150);
+        assert_eq!(bounded["paths"].as_array().unwrap().len(), 100);
+        assert!(
+            bounded["message"]
+                .as_str()
+                .unwrap()
+                .ends_with(" and 50 more")
+        );
     }
 
     #[test]

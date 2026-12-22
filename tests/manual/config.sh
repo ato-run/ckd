@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared config and helpers for ato manual test suite
+# Shared config and helpers for ckd manual test suite
 export RED='\033[0;31m'
 export GREEN='\033[0;32m'
 export YELLOW='\033[1;33m'
@@ -11,34 +11,34 @@ export MANUAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export RESULTS_DIR="$MANUAL_DIR/results"
 mkdir -p "$RESULTS_DIR"
 
-export ATO_TEST_TMP="$MANUAL_DIR/../../.tmp/manual-tests"
-mkdir -p "$ATO_TEST_TMP"
+export CKD_TEST_TMP="$MANUAL_DIR/../../.tmp/manual-tests"
+mkdir -p "$CKD_TEST_TMP"
 
 setup_isolated_ato_env() {
-    [ "${ATO_TEST_HERMETIC:-1}" = "1" ] || return 0
+    [ "${CKD_TEST_HERMETIC:-1}" = "1" ] || return 0
 
-    if [ "${ATO_TEST_REUSE_ENV_ROOT:-0}" = "1" ] && [ -n "${ATO_TEST_ENV_ROOT:-}" ]; then
+    if [ "${CKD_TEST_REUSE_ENV_ROOT:-0}" = "1" ] && [ -n "${CKD_TEST_ENV_ROOT:-}" ]; then
         :
     else
-        ATO_TEST_ENV_ROOT="$(mktemp -d "$ATO_TEST_TMP/env.XXXXXX")"
+        CKD_TEST_ENV_ROOT="$(mktemp -d "$CKD_TEST_TMP/env.XXXXXX")"
     fi
-    export ATO_TEST_ENV_ROOT
+    export CKD_TEST_ENV_ROOT
 
-    export ATO_HOME="$ATO_TEST_ENV_ROOT/ato-home"
-    export HOME="$ATO_TEST_ENV_ROOT/home"
-    export XDG_CONFIG_HOME="$ATO_TEST_ENV_ROOT/xdg-config"
-    export XDG_CACHE_HOME="$ATO_TEST_ENV_ROOT/xdg-cache"
-    unset ATO_DESKTOP_SESSION_ROOT
+    export CKD_HOME="$CKD_TEST_ENV_ROOT/ato-home"
+    export HOME="$CKD_TEST_ENV_ROOT/home"
+    export XDG_CONFIG_HOME="$CKD_TEST_ENV_ROOT/xdg-config"
+    export XDG_CACHE_HOME="$CKD_TEST_ENV_ROOT/xdg-cache"
+    unset CKD_DESKTOP_SESSION_ROOT
     unset DESKY_SESSION_ROOT
 
-    mkdir -p "$ATO_HOME" "$HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+    mkdir -p "$CKD_HOME" "$HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
 }
 
 ato_home_path() {
     if [ $# -eq 0 ]; then
-        printf '%s\n' "$ATO_HOME"
+        printf '%s\n' "$CKD_HOME"
     else
-        printf '%s/%s\n' "$ATO_HOME" "$1"
+        printf '%s/%s\n' "$CKD_HOME" "$1"
     fi
 }
 
@@ -66,11 +66,11 @@ fail()  { ((FAILED++));  FAILURES+=("$1: $2"); print_status FAIL "$1: $2"; echo 
 skip()  { ((SKIPPED++)); print_status SKIP "$1"; echo "[SKIP] $1" >> "$RESULT_FILE"; }
 info()  { print_status INFO "$1"; echo "[INFO] $1" >> "$RESULT_FILE"; }
 
-# Set ATO_TEST_AUTO=1 to auto-skip all human checks (for CI / automated runs)
-: "${ATO_TEST_AUTO:=0}"
+# Set CKD_TEST_AUTO=1 to auto-skip all human checks (for CI / automated runs)
+: "${CKD_TEST_AUTO:=0}"
 
 _tty_available() {
-    [ "$ATO_TEST_AUTO" = "1" ] && return 1
+    [ "$CKD_TEST_AUTO" = "1" ] && return 1
     [ -e /dev/tty ] && return 0 || return 1
 }
 
@@ -119,12 +119,12 @@ checklist() {
 }
 
 check_ato() {
-    if ! command -v ato &>/dev/null; then
-        echo -e "${RED}Error: ato not found in PATH${NC}"
-        echo "Build and install first: cd apps/ato-cli && cargo install --path ."
+    if ! command -v ckd &>/dev/null; then
+        echo -e "${RED}Error: ckd not found in PATH${NC}"
+        echo "Build and install first: cargo install --path apps/cli"
         exit 1
     fi
-    info "ato version: $(ato --version 2>&1 | head -1)"
+    info "ckd version: $(ckd --version 2>&1 | head -1)"
 }
 
 # Run a command with timeout; write stdout+stderr to outfile; return exit code
@@ -133,7 +133,7 @@ run_cmd() {
     timeout "$timeout" "$@" >"$outfile" 2>&1
 }
 
-# Provision a Python capsule with pyproject.toml + uv.lock so `ato run` can proceed.
+# Provision a Python capsule with pyproject.toml + uv.lock so `ckd run` can proceed.
 # Only adds files that don't already exist.
 # Usage: provision_python_capsule <capsule_dir>
 provision_python_capsule() {
@@ -157,7 +157,7 @@ PYEOF
 
 print_suite_summary() {
     local suite="$1"
-    local hermetic="${ATO_TEST_HERMETIC:-1}"
+    local hermetic="${CKD_TEST_HERMETIC:-1}"
     echo ""
     echo "══════════════════════════════════"
     echo " $suite — Results [hermetic=$hermetic]"

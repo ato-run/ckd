@@ -532,7 +532,7 @@ pub(super) async fn start_pixel_with_network(
         };
         gateway.validate()?;
         let keys = Arc::new(SurfaceAssertionKeyring::new(BTreeMap::from([(
-            "ato.runner-surface@1".into(),
+            "ckd.runner-surface@1".into(),
             config.verification_key,
         )]))?);
         let execution = SurfaceExecutionScope {

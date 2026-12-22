@@ -33,7 +33,7 @@ test_os_detection() {
 # Automated: sample capsule.toml parses correctly on this OS
 # ---------------------------------------------------------------------------
 test_manifest_parse_cross_os() {
-    local tmp_dir="$ATO_TEST_TMP/cross-os-capsule"
+    local tmp_dir="$CKD_TEST_TMP/cross-os-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -44,9 +44,9 @@ run = "python3 -c 'import sys; print(sys.platform)'"
 runtime = "source/python"
 EOF
     provision_python_capsule "$tmp_dir"
-    local out="$ATO_TEST_TMP/cross_os_parse.txt"
-    # ato run hangs after capsule exits (known bug), so use timeout and check output
-    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$tmp_dir" || true
+    local out="$CKD_TEST_TMP/cross_os_parse.txt"
+    # ckd run hangs after capsule exits (known bug), so use timeout and check output
+    run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$tmp_dir" || true
     if grep -qiE "darwin|linux|windows|freebsd|cygwin" "$out"; then
         pass "capsule.toml parses and runs on $(uname -s)"
     else
@@ -67,7 +67,7 @@ test_no_hardcoded_path_separators() {
     # Look for actual Windows-style path separators (C:\ or \word\word patterns)
     # Note: \\.  \\d (regex escapes) are valid in TOML regexes — only flag C:\ or \dir\dir
     local hits
-    hits=$(grep -rl 'C:\\' "$samples_dir" --include="*.toml" --include="*.py" --include="*.js" --include="*.ts" --exclude-dir='.ato' --exclude-dir='node_modules' --exclude-dir='artifacts' --exclude-dir='uv-cache' --exclude-dir='.venv' 2>/dev/null | head -10)
+    hits=$(grep -rl 'C:\\' "$samples_dir" --include="*.toml" --include="*.py" --include="*.js" --include="*.ts" --exclude-dir='.ckd' --exclude-dir='node_modules' --exclude-dir='artifacts' --exclude-dir='uv-cache' --exclude-dir='.venv' 2>/dev/null | head -10)
     if [ -n "$hits" ]; then
         fail "No hardcoded Windows path separators in samples" "Found in: $hits"
     else
@@ -93,7 +93,7 @@ test_no_crlf_in_manifests() {
 # Automated: Unicode / emoji path handling
 # ---------------------------------------------------------------------------
 test_unicode_path() {
-    local unicode_dir="$ATO_TEST_TMP/テスト-capsule-🧪"
+    local unicode_dir="$CKD_TEST_TMP/テスト-capsule-🧪"
     mkdir -p "$unicode_dir"
     cat > "$unicode_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -104,14 +104,14 @@ run = "python3 -c 'print(\"unicode ok\")'"
 runtime = "source/python"
 EOF
     provision_python_capsule "$unicode_dir"
-    local out="$ATO_TEST_TMP/unicode_path.txt"
-    if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$unicode_dir"; then
+    local out="$CKD_TEST_TMP/unicode_path.txt"
+    if run_cmd 30 "$out" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$unicode_dir"; then
         pass "Unicode/emoji path in capsule directory works"
     else
         if grep -qi "invalid\|decode\|utf\|unicode\|encoding" "$out"; then
             fail "Unicode/emoji path" "Encoding error: $(tail -5 "$out")"
         else
-            fail "Unicode/emoji path" "ato run failed: $(tail -5 "$out")"
+            fail "Unicode/emoji path" "ckd run failed: $(tail -5 "$out")"
         fi
     fi
     rm -rf "$unicode_dir"
@@ -138,9 +138,9 @@ test_home_not_hardcoded() {
 test_same_manifest_three_os() {
     checklist "Same capsule.toml produces same result on Mac / Linux / Windows" \
         "Pick a sample capsule (e.g. samples/react-vite or samples/python-hello)" \
-        "Run 'ato run .' on macOS → note output" \
-        "Copy same directory to Linux, run 'ato run .' → same output" \
-        "Copy to Windows (WSL2 or native), run 'ato run .' → same output" \
+        "Run 'ckd run .' on macOS → note output" \
+        "Copy same directory to Linux, run 'ckd run .' → same output" \
+        "Copy to Windows (WSL2 or native), run 'ckd run .' → same output" \
         "All three produce identical stdout, same exit code, same capsule behavior"
 }
 
@@ -172,8 +172,8 @@ test_locale_encoding() {
 test_file_permissions_cross_os() {
     checklist "File permissions cross-OS" \
         "Create a capsule with a non-executable entrypoint script (chmod 644 run.sh)" \
-        "Run 'ato run .' on macOS — confirm ato reports missing execute bit or auto-sets it" \
-        "Run same capsule on Windows — confirm ato handles the lack of POSIX permissions gracefully" \
+        "Run 'ckd run .' on macOS — confirm ckd reports missing execute bit or auto-sets it" \
+        "Run same capsule on Windows — confirm ckd handles the lack of POSIX permissions gracefully" \
         "chmod +x behavior on Windows (WSL2 host file) matches expected Linux behavior"
 }
 

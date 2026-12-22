@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-native-supplemental-evidence/1",
+  "schema": "ckd.formation-native-supplemental-evidence/1",
   "measurement_id": "formation-native-real-unknown-20261005-03",
   "purpose": "real UNKNOWN recovery only",
   "gate_passed": false,
@@ -98,7 +98,7 @@
         "outcome": "satisfied"
       }
     ],
-    "schema": "ato.contract-verification-receipt/1",
+    "schema": "ckd.contract-verification-receipt/1",
     "target": {
       "kind": "formation-runtime"
     }
@@ -176,7 +176,7 @@
   "actual_charge_USD": "unknown",
   "inference_cost_zero_claimed": false,
   "final_search_budget": {
-    "budget_version": "ato.runtime-network.search-budget/0",
+    "budget_version": "ckd.runtime-network.search-budget/0",
     "mode": "first_pass",
     "created_at": "2026-10-05T08:25:22.117Z",
     "deadline_at": "2026-10-05T08:55:22.117Z",
@@ -287,7 +287,7 @@
     "CI_evidence": "formation-native-unknown-relay-CI-20261005.json"
   },
   "measured_initial_model_isolation": {
-    "schema": "ato.formation-producer-isolation-os-fixture/1",
+    "schema": "ckd.formation-producer-isolation-os-fixture/1",
     "checks": {
       "public_skill_read": true,
       "public_skill_write_denied": true,

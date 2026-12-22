@@ -66,8 +66,8 @@ fn retained_descriptor_authority_binds_canonical_bytes_to_frozen_assignment() {
     let base = fixture(false);
     let source = content_ref(b"source closure");
     let d: BoundDerivation=serde_json::from_value(json!({
-        "schema":"ato.derivation/1", "inputs":[{"id":"workspace","protocol":"ato.workspace@1","content_ref":source}],
-        "steps":[{"id":"site","protocol":"ato.browser@1","op":"serve","source":"workspace","root":"","entry":"index.html"}],
+        "schema":"ckd.derivation/1", "inputs":[{"id":"workspace","protocol":"ckd.workspace@1","content_ref":source}],
+        "steps":[{"id":"site","protocol":"ckd.browser@1","op":"serve","source":"workspace","root":"","entry":"index.html"}],
         "ports":[],"state":[],"effects":"pure"
     })).unwrap();
     let descriptor = RetainedCandidateV1 {
@@ -90,7 +90,7 @@ fn retained_descriptor_authority_binds_canonical_bytes_to_frozen_assignment() {
         base_contract: serde_json::from_value(base["frozen"]["base_contract"].clone()).unwrap(),
         browser_contract: None,
         creation_attempt_id: "creation".into(),
-        validation_profile: "ato.retained-static-web/1".into(),
+        validation_profile: "ckd.retained-static-web/1".into(),
     };
     let mut input = json!({"operation":"validate_retained","frozen":base["frozen"],"derivation_ref":descriptor.derivation_ref,
         "retained_ref":descriptor.retained_ref().unwrap(),"descriptor_json":String::from_utf8(descriptor.canonical_bytes().unwrap()).unwrap()});

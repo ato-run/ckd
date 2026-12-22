@@ -39,7 +39,7 @@ fn add_operations(d: &mut AuthoringDraft) {
         operation.authority(),
         AuthorityRequirement {
             phase: ExecutionPhase::Runtime,
-            protocol: "ato.http@1".into(),
+            protocol: "ckd.http@1".into(),
             resource: "app.http".into(),
             operation: ResourceOperation::Bind,
         },
@@ -89,7 +89,7 @@ fn unbound_input_authority_port_phase_and_embedding_are_rejected() {
             2 => d.derivation.variable_bindings[0].phase = ExecutionPhase::Build,
             3 => d.derivation.requirements.authority.clear(),
             4 => d.derivation.runtime_port_operations[0].port = "undeclared".into(),
-            _ => d.derivation.steps[0].protocol = "ato.browser@1".into(),
+            _ => d.derivation.steps[0].protocol = "ckd.browser@1".into(),
         }
         assert!(bind(&d, &context()).is_err(), "mutation {mutation}");
     }

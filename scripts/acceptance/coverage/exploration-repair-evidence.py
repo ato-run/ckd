@@ -113,7 +113,7 @@ def main():
         remaining_usd_micros=722202-total['conservative_charge_usd_micros'],
         unresolved_model_reservations=0, unresolved_runtime_UNKNOWN=1,
         per_call_latency='not_recorded; case elapsed is not provider latency')
-    output = {'schema': 'ato.formation-exploration-repair-ledger/1',
+    output = {'schema': 'ckd.formation-exploration-repair-ledger/1',
         'scope': 'bounded upstream repair pilots; not 100-app remeasurement',
         'original_100': {'baseline_typed_K': 7, 'exploration_typed_K': 7, 'additional': 0, 'unchanged': True},
         'pins': {'zero_and_replay': 'dfced9182159c143dd1ca994f42bf160eddc9f40',

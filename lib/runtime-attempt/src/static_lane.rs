@@ -42,6 +42,11 @@ pub struct StaticFormationOutput {
     pub entry_path: String,
     pub spa_fallback: bool,
     pub total_bytes: u64,
+    /// Files of the output root left out of the bundle because no media type
+    /// serves them (`.gitignore`, `capsule.toml`, a `.scss` source), relative
+    /// to the output root and sorted. Reported with the attempt, so the
+    /// publisher sees what the app does not contain.
+    pub dropped_paths: Vec<String>,
 }
 
 /// Turn a built workspace into a Static Web materialization.
@@ -153,7 +158,7 @@ pub fn materialize_static_controlled(
     // This reproduces the existing Static path's behaviour, which the B1-S
     // shadow comparison measured rather than assumed: forming the 2048 fixture
     // at its repository root, the existing path published 27 files and dropped
-    // exactly the 7 that carry no servable media type — `.gitignore`,
+    // exactly the 7 that carried no servable media type then — `.gitignore`,
     // `.jshintrc`, `CONTRIBUTING.md`, `README.md`, `Rakefile`,
     // `style/helpers.scss`, `style/main.scss` — with every remaining file
     // byte-identical. Refusing them instead, as this lane first did, is not a
@@ -161,7 +166,14 @@ pub fn materialize_static_controlled(
     // static Compute from "publishes" into "build error" at cutover.
     //
     // The question asked here is `media_type_for`, the producer's own table, so
-    // selection and production cannot disagree about what is servable.
+    // selection and production cannot disagree about what is servable. That
+    // table now types Markdown, license files, audio, video and the other
+    // assets a site loads; a dropped file is a build input or a repository
+    // file, never something the page fetches.
+    //
+    // Dropping is never silent: the paths go back with the output, and from
+    // there into the attempt (`ckd form --json`) and the hosted Formation
+    // result's diagnostics.
     //
     // Selection is not a guess about WHERE the site is. An output root that
     // holds no entry file is still refused below, by the producer.
@@ -189,7 +201,7 @@ pub fn materialize_static_controlled(
         //
         // What it cannot say is what to do about it, because it does not know a
         // repository root from a build output. A source root carrying a
-        // LICENSE, a Rakefile and a .gitignore is a repository, not a site —
+        // Rakefile and a .gitignore is a repository, not a site —
         // and the remedy is to declare which directory IS the site, not to
         // start dropping files the author did not ask to drop.
         if error
@@ -227,6 +239,7 @@ pub fn materialize_static_controlled(
         spa_fallback: output_plan.spa_fallback,
         total_bytes,
         bundle,
+        dropped_paths: dropped,
     })
 }
 
@@ -311,8 +324,8 @@ mod tests {
 
     fn fixture() -> (BoundDerivation, ExecutionPlan) {
         let derivation = serde_json::from_value(serde_json::json!({
-            "schema":"ato.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
-            "steps":[{"id":"site","protocol":"ato.browser@1","op":"serve","root":"","entry":"index.html","spa_fallback":true}]
+            "schema":"ckd.derivation/1","inputs":[],"runtimes":{},"ports":[],"state":[],"effects":"pure",
+            "steps":[{"id":"site","protocol":"ckd.browser@1","op":"serve","root":"","entry":"index.html","spa_fallback":true}]
         })).unwrap();
         let plan = ExecutionPlan {
             lane: Lane::StaticWeb,
@@ -349,6 +362,9 @@ mod tests {
         // Repository files, not site files.
         std::fs::write(path.join(".gitignore"), "node_modules\n").unwrap();
         std::fs::write(path.join("README.md"), "# 2048").unwrap();
+        std::fs::write(path.join("LICENSE"), "MIT").unwrap();
+        std::fs::create_dir_all(path.join("sounds")).unwrap();
+        std::fs::write(path.join("sounds/kick.wav"), b"RIFF").unwrap();
         std::fs::write(path.join("Rakefile"), "task :default").unwrap();
         std::fs::write(path.join("style/main.scss"), "body{}").unwrap();
         root
@@ -381,9 +397,22 @@ mod tests {
 
         // Selection: repository files are dropped, not refused. Refusing is
         // what turned every repository-root static Compute into a build error.
-        for dropped in [".gitignore", "README.md", "Rakefile", "style/main.scss"] {
+        // Dropped files are reported, never only printed.
+        for dropped in [".gitignore", "Rakefile", "style/main.scss"] {
             assert!(!files.contains_key(dropped), "{dropped} must be dropped");
         }
+        assert_eq!(
+            produced.dropped_paths,
+            [".gitignore", "Rakefile", "style/main.scss"]
+        );
+        // What a page loads is published: the README, the license and the
+        // sounds, which this lane used to drop as well.
+        assert_eq!(
+            files["README.md"]["media_type"],
+            "text/markdown; charset=utf-8"
+        );
+        assert_eq!(files["LICENSE"]["media_type"], "text/plain; charset=utf-8");
+        assert_eq!(files["sounds/kick.wav"]["media_type"], "audio/wav");
 
         // Compatibility: the three media types the live artifact carries.
         assert_eq!(files["favicon.ico"]["media_type"], "image/x-icon");

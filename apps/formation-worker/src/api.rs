@@ -406,8 +406,8 @@ impl FormationApi {
                 "content-type",
                 ato_ipc::formation::PORTABLE_APPLICATION_MEDIA_TYPE,
             )
-            .header("x-ato-contract-ref", contract_ref)
-            .header("x-ato-derivation-ref", derivation_ref)
+            .header("x-ckd-contract-ref", contract_ref)
+            .header("x-ckd-derivation-ref", derivation_ref)
             .body(bytes.to_vec())
             .send()?
             .error_for_status()
@@ -873,7 +873,7 @@ mod worker_lifecycle_contract_tests {
                 "attempt_fence": 7,
                 "compute_id": null,
                 "capsule_revision_id": null,
-                "job": {"schema": "ato.formation-job/1"},
+                "job": {"schema": "ckd.formation-job/1"},
             }),
         )
         .unwrap();

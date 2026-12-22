@@ -244,7 +244,7 @@ import os, socket
 from http.server import BaseHTTPRequestHandler, HTTPServer
 s = socket.socket(); s.settimeout(0.2)
 assert s.connect_ex(('127.0.0.1', {host_port})) != 0, 'host reachable'
-assert 'ATO_RUNNER_TOKEN' not in os.environ
+assert 'CKD_RUNNER_TOKEN' not in os.environ
 assert not os.path.exists('/root/.ssh/authorized_keys')
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
@@ -637,7 +637,7 @@ fn a_relative_scratch_path_still_realizes() {
     if refused_here() {
         return;
     }
-    // `ato form --work-root work` hands the realization a relative path;
+    // `ckd form --work-root work` hands the realization a relative path;
     // bwrap binds from a working directory of its own, so it must not leak
     // through as relative.
     let launch = Launch::new(server_argv(&marker("relative"), free_port()), free_port());

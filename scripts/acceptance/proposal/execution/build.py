@@ -3,12 +3,12 @@ import json
 import pathlib
 import shutil
 import subprocess
-from .preflight import ATO_SHA, API_SHA, approved_plan, digest, pin, write_new
+from .preflight import CKD_SHA, API_SHA, approved_plan, digest, pin, write_new
 
 
 def build(args):
     approved_plan(args.plan)
-    pin(args.ato, ATO_SHA)
+    pin(args.ato, CKD_SHA)
     pin(args.api, API_SHA)
     target = args.run/'target'
     # Dependency artifacts may be shared explicitly, but source cwd is ALWAYS the pin.
@@ -46,12 +46,12 @@ ato-formation-worker={path=%s}
     pins = {'requester':target/'debug/examples/proposal_search',
             'runtime':target/'debug/examples/proposal_runtime', 'worker':target/'debug/ato-formation-worker',
             'budget':target/'debug/examples/proposal_budget','project':target/'debug/proposal-project'}
-    result = dict(execution_sha=ATO_SHA,api_sha=API_SHA,
+    result = dict(execution_sha=CKD_SHA,api_sha=API_SHA,
                   controller_helpers={name:digest((here/name).read_bytes()) for name in ['project.rs']},
                   credential_wrapper={'path':str(here.parent/'requester-credential-exec.py'),
                                       'sha256':digest((here.parent/'requester-credential-exec.py').read_bytes())},
                   execution_lock_sha256=digest((args.ato/'Cargo.lock').read_bytes()),
                   helper_lock_sha256=digest((package/'Cargo.lock').read_bytes()),
                   binaries={name:dict(path=str(path),sha256=digest(path.read_bytes())) for name,path in pins.items()})
-    pin(args.ato, ATO_SHA); pin(args.api, API_SHA)
+    pin(args.ato, CKD_SHA); pin(args.api, API_SHA)
     write_new(args.binaries,result)

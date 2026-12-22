@@ -15,7 +15,7 @@
 ### Process is language-independent
 
 A Derivation already says everything a process needs, in terms that are not
-about any language: `ato.process@1` argv, cwd, env, ports, state, and
+about any language: `ckd.process@1` argv, cwd, env, ports, state, and
 `[[runtime]]` requirements. There are two execution shapes — files served to
 a browser, and a process — not one per language. So:
 

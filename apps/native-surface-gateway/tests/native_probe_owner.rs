@@ -51,7 +51,7 @@ fn config(path: &std::path::Path, gateway: SocketAddr, observation: SocketAddr) 
         "session_id":"session-native", "surface_id":"surface-native",
         "listen_addr":gateway, "connect_url":format!("http://{gateway}/"),
         "origin":"http://localhost:5173",
-        "assertion_keys":{"ato.runner-surface@1":"0123456789abcdef0123456789abcdef"},
+        "assertion_keys":{"ckd.runner-surface@1":"0123456789abcdef0123456789abcdef"},
         "idle_timeout_secs":30, "readiness_timeout_secs":5,
         "target":{"kind":"terminal", "firecracker_vsock_uds":path},
         "application_probe":{

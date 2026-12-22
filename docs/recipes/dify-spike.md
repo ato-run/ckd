@@ -10,7 +10,7 @@ This document records the spike AODD for [langgenius/dify](https://github.com/la
 
 **Final status: partial-pass** (B4 shared state resolved)
 
-The Dify web UI reaches HTTP 200 after startup. DB migrations complete, API process runs, and `ato stop --all` cleanly removes all containers and network. Shared mutable state (`api-storage`) confirmed working with `sharing="same-capsule"`. Full interactive functionality remains limited by the missing ingress/proxy layer (B1).
+The Dify web UI reaches HTTP 200 after startup. DB migrations complete, API process runs, and `ckd stop --all` cleanly removes all containers and network. Shared mutable state (`api-storage`) confirmed working with `sharing="same-capsule"`. Full interactive functionality remains limited by the missing ingress/proxy layer (B1).
 
 ---
 
@@ -79,7 +79,7 @@ main/web (langgenius/dify-web:1.14.2, amd64, emulated)
 All states use `attach = "explicit"` and require `--state name=/path` at runtime:
 
 ```bash
-ato run samples/recipes/dify \
+ckd run samples/recipes/dify \
   --state db-data=$HOME/my-dify/db-data \
   --state weaviate-data=$HOME/my-dify/weaviate-data \
   --state api-storage=$HOME/my-dify/api-storage
@@ -112,7 +112,7 @@ ato run samples/recipes/dify \
 3. `api`, `worker` started after deps ready (layer 1) ✅
 4. DB migrations completed — 50+ alembic steps ✅
 5. `main` (web) started after api ready (layer 2) ✅
-6. `ato ps` shows session at `http://127.0.0.1:36813/` ✅
+6. `ckd ps` shows session at `http://127.0.0.1:36813/` ✅
 
 ### Endpoint result
 
@@ -125,7 +125,7 @@ GET http://127.0.0.1:36813/
 ### Cleanup result
 
 ```
-ato stop --all
+ckd stop --all
 → 6/6 containers stopped
 → network ato-dify-0337ec41 removed
 → persistent volumes preserved
@@ -153,8 +153,8 @@ Warm restart (images cached): ~3 min.
 | Readiness probes fire correctly | ✅ pass |
 | DB migrations complete | ✅ pass |
 | HTTP 200 on web endpoint | ✅ pass |
-| `ato ps` shows session | ✅ pass |
-| `ato stop --all` cleans up | ✅ pass |
+| `ckd ps` shows session | ✅ pass |
+| `ckd stop --all` cleans up | ✅ pass |
 | No secret leakage | ✅ pass |
 | Full interactive UI (API calls work) | ⚠️ partial |
 | File upload flows | ⚠️ unverified (init_permissions omitted) |
@@ -202,7 +202,7 @@ AODD verification:
 - `podman inspect` confirms both `api` and `worker` mount the same `Source` path for `/app/api/storage`
 - No `StateSharedConflictingMountMode` or `StateSharedRequiresPolicy` errors
 - No secret leakage in container inspect output or session logs
-- Persistent `api-storage` directory preserved after `ato stop --all`
+- Persistent `api-storage` directory preserved after `ckd stop --all`
 
 ---
 
@@ -236,7 +236,7 @@ schema_id = "sha256:dify-api-storage-v1"
 
 Usage:
 ```bash
-ato run samples/recipes/dify \
+ckd run samples/recipes/dify \
   --state db-data=/path/to/db-data \
   --state weaviate-data=/path/to/weaviate-data \
   --state api-storage=/path/to/api-storage

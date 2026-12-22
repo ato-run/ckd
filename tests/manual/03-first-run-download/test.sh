@@ -15,15 +15,15 @@ echo "════════════════════════�
 check_ato
 
 # Target capsule slug — override via env if needed
-ATO_LARGE_CAPSULE="${ATO_LARGE_CAPSULE:-ato.run/samples/llama-chat}"
+CKD_LARGE_CAPSULE="${CKD_LARGE_CAPSULE:-ato.run/samples/llama-chat}"
 
 # ---------------------------------------------------------------------------
 # Automated: parallel download lock — same capsule launched twice simultaneously
 # ---------------------------------------------------------------------------
 test_parallel_download_lock() {
-    local out_a="$ATO_TEST_TMP/dl_parallel_a.txt"
-    local out_b="$ATO_TEST_TMP/dl_parallel_b.txt"
-    local tmp_dir="$ATO_TEST_TMP/parallel-capsule"
+    local out_a="$CKD_TEST_TMP/dl_parallel_a.txt"
+    local out_b="$CKD_TEST_TMP/dl_parallel_b.txt"
+    local tmp_dir="$CKD_TEST_TMP/parallel-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -41,14 +41,14 @@ EOF
 
     provision_python_capsule "$tmp_dir"
     # Launch two concurrent runs; both should not corrupt each other
-    ( env CAPSULE_ALLOW_UNSAFE=1 timeout 20 ato run --dangerously-skip-permissions "$tmp_dir" > "$out_a" 2>&1 ) &
+    ( env CAPSULE_ALLOW_UNSAFE=1 timeout 20 ckd run --dangerously-skip-permissions "$tmp_dir" > "$out_a" 2>&1 ) &
     local pid_a=$!
     sleep 0.5
-    ( env CAPSULE_ALLOW_UNSAFE=1 timeout 20 ato run --dangerously-skip-permissions "$tmp_dir" > "$out_b" 2>&1 ) &
+    ( env CAPSULE_ALLOW_UNSAFE=1 timeout 20 ckd run --dangerously-skip-permissions "$tmp_dir" > "$out_b" 2>&1 ) &
     local pid_b=$!
     wait $pid_a || true; wait $pid_b || true
 
-    # Check for crashes or corruption; accept timeout (124) since ato hangs post-exit
+    # Check for crashes or corruption; accept timeout (124) since ckd hangs post-exit
     if grep -qi "panic\|SIGSEGV\|segfault\|corrupt" "$out_a" "$out_b" 2>/dev/null; then
         fail "Parallel download lock" "Crash/panic in concurrent run"
     elif grep -q "done" "$out_a" || grep -q "done" "$out_b"; then
@@ -68,8 +68,8 @@ EOF
 # Automated: disk space check before pull fails cleanly on low disk
 # ---------------------------------------------------------------------------
 test_disk_space_preflight() {
-    # Simulate by checking that ato has disk-check logic (look for error on impossible size request)
-    # We test this by checking if ato outputs a meaningful message when /dev/full is used
+    # Simulate by checking that ckd has disk-check logic (look for error on impossible size request)
+    # We test this by checking if ckd outputs a meaningful message when /dev/full is used
     # This is a structural smoke test — real disk-full needs manual testing
     info "Disk space preflight: manual test required (see §3 checklist)"
     pass "Disk space preflight — automated portion skipped (requires real disk-full environment)"
@@ -79,8 +79,8 @@ test_disk_space_preflight() {
 # Automated: Ctrl+C then resume (interrupt + retry)
 # ---------------------------------------------------------------------------
 test_interrupt_resume() {
-    local out="$ATO_TEST_TMP/interrupt_resume.txt"
-    local tmp_dir="$ATO_TEST_TMP/interrupt-capsule"
+    local out="$CKD_TEST_TMP/interrupt_resume.txt"
+    local tmp_dir="$CKD_TEST_TMP/interrupt-capsule"
     mkdir -p "$tmp_dir"
     cat > "$tmp_dir/capsule.toml" <<'EOF'
 schema_version = "0.3"
@@ -92,14 +92,14 @@ runtime = "source/python"
 EOF
 
     provision_python_capsule "$tmp_dir"
-    # Start ato run, interrupt after 2s, then retry
-    CAPSULE_ALLOW_UNSAFE=1 timeout 3 ato run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 || true
+    # Start ckd run, interrupt after 2s, then retry
+    CAPSULE_ALLOW_UNSAFE=1 timeout 3 ckd run --dangerously-skip-permissions "$tmp_dir" >"$out" 2>&1 || true
     local rc=$?
     # rc=124 means timeout killed it (simulates Ctrl+C)
     if [ "$rc" -eq 124 ] || [ "$rc" -eq 130 ]; then
         # Retry should start cleanly (not leave a corrupted state)
-        local out2="$ATO_TEST_TMP/interrupt_resume2.txt"
-        run_cmd 15 "$out2" env CAPSULE_ALLOW_UNSAFE=1 ato run --dangerously-skip-permissions "$tmp_dir" || true
+        local out2="$CKD_TEST_TMP/interrupt_resume2.txt"
+        run_cmd 15 "$out2" env CAPSULE_ALLOW_UNSAFE=1 ckd run --dangerously-skip-permissions "$tmp_dir" || true
         if grep -qi "lock\|stale\|corrupt\|panic" "$out2"; then
             fail "Interrupt + resume" "Retry failed after interrupt: $(tail -5 "$out2")"
         else
@@ -136,8 +136,8 @@ test_hf_cache_detection() {
 # ---------------------------------------------------------------------------
 test_cold_start_ux() {
     checklist "Cold start UX — 5GB model, true first run" \
-        "Clear ato's model cache: rm -rf ~/.ato/models/ (or equivalent)" \
-        "Run: ato run $ATO_LARGE_CAPSULE" \
+        "Clear ato's model cache: rm -rf ~/.ckd/models/ (or equivalent)" \
+        "Run: ckd run $CKD_LARGE_CAPSULE" \
         "Progress bar shows: percentage, MB/s speed, and ETA" \
         "Resize the terminal mid-download — progress bar redraws without artifacts" \
         "Test on a slow connection (mobile tethering or throttle with 'tc' / 'networkQuality')" \
@@ -148,25 +148,25 @@ test_network_resume() {
     checklist "Network disconnect → auto-resume" \
         "Start downloading a large capsule" \
         "Turn Wi-Fi off then on while downloading" \
-        "Confirm ato pauses with a clear message and resumes automatically" \
-        "Kill ato with SIGKILL (kill -9) mid-download, rerun — partial file is detected and resumed"
+        "Confirm ckd pauses with a clear message and resumes automatically" \
+        "Kill ckd with SIGKILL (kill -9) mid-download, rerun — partial file is detected and resumed"
 }
 
 test_hf_dedup_manual() {
     checklist "HuggingFace / Ollama cache dedup (real validation)" \
         "Install Llama 3.1 8B via Ollama: ollama pull llama3.1:8b" \
         "Note disk usage of ~/.ollama/models/" \
-        "Run: ato run $ATO_LARGE_CAPSULE" \
-        "Confirm ato skips re-downloading weights (progress shows 'cache hit' or instant start)" \
-        "Disk usage has NOT doubled after ato run"
+        "Run: ckd run $CKD_LARGE_CAPSULE" \
+        "Confirm ckd skips re-downloading weights (progress shows 'cache hit' or instant start)" \
+        "Disk usage has NOT doubled after ckd run"
 }
 
 test_disk_full_manual() {
     checklist "Disk full — clean failure, no partial file residue" \
         "Fill disk to ~1GB free (dd if=/dev/zero of=~/bigfile bs=1M count=<N>)" \
-        "Run: ato run $ATO_LARGE_CAPSULE" \
-        "Confirm ato prints a clear 'disk full' error and exits non-zero" \
-        "Confirm no partial weight file is left in ~/.ato/models/" \
+        "Run: ckd run $CKD_LARGE_CAPSULE" \
+        "Confirm ckd prints a clear 'disk full' error and exits non-zero" \
+        "Confirm no partial weight file is left in ~/.ckd/models/" \
         "Remove the fill file and verify disk is restored"
 }
 

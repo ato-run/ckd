@@ -11,7 +11,7 @@ Materialization     answers: how do I get back there, on this machine?
 ```
 
 A **Materialization** is a physical way to realize one logical Capsule. When
-Bob runs `ato run build-error.capsule`, Replay is what actually reconstructs
+Bob runs `ckd run build-error.capsule`, Replay is what actually reconstructs
 `C42` on his machine — recreating the workspace files and restarting the
 build's PTY session by replaying the recorded interactions that produced
 `C42` in the first place.

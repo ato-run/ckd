@@ -49,10 +49,10 @@ mod tests {
             &BTreeMap::new(),
         )?;
         let host = ProcessLaunchHost {
-            shim: std::env::var_os("ATO_TEST_WORKER_BIN")
+            shim: std::env::var_os("CKD_TEST_WORKER_BIN")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| std::env::current_exe().expect("test executable")),
-            runtime_root: context.workspace_root().join(".ato/test-runtime"),
+            runtime_root: context.workspace_root().join(".ckd/test-runtime"),
             output: None,
         };
         let endpoint_ports = context
@@ -259,7 +259,7 @@ while True:
 
     fn spec_for(run_id: &str, writer_fence: Option<u64>, note: &str) -> RuntimeLaunchSpecV1 {
         RuntimeLaunchSpecV1 {
-            protocol: "ato.runtime-launch-spec.v1".to_owned(),
+            protocol: "ckd.runtime-launch-spec.v1".to_owned(),
             context: ato_ipc::runtime_launch::LaunchContextV1 {
                 run_id: run_id.to_owned(),
                 // The App is the SAME across both Runs; only the Run differs.
@@ -818,7 +818,7 @@ while True:
     //
     // The same production `lease::start` → `lease::finish` as the process
     // tests above, for a single container and for a service group, with real
-    // pinned images. `ATO_OCI_OWNERSHIP_FIXTURE_OUT=<dir>` writes each case
+    // pinned images. `CKD_OCI_OWNERSHIP_FIXTURE_OUT=<dir>` writes each case
     // normalized, to compare two builds.
 
     const WHOAMI: &str = "docker.io/traefik/whoami@sha256:4f90b33ddca9c4d4f06527070d6e503b16d71016edea036842be2a84e60c91cb";
@@ -864,7 +864,7 @@ while True:
         let owner = oci_owner(case, &run_id);
         let host = ProcessLaunchHost {
             shim: std::env::current_exe().unwrap(),
-            runtime_root: context.workspace_root().join(".ato/test-runtime"),
+            runtime_root: context.workspace_root().join(".ckd/test-runtime"),
             output: None,
         };
         let active = super::super::lease::start(
@@ -913,7 +913,9 @@ while True:
                     .unwrap()
                     .into_iter()
                     .filter_map(|entry| entry.split_once('=').map(|(name, _)| name.to_owned()))
-                    .filter(|name| name.starts_with("ATO_") || name == "MODE")
+                    .filter(|name| {
+                        name.starts_with("ATO_") || name.starts_with("CKD_") || name == "MODE"
+                    })
                     .collect::<Vec<_>>();
                 names.sort();
                 serde_json::json!({
@@ -961,7 +963,7 @@ while True:
             "left_networks": left.networks.len(),
         });
         normalize_container_ids(&mut document["evidence"]);
-        if let Some(dir) = std::env::var_os("ATO_OCI_OWNERSHIP_FIXTURE_OUT") {
+        if let Some(dir) = std::env::var_os("CKD_OCI_OWNERSHIP_FIXTURE_OUT") {
             let dir = PathBuf::from(dir);
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(

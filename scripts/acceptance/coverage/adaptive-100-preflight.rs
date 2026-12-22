@@ -57,7 +57,7 @@ fn main() -> Result<()> {
             allow_source_text:true,max_source_bytes:16384 },
     }) };
     let catalog = auth.as_ref().map(|x| x.catalog()).transpose()?;
-    let record = json!({"schema":"ato.formation-adaptive-100-source-projection/1",
+    let record = json!({"schema":"ckd.formation-adaptive-100-source-projection/1",
         "archive_digest":a[2],"closure_ref":closure,"contract":k,"contract_ref":k_ref,
         "known":known,"root_python_files_total":total,"authorization":auth,"operation_catalog":catalog,
         "workspace_inventory":match workspace_facts { Ok(f) => json!(f), Err(e) => json!({"refused":e.code()}) },

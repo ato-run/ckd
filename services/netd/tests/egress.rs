@@ -3,7 +3,7 @@
 //! Each test spawns a real `ato-netd` subprocess, reads the
 //! `egress_proxy_port` from the `Status` report, and drives the proxy
 //! with raw TCP CONNECT requests.  No `ato-netd` crate internals are
-//! imported; the only ato crate used is `netd::net::control::Client`.
+//! imported; the only ckd crate used is `netd::net::control::Client`.
 
 #![cfg(unix)]
 
@@ -28,7 +28,7 @@ struct TestEnv {
 
 impl TestEnv {
     fn new() -> Self {
-        let home = TempDir::new().expect("create ATO_HOME tempdir");
+        let home = TempDir::new().expect("create CKD_HOME tempdir");
         let home_path = home.path().to_path_buf();
         Self {
             _home: home,
@@ -42,7 +42,7 @@ impl TestEnv {
 
     async fn spawn_daemon(&self) -> DaemonGuard {
         let mut cmd = Command::new(netd_binary());
-        cmd.env("ATO_HOME", &self.home_path);
+        cmd.env("CKD_HOME", &self.home_path);
         cmd.stdout(Stdio::null());
         cmd.stderr(Stdio::piped());
         cmd.kill_on_drop(true);

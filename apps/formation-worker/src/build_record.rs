@@ -225,7 +225,7 @@ fn wheels(
     files: &mut BTreeMap<String, ExpectedFile>,
 ) -> Result<()> {
     ensure!(
-        set.schema == "ato.python-dependency-artifacts/1"
+        set.schema == "ckd.python-dependency-artifacts/1"
             && !set.artifacts.is_empty()
             && set.artifacts.len() <= 512,
         "build_record_wheel_manifest_invalid"
@@ -293,7 +293,7 @@ pub fn prepare(
     let source = derivation
         .inputs
         .iter()
-        .find(|i| i.protocol == "ato.workspace@1")
+        .find(|i| i.protocol == "ckd.workspace@1")
         .context("build_record_source_missing")?;
     let mut roots = Vec::new();
     let mut files = BTreeMap::new();
@@ -307,7 +307,7 @@ pub fn prepare(
         let provenance: PythonProvenance = serde_json::from_slice(&provenance_bytes)
             .map_err(|_| anyhow::anyhow!("build_record_provenance_invalid"))?;
         ensure!(
-            provenance.schema == "ato.python-wheel-build/1"
+            provenance.schema == "ckd.python-wheel-build/1"
                 && provenance.requirements_sha256 == output.requirements_ref
                 && matches!(provenance.build_network.as_str(), "denied" | "scoped-build")
                 && provenance.metadata_network == "scoped-dependencies"
@@ -510,7 +510,7 @@ mod tests {
     use super::*;
     use ato_formation::authoring::BoundDerivation;
     use serde_json::json;
-    const ROOT: &str = ".ato-dependencies/python-build-0";
+    const ROOT: &str = ".ckd-dependencies/python-build-0";
     fn write(root: &Path, path: &str, bytes: &[u8]) {
         let path = root.join(path);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -520,29 +520,29 @@ mod tests {
         std::fs::create_dir_all(".tmp").unwrap();
         let workspace = tempfile::tempdir_in(".tmp").unwrap();
         let requirement = content_ref(b"native==1.0.0");
-        let plan = json!({"schema":"ato.python-build-plan/1","python_version":"3.12.7",
+        let plan = json!({"schema":"ckd.python-build-plan/1","python_version":"3.12.7",
             "requirements":"/app/requirements.txt","requirements_sha256":requirement,
             "root":format!("/app/{ROOT}"),"build_dependencies":[{"name":"backend","version":"1.0.0"}],
             "toolchains":[{"name":"gcc","version":"13.3.0"}],"build_network":"denied",
             "lock_operation":include_str!("../../../lib/formation/src/proposal/python-lock-operation.py")});
         let operation =
             include_str!("../../../lib/formation/src/proposal/python-native-operation.py");
-        let d: BoundDerivation = serde_json::from_value(json!({"schema":"ato.derivation/1",
-            "inputs":[{"id":"workspace","protocol":"ato.workspace@1","content_ref":content_ref(b"source")}],
-            "steps":[{"id":"check","protocol":"ato.process@1","op":"exec","argv":["python","-I","-c",operation,"check",plan.to_string()]},
-                {"id":"cleanup","protocol":"ato.process@1","op":"exec","argv":["python","-I","-c",operation,"cleanup",plan.to_string()]}],
+        let d: BoundDerivation = serde_json::from_value(json!({"schema":"ckd.derivation/1",
+            "inputs":[{"id":"workspace","protocol":"ckd.workspace@1","content_ref":content_ref(b"source")}],
+            "steps":[{"id":"check","protocol":"ckd.process@1","op":"exec","argv":["python","-I","-c",operation,"check",plan.to_string()]},
+                {"id":"cleanup","protocol":"ckd.process@1","op":"exec","argv":["python","-I","-c",operation,"cleanup",plan.to_string()]}],
             "ports":[],"state":[],"effects":"pure"})).unwrap();
         let backend = b"backend wheel";
         let wheel = b"completed native wheel";
         let sdist = b"original sdist";
-        let backend_set = json!({"schema":"ato.python-dependency-artifacts/1","artifacts":[{
+        let backend_set = json!({"schema":"ckd.python-dependency-artifacts/1","artifacts":[{
             "file":"backend.whl","name":"backend","version":"1.0.0","sha256":&content_ref(backend)[7..],"bytes":backend.len()}]});
-        let wheel_set = json!({"schema":"ato.python-dependency-artifacts/1","artifacts":[{
+        let wheel_set = json!({"schema":"ckd.python-dependency-artifacts/1","artifacts":[{
             "file":"native.whl","name":"native","version":"1.0.0","sha256":&content_ref(wheel)[7..],"bytes":wheel.len()}]});
         let acquired =
             json!([{"file":"native.tar.gz","sha256":&content_ref(sdist)[7..],"bytes":sdist.len()}]);
         let tools = json!([{"name":"build_python","version":"3.12.7","executable_sha256":"b".repeat(64)}, {"name":"gcc","version":"13.3.0","executable_sha256":"a".repeat(64)}]);
-        let provenance = json!({"schema":"ato.python-wheel-build/1","requirements_sha256":requirement,
+        let provenance = json!({"schema":"ckd.python-wheel-build/1","requirements_sha256":requirement,
             "acquired":acquired,"build_dependencies":backend_set,"wheels":wheel_set,"toolchains":tools,
             "build_network":"denied","metadata_network":"scoped-dependencies","build_isolation":"Runtime sandbox and dedicated build-env",
             "retained_inputs":[{"file":"native.tar.gz","sha256":&content_ref(sdist)[7..],"bytes":sdist.len(),"retained_path":"acquired/native.tar.gz"}]});
@@ -580,7 +580,7 @@ mod tests {
         write(workspace.path(), "server.py", b"source-owned server");
         write(
             workspace.path(),
-            ".ato-python/lib/site-packages/native/__init__.py",
+            ".ckd-python/lib/site-packages/native/__init__.py",
             b"installed native",
         );
         (workspace, d)

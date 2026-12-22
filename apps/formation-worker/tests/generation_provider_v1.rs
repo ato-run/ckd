@@ -151,7 +151,7 @@ fn one_http_request_composes_a_draft_with_separate_bounded_provenance() {
         answer.submission(7),
         json!({
             "revision": 7,
-            "draft": {"schema": "ato.formation-derivation-draft/1",
+            "draft": {"schema": "ckd.formation-derivation-draft/1",
                       "operation": "python_script", "entrypoint_id": "ep_B2"},
             "provenance": {"provider": "jev", "model": DEFAULT_GENERATION_MODEL,
                            "prompt_version": GENERATION_PROMPT_VERSION,
@@ -693,7 +693,7 @@ fn constructor_requires_a_key_and_explicit_bounded_timeout() {
 
 #[test]
 fn environment_requires_a_dedicated_key_without_mutating_the_test_process() {
-    const PROBE: &str = "ATO_GENERATION_ENV_TEST_PROBE";
+    const PROBE: &str = "CKD_GENERATION_ENV_TEST_PROBE";
     if let Ok(case) = std::env::var(PROBE) {
         // Construction only: never contacts the live API.
         assert_eq!(
@@ -722,16 +722,16 @@ fn environment_requires_a_dedicated_key_without_mutating_the_test_process() {
                 "environment_requires_a_dedicated_key_without_mutating_the_test_process",
             ])
             .env(PROBE, case)
-            .env_remove("ATO_GENERATION_JEV_API_KEY")
-            .env_remove("ATO_GENERATION_JEV_MODEL")
+            .env_remove("CKD_GENERATION_JEV_API_KEY")
+            .env_remove("CKD_GENERATION_JEV_MODEL")
             .env("JEV_API_KEY", "generic-key")
-            .env("ATO_DECISION_JEV_API_KEY", "decision-key")
-            .env("ATO_DECISION_JEV_MODEL", "NOT_THE_GENERATION_MODEL");
+            .env("CKD_DECISION_JEV_API_KEY", "decision-key")
+            .env("CKD_DECISION_JEV_MODEL", "NOT_THE_GENERATION_MODEL");
         if let Some(key) = key {
-            child.env("ATO_GENERATION_JEV_API_KEY", key);
+            child.env("CKD_GENERATION_JEV_API_KEY", key);
         }
         if let Some(model) = model {
-            child.env("ATO_GENERATION_JEV_MODEL", model);
+            child.env("CKD_GENERATION_JEV_MODEL", model);
         }
         let output = child.output().unwrap();
         assert!(
@@ -1219,5 +1219,63 @@ fn v2_transport_failures_never_invent_observed_provenance() {
     assert_eq!(
         provider.generate(&point_v2()).submission(7),
         json!({"revision": 7, "fallback": "provider_error"})
+    );
+}
+
+/// A configured base URL must take the request instead of the official API, so a
+/// user's own gateway or a local model server is selectable without a code change.
+/// The child-process probe keeps the test binary's own environment untouched.
+#[test]
+fn a_configured_generation_base_url_is_used_instead_of_the_official_api() {
+    const PROBE: &str = "CKD_GENERATION_BASE_URL_TEST_PROBE";
+    if std::env::var(PROBE).is_ok() {
+        let provider =
+            JevGenerationProvider::from_env(Duration::from_secs(5)).expect("provider from env");
+        // The parent answers 422, so this is a fallback: the point is where it went.
+        assert!(matches!(
+            provider.generate(&point()),
+            GenerationAnswer::Fallback { .. }
+        ));
+        return;
+    }
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let handle = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut length = 0usize;
+        loop {
+            let mut line = String::new();
+            if reader.read_line(&mut line).unwrap() == 0 || line.trim().is_empty() {
+                break;
+            }
+            if let Some(value) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                length = value.trim().parse().unwrap();
+            }
+        }
+        let mut body = vec![0u8; length];
+        reader.read_exact(&mut body).unwrap();
+        let _ = write!(
+            stream,
+            "HTTP/1.1 422 Unprocessable Entity\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+        );
+        String::from_utf8_lossy(&body).into_owned()
+    });
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "a_configured_generation_base_url_is_used_instead_of_the_official_api",
+        ])
+        .env(PROBE, "1")
+        .env("CKD_GENERATION_JEV_API_KEY", KEY)
+        .env("CKD_GENERATION_JEV_BASE_URL", &url)
+        .env_remove("CKD_GENERATION_JEV_MODEL")
+        .status()
+        .unwrap();
+    assert!(status.success(), "the child probe failed");
+    let body = handle.join().unwrap();
+    assert!(
+        body.contains("\"questions\""),
+        "the configured endpoint must receive the generation request: {body}"
     );
 }

@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {appendFileSync, existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
-const config = JSON.parse(process.env.ATO_FORMATION_COORDINATOR_FAULTS);
+const config = JSON.parse(process.env.CKD_FORMATION_COORDINATOR_FAULTS);
 const frontPort = Number(process.env.C2_PORT);
 const backPort = Number(config.backend_port);
 if (!Number.isInteger(frontPort) || !Number.isInteger(backPort) || backPort === frontPort ||

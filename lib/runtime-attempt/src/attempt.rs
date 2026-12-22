@@ -18,6 +18,7 @@
 //! to the candidate afterwards.
 
 use std::collections::BTreeMap;
+use std::io::Read;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -28,7 +29,9 @@ use ato_formation::failure::{FailureStage, FormationFailure};
 use ato_formation::request::{
     AttemptFailure, AttemptOutcomes, AttemptStatus, FormationAttempt, Outcome, RuntimeProfile,
 };
-use ato_formation::verify::{ContractVerification, RuntimeHttpObservation, RuntimeTlsObservation};
+use ato_formation::verify::{
+    ContractVerification, RuntimeHttpObservation, RuntimeTerminalObservation, RuntimeTlsObservation,
+};
 
 use crate::admission::{EffectAuthorization, admit_with_model_delivery, effects_name};
 use crate::browser_verify::{BrowserVerification, verify_in_browser};
@@ -45,7 +48,7 @@ pub use crate::verification::ReceiptContext;
 use crate::verification::{
     HTTP_OBSERVATION_METHOD, RequiredObservation, RequiredTlsObservation, VerificationPoint,
     probe_tls_start, required_http_observations, required_tls_observations,
-    runtime_tls_observation, verify_observed_candidate,
+    runtime_tls_observation, verify_observed_candidate_with_terminal,
 };
 
 /// Bodies larger than this are not hashed into evidence.
@@ -176,6 +179,7 @@ pub fn run_reserved_attempt(
         receipt: None,
         outcomes: AttemptOutcomes::not_run("not started"),
         failure: None,
+        dropped_files: Vec::new(),
     };
     let not_run = |mut attempt: FormationAttempt, record: AttemptRecordState| {
         let reason = attempt
@@ -503,14 +507,16 @@ fn realize_and_verify(
     let mut execution = realized.execution;
     execution.attempt_id = Some(request.attempt_id.to_owned());
     execution.request_id = Some(request.request_id.to_owned());
+    let terminal = observe_terminal(candidate.as_mut(), spec);
     let VerificationPoint {
         verification,
         receipt,
-    } = verify_observed_candidate(
+    } = verify_observed_candidate_with_terminal(
         spec,
         http,
         scenario_observations,
         tls,
+        terminal,
         execution,
         &request.receipt,
     );
@@ -539,6 +545,7 @@ fn realize_and_verify(
                 }
                 attempt.browser_verification = Some(browse(
                     candidate.endpoints(),
+                    &spec.derivation.ports,
                     &bounded_browser,
                     request.runtime_id,
                     request.attempt_id,
@@ -698,6 +705,45 @@ fn wait_for_startup(
 
 /// Observe every declared K path. A received HTTP status is evidence, including
 /// failure statuses; only connection failures wait within the bounded deadline.
+/// Perform the declared terminal exchanges, when the selected Derivation has a
+/// Terminal surface.
+///
+/// The requirement ids are K's and the operations are the Adapter catalog's;
+/// an exchange happens only where K names an operation the catalog declares.
+/// Anything else stays unobserved, which the verifier fails closed — so an
+/// operation nothing performs can never be counted as satisfied.
+fn observe_terminal(
+    candidate: &mut dyn RunningCandidate,
+    spec: &AttemptSpec<'_>,
+) -> Vec<RuntimeTerminalObservation> {
+    let Some(adapter) = spec.derivation.native_surface.as_ref() else {
+        return Vec::new();
+    };
+    if adapter.terminal_geometry().is_none() {
+        return Vec::new();
+    }
+    let operations = spec
+        .contract
+        .requirements
+        .iter()
+        .filter(|requirement| {
+            requirement.verifier == ato_formation::authoring::TERMINAL_CONTRACT_VERIFIER
+        })
+        .filter_map(|requirement| {
+            let path = requirement.path.as_deref()?;
+            let operation = adapter
+                .operations
+                .iter()
+                .find(|operation| operation.path() == path)?;
+            Some((requirement.id.as_str(), operation))
+        })
+        .collect::<Vec<_>>();
+    if operations.is_empty() {
+        return Vec::new();
+    }
+    candidate.observe_terminal(&operations)
+}
+
 fn observe_http(
     candidate: &mut dyn RunningCandidate,
     required: &[RequiredObservation],
@@ -742,7 +788,11 @@ fn observe_http(
             }
         };
         let status = response.status().as_u16();
-        let body = response.bytes().context("cannot read the response body")?;
+        let mut body = Vec::new();
+        response
+            .take(MAX_BODY_BYTES as u64 + 1)
+            .read_to_end(&mut body)
+            .context("cannot read the response body")?;
         if let Some(control) = control {
             control.remaining(crate::control::AttemptPhase::Verification)?;
         }
@@ -965,6 +1015,7 @@ fn browser_failure(
 /// endpoint the realization reports — never a guessed guest port.
 fn browse(
     endpoints: &BTreeMap<String, String>,
+    ports: &[ato_formation::authoring::BoundPort],
     browser: &BrowserVerification,
     runtime_id: &str,
     attempt_id: &str,
@@ -974,6 +1025,21 @@ fn browse(
         endpoint,
         attempt_id: Some(attempt_id.to_owned()),
     };
+    let declared_http: Vec<_> = ports
+        .iter()
+        .filter(|port| port.protocol == ato_formation::authoring::HTTP_PROTOCOL)
+        .collect();
+    if let [surface] = declared_http.as_slice() {
+        if let Some(base) = endpoints.get(&surface.id) {
+            return verify_in_browser(browser, target(format!("{base}/")));
+        }
+        return BrowserVerificationReceipt::unavailable(
+            &browser.contract,
+            target(String::new()),
+            "none",
+            "browser_endpoint_unavailable: the declared HTTP surface was not realized",
+        );
+    }
     match endpoints.values().collect::<Vec<_>>().as_slice() {
         [base] => verify_in_browser(browser, target(format!("{base}/"))),
         all => BrowserVerificationReceipt::unavailable(
@@ -1051,6 +1117,49 @@ pub fn bounded(reason: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn browser_uses_the_declared_http_surface_with_extra_observation_ports() {
+        let ports = [
+            ato_formation::authoring::BoundPort {
+                id: "app.http".into(),
+                protocol: ato_formation::authoring::HTTP_PROTOCOL.into(),
+                from: "web".into(),
+                guest_port: Some(8080),
+                client_address_transport: None,
+            },
+            ato_formation::authoring::BoundPort {
+                id: "backend.tcp".into(),
+                protocol: "ckd.tcp@1".into(),
+                from: "backend".into(),
+                guest_port: Some(8081),
+                client_address_transport: None,
+            },
+        ];
+        let browser = super::BrowserVerification {
+            contract: ato_formation::browser::BrowserContractV0::from_prompt(
+                "Observe the web surface",
+            )
+            .unwrap(),
+            verifier: None,
+            budget: Default::default(),
+        };
+        let mut endpoints = std::collections::BTreeMap::from([
+            ("app.http".into(), "http://127.0.0.1:48080".into()),
+            ("backend.tcp".into(), "http://127.0.0.1:48081".into()),
+        ]);
+        let receipt = super::browse(&endpoints, &ports, &browser, "runtime", "attempt");
+        assert_eq!(receipt.target.endpoint, "http://127.0.0.1:48080/");
+        endpoints.remove("app.http");
+        let receipt = super::browse(&endpoints, &ports, &browser, "runtime", "attempt");
+        assert!(receipt.target.endpoint.is_empty());
+        assert!(
+            receipt
+                .reason
+                .unwrap()
+                .starts_with("browser_endpoint_unavailable")
+        );
+    }
+
     use ato_formation::authoring::{
         BoundContract, BoundRequirement, HTTP_CONTRACT_VERIFIER,
         INSTANCE_SNAPSHOT_CONTRACT_VERIFIER, WORKSPACE_CONTRACT_VERIFIER,
@@ -1093,7 +1202,7 @@ mod tests {
     /// receipt, and a realization that has not been stopped yet.
     fn verified_attempt() -> FormationAttempt {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "root".to_owned(),
                 verifier: HTTP_CONTRACT_VERIFIER.to_owned(),
@@ -1116,7 +1225,7 @@ mod tests {
             )],
             instance_snapshot_ref: None,
             scenarios: Vec::new(),
-
+            terminal: Vec::new(),
             tls: Vec::new(),
         };
         let verification = verify_runtime(&contract, &runtime);
@@ -1151,6 +1260,7 @@ mod tests {
             receipt: Some(receipt),
             outcomes: AttemptOutcomes::not_run("not started"),
             failure: None,
+            dropped_files: Vec::new(),
         }
     }
 
@@ -1216,12 +1326,12 @@ mod tests {
     #[test]
     fn a_restarted_or_redelivered_attempt_is_never_realized_twice() {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let derivation: ato_formation::authoring::BoundDerivation =
             serde_json::from_value(serde_json::json!({
-                "schema": "ato.derivation/1",
+                "schema": "ckd.derivation/1",
                 "inputs": [], "runtimes": {}, "steps": [], "ports": [], "state": [],
                 "effects": "pure"
             }))
@@ -1287,7 +1397,7 @@ mod tests {
     /// K: `GET /` on `app.http` answers `status`.
     fn served_route(status: u16) -> (BoundContract, ato_formation::authoring::BoundDerivation) {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: vec![BoundRequirement {
                 id: "root".to_owned(),
                 verifier: HTTP_CONTRACT_VERIFIER.to_owned(),
@@ -1304,7 +1414,7 @@ mod tests {
             }],
         };
         let derivation = serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {}, "steps": [],
             "ports": [{ "id": "app.http", "protocol": "http", "from": "process" }],
             "state": [],
@@ -1721,11 +1831,12 @@ mod tests {
                 .clone()
                 .expect("the attempt observed its candidate");
 
-            let observed = verify_observed_candidate(
+            let observed = verify_observed_candidate_with_terminal(
                 &spec,
                 vec![RuntimeHttpObservation::from_response(
                     "app.http", "GET", "/", 200, b"ok",
                 )],
+                Vec::new(),
                 Vec::new(),
                 Vec::new(),
                 serde_json::from_value(serde_json::json!({
@@ -1996,7 +2107,7 @@ mod tests {
                 http: observed,
                 instance_snapshot_ref: None,
                 scenarios: Vec::new(),
-
+                terminal: Vec::new(),
                 tls: Vec::new(),
             },
         );

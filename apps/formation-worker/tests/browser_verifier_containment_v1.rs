@@ -6,8 +6,8 @@
 //! write the helper's own code and runtimes, find the model keys in the
 //! browser's environment or through `/proc`, and outlive the verification.
 //!
-//! Linux with bubblewrap only, and only when `ATO_TEST_BROWSER_NODE` and
-//! `ATO_TEST_BROWSER_CHROME` name a Node binary and a Chrome binary; anywhere
+//! Linux with bubblewrap only, and only when `CKD_TEST_BROWSER_NODE` and
+//! `CKD_TEST_BROWSER_CHROME` name a Node binary and a Chrome binary; anywhere
 //! else every test says it skipped.
 
 use std::path::{Path, PathBuf};
@@ -34,14 +34,14 @@ const DEEPSEEK_KEY: &str = "deepseek-containment-test-key-fedcba9876543210";
 const ANSWER_JS: &str = r#"
 import { readFileSync, closeSync } from "node:fs";
 const request = JSON.parse(readFileSync(0, "utf8"));
-const fd = Number(process.env.ATO_VERIFIER_SECRETS_FD);
+const fd = Number(process.env.CKD_VERIFIER_SECRETS_FD);
 const keys = JSON.parse(readFileSync(fd, "utf8") || "{}");
 closeSync(fd);
 function answer(ok, facts) {
   const verdict = ok ? "pass" : "fail";
   const choice = ok ? "complete" : "incomplete";
   process.stdout.write(JSON.stringify({
-    protocol: "ato.browser-verifier/0",
+    protocol: "ckd.browser-verifier/0",
     verdict,
     criteria: [{ id: "primary", verdict, rounds: 1, evidence_refs: ["e1"], reason: null,
       decision: { choice, confidence: 0.9, model: "jev-1.13.0",
@@ -66,10 +66,10 @@ struct Setup {
 
 fn setup() -> Option<Setup> {
     let (Ok(node), Ok(chrome)) = (
-        std::env::var("ATO_TEST_BROWSER_NODE"),
-        std::env::var("ATO_TEST_BROWSER_CHROME"),
+        std::env::var("CKD_TEST_BROWSER_NODE"),
+        std::env::var("CKD_TEST_BROWSER_CHROME"),
     ) else {
-        eprintln!("skipping: ATO_TEST_BROWSER_NODE / ATO_TEST_BROWSER_CHROME are not set");
+        eprintln!("skipping: CKD_TEST_BROWSER_NODE / CKD_TEST_BROWSER_CHROME are not set");
         return None;
     };
     if !containment_available() {
@@ -164,7 +164,7 @@ impl Canary {
     fn new() -> Self {
         let home = PathBuf::from(std::env::var("HOME").expect("HOME"));
         let secret = format!(
-            "ATO_BROWSER_HOST_SECRET_{}_{}",
+            "CKD_BROWSER_HOST_SECRET_{}_{}",
             std::process::id(),
             rand_token()
         );
@@ -297,7 +297,7 @@ fn the_browser_has_no_key_no_view_of_the_helper_and_no_host() {
         r#"
 import {{ spawn }} from "node:child_process";
 const out = [];
-process.env.ATO_TEST_AMBIENT = "must-not-cross";
+process.env.CKD_TEST_AMBIENT = "must-not-cross";
 const started = Date.now();
 const chrome = spawn("/verifier/bin/chrome-contained.cjs",
   ["--headless=new", "--no-first-run", "--disable-gpu", "--user-data-dir=/scratch/profile",
@@ -375,8 +375,8 @@ answer(ok, out);
                         DEEPSEEK_KEY,
                         "JEV_API_KEY",
                         "DEEPSEEK_API_KEY",
-                        "ATO_TEST_AMBIENT",
-                        "ATO_VERIFIER_SECRETS_FD",
+                        "CKD_TEST_AMBIENT",
+                        "CKD_VERIFIER_SECRETS_FD",
                     ] {
                         if environ.contains(needle) {
                             leaked.push(format!("{pid}: {needle}"));

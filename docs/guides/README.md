@@ -5,7 +5,7 @@ Status: Current technical reference.
 These are repository developer guides: they describe building, verifying,
 operating and contributing to this repository. General user documentation —
 trying apps, the Library, CLI installation and the user-level concepts — is
-owned by the [ato.run documentation](https://ato.run/docs/); see the
+owned by the [ato.run documentation](https://openexplore.app/docs/); see the
 [documentation map](../README.md) ownership rules.
 
 - [Getting started](getting-started.md): build the CLI, verify the supplied static bundle,
@@ -25,5 +25,4 @@ owned by the [ato.run documentation](https://ato.run/docs/); see the
 
 Component-specific instructions stay with their source, including
 [Nacelle](../../extensions/providers/nacelle/CONTRIBUTING.md),
-[Desktop](../../apps/desktop/README.md), and
 [manual tests](../../tests/manual/README.md).

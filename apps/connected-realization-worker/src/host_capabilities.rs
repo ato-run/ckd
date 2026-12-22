@@ -245,7 +245,7 @@ fn state_volume_maintenance_status(facts: &HostFacts) -> CapabilityStatus {
                 reasons.push(Reason::new(
                     ReasonCode::StateVolumeRootUnconfigured,
                     "no Runner-local volume root is configured (--state-volume-root or \
-                     ATO_RUNNER_STATE_VOLUME_ROOT), so state_volume_maintenance is not advertised \
+                     CKD_RUNNER_STATE_VOLUME_ROOT), so state_volume_maintenance is not advertised \
                      and volume-backed Runs have no durable store here",
                 ));
             }

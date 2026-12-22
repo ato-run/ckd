@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Shared validator and local realization for portable application capsule bundles"
 license = "MPL-2.0"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 
 [package.metadata.dist]
 dist = false
@@ -13,8 +13,8 @@ dist = false
 layer = "app"
 
 [[bin]]
-name = "ato-portable-validator"
-path = "src/bin/ato-portable-validator.rs"
+name = "ckd-portable-validator"
+path = "src/bin/ckd-portable-validator.rs"
 
 [dependencies]
 ato-adapter-oci = { path = "../../extensions/adapters/oci", version = "0.1.0" }
@@ -25,13 +25,16 @@ ato-formation = { path = "../../lib/formation", version = "0.1.0" }
 ato-ipc = { path = "../../lib/ipc", version = "0.1.0" }
 ato-materializer-static-web = { path = "../../extensions/materializers/static-web", version = "0.1.0" }
 ato-objects = { path = "../../lib/objects", version = "0.1.0" }
+ato-pty-host = { path = "../../lib/pty-host", version = "0.1.0" }
 ato-sandbox = { path = "../../lib/sandbox", version = "0.1.0" }
 ato-runtime-attempt = { path = "../../lib/runtime-attempt", version = "0.1.0" }
 ato-tls-observe = { path = "../../lib/tls-observe", version = "0.1.0" }
 netd = { path = "../../services/netd" }
 base64 = "0.22"
 anyhow = "1"
+flate2 = "1"
 clap = { version = "4.5", features = ["derive", "env"] }
+
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -43,4 +46,3 @@ thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
 
 [dev-dependencies]
-flate2 = "1"

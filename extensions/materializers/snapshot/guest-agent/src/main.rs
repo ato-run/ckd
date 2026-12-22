@@ -5,9 +5,9 @@
 //! `/run/ato/bindings/<name>`, `0600`), and writes value-free [`AgentToHost`]
 //! responses back. Two transports, identical framing:
 //!
-//! - `ATO_GUEST_AGENT_MODE=stdio` (default): over stdin/stdout (tests + the smoke).
-//! - `ATO_GUEST_AGENT_MODE=vsock` (PR B): AF_VSOCK control listener on
-//!   `ATO_GUEST_AGENT_VSOCK_PORT` (default 1025), plus the opt-in Terminal
+//! - `CKD_GUEST_AGENT_MODE=stdio` (default): over stdin/stdout (tests + the smoke).
+//! - `CKD_GUEST_AGENT_MODE=vsock` (PR B): AF_VSOCK control listener on
+//!   `CKD_GUEST_AGENT_VSOCK_PORT` (default 1025), plus the opt-in Terminal
 //!   Surface stream on port 1026 — the host connects through
 //!   Firecracker's vsock UDS. This is the production guest transport.
 //!
@@ -356,10 +356,10 @@ fn main() -> std::io::Result<()> {
         return Ok(());
     }
 
-    let mode = std::env::var("ATO_GUEST_AGENT_MODE").unwrap_or_else(|_| "stdio".to_string());
+    let mode = std::env::var("CKD_GUEST_AGENT_MODE").unwrap_or_else(|_| "stdio".to_string());
 
     // Required binding names from argv; secrets are delivered to the default tmpfs root
-    // (`/run/ato/bindings`), or `ATO_BINDINGS_ROOT` when set (tests point it at a tmp dir).
+    // (`/run/ato/bindings`), or `CKD_BINDINGS_ROOT` when set (tests point it at a tmp dir).
     let required: Vec<BindingName> = std::env::args()
         .skip(1)
         .filter_map(|a| BindingName::parse(a).ok())
@@ -425,7 +425,7 @@ fn main() -> std::io::Result<()> {
 
     // Explicit private non-VM transport. No listener is inferred from PTY mode.
     #[cfg(target_os = "linux")]
-    let _terminal_unix = match std::env::var_os("ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET") {
+    let _terminal_unix = match std::env::var_os("CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET") {
         Some(path) => {
             if !terminal_enabled || mode != "stdio" {
                 return Err(std::io::Error::new(
@@ -441,7 +441,7 @@ fn main() -> std::io::Result<()> {
         None => None,
     };
     #[cfg(not(target_os = "linux"))]
-    if std::env::var_os("ATO_GUEST_AGENT_TERMINAL_UNIX_SOCKET").is_some() {
+    if std::env::var_os("CKD_GUEST_AGENT_TERMINAL_UNIX_SOCKET").is_some() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::Unsupported,
             "private Unix terminal requires Linux isolation",
@@ -467,14 +467,14 @@ fn main() -> std::io::Result<()> {
             Ok(())
         }
         "vsock" => {
-            let port = std::env::var("ATO_GUEST_AGENT_VSOCK_PORT")
+            let port = std::env::var("CKD_GUEST_AGENT_VSOCK_PORT")
                 .ok()
                 .and_then(|p| p.parse().ok())
                 .unwrap_or(DEFAULT_VSOCK_PORT);
             eprintln!("ato-guest-agent: vsock listening on port {port}");
             if terminal_enabled {
                 let state = std::sync::Arc::clone(&terminal_state);
-                let terminal_port = std::env::var("ATO_GUEST_AGENT_TERMINAL_VSOCK_PORT")
+                let terminal_port = std::env::var("CKD_GUEST_AGENT_TERMINAL_VSOCK_PORT")
                     .ok()
                     .and_then(|value| value.parse().ok())
                     .unwrap_or(DEFAULT_TERMINAL_VSOCK_PORT);
@@ -488,7 +488,7 @@ fn main() -> std::io::Result<()> {
         }
         other => {
             eprintln!(
-                "ato-guest-agent: unknown ATO_GUEST_AGENT_MODE={other:?} (expected stdio|vsock)"
+                "ato-guest-agent: unknown CKD_GUEST_AGENT_MODE={other:?} (expected stdio|vsock)"
             );
             std::process::exit(2);
         }

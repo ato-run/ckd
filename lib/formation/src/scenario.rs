@@ -33,7 +33,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// The schema id a Scenario object carries.
-pub const SCENARIO_SCHEMA: &str = "ato.scenario/1";
+pub const SCENARIO_SCHEMA: &str = "ckd.scenario/1";
 /// The only verifier version this build can execute and decide.
 pub const SCENARIO_VERIFIER_VERSION: u32 = 1;
 
@@ -325,11 +325,11 @@ impl ScenarioV1 {
 }
 
 /// The schema of the deterministic transcript whose digest a receipt carries.
-pub const SCENARIO_TRANSCRIPT_SCHEMA: &str = "ato.scenario-transcript/1";
+pub const SCENARIO_TRANSCRIPT_SCHEMA: &str = "ckd.scenario-transcript/1";
 /// The schema of the raw sidecar kept beside a Run's receipt. It is evidence,
 /// not identity: captures, response bodies and failure details also live here,
 /// so the hashed transcript can stay stable across runs.
-pub const SCENARIO_TRANSCRIPT_RAW_SCHEMA: &str = "ato.scenario-transcript-raw/1";
+pub const SCENARIO_TRANSCRIPT_RAW_SCHEMA: &str = "ckd.scenario-transcript-raw/1";
 
 /// The outcome of executing one Scenario.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -349,7 +349,7 @@ pub enum ScenarioResult {
 pub struct ScenarioObservation {
     /// The Contract requirement id this execution answers.
     pub requirement_id: String,
-    /// The `ato.scenario/1` object the Contract requirement pins.
+    /// The `ckd.scenario/1` object the Contract requirement pins.
     pub scenario_ref: String,
     pub verifier_version: u32,
     /// `sha256:` of the canonical transcript. Empty for an execution that was
@@ -681,7 +681,7 @@ mod tests {
         let cases: Vec<(&str, ScenarioV1)> = vec![
             ("scenario_schema_unsupported", {
                 let mut s = scenario(vec![step("a", "GET", "/")]);
-                s.schema = "ato.scenario/2".to_owned();
+                s.schema = "ckd.scenario/2".to_owned();
                 s
             }),
             ("scenario_verifier_version_unsupported", {

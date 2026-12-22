@@ -135,20 +135,20 @@ def main():
                         run.runtime = h.runtime(cell,'runtime',known+1)
                         rid = h.sql('SELECT id FROM runner_devices WHERE user_id=?',d.OWNER)[0]['id']
                         h.wait_for(lambda:h.sql('SELECT environment_id FROM runtime_environments WHERE runtime_id=?',rid),'runtime',timeout=120)
-                        env = {k:v for k,v in h.ENV.items() if not k.startswith('ATO_ACCEPTANCE_') and k not in ('ATO_GENERATION_JEV_API_KEY','ATO_DECISION_JEV_API_KEY')}
-                        env.update(ATO_ACCEPTANCE_SETTLE_SECS='180',ATO_ACCEPTANCE_EXACT_RUNTIME=rid)
+                        env = {k:v for k,v in h.ENV.items() if not k.startswith('CKD_ACCEPTANCE_') and k not in ('CKD_GENERATION_JEV_API_KEY','CKD_DECISION_JEV_API_KEY')}
+                        env.update(CKD_ACCEPTANCE_SETTLE_SECS='180',CKD_ACCEPTANCE_EXACT_RUNTIME=rid)
                         if arm != 'A':
-                            env.update(ATO_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),
-                                       ATO_ACCEPTANCE_GENERATION_CONTEXT='v2',
-                                       ATO_ACCEPTANCE_GENERATION_PROVIDER='jev_v2' if arm == 'C' else 'deterministic_v1',
-                                       ATO_ACCEPTANCE_GENERATION_LOG=str(root/'generation-calls.jsonl'),
-                                       ATO_ACCEPTANCE_GENERATION_INPUT=str(root/'provider-request.json'),
-                                       ATO_GENERATION_JEV_MODEL=plan['model'])
-                        if arm == 'C': env['ATO_GENERATION_JEV_API_KEY'] = key
+                            env.update(CKD_ACCEPTANCE_GENERATION_ENTRYPOINTS=json.dumps(entries),
+                                       CKD_ACCEPTANCE_GENERATION_CONTEXT='v2',
+                                       CKD_ACCEPTANCE_GENERATION_PROVIDER='jev_v2' if arm == 'C' else 'deterministic_v1',
+                                       CKD_ACCEPTANCE_GENERATION_LOG=str(root/'generation-calls.jsonl'),
+                                       CKD_ACCEPTANCE_GENERATION_INPUT=str(root/'provider-request.json'),
+                                       CKD_GENERATION_JEV_MODEL=plan['model'])
+                        if arm == 'C': env['CKD_GENERATION_JEV_API_KEY'] = key
                         if case == 'E09':
-                            env.update(ATO_ACCEPTANCE_DECISION_POLICY='4,30000',
-                                       ATO_ACCEPTANCE_DECISION_PROVIDER='seq:0=0,1=2,2=0,3=0',
-                                       ATO_ACCEPTANCE_DECISION_LOG=str(root/'decision-calls.jsonl'))
+                            env.update(CKD_ACCEPTANCE_DECISION_POLICY='4,30000',
+                                       CKD_ACCEPTANCE_DECISION_PROVIDER='seq:0=0,1=2,2=0,3=0',
+                                       CKD_ACCEPTANCE_DECISION_LOG=str(root/'decision-calls.jsonl'))
                         with (root/'status.json').open('w') as stdout,(root/'request.log').open('w') as stderr:
                             run.requester = subprocess.Popen([str(h.REQ),h.API,str(d.TOKEN),str(root/'source'),str(root/'work'),run.sid,str(known+1),str(root/'created.json'),*map(str,routes)],env=env,stdout=stdout,stderr=stderr,start_new_session=True)
                         h.wait_for(lambda:(root/'created.json').exists() and (root/'created.json').read_text(),'created',timeout=120)

@@ -8,7 +8,7 @@ Tracking: ato-run/ato#1690 (Phase D)
 
 One Derivative (D) of a portable Application may realize its Surface with two
 or more cooperating native processes on one host. This is an **evaluator
-capability of `ato.process@1`**, not a new Application kind, not a Kernel or
+capability of `ckd.process@1`**, not a new Application kind, not a Kernel or
 Core primitive, and not a wire format.
 
 The group is expressed with objects that already exist, plus one additive and
@@ -16,7 +16,7 @@ omitted-when-empty `BoundStep` field:
 
 | Concept | Bound representation |
 |---|---|
-| service | one `BoundStep` with `protocol = "ato.process@1"`, `op = "serve"` |
+| service | one `BoundStep` with `protocol = "ckd.process@1"`, `op = "serve"` |
 | service Port | one `BoundPort` with `from = <step id>` |
 | service runtime | `BoundStep.runtimes["python"]` |
 | service Binding | `BoundStep.bindings` naming an Application Binding |
@@ -29,7 +29,7 @@ formed before this contract omits the field, so its canonical JSON bytes,
 `DerivationRef`, and the `ContractRef` it runs under are unchanged. A
 regression test pins an existing Derivation's exact canonical bytes and ref.
 
-`[[derivation.service]]` in `ato.capsule/2` is authoring shorthand for a
+`[[derivation.service]]` in `ckd.capsule/2` is authoring shorthand for a
 process group. It compiles to the objects above and to nothing else. The
 authoring-only kind `PortableDerivationKindV2::ProcessServiceGroup` is a
 compiler classification; it is not part of D, K, or the wire.
@@ -39,7 +39,8 @@ compiler classification; it is not part of D, K, or the wire.
 ```toml
 [[derivation]]
 id = "native-web"
-use = "ato.process@1"
+use = "ckd.process@1"
+runtimes = {}
 
 [[derivation.service]]
 id = "backend"
@@ -60,13 +61,14 @@ connect = ["backend.http"]
 A `service` entry declares its own `argv`, `cwd`, `env`, `runtimes`, `ports`,
 `state`, `bindings`, and `connect`. Route-level `argv`, `cwd`, `env`,
 `guest_port`, and `runtimes` are refused: every process fact belongs to the
-service that uses it. `depends_on` keeps its existing meaning — authored
+service that uses it. Use an empty `runtimes = {}` table on the route.
+`depends_on` keeps its existing meaning — authored
 ordering of startup only — and is not a connection declaration.
 
 `connect` names Ports served by other services of the same route. The authoring
 compiler validates that each reference is declared, unique, served by a
 *different* service that appears earlier in the compiled step sequence, and
-that no `connect` entry is used on an `ato.oci@1` service group. The compiled
+that no `connect` entry is used on an `ckd.oci@1` service group. The compiled
 `BoundStep.peer_ports` keeps authored order, deduplicated.
 
 ## Explicit Port binding: no inference from argv
@@ -144,16 +146,20 @@ confidentiality boundary, and the broker tokens are per-Run and short-lived.
 
 ## Linux
 
-The intended transport on Linux is the existing scoped network path
-(per-service network namespace plus Runner-owned ingress), which already backs
-the hosted process executor. That path is a property of the hosted
-`ResolvedRuntimeLaunchContext`; wiring it into the local portable Run is a
-separate change and is **not** part of this increment. Until then the local
-portable process group uses the same broker and shim as macOS. The Landlock
-policy still restricts TCP bind to the service's own allocated Ports and TCP
-connect to its shim Ports, so undeclared peer and external connections are
-refused by the kernel on both platforms. The netns-based Linux realization
-remains the target and is listed as unverified in the PR.
+Publication verification uses a network, PID and mount namespace per
+service. A trusted ingress relay proves the declared service is listening
+inside that namespace. Each declared peer has a separate Unix socket mounted
+in the consumer's namespace. It can reach only the associated owner-held
+ingress listener. Namespace-local loopback addresses are assigned by the
+Runtime and supplied in the same Port environment variables. Landlock
+restricts the workload's TCP operations, and its namespace has no external
+network interface. The verification deadline covers every service and peer.
+The owner confirms cessation separately after the deadline.
+
+The normal local portable Run uses the broker and shim described for macOS.
+Landlock restricts allowed TCP bind and connect port numbers on Linux in
+that path. Publication verification and recipient execution use the same
+Derivation and observe its original Contract.
 
 ## Validator split
 
@@ -162,7 +168,7 @@ Group validation is split into:
 1. **Common structural validation** — Surface shape and initial path, input
    closure, service count and Port count bounds, unique DNS-label service ids,
    every service serving at least one Port, exactly one HTTP Surface Port, all
-   other Ports payload-opaque `ato.tcp@1`, per-service argv/cwd/env shape, and
+   other Ports payload-opaque `ckd.tcp@1`, per-service argv/cwd/env shape, and
    the visibility rule that every declared state slot and Binding has exactly
    one reader.
 2. **Adapter validation** — what a particular step protocol can actually
@@ -170,7 +176,7 @@ Group validation is split into:
    `oci.platform`, digest-pinned images, resource budgets, workspace mount,
    entrypoint, component inputs) with unchanged behaviour and unchanged
    `DerivationRef` for existing groups. The process adapter validates its own
-   profile: every step `ato.process@1`/`serve`, per-step Python runtime,
+   profile: every step `ckd.process@1`/`serve`, per-step Python runtime,
    non-empty argv, workspace-relative cwd, and the `peer_ports` graph
    described below.
 
@@ -181,20 +187,20 @@ group tests and canonical bytes are the acceptance gate for the split.
 
 A native process group is admitted only when:
 
-- the Application uses `ato.application/2` with one Surface, one
-  `ato.workspace@1` input at `.`, and `effects = "pure"` unless a declared
-  `ato.tcp-egress@1` Binding requires confirmation;
-- it has 2–4 steps, each `ato.process@1`/`serve`, each id a unique RFC 1123
+- the Application uses `ckd.application/2` with one Surface, one
+  `ckd.workspace@1` input at `.`, and `effects = "pure"` unless a declared
+  `ckd.tcp-egress@1` Binding requires confirmation;
+- it has 2–4 steps, each `ckd.process@1`/`serve`, each id a unique RFC 1123
   DNS label;
 - each step declares exactly its own `runtimes["python"]`, a non-empty argv,
   and a workspace-relative cwd; it declares no other runtime fact;
 - the route declares 1–8 Ports; exactly one is the `app.http` Surface Port
-  served by `ato.http@1`; every other Port is `ato.tcp@1`; each step serves at
+  served by `ckd.http@1`; every other Port is `ckd.tcp@1`; each step serves at
   least one Port;
 - each declared Binding is visible to exactly one service;
 - every `peer_ports` entry names a Port served by a different, earlier step;
 - there is no workspace build, no compiler, no filesystem state slot, no Model
-  Set input, and no `ato.tcp-egress@1` Binding (each is refused explicitly
+  Set input, and no `ckd.tcp-egress@1` Binding (each is refused explicitly
   rather than silently ignored).
 
 Host networking, a Docker socket, privilege escalation, host mounts, and
@@ -202,7 +208,7 @@ arbitrary egress have no field in the model and cannot be expressed.
 
 ## Relationship to the OCI service group
 
-`ato.oci@1` and `ato.process@1` are alternative evaluator capabilities over
+`ckd.oci@1` and `ckd.process@1` are alternative evaluator capabilities over
 the same Contract. A multi-container route and a multi-process route are two
 Derivations of one Application, never a fallback for each other:
 
@@ -266,12 +272,12 @@ Derivations of one Application, never a fallback for each other:
 
 Implemented in this increment:
 
-- the `ato.capsule/2` process service grammar (`service` under a
-  `ato.process@1` derivation) and its `connect` edges;
+- the `ckd.capsule/2` process service grammar (`service` under a
+  `ckd.process@1` derivation) and its `connect` edges;
 - the additive `BoundStep.peer_ports` field, omitted from every route that
   does not use it;
-- the shared structural validator plus separate `ato.oci@1` and
-  `ato.process@1` adapter validation (OCI behaviour and identity unchanged);
+- the shared structural validator plus separate `ckd.oci@1` and
+  `ckd.process@1` adapter validation (OCI behaviour and identity unchanged);
 - the one supervisor (ordered start, per-service readiness, group-wide stop,
   reaping) and its unit tests;
 - the runtime-owned Unix-socket broker and loopback shim, with unit and

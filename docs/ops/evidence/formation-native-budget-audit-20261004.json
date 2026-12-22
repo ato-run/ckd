@@ -1,5 +1,5 @@
 {
-  "schema": "ato.native-acceptance-budget-audit/1",
+  "schema": "ckd.native-acceptance-budget-audit/1",
   "measurement_id": "formation-agent-session-20261004-a2",
   "totals": {
     "D_rounds": 13,

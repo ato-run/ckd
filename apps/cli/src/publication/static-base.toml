@@ -1,0 +1,19 @@
+schema = "ckd.capsule/1"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[[derive.step]]
+id = "site"
+use = "ckd.browser@1"
+op = "serve"
+source = "workspace"
+entry = "index.html"
+spa_fallback = false
+
+[[port]]
+id = "app.http"
+use = "ckd.http@1"
+from = "site"

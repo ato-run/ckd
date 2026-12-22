@@ -17,7 +17,7 @@ with the app's cold first-screen cost.
 
 ⚠️ This skill covers **warmup only** — it needs no UFFD flag. The `−66%` UFFD
 figure from the same KVM run does not generalize: on staging hosts UFFD measured
-*slower* than the File path, and `ATO_RUNNER_UFFD_PREVIEW` has no binding gate.
+*slower* than the File path, and `CKD_RUNNER_UFFD_PREVIEW` has no binding gate.
 See `docs/ready-state/warmup-snapshots.md` §4 before setting it anywhere.
 
 ## The one safety rule (do this first)
@@ -42,7 +42,7 @@ wastes a build + disk, so classify, don't guess.
 
 ### 0. Scope and environment
 
-- Staging chain: `stg-app.ato.run` PWA → `staging.api.ato.run` → D1
+- Staging chain: `stg.openexplore.app` PWA → `staging.api.ato.run` → D1
   `ato-store-db-stg` → **Sugamo** builder+runner (`ubuntu-sugamo`,
   `ssh ekohsuke@100.114.96.42`). Snapshots are `runner_class`-bound, so build on
   the SAME host that will restore.
@@ -73,11 +73,11 @@ wastes a build + disk, so classify, don't guess.
   Verify one round-trips as valid TOML (`tomllib.loads`) before enqueueing.
 - **Import lane** — set on the builder, then restart it (env applies at claim):
   ```sh
-  ssh ekohsuke@100.114.96.42 'printf "ATO_SNAPSHOT_BUILDER_WARMUP_PATHS=/\nATO_SNAPSHOT_BUILDER_CONTENT_READY_PATH=/\n" \
+  ssh ekohsuke@100.114.96.42 'printf "CKD_SNAPSHOT_BUILDER_WARMUP_PATHS=/\nATO_SNAPSHOT_BUILDER_CONTENT_READY_PATH=/\n" \
     | sudo tee -a /etc/ato/runner-builder-override.env && sudo systemctl restart ato-snapshot-builder'
   ```
   ⚠️ Env must be set **before** the import jobs are enqueued (builder polls 15 s).
-  ⚠️ `ATO_FC_VSOCK=1` in that same file forces vsock on ALL builds → recipe
+  ⚠️ `CKD_FC_VSOCK=1` in that same file forces vsock on ALL builds → recipe
   (non-supervisor) artifacts become inconsistent (`has_vsock` w/o
   `supervisor_build`) and the runner refuses them. To warm recipe apps, unset it
   for their build; import/supervisor artifacts are unaffected.
@@ -123,9 +123,9 @@ A new snapshot registers in `capsule_snapshots` but leaves
 `"preparing"`. Repoint (see the SQL in `docs/ready-state/warmup-snapshots.md` §
 gotcha 4). Then a preview dispatches:
 ```sh
-curl -s -X POST https://staging.api.ato.run/v1/preview-runs \
+curl -s -X POST https://stg-api.openexplore.app/v1/preview-runs \
   -H 'content-type: application/json' -d '{"capsule_id":"<id>","target_label":"web"}'
-# offer=run_now + app_url=https://<id>.stg-app.ato.run/ ; poll /v1/runs/<run_id> to ready
+# offer=run_now + app_url=https://<id>.stg.openexplore.app/ ; poll /v1/runs/<run_id> to ready
 ```
 Rate limit: 5/min burst, 100/30 min sustained per IP
 (`managed_cloud_mvp_rate_limits`, key `preview-start:<ip>`).

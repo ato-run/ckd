@@ -1,6 +1,6 @@
-# Contributing to Ato
+# Contributing to CKD
 
-Start with [What is Ato?](README.md), the [documentation map](docs/README.md),
+Start with [What is CKD?](README.md), the [documentation map](docs/README.md),
 and [Core Concepts](docs/concepts/application-contracts.md). Read
 [AGENTS.md](AGENTS.md) and the applicable component instructions before
 changing code. The workspace above this repository has additional instructions.
@@ -12,9 +12,9 @@ Check branch, HEAD, remote and worktree state, and preserve other tasks'
 uncommitted work. Main promotion requires a separately reviewed release
 candidate, and merge permission does not imply deployment permission.
 
-Track work in [GitHub Issues](https://github.com/ato-run/ato/issues) (and GitHub
+Track work in [GitHub Issues](https://github.com/ato-run/ckd/issues) (and GitHub
 Projects when a board is used). Do not add a Markdown roadmap: the archived
-[OPEN_ISSUES_ROADMAP](docs/archive/2026/legacy/OPEN_ISSUES_ROADMAP.md) is
+[OPEN_ISSUES_ROADMAP](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/2026/legacy/OPEN_ISSUES_ROADMAP.md) is
 historical evidence, and Formation stage state lives in
 [FORMATION_ROADMAP](docs/rfcs/draft/FORMATION_ROADMAP.md).
 
@@ -32,7 +32,7 @@ is `cargo check --workspace`, `cargo test --workspace --no-fail-fast`,
 have separate build boundaries. Use fresh isolated environment roots for
 runtime tests; see [test isolation](docs/internal/testing-isolation.md).
 
-General user documentation is owned by [ato.run](https://ato.run/docs/);
+General user documentation is owned by [ato.run](https://openexplore.app/docs/);
 `docs/` here is technical documentation for the runtime, CLI, specifications,
 operations and archive. Ownership and Current/Draft/Archived status rules are in
 [docs/README.md](docs/README.md).

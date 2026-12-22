@@ -318,10 +318,10 @@ impl ActivityClient {
         ensure!(
             matches!(
                 protocol_id.as_str(),
-                "ato.actor.message@1"
-                    | "ato.actor.request@1"
-                    | "ato.actor.handoff@1"
-                    | "ato.actor.notify@1"
+                "ckd.actor.message@1"
+                    | "ckd.actor.request@1"
+                    | "ckd.actor.handoff@1"
+                    | "ckd.actor.notify@1"
             ),
             "unsupported communicative Interaction protocol"
         );
@@ -395,7 +395,7 @@ fn send_json(
         .bearer_auth(bearer)
         .header("accept", "application/json");
     if let Some(trace_id) = trace_id {
-        request = request.header("x-ato-trace-id", trace_id);
+        request = request.header("x-ckd-trace-id", trace_id);
     }
     if let Some(body) = body {
         request = request.json(&body);
@@ -415,7 +415,7 @@ fn emit_coop_trace(trace_id: Option<&str>, stage: &str, started_at: Instant) {
     eprintln!(
         "{}",
         json!({
-            "event":"ato.coop.trace",
+            "event":"ckd.coop.trace",
             "trace_id":trace_id,
             "component":"ato-activity-mcp",
             "stage":stage,
@@ -518,7 +518,7 @@ mod tests {
             file,
             "{}",
             json!({
-                "api_url":"https://staging.api.ato.run",
+                "api_url":"https://stg-api.openexplore.app",
                 "activity_id":"act_test",
                 "actor_id":"actor_test",
                 "controller_key":key,

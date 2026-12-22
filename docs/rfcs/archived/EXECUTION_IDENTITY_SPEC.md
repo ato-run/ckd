@@ -38,10 +38,10 @@ source hashes are therefore recorded as *provenance*, but the thing
 `execution_id` actually pins is the sealed output that QA verified.
 
 This is delivered as an **extension of the existing `ReadyStateManifest`**
-(`crates/snapshot/src/manifest.rs`, schema `ato.ready-state/v1`), which already
+(`crates/snapshot/src/manifest.rs`, schema `ckd.ready-state/v1`), which already
 declares an `execution_id: Option<String>` field, carries the sealed layers as
 `BlobManifest` CAS refs, and computes its own structural id via JCS + BLAKE3.
-**No new receipt type is introduced, and the `ato.ready-state/v1` schema tag is
+**No new receipt type is introduced, and the `ckd.ready-state/v1` schema tag is
 not bumped** — the facet set carries its own version (§3.1).
 
 ## 2. Scope
@@ -58,7 +58,7 @@ not bumped** — the facet set carries its own version (§3.1).
 - RunnerClass sentinel resolution that supplies `rootfs_base_id` /
   `guest_kernel_id` — a **prerequisite tracked in a separate PR** (see §3.4).
 - The source-tree hash algorithm
-  ([A1_SOURCE_TREE_PROFILE.md](../../archive/rfcs-legacy-draft/A1_SOURCE_TREE_PROFILE.md)).
+  ([A1_SOURCE_TREE_PROFILE.md](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-draft/A1_SOURCE_TREE_PROFILE.md)).
 
 ## 3. Design
 
@@ -66,8 +66,8 @@ not bumped** — the facet set carries its own version (§3.1).
 
 Added to `ReadyStateManifest` (additive, default-safe so artifacts sealed before
 this change still deserialize). Because the fields are additive and their meaning
-is governed by an independent version, **the `ato.ready-state/v1` schema tag is
-not bumped**: a new field `execution_identity_schema` (e.g. `ato.exec-id/v1`)
+is governed by an independent version, **the `ckd.ready-state/v1` schema tag is
+not bumped**: a new field `execution_identity_schema` (e.g. `ckd.exec-id/v1`)
 governs the facet set below, so facets can evolve without touching the
 ready-state wire schema.
 
@@ -130,9 +130,9 @@ execution_id = "blake3:" + hex(blake3(JCS(execution_identity_facets)))
   (like `ReadyStateManifest::id()`), consistent with the hash-role split:
   `sha256` facets are *identity* inputs; the `blake3` fold is the *structural
   id* of the facet set. See
-  [HASH_AND_PROVENANCE_POLICY.md](../../archive/rfcs-legacy-draft/HASH_AND_PROVENANCE_POLICY.md) §2.
+  [HASH_AND_PROVENANCE_POLICY.md](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-draft/HASH_AND_PROVENANCE_POLICY.md) §2.
 - The facet set is a fixed, ordered schema governed by
-  **`execution_identity_schema`** (independent of `ato.ready-state/v1`); JCS
+  **`execution_identity_schema`** (independent of `ckd.ready-state/v1`); JCS
   makes key order irrelevant, but the version pins which facets participate so a
   facet cannot be silently added or dropped, and the facet set can evolve without
   a ready-state schema bump.
@@ -191,6 +191,6 @@ and reproducible from its artifact alone.
 - `crates/snapshot/src/manifest.rs:19-63` — `ReadyStateManifest`, `READY_STATE_SCHEMA`, existing `execution_id`/`runner_class_id` fields.
 - `crates/snapshot/src/manifest.rs:112-130` — `ReadyStateLayers` (`rootfs`/`runtime`/`app` as `BlobManifest` CAS refs — the source of the sealed-output facets).
 - `crates/snapshot/src/manifest.rs:97-104` — `ReadyStateManifest::id()` (existing JCS + BLAKE3 structural id).
-- [../accepted/ADR-002-signature-format-jcs.md](../../archive/rfcs-legacy-accepted/ADR-002-signature-format-jcs.md) — JCS (RFC 8785) canonicalization.
-- [A1_SOURCE_TREE_PROFILE.md](../../archive/rfcs-legacy-draft/A1_SOURCE_TREE_PROFILE.md) —
+- [../accepted/ADR-002-signature-format-jcs.md](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-accepted/ADR-002-signature-format-jcs.md) — JCS (RFC 8785) canonicalization.
+- [A1_SOURCE_TREE_PROFILE.md](https://github.com/ato-run/ato-archive-2026-11/blob/a13b011e7d41813d62b0f7da359c38637ad3f68a/docs/archive/rfcs-legacy-draft/A1_SOURCE_TREE_PROFILE.md) —
   `source_tree_hash` (`materialized_source_tree_hash`).

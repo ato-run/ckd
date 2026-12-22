@@ -41,15 +41,15 @@ Record apply completed != Candidate Realization accepted
 
 ## Descriptor carriage
 
-`ato.replay@2` carries canonical `ContractDescriptor` values and exposes them
-through the generic Materializer interface. `ato.replay@1` retains its legacy
+`ckd.replay@2` carries canonical `ContractDescriptor` values and exposes them
+through the generic Materializer interface. `ckd.replay@1` retains its legacy
 wire shape and does not silently adopt the v2 Contract meaning.
 
 ## Initial verifier extensions
 
-- `ato.contract.http@1`: loopback-only HTTP status and optional body
+- `ckd.contract.http@1`: loopback-only HTTP status and optional body
   `ContentRef` verification with bounded time and response size.
-- `ato.contract.workspace@1`: normalized workspace-relative file verification
+- `ckd.contract.workspace@1`: normalized workspace-relative file verification
   against a `ContentRef`, with boundary and size checks.
 
 These are ordinary registered extensions. Their payload types do not appear
@@ -63,7 +63,7 @@ without changing the target logical identity.
 
 ## Source-bound vs behavioral Contract identity
 
-`ato.capsule/1` authors may state what their Contract's identity depends on:
+`ckd.capsule/1` authors may state what their Contract's identity depends on:
 
 ```toml
 [contract]
@@ -73,7 +73,7 @@ identity = "behavioral"   # or "source-bound"; omit to bind as authored
 | identity | requirement set | `K` |
 |---|---|---|
 | omitted | anything authored | bound exactly as authored (behaviour unchanged) |
-| `behavioral` | must not observe `ato.contract.workspace@1` | the same `ContractRef` for any source that behaves the same way |
+| `behavioral` | must not observe `ckd.contract.workspace@1` | the same `ContractRef` for any source that behaves the same way |
 | `source-bound` | must observe exactly one workspace input, with a resolved digest | the `ContractRef` names that source closure |
 
 This is authoring intent, not a Contract field: `BoundContract` keeps its
@@ -83,7 +83,7 @@ An explicit identity that contradicts the requirements is refused at bind
 `source_bound_contract_has_no_source_requirement`) rather than having the
 binder rewrite `K`. Preset synthesis states `source-bound`; a Formation job may
 request `behavioral`, and an authored manifest that states its own identity
-outranks the request. `ato.capsule/2` accepts `behavioral` and refuses
+outranks the request. `ckd.capsule/2` accepts `behavioral` and refuses
 `source-bound`, because the portable authored grammar cannot bind a source
 identity.
 

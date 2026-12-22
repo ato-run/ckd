@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-post-ci-dependency-review/1",
+  "schema": "ckd.formation-post-ci-dependency-review/1",
   "evidence_id": "formation-post-ci-dependency-20261003-01",
   "native_cli": [
     {

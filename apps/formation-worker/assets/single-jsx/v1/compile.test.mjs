@@ -33,10 +33,10 @@ function compile(source, name = "App.jsx") {
     const stderr = String(error.stderr ?? "");
     const line = stderr
       .split("\n")
-      .find((l) => l.startsWith("ATO_FORMATION_FAILURE "));
+      .find((l) => l.startsWith("CKD_FORMATION_FAILURE "));
     return {
       ok: false,
-      failure: line ? JSON.parse(line.slice("ATO_FORMATION_FAILURE ".length)) : null,
+      failure: line ? JSON.parse(line.slice("CKD_FORMATION_FAILURE ".length)) : null,
       stderr,
     };
   }

@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 # Proof for Runner-local persistent volumes (Mail Step ②b): a value the
 # backend has committed to SQLite on /data must survive every way a Run can
@@ -11,12 +11,12 @@ surface_path = "/"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/data"
 access = "read-write"
 
@@ -25,7 +25,7 @@ mode = "all"
 
 [[contract.observation]]
 id = "surface-ready"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/healthz"
 status = 200
@@ -33,14 +33,14 @@ status = 200
 # Served by the internal backend, which opens its database on /data.
 [[contract.observation]]
 id = "backend-through-surface"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/api/healthz"
 status = 200
 
 [[derivation]]
 id = "oci-service-group"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]

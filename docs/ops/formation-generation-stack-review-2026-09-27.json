@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-stack-review/1",
+  "schema": "ckd.formation-stack-review/1",
   "date": "2026-09-27",
   "original_pr_snapshots": {
     "ato-heads.jsonl": [

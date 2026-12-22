@@ -11,22 +11,23 @@ use ato_objects::{
 };
 use ato_portable_application::bundle_sha256;
 use ato_portable_application::instance_snapshot::{
-    DATA_JSON_PROTOCOL, INSTANCE_SNAPSHOT_SCHEMA, InstanceSnapshotAssetV1,
-    InstanceSnapshotResourceV1, InstanceSnapshotV1, attach_instance_snapshot,
+    BROWSER_INSTANCE_STATE_PROTOCOL, INSTANCE_SNAPSHOT_SCHEMA, InstanceSnapshotAssetBindingV1,
+    InstanceSnapshotAssetLocationV1, InstanceSnapshotAssetV1, InstanceSnapshotResourceV1,
+    InstanceSnapshotV1, attach_instance_snapshot, encode_browser_state,
 };
 use ato_portable_application::portability_export::repack_portable_dependencies;
 use serde_json::Value;
 
 fn ato() -> Command {
     let mut command =
-        Command::cargo_bin("ato").expect("the ato binary is built for integration tests");
+        Command::cargo_bin("ckd").expect("the ckd binary is built for integration tests");
     command.timeout(Duration::from_secs(30));
     command
 }
 
 fn ato_with_home(home: &Path) -> Command {
     let mut command = ato();
-    command.env("ATO_HOME", home);
+    command.env("CKD_HOME", home);
     command
 }
 
@@ -77,7 +78,16 @@ fn attach_test_snapshot(source: PortableApplicationBundle) -> Vec<u8> {
     let (_, source) =
         repack_portable_dependencies(&source, PortableDependencyProfile::Cached, &BTreeMap::new())
             .unwrap();
-    let saved_data = br#"{"todos":["one","two"]}"#.to_vec();
+    let state_value = serde_json::to_string(&serde_json::json!({
+        "photo": "ato-asset-alias://asset-1",
+        "todos": ["one", "two"]
+    }))
+    .unwrap();
+    let saved_data = encode_browser_state(&BTreeMap::from([(
+        "portable-todo-v1".to_owned(),
+        state_value,
+    )]))
+    .unwrap();
     let asset = b"portable-photo-bytes".to_vec();
     let saved_data_ref = bundle_sha256(&saved_data);
     let asset_ref = bundle_sha256(&asset);
@@ -85,8 +95,9 @@ fn attach_test_snapshot(source: PortableApplicationBundle) -> Vec<u8> {
         schema: INSTANCE_SNAPSHOT_SCHEMA.to_owned(),
         resources: vec![InstanceSnapshotResourceV1 {
             slot: "main".to_owned(),
-            protocol: DATA_JSON_PROTOCOL.to_owned(),
+            protocol: BROWSER_INSTANCE_STATE_PROTOCOL.to_owned(),
             content_ref: saved_data_ref.clone(),
+            save: None,
         }],
         assets: vec![InstanceSnapshotAssetV1 {
             alias: "asset-1".to_owned(),
@@ -95,7 +106,15 @@ fn attach_test_snapshot(source: PortableApplicationBundle) -> Vec<u8> {
             content_type: "image/jpeg".to_owned(),
             size: asset.len() as u64,
         }],
-        asset_bindings: vec![],
+        asset_bindings: vec![InstanceSnapshotAssetBindingV1 {
+            alias: "asset-1".to_owned(),
+            resource_slot: "main".to_owned(),
+            location: InstanceSnapshotAssetLocationV1::BrowserLocalStorage {
+                key: "portable-todo-v1".to_owned(),
+                pointer: "/photo".to_owned(),
+                json_encoded: true,
+            },
+        }],
     };
     let content = BTreeMap::from([(saved_data_ref, saved_data), (asset_ref, asset)]);
     attach_instance_snapshot(&source, snapshot, &content)
@@ -119,11 +138,11 @@ fn byte_identical_fixture_runs_and_emits_a_fully_satisfied_cli_receipt() {
     let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
     assert_eq!(
         receipt["bundle_sha256"],
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813"
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5"
     );
     assert_eq!(
         receipt["contract_ref"],
-        "sha256:b565e9d771c53ba03548b1a151c0ebbc2b884c1d6ec532f72596ce33a4b741db"
+        "sha256:16a7426110996a8f3939f96d279d2a2bd10b86946ae2e121225291d4f123d3f7"
     );
     assert_eq!(receipt["target"]["kind"], "cli-local");
     assert_eq!(receipt["fully_satisfied"], true);
@@ -177,7 +196,7 @@ fn changed_root_contract_ref_fails_before_running() {
 fn explicitly_selected_process_route_satisfies_the_same_contract_at_runtime() {
     let output = tempfile::tempdir().unwrap();
     let receipt_path = output.path().join("process-receipt.json");
-    let process_ref = "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+    let process_ref = "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
     let run = ato()
         .arg("run")
         .arg(multi_fixture())
@@ -198,11 +217,11 @@ fn explicitly_selected_process_route_satisfies_the_same_contract_at_runtime() {
     let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
     assert_eq!(
         receipt["bundle_sha256"],
-        "sha256:f11e3514e4b6d6a11ef362044cd867d01b8ea3259e126da20a50c07a12cd9cdf"
+        "sha256:517ec4899a8da07fd0465a701a14d744316a07f7eb5422c483bd0bc147819b93"
     );
     assert_eq!(
         receipt["contract_ref"],
-        "sha256:94d7bd2900fa01d8b000d1cf095b0f47bfcc279898c830f0542dd53ee99ffdaf"
+        "sha256:c3e779f5dd6be3dfa172054d8f7615dab17413b012d3f0b9f94c9c165068a4d1"
     );
     assert_eq!(receipt["derivation_ref"], process_ref);
     assert_eq!(receipt["fully_satisfied"], true);
@@ -278,24 +297,24 @@ HTTPServer(('127.0.0.1', int(os.environ['ATO_ENDPOINT_APP_HTTP_PORT'])), H).serv
     fs::write(
         source.join("capsule.toml"),
         format!(
-            r#"schema = "ato.capsule/2"
+            r#"schema = "ckd.capsule/2"
 [application]
 title = "Offline model read boundary fixture"
 surface_path = "/"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[input]]
 id = "models"
-use = "ato.model-set@1"
+use = "ckd.model-set@1"
 path = "models/model-set.json"
 ref = "{}"
 [contract]
 mode = "all"
 [[contract.observation]]
 id = "proof"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -303,7 +322,7 @@ status = 200
 body_digest = "{}"
 [[derivation]]
 id = "cpu-fixture"
-use = "ato.process@1"
+use = "ckd.process@1"
 argv = ["python3", "-B", "app.py"]
 cwd = "."
 guest_port = 8000
@@ -508,6 +527,32 @@ fn v4_bundle_can_be_planned_and_reexported_without_changing_identity() {
 }
 
 #[test]
+fn app_list_empty_and_stop_unknown_report_distinct_states() {
+    let root = tempfile::tempdir().unwrap();
+    let list = ato_with_home(root.path())
+        .args(["app", "list", "--json"])
+        .output()
+        .unwrap();
+    assert!(list.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&list.stdout).unwrap(),
+        serde_json::json!([])
+    );
+
+    let stop = ato_with_home(root.path())
+        .args(["app", "stop", "nonexistent"])
+        .output()
+        .unwrap();
+    let inspect = ato_with_home(root.path())
+        .args(["app", "inspect", "nonexistent"])
+        .output()
+        .unwrap();
+    assert!(!stop.status.success() && !inspect.status.success());
+    assert_eq!(stop.stderr, inspect.stderr);
+    assert!(String::from_utf8_lossy(&stop.stderr).contains("`nonexistent` does not exist"));
+}
+
+#[test]
 fn imported_local_instance_can_stop_and_restart_without_reimporting() {
     let root = tempfile::tempdir().unwrap();
     eprintln!("durable lifecycle: import");
@@ -525,11 +570,11 @@ fn imported_local_instance_can_stop_and_restart_without_reimporting() {
     let instance_id = instance["instance_id"].as_str().unwrap();
     assert_eq!(
         instance["bundle_sha256"],
-        "sha256:95b837f4e8ed3c3354a4560e56820030cdb2ba34ba2a7c65aa6d26e139bdd813"
+        "sha256:95ba30e03e7c5c161c6f1192f551e0aa2191a33fbccde9419672b333d4c65ab5"
     );
     assert_eq!(
         instance["contract_ref"],
-        "sha256:b565e9d771c53ba03548b1a151c0ebbc2b884c1d6ec532f72596ce33a4b741db"
+        "sha256:16a7426110996a8f3939f96d279d2a2bd10b86946ae2e121225291d4f123d3f7"
     );
     assert!(
         root.path()
@@ -556,6 +601,14 @@ fn imported_local_instance_can_stop_and_restart_without_reimporting() {
     let first_status: Value = serde_json::from_slice(&first_status.stdout).unwrap();
     assert_eq!(first_status["instance"]["instance_id"], instance_id);
     assert_eq!(first_status["active_run"]["status"], "active");
+    let listed = ato_with_home(root.path())
+        .args(["app", "list", "--json"])
+        .output()
+        .unwrap();
+    assert!(listed.status.success());
+    let listed: Value = serde_json::from_slice(&listed.stdout).unwrap();
+    assert_eq!(listed[0]["instance_id"], instance_id);
+    assert_eq!(listed[0]["status"], "active");
     let first_run = first_status["active_run"]["run_id"]
         .as_str()
         .unwrap()
@@ -575,6 +628,24 @@ fn imported_local_instance_can_stop_and_restart_without_reimporting() {
         .unwrap();
     let stopped: Value = serde_json::from_slice(&stopped.stdout).unwrap();
     assert!(stopped["active_run"].is_null());
+    let listed = ato_with_home(root.path())
+        .args(["app", "list"])
+        .output()
+        .unwrap();
+    assert!(listed.status.success());
+    let listed = String::from_utf8_lossy(&listed.stdout);
+    assert!(
+        listed
+            .lines()
+            .any(|line| line.starts_with(instance_id) && line.contains("stopped")),
+        "{listed}"
+    );
+    let stop_again = ato_with_home(root.path())
+        .args(["app", "stop", instance_id])
+        .output()
+        .unwrap();
+    assert!(!stop_again.status.success());
+    assert!(String::from_utf8_lossy(&stop_again.stderr).contains("no active Run"));
 
     let second_receipt = root.path().join("second-receipt.json");
     eprintln!("durable lifecycle: second start");
@@ -609,6 +680,87 @@ fn imported_local_instance_can_stop_and_restart_without_reimporting() {
         .args(["app", "stop", instance_id])
         .assert()
         .success();
+}
+
+#[test]
+fn app_import_accepts_an_explicit_state_migration_approval() {
+    let root = tempfile::tempdir().unwrap();
+    let capsule = root.path().join("saved.capsule");
+    snapshot_fixture(&capsule);
+
+    // An approval is only a consent token: saved data that needs no migration
+    // imports exactly as before, and the flag is part of the public surface.
+    let imported = ato_with_home(root.path())
+        .args(["app", "import", "--approve-state-migration"])
+        .arg(&capsule)
+        .output()
+        .unwrap();
+
+    assert!(
+        imported.status.success(),
+        "{}",
+        String::from_utf8_lossy(&imported.stderr)
+    );
+    let instance: Value = serde_json::from_slice(&imported.stdout).unwrap();
+    assert!(
+        instance["instance_id"]
+            .as_str()
+            .unwrap()
+            .starts_with("linst_")
+    );
+}
+
+#[test]
+fn a_run_whose_saved_state_changed_fails_without_a_receipt() {
+    let root = tempfile::tempdir().unwrap();
+    let capsule = root.path().join("saved.capsule");
+    snapshot_fixture(&capsule);
+    let imported = ato_with_home(root.path())
+        .args(["app", "import"])
+        .arg(&capsule)
+        .output()
+        .unwrap();
+    assert!(
+        imported.status.success(),
+        "{}",
+        String::from_utf8_lossy(&imported.stderr)
+    );
+    let instance: Value = serde_json::from_slice(&imported.stdout).unwrap();
+    let instance_id = instance["instance_id"].as_str().unwrap();
+    let snapshot_ref = instance["data_snapshot_ref"].as_str().unwrap();
+    let digest = snapshot_ref
+        .strip_prefix("sha256:")
+        .expect("saved snapshot reference is a SHA-256");
+    let instance_root = root.path().join("instances").join(instance_id);
+    let snapshot_root = instance_root.join("snapshots").join(digest);
+    let restored: Value =
+        serde_json::from_slice(&fs::read(snapshot_root.join("snapshot.json")).unwrap()).unwrap();
+    let resource_path = restored["resources"][0]["path"].as_str().unwrap();
+
+    // The live state the Run would actually receive no longer matches the
+    // saved digest the Contract observes.
+    fs::write(snapshot_root.join(resource_path), b"tampered saved state").unwrap();
+
+    let start = ato_with_home(root.path())
+        .args(["app", "start", instance_id, "--no-open"])
+        .output()
+        .unwrap();
+
+    assert!(!start.status.success(), "start must refuse");
+    let stderr = String::from_utf8_lossy(&start.stderr);
+    assert!(
+        stderr.contains("instance_state_unverified"),
+        "start fails with the named reason: {stderr}"
+    );
+    assert!(
+        !instance_root.join("active-run.json").exists(),
+        "a Run whose state was not verified is never activated"
+    );
+    assert_eq!(
+        fs::read_dir(instance_root.join("runs")).unwrap().count(),
+        0,
+        "no Run receipt is produced for an unverified state"
+    );
 }
 
 #[test]
@@ -728,7 +880,7 @@ fn snapshot_bundle_start_records_the_installed_snapshot_in_its_receipt() {
 }
 
 #[test]
-fn process_snapshot_start_fails_before_claiming_a_restore() {
+fn a_snapshot_a_process_route_cannot_receive_is_refused_before_a_restore() {
     let root = tempfile::tempdir().unwrap();
     let capsule = root.path().join("process-saved.capsule");
     let source = match decode_capsule_bundle_document(&fs::read(multi_fixture()).unwrap()).unwrap()
@@ -737,39 +889,29 @@ fn process_snapshot_start_fails_before_claiming_a_restore() {
         _ => panic!("multi-route fixture must remain portable v3"),
     };
     fs::write(&capsule, attach_test_snapshot(source)).unwrap();
-    let process_ref = "sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc";
+    let process_ref = "sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967";
+
+    // A dynamic process route cannot receive browser state or Assets. The
+    // switch is refused by name at import, before any Instance, Run or receipt
+    // exists — a start is never reached.
     let imported = ato_with_home(root.path())
         .args(["app", "import"])
         .arg(&capsule)
         .args(["--derivation", process_ref])
         .output()
         .unwrap();
-    assert!(imported.status.success());
-    let instance: Value = serde_json::from_slice(&imported.stdout).unwrap();
 
-    ato_with_home(root.path())
-        .args([
-            "app",
-            "start",
-            instance["instance_id"].as_str().unwrap(),
-            "--no-open",
-        ])
-        .assert()
-        .failure();
-    let runs = root
-        .path()
-        .join("instances")
-        .join(instance["instance_id"].as_str().unwrap())
-        .join("runs");
-    let log = fs::read_dir(runs)
-        .unwrap()
-        .next()
-        .map(|entry| fs::read_to_string(entry.unwrap().path().join("output.log")).unwrap())
-        .unwrap();
-
-    assert!(log.contains(
-        "local dynamic Instance snapshot restore supports only its declared filesystem state"
-    ));
+    assert!(!imported.status.success(), "the import must refuse");
+    let stderr = String::from_utf8_lossy(&imported.stderr);
+    assert!(
+        stderr.contains("state-resource-not-deliverable"),
+        "the refusal names the reason: {stderr}"
+    );
+    assert_eq!(
+        fs::read_dir(root.path().join("instances")).unwrap().count(),
+        0,
+        "a refused switch leaves no Instance, hence no Run or receipt"
+    );
 }
 
 // ── stage 2c: process and static Runs through the common attempt ───────────
@@ -891,7 +1033,7 @@ fn a_static_run_is_owned_by_its_run_until_stopped() {
 fn a_process_run_is_owned_by_its_run_until_stopped() {
     a_started_run_is_owned_until_stopped(
         &multi_fixture(),
-        Some("sha256:5d1ec4660745130f196102c1bd81828993ab75d69130f0fdf2e1e2598fd9f3cc"),
+        Some("sha256:2c86c05caf2cd38978e77e2a9e3b5bf0288ff3a22ec9c75657427d0bdfe0e967"),
         "/",
     );
 }
@@ -961,7 +1103,7 @@ fn a_run_whose_contract_fails_keeps_nothing_running() {
     let receipt: Value =
         serde_json::from_slice(&fs::read(runtime_root.join("verification-receipt.json")).unwrap())
             .unwrap();
-    assert_eq!(receipt["schema"], "ato.contract-verification-receipt/1");
+    assert_eq!(receipt["schema"], "ckd.contract-verification-receipt/1");
     assert_eq!(receipt["fully_satisfied"], false);
     assert_eq!(receipt["contract_ref"], bundle.index.root_contract_ref);
     assert_eq!(receipt["derivation_ref"], bundle.index.derivations[0]);
@@ -1001,4 +1143,24 @@ fn a_run_whose_contract_fails_keeps_nothing_running() {
             Value::from("http_body_digest_mismatch")
         )]
     );
+}
+
+#[test]
+fn missing_capsule_path_is_reported_by_run_import_and_install() {
+    let root = tempfile::tempdir().unwrap();
+    let missing = root.path().join("does-not-exist.capsule");
+    for command in [&["run"][..], &["app", "import"], &["app", "install"]] {
+        let output = ato_with_home(root.path())
+            .args(command)
+            .arg(&missing)
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("Capsule file does not exist")
+                && error.contains(missing.to_str().unwrap()),
+            "{error}"
+        );
+    }
 }

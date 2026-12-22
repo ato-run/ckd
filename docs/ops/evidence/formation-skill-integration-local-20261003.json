@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-skill-integration-local/1",
+  "schema": "ckd.formation-skill-integration-local/1",
   "measurement_id": "formation-skill-integration-local-20261003-01",
   "execution_source_revision": "b7e0d63de553e97ad9ae9acb21963f8123dd227a",
   "integration_revision_after_docs_rebase": "ac970e778153c3cd13266fa634b0e5e9fa0d0b12",

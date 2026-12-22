@@ -40,20 +40,26 @@ use sha2::{Digest, Sha256};
 
 use crate::authoring::{
     BoundContract, HTTP_CONTRACT_VERIFIER, INSTANCE_SNAPSHOT_CONTRACT_VERIFIER,
-    SCENARIO_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, TlsStart, WORKSPACE_CONTRACT_VERIFIER,
+    SCENARIO_CONTRACT_VERIFIER, TERMINAL_CONTRACT_VERIFIER, TLS_CONTRACT_VERIFIER, TlsStart,
+    WORKSPACE_CONTRACT_VERIFIER,
 };
 use crate::scenario::{
     SCENARIO_VERIFIER_VERSION, ScenarioObservation, ScenarioResult, is_scenario_ref,
 };
 
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA: &str = "ato.contract-verification-receipt/1";
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2: &str = "ato.contract-verification-receipt/2";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA: &str = "ckd.contract-verification-receipt/1";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2: &str = "ckd.contract-verification-receipt/2";
 /// /3 adds structured TLS evidence to an observation: the certificate the run
 /// actually received, not just the fact that a handshake succeeded.
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3: &str = "ato.contract-verification-receipt/3";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3: &str = "ckd.contract-verification-receipt/3";
 /// /4 adds the connector evidence a relayed Run produces: which connector
 /// reached the Ports, the relay image digest and the relay container id.
-pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4: &str = "ato.contract-verification-receipt/4";
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4: &str = "ckd.contract-verification-receipt/4";
+/// /5 adds the native desktop execution evidence: the materialized artifact
+/// digest, the separate codesign and Gatekeeper verdicts, the explicit local
+/// override decision, and exactly which filesystem/egress/lifecycle rules the
+/// host enforced. Evidence only; it never changes a Contract verdict.
+pub const CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5: &str = "ckd.contract-verification-receipt/5";
 /// The trust anchor label a certificate observation must carry to satisfy K:
 /// the public root set, never a private or test anchor.
 pub const TLS_TRUST_ANCHOR_PUBLIC_ROOTS: &str = "public-roots";
@@ -232,12 +238,38 @@ pub struct RuntimeTlsObservation {
     pub within_validity: bool,
 }
 
+/// One declared terminal exchange, as a Run measured it.
+///
+/// The input, the delimiter and the deadline are the Adapter catalog's; this
+/// records what came back from the PTY. Nothing here is a verdict:
+/// [`verify_runtime`] decides whether it satisfies K.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuntimeTerminalObservation {
+    /// The K requirement this exchange answers.
+    pub requirement_id: String,
+    /// The logical Terminal Port the exchange ran on.
+    pub port: String,
+    /// The declared operation path the exchange ran.
+    pub operation: String,
+    /// How many bytes were captured (delimiter included), within the
+    /// operation's declared bound.
+    pub captured_bytes: u64,
+    /// sha256 of exactly those captured bytes.
+    pub captured_sha256: String,
+    /// Whether the declared delimiter was observed at the end of the capture.
+    pub delimiter_found: bool,
+    /// Why the exchange did not complete, when it did not.
+    pub failure: Option<String>,
+}
+
 /// Evidence gathered from an actual running candidate.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuntimeObservation {
     pub input_refs: BTreeMap<String, String>,
     pub http: Vec<RuntimeHttpObservation>,
     pub instance_snapshot_ref: Option<String>,
+    /// What the runtime measured on each declared terminal exchange.
+    pub terminal: Vec<RuntimeTerminalObservation>,
     /// What the runtime's scenario executor established, by requirement id.
     /// Empty on paths that do not execute scenarios (Formation, hosted), where
     /// a scenario requirement then fails closed as unobserved.
@@ -284,7 +316,12 @@ pub struct VerificationEvidence {
     pub input: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
-    /// `ato.contract.tls@1` only: the certificate that port presented.
+    /// `ckd.contract.terminal@1` only: how many bytes the exchange captured.
+    /// The captured bytes themselves stay in the run; the receipt states their
+    /// digest and their size.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured_bytes: Option<u64>,
+    /// `ckd.contract.tls@1` only: the certificate that port presented.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tls: Option<TlsEvidence>,
 }
@@ -380,6 +417,67 @@ pub struct VerificationExecutionEvidence {
     /// every other realization, and then absent from the receipt.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub services: Vec<VerificationServiceEvidence>,
+    /// The selected native desktop Derivation's execution evidence. Present
+    /// only for a native route, which makes the receipt schema /5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub native: Option<VerificationNativeEvidence>,
+}
+
+/// What a native desktop Run verified and what the host enforced.
+///
+/// Every field is a measured observation. `local_override` records that an
+/// unsigned/ad-hoc artifact was run through the explicit local decision; it is
+/// never evidence that the signature policy was satisfied, and the mandatory
+/// filesystem/state/egress/lifecycle rules listed here are enforced
+/// independently of it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerificationNativeEvidence {
+    /// The artifact blob reference the bundle pinned and the Run materialized.
+    pub artifact_ref: String,
+    /// Digest of the materialized tree (path, mode, size and content digest of
+    /// every placed file), computed after extraction from the placed files.
+    pub materialized_tree_digest: String,
+    /// The executable path inside the artifact the Run launched.
+    pub entry: String,
+    /// The declared signature policy (`require-valid` or
+    /// `require-valid-or-local-override`).
+    pub signature_policy: String,
+    /// What the verdict was about: `executable` (the entry file) or `bundle`
+    /// (the `.app` directory that contains it).
+    pub signature_target: String,
+    /// The artifact-relative path the signature verdict was taken on: the
+    /// entry for `executable`, the `.app` root for `bundle`.
+    pub verified_target: String,
+    /// `valid` or `invalid`: the exit verdict of
+    /// `codesign --verify --deep --strict`.
+    pub codesign_verify: String,
+    /// What the signature is: `developer_id`, `other`, `adhoc`, `unsigned`
+    /// or `unknown`.
+    pub signature_kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codesign_detail: Option<String>,
+    /// `accepted`, `rejected` or `unavailable`: the verdict of
+    /// `spctl --assess --type execute`, recorded separately from codesign and
+    /// never assumed.
+    pub gatekeeper: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gatekeeper_detail: Option<String>,
+    /// Whether the Run proceeded on an explicit local override.
+    pub local_override: bool,
+    /// The containment actually applied (`seatbelt`).
+    pub sandbox: String,
+    /// What the sandbox rules were, for a reader who needs to know what the
+    /// receipt means by "contained".
+    pub enforced_read_only: Vec<String>,
+    pub enforced_read_write: Vec<String>,
+    pub enforced_inbound_ports: Vec<u16>,
+    /// The process group the Run owned and stopped. Evidence only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub process_group: Option<u32>,
+    /// Window/display containment is not in this increment's mandatory set;
+    /// the receipt says so rather than implying it.
+    pub window_containment: String,
 }
 
 /// One container of an OCI service group. Evidence only.
@@ -473,7 +571,7 @@ impl ContractVerificationReceipt {
                                 body_sha256: Some(observation.body_digest.clone()),
                                 input: None,
                                 digest: None,
-
+                                captured_bytes: None,
                                 tls: None,
                             }),
                         WORKSPACE_CONTRACT_VERIFIER => {
@@ -487,7 +585,7 @@ impl ContractVerificationReceipt {
                                     body_sha256: None,
                                     input: Some(input.clone()),
                                     digest: runtime.input_refs.get(input).cloned(),
-
+                                    captured_bytes: None,
                                     tls: None,
                                 })
                         }
@@ -501,7 +599,7 @@ impl ContractVerificationReceipt {
                                 body_sha256: None,
                                 input: None,
                                 digest: Some(digest.clone()),
-
+                                captured_bytes: None,
                                 tls: None,
                             }),
                         SCENARIO_CONTRACT_VERIFIER => runtime
@@ -515,7 +613,7 @@ impl ContractVerificationReceipt {
                                 body_sha256: Some(observation.transcript_digest.clone()),
                                 input: None,
                                 digest: Some(observation.scenario_ref.clone()),
-
+                                captured_bytes: None,
                                 tls: None,
                             }),
                         TLS_CONTRACT_VERIFIER => runtime
@@ -529,6 +627,7 @@ impl ContractVerificationReceipt {
                                 body_sha256: None,
                                 input: None,
                                 digest: None,
+                                captured_bytes: None,
                                 tls: Some(TlsEvidence {
                                     server_name: observation.server_name.clone(),
                                     start: observation.start,
@@ -541,6 +640,20 @@ impl ContractVerificationReceipt {
                                     trust_anchor: observation.trust_anchor.clone(),
                                     handshake_completed: observation.handshake_completed,
                                 }),
+                            }),
+                        TERMINAL_CONTRACT_VERIFIER => runtime
+                            .terminal
+                            .iter()
+                            .find(|observation| observation.requirement_id == requirement.id)
+                            .map(|observation| VerificationEvidence {
+                                method: None,
+                                path: Some(observation.operation.clone()),
+                                status: None,
+                                body_sha256: Some(observation.captured_sha256.clone()),
+                                input: None,
+                                digest: None,
+                                captured_bytes: Some(observation.captured_bytes),
+                                tls: None,
                             }),
                         _ => None,
                     });
@@ -733,6 +846,14 @@ pub fn verify(contract: &BoundContract, candidate: &CandidateObservation) -> Con
                     // names the runtime gate that will decide this.
                     ObservationOutcome::Deferred {
                         by: format!("runtime tls verifier {}", requirement.id),
+                    }
+                }
+                TERMINAL_CONTRACT_VERIFIER => {
+                    // A terminal exchange is typed into a running PTY. The
+                    // native Adapter owns that exchange, so Formation names the
+                    // gate that will decide it — never that it passed.
+                    ObservationOutcome::Deferred {
+                        by: format!("runtime terminal exchange verifier {}", requirement.id),
                     }
                 }
                 other => ObservationOutcome::Failed {
@@ -988,6 +1109,68 @@ pub fn verify_runtime(
                                 code: "tls_handshake_incomplete",
                                 detail: format!(
                                     "a certificate valid for {server_name} was presented on                                      {port}, but the TLS handshake did not complete"
+                                ),
+                            }
+                        }
+                        Some(_) => ObservationOutcome::Satisfied,
+                    }
+                }
+                TERMINAL_CONTRACT_VERIFIER => {
+                    let port = requirement.port.as_deref().unwrap_or_default();
+                    let operation = requirement.path.as_deref().unwrap_or_default();
+                    match candidate
+                        .terminal
+                        .iter()
+                        .find(|observation| observation.requirement_id == requirement.id)
+                    {
+                        None => ObservationOutcome::Failed {
+                            code: "terminal_observation_missing",
+                            detail: format!(
+                                "the runtime performed no terminal exchange for {}",
+                                requirement.id
+                            ),
+                        },
+                        Some(observation)
+                            if observation.port != port || observation.operation != operation =>
+                        {
+                            ObservationOutcome::Failed {
+                                code: "terminal_observation_mismatch",
+                                detail: format!(
+                                    "the exchange ran on {} {}; K observes {port} {operation}",
+                                    observation.port, observation.operation
+                                ),
+                            }
+                        }
+                        Some(observation) if observation.failure.is_some() => {
+                            ObservationOutcome::Failed {
+                                code: "terminal_exchange_failed",
+                                detail: observation
+                                    .failure
+                                    .clone()
+                                    .unwrap_or_else(|| "the exchange did not complete".to_owned()),
+                            }
+                        }
+                        Some(observation) if !observation.delimiter_found => {
+                            ObservationOutcome::Failed {
+                                code: "terminal_delimiter_missing",
+                                detail: format!(
+                                    "the exchange on {port} {operation} captured {} bytes without its declared delimiter",
+                                    observation.captured_bytes
+                                ),
+                            }
+                        }
+                        Some(observation)
+                            if requirement
+                                .body_digest
+                                .as_ref()
+                                .is_some_and(|digest| *digest != observation.captured_sha256) =>
+                        {
+                            ObservationOutcome::Failed {
+                                code: "terminal_output_digest_mismatch",
+                                detail: format!(
+                                    "the exchange on {port} {operation} captured {}; expected {}",
+                                    observation.captured_sha256,
+                                    requirement.body_digest.as_deref().expect("checked as some")
                                 ),
                             }
                         }
@@ -1454,7 +1637,7 @@ mod tests {
         );
         let bytes = receipt.canonical_bytes().unwrap();
         let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(value["schema"], "ato.contract-verification-receipt/1");
+        assert_eq!(value["schema"], "ckd.contract-verification-receipt/1");
         assert_eq!(value["target"]["kind"], "cli-local");
         assert_eq!(value["bundle_sha256"], "sha256:bundle");
         assert_eq!(value["contract_ref"], "sha256:contract");

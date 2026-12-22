@@ -101,12 +101,12 @@ This means a guest frontend must tolerate explicit promise rejection for undecla
 
 The canonical runtime signal for Desky guest mode is:
 
-- `ATO_GUEST_MODE=1`
+- `CKD_GUEST_MODE=1`
 
 Semantics:
 
-- if `ATO_GUEST_MODE` is absent, the app runs as a normal standalone native app
-- if `ATO_GUEST_MODE=1`, the app runs as a Desky guest and must yield visible window ownership to the host
+- if `CKD_GUEST_MODE` is absent, the app runs as a normal standalone native app
+- if `CKD_GUEST_MODE=1`, the app runs as a Desky guest and must yield visible window ownership to the host
 
 This contract is intentionally minimal. It does not require a separate Desky-only artifact.
 
@@ -146,7 +146,7 @@ The important point is not the framework label itself. The important point is th
 
 When Desky starts a guest session, it may inject the following variables:
 
-- `ATO_GUEST_MODE`
+- `CKD_GUEST_MODE`
 - `DESKY_SESSION_ID`
 - `DESKY_SESSION_HOST`
 - `DESKY_SESSION_PORT`
@@ -158,7 +158,7 @@ A guest backend must be prepared to bind to the provided host and port.
 
 The frontend should not assume direct access to `file://` assets. Desky currently loads guest HTML, JS, and CSS via the `capsule://` custom protocol and attaches a host-defined `Content-Security-Policy` header to HTML responses.
 
-`ATO_GUEST_MODE` is the app-facing mode switch. The `DESKY_SESSION_*` variables remain session transport metadata.
+`CKD_GUEST_MODE` is the app-facing mode switch. The `DESKY_SESSION_*` variables remain session transport metadata.
 
 ---
 
@@ -227,9 +227,9 @@ The SDK should let an app author opt into dual-mode behavior with minimal boiler
 
 Required SDK behavior:
 
-- detect `ATO_GUEST_MODE`
+- detect `CKD_GUEST_MODE`
 - apply guest-mode window policy for the framework
-- keep standalone launch behavior unchanged when `ATO_GUEST_MODE` is absent
+- keep standalone launch behavior unchanged when `CKD_GUEST_MODE` is absent
 - prepare readiness and teardown hooks required by the Desky guest contract
 
 Current first-cut implementation in this workspace:
@@ -268,7 +268,7 @@ Desky and the guest must follow these rules:
 - Unsupported handle kinds must return a structured error rather than guessing a launch strategy.
 - Undeclared capability requests must be rejected before backend forwarding.
 - Host-managed plugin APIs may enforce boundary policy locally, and boundary violations such as reading outside the workspace root must be rejected without calling the backend.
-- `tab close`, `reload`, `force stop`, and renderer crash must release the guest session through `ato app session stop`.
+- `tab close`, `reload`, `force stop`, and renderer crash must release the guest session through `ckd app session stop`.
 - guest mode support must not silently break standalone native launch behavior.
 
 ---
@@ -277,11 +277,11 @@ Desky and the guest must follow these rules:
 
 A Phase 0-compliant guest must demonstrate:
 
-1. `ato app resolve <local-path> --json` returns `guest-webview` and guest metadata.
-2. `ato app session start <local-path> --json` starts the backend and returns an invoke URL.
+1. `ckd app resolve <local-path> --json` returns `guest-webview` and guest metadata.
+2. `ckd app session start <local-path> --json` starts the backend and returns an invoke URL.
 3. The backend returns `200 OK` for health.
 4. The backend accepts one `capsule/invoke` request and returns a JSON-RPC response.
-5. `ato app session stop <session-id> --json` stops the process and clears session state.
+5. `ckd app session stop <session-id> --json` stops the process and clears session state.
 
 ## Current Phase 1.5 Deliverables
 
@@ -295,7 +295,7 @@ As of 2026-04-05, the following behaviors are implemented and expected:
 
 ## Proposed Phase 1.6 Deliverables
 
-1. `ATO_GUEST_MODE=1` is injected by Desky when launching guest sessions.
+1. `CKD_GUEST_MODE=1` is injected by Desky when launching guest sessions.
 2. Official first-cut backend runtime SDKs exist for Tauri, Wails, and Electron in the workspace.
 3. Shared frontend bridge helper source exists and can be vendored into guest frontend roots.
 4. A guest can declare dual-mode support without requiring a separate guest-only binary.

@@ -33,7 +33,7 @@ pub use firecracker::{
     FirecrackerRestoreLayout, FirecrackerSurfaceRelayConfig, FreshFirecrackerConfig,
 };
 
-pub const VM_SNAPSHOT_MATERIALIZER_ID: &str = "ato.materialize.vm.snapshot@1";
+pub const VM_SNAPSHOT_MATERIALIZER_ID: &str = "ckd.materialize.vm.snapshot@1";
 pub const VM_SNAPSHOT_DESCRIPTOR_VERSION: u32 = 1;
 const MAX_DESCRIPTOR_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_FRONTIER_BYTES: u64 = 16 * 1024 * 1024;
@@ -1256,7 +1256,7 @@ mod tests {
         let mut schemas = RecordSchemaRegistry::default();
         schemas
             .register(
-                SupportedOperation::new("ato.pty@1", "input", 1, BTreeSet::new()).unwrap(),
+                SupportedOperation::new("ckd.pty@1", "input", 1, BTreeSet::new()).unwrap(),
                 |_| Ok(()),
             )
             .unwrap();
@@ -1272,7 +1272,7 @@ mod tests {
         pipeline
             .stylus
             .record(RecordCandidate {
-                protocol_id: ProtocolId::parse("ato.pty@1").unwrap(),
+                protocol_id: ProtocolId::parse("ckd.pty@1").unwrap(),
                 operation_id: OperationId::parse("input").unwrap(),
                 port_id: PortId::parse("terminal.main").unwrap(),
                 payload: b"x".to_vec(),

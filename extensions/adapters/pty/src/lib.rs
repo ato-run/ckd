@@ -19,8 +19,8 @@ use ato_adapter_api::{
 use ato_objects::{RecordCandidate, RecordEnvelope, read_exact_object};
 use serde::{Deserialize, Serialize};
 
-pub const PTY_ADAPTER_ID: &str = "ato.pty@1";
-pub const PTY_PROTOCOL_ID: &str = "ato.pty@1";
+pub const PTY_ADAPTER_ID: &str = "ckd.pty@1";
+pub const PTY_PROTOCOL_ID: &str = "ckd.pty@1";
 pub const PTY_INPUT_OPERATION: &str = "input";
 pub const PTY_RESIZE_OPERATION: &str = "resize";
 pub const PTY_SIGNAL_OPERATION: &str = "signal";
@@ -517,7 +517,7 @@ impl PresentationCapture for PtySession {
         let bytes = terminal_screen_projection(&transcript)?;
         Ok(vec![PresentationAsset {
             kind: PresentationKind::TerminalFinal,
-            content_type: "application/vnd.ato.terminal-screen+json".to_owned(),
+            content_type: "application/vnd.ckd.terminal-screen+json".to_owned(),
             width: None,
             height: None,
             sequence: 0,
@@ -549,7 +549,7 @@ fn terminal_screen_projection(transcript: &[u8]) -> Result<Vec<u8>, AdapterError
         text.drain(..next);
     }
     serde_jcs::to_vec(&serde_json::json!({
-        "schema": "ato.terminal-screen@1",
+        "schema": "ckd.terminal-screen@1",
         "columns": COLUMNS,
         "rows": ROWS,
         "text": text,
@@ -595,7 +595,7 @@ mod presentation_tests {
         }
         let projection = terminal_screen_projection(&transcript).unwrap();
         let value: serde_json::Value = serde_json::from_slice(&projection).unwrap();
-        assert_eq!(value["schema"], "ato.terminal-screen@1");
+        assert_eq!(value["schema"], "ckd.terminal-screen@1");
         assert_eq!(value["columns"], 80);
         assert_eq!(value["rows"], 24);
         let text = value["text"].as_str().unwrap();

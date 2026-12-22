@@ -28,7 +28,7 @@ output=io.BytesIO()
 with tarfile.open(fileobj=output,mode='w') as dest:
     for name,data in entries.items():
         item=tarfile.TarInfo(name);item.size=len(data);item.mode=0o644;dest.addfile(item,io.BytesIO(data))
-archive={'image':'ato.local/native-'+prefix+'@'+manifest['digest'],'platform':'linux/amd64','bytes':base64.b64encode(output.getvalue()).decode()}
+archive={'image':'ckd.local/native-'+prefix+'@'+manifest['digest'],'platform':'linux/amd64','bytes':base64.b64encode(output.getvalue()).decode()}
 (root/(prefix+'.json')).write_text(json.dumps(archive,separators=(',',':')))
 (root/(prefix+'-image')).write_text(archive['image']+'\n')
 print(archive['image'])

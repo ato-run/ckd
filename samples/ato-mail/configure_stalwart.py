@@ -18,7 +18,7 @@ else is applied through the JMAP registry below, idempotently.
 
 No credential, private key or certificate is committed to this repository. The
 certificate pair is installed as *references* to EnvironmentVariable values that
-arrive as ato.secret@1 Bindings (ATO_BINDING_MAIL_CERT_PEM /
+arrive as ckd.secret@1 Bindings (ATO_BINDING_MAIL_CERT_PEM /
 ATO_BINDING_MAIL_KEY_PEM), so Stalwart parses the pair at load time from the
 Run's environment (plan G2 / slice S2).
 

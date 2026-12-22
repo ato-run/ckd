@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-exploration-budget-summary/1",
+  "schema": "ckd.formation-exploration-budget-summary/1",
   "previous_arm": "formation-adaptive-100.json",
   "previous_remaining_usd_micros": 3507128,
   "preregistered_worst_case_usd_micros": 3443244,

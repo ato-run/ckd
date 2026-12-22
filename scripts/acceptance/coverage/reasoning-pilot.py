@@ -25,7 +25,7 @@ class Pilot(wave.Wave):
         # configuration contains no credentials; the proxy never logs bodies.
         faults = self.plan.get('coordinator_faults')
         if faults:
-            self.env['ATO_FORMATION_COORDINATOR_FAULTS'] = json.dumps(faults)
+            self.env['CKD_FORMATION_COORDINATOR_FAULTS'] = json.dumps(faults)
 
     def budget_gate(self):
         if self.plan['producer_config']['provider'] == 'codex_session':
@@ -62,7 +62,7 @@ class Pilot(wave.Wave):
         projected = read(cell/'preflight.json')
         require(projected['contract_ref'] == app['contract_ref'], 'K changed')
         require(not projected['request']['authorized_derivations'], 'zero-known-D gate found an automatic route')
-        live = {'schema':'ato.formation-exploration-config/2', 'contract':projected['contract'],
+        live = {'schema':'ckd.formation-exploration-config/2', 'contract':projected['contract'],
             'exploration': config['exploration'], 'toolchains':config['toolchains'],
             'provider':self.plan['producer_config'], 'provider_budget':self.plan['producer_budget'],
             'provider_journal':str(cell/'producer.jsonl')}

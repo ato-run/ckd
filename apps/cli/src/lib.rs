@@ -2,15 +2,28 @@
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
+mod data;
+pub mod derivation_selection;
 mod desktop_control;
 mod formation_exploration;
 mod formation_input;
 mod formation_session;
 mod formation_verify;
+mod hub;
+mod hub_public;
+mod hub_transfer;
+mod llm_serve;
 mod mcp_stdio;
 mod model_cache;
 mod object_transport;
 mod portable_dependency;
+mod publication;
+mod run_bindings;
+mod run_data;
+mod run_worker;
+pub mod workspace;
+mod workspace_control;
+pub mod zip_store;
 
 pub mod activity_client;
 pub mod activity_mcp;
@@ -18,8 +31,9 @@ pub mod auth_device;
 pub mod formation_session_mcp;
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
@@ -35,7 +49,6 @@ use ato_adapter_browser::{
 use ato_adapter_process::terminate_process_tree;
 use ato_adapter_workspace::restore_workspace;
 use ato_computation::{ComputationRef, ContentRef};
-use ato_formation::authoring::STATE_FILESYSTEM_PROTOCOL;
 use ato_formation::verify::{ContractVerificationReceipt, VerificationTargetKind};
 use ato_materializer_api::{
     ContractContext, MaterializerContext, MaterializerRegistry, accept_candidate,
@@ -47,7 +60,7 @@ use ato_materializer_vm_snapshot::{
 };
 use ato_objects::{
     BranchOrigin, BundleMaterialization, CapsuleBundle, CapsuleBundleDocument, CapsuleSelector,
-    GraphMaterialization, GraphRestoreCapability, LocalCapsuleRepository,
+    GraphMaterialization, GraphRestoreCapability, LocalCapsuleRepository, MemoryObjectStore,
     PortableApplicationBundle, PortableDependencyProfile, PortableOciArchive, RecordId,
     ReferenceRegistry, decode_capsule_bundle_document, encode_bundle,
     export_bundle_with_materializations, export_object_graph, import_bundle, resolve_computation,
@@ -57,6 +70,7 @@ use ato_portable_application::local_instance::{
 };
 use ato_portable_application::portability_export::repack_portable_dependencies_with_archives;
 use ato_portable_application::portability_plan::{PortableExportProfile, plan_portable_export};
+use ato_portable_application::state_continuity::StateMigrationApproval;
 use ato_portable_application::{
     PortableRealizationKind, StaticApplicationAsset, StaticApplicationState,
     ValidatedPortableApplication, build_authored_bundle_v2, bundle_sha256,
@@ -71,7 +85,9 @@ use ato_record_writer::{
 };
 use ato_runtime_object_graph::standard_reference_registry;
 use ato_sandbox::{SandboxPolicy, apply_sandbox};
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+
+use crate::derivation_selection::{DerivationCandidate, DerivationChoice};
 
 pub use crate::object_transport::{
     ExportedPort, HttpObjectTransportApi, ObjectGraphIndexV1, ObjectUploadReceipt, RequiredBinding,
@@ -89,11 +105,62 @@ use ato_local_execution::{
     OwnedProcessIdentity, configure_detached_process, terminate_owned_process,
 };
 
+const SHARE_HELP: &str = "Encrypted link
+  ckd share push ./app.capsule --hub-url https://hub.example
+  The bundle is encrypted on this machine. Keep the full link private.
+  The recipient uses ckd share pull '<LINK>' -o app.capsule. The hub may require a token.
+  ckd hub push and ckd hub pull remain as deprecated aliases.
+
+Public listing
+  ckd hub publish ./app.capsule --name owner/app
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
+
+Authored project upload
+  ckd upload ./project --api-url https://api.openexplore.app --visibility private
+  Sends the project's object graph to the API using CLI login or a token.
+  The API receives the graph objects. Visibility controls access and the command writes an upload receipt.\n\nBrowse published apps at https://ato.run/capsules.";
+
+const HUB_HELP: &str = "Public listing
+  ckd hub publish ./app.capsule --name owner/app
+  Requires CLI login or a publisher token. Anyone can run capsules/owner/app.
+
+Encrypted link
+  ckd hub push and ckd hub pull are deprecated aliases. Use ckd share push and
+  ckd share pull instead; the encrypted store and the link format are unchanged.
+
+Authored project upload
+  ckd upload ./project --api-url https://api.openexplore.app --visibility private
+  Sends the project's object graph to the API using CLI login or a token.\n\nBrowse published apps at https://ato.run/capsules.";
+
+/// Which executable name the process was invoked under.
+///
+/// How the CLI refers to itself in help and version output: always `ckd`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ProgramName {
+    Ckd,
+}
+
+impl ProgramName {
+    fn current() -> Self {
+        Self::Ckd
+    }
+
+    fn example(text: &str) -> String {
+        text.replace("ato ", &format!("{} ", Self::current().as_str()))
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Ckd => "ckd",
+        }
+    }
+}
+
 #[derive(Parser)]
 #[command(
-    name = "ato",
+    name = "ckd",
     version,
-    about = "Author, seal, transport, and resume Capsules"
+    about = "CKD - Run, create, and share Capsule applications"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -102,76 +169,164 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Create C0 and start recording an authored Capsule.
-    Init(InitArgs),
-    /// Continue a branch or create a new future from a historical Record.
-    Resume(ResumeArgs),
-    /// Quiesce the active Run and atomically seal its branch head.
-    Stop { capsule: String },
-    /// Materialize one selected point into a portable .capsule bundle.
-    Encap(EncapArgs),
-    /// Compile an ato.capsule/2 source directory into a portable Application.
-    Pack(PackArgs),
-    /// Experimental: compile an ato.capsule/1 route that declares a native
-    /// Terminal or Pixel Surface into a portable wire v3 `.capsule` bundle.
-    #[command(name = "__native-bundle", hide = true)]
-    NativeBundle(NativeBundleArgs),
-    /// Experimental: compile an ato.capsule/1 route that declares a browser
-    /// (Static Web) Surface into a portable wire v3 `.capsule` bundle from the
-    /// existing source tree, without running a build.
-    #[command(name = "__static-bundle", hide = true)]
-    StaticBundle(StaticBundleArgs),
-    /// Consume a portable .capsule ephemerally.
+    /// Open a local or Hub app and choose what to keep when it stops.
+    #[command(
+        after_long_help = ProgramName::example("Open an app: ckd run ./application.capsule\nCtrl-C stops the app. Decide whether to keep its managed local data, then use the same command to reopen it.\nWithout a terminal, use --on-exit save or --on-exit discard. An omitted policy keeps the working copy for later recovery.\nSee data and cache usage with ckd app storage.")
+    )]
     Run(RunArgs),
-    /// Derive and verify a candidate Derivation against an existing .capsule's
-    /// frozen Contract K. Writes local candidate artifacts; never publishes.
-    Reform(ReformArgs),
-    /// Import immutable model objects into this host's verified cache.
-    ModelSet {
-        #[command(subcommand)]
-        command: model_cache::ModelSetCommands,
-    },
-    /// Import and operate a durable local portable Application Instance.
+    /// Manage app data, the bundle cache, and installed Instances.
+    #[command(
+        after_long_help = ProgramName::example("Open an app with ckd run ./application.capsule. View saved data and the bundle cache with ckd app storage.\nUse ckd app list to find installed Instances, then ckd app stop <INSTANCE> or ckd app start <INSTANCE>.")
+    )]
     App {
         #[command(subcommand)]
         command: AppCommands,
     },
-    /// Preview dependency size and guarantees before a portable export.
-    ExportPlan(ExportPlanArgs),
-    /// Repack an existing portable application without changing K or D.
-    Export(ExportArgs),
-    /// Authenticate this CLI with an Ato API using the browser device flow.
-    Login(LoginArgs),
-    /// Upload a content-addressed Capsule object graph.
-    Upload(UploadArgs),
-    /// Form a local directory into a Capsule: build each candidate, observe it
-    /// satisfying its Contract, and keep the verified artifact.
+    /// Build and verify an application from a source directory.
+    #[command(
+        long_about = ProgramName::example("Build and verify an application from a source directory.\n\nExample: ckd form ./site --out ./formed (./site contains index.html)\nSee preview and inspection commands with ckd formation --help.")
+    )]
     Form(Box<FormArgs>),
-    /// Inspect repository execution evidence without building or launching it.
-    FormInspect {
-        path: PathBuf,
-        /// Optional canonical D JSON, inspected without changing or executing it.
-        #[arg(long, requires = "contract")]
-        derivation: Option<PathBuf>,
-        /// The unchanged K whose observations the selected D must satisfy.
-        #[arg(long, requires = "derivation")]
-        contract: Option<PathBuf>,
+    /// Open a loopback preview of a static artifact saved by `ckd form`.
+    FormPreview(FormPreviewArgs),
+    /// Build, inspect, and preview Formation artifacts.
+    #[command(subcommand)]
+    Formation(FormationCommands),
+    /// Record, resume, and export authored project history.
+    #[command(subcommand)]
+    Project(ProjectCommands),
+    /// Operate execution hosts and their Model Sets.
+    #[command(subcommand)]
+    Runtime(RuntimeCommands),
+    /// Share an encrypted private link to a `.capsule` bundle.
+    #[command(
+        after_long_help = ProgramName::example(SHARE_HELP)
+    )]
+    Share {
+        #[command(subcommand)]
+        command: hub::ShareCommands,
     },
-    /// Inspect or supply scoped input to an existing Formation Search.
+    /// Publish apps to the public Hub. Push and Pull are deprecated aliases.
+    #[command(
+        after_long_help = ProgramName::example(HUB_HELP)
+    )]
+    Hub {
+        #[command(subcommand)]
+        command: hub::HubCommands,
+    },
+    /// Prepare, verify, approve, and publish a pinned app through MCP or CLI.
+    #[command(subcommand)]
+    Publish(publication::PublicationCommand),
+    /// Initialize a directory with an existing ckd.toml and start recording.
+    #[command(
+        after_long_help = ProgramName::example("Example project/ckd.toml (requires Python 3 to start):\n\n  schema = 1\n\n  [[process]]\n  id = \"app\"\n  command = [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\n\n  [[adapter]]\n  use = \"ckd.process@1\"\n  target = \"app\"\n\nInitialize: ckd init ./project --initial-only\nStart the project: ckd resume ./project")
+    )]
+    Init(InitArgs),
+    /// Continue a branch or create a new future from a historical Record.
+    #[command(
+        after_long_help = ProgramName::example("Continue the main branch: ckd resume ./project\nContinue a historical record on a new branch: ckd resume './project@main#3' --branch experiment")
+    )]
+    Resume(ResumeArgs),
+    /// Stop an authored project's Run and save its branch head.
+    #[command(after_long_help = ProgramName::example("Example: ckd stop ./project"))]
+    Stop(ProjectStopArgs),
+    /// Materialize one selected point into a portable .capsule bundle.
+    #[command(
+        after_long_help = ProgramName::example("Export main: ckd encap ./project -o project.capsule\nExport a sealed record: ckd encap './project@main#3' -o recorded.capsule")
+    )]
+    Encap(EncapArgs),
+    /// Compile a ckd.capsule/2 source directory into a portable Application.
+    #[command(
+        after_long_help = ProgramName::example("Example in the CKD source repository: ckd pack samples/oci-service-group-proof -o app.capsule\nCopy and adapt that sample's ckd.capsule/2 manifest, or run ckd form ./site for a directory with index.html.")
+    )]
+    Pack(PackArgs),
+    /// Experimental: compile a ckd.capsule/1 route that declares a native
+    /// Terminal or Pixel Surface into a portable wire v3 `.capsule` bundle.
+    #[command(name = "__native-bundle", hide = true)]
+    NativeBundle(NativeBundleArgs),
+    /// Experimental: compile a ckd.capsule/1 route that declares a browser
+    /// (Static Web) Surface into a portable wire v3 `.capsule` bundle from the
+    /// existing source tree, without running a build.
+    #[command(name = "__static-bundle", hide = true)]
+    StaticBundle(StaticBundleArgs),
+    /// Derive and verify a candidate Derivation against an existing .capsule's
+    /// frozen Contract K. Writes local candidate artifacts; never publishes.
+    Reform(ReformArgs),
+    /// Manage verified Model Sets on this host.
+    #[command(
+        after_long_help = ProgramName::example("Prepare a host for an offline Model Set route: ckd model-set import --manifest <FILE> --digest <SHA256> --source <DIRECTORY>. Use the manifest and digest declared by that route.")
+    )]
+    ModelSet {
+        #[command(subcommand)]
+        command: model_cache::ModelSetCommands,
+    },
+    /// Serve a local MLX model as the System One generation endpoint.
+    Llm {
+        #[command(subcommand)]
+        command: LlmCommands,
+    },
+    /// Preview dependency size and guarantees before a portable export.
+    #[command(
+        after_long_help = ProgramName::example("Examples:\n  ckd export-plan ./app.capsule --portability offline\n  ckd export-plan capsules/owner/app --portability cached")
+    )]
+    ExportPlan(ExportPlanArgs),
+    /// Repack portable application dependencies without changing the app's contract or routes.
+    #[command(
+        after_long_help = ProgramName::example("Example: ckd export ./app.capsule --portability offline -o app-offline.capsule\nUse ckd export-plan first to check what dependencies can be embedded.\nThe receiving machine still needs the runtime and host capabilities declared by the chosen route.")
+    )]
+    Export(ExportArgs),
+    /// Authenticate this CLI with an API using the browser device flow.
+    Login(LoginArgs),
+    /// Upload an authored project's object graph to the API.
+    #[command(after_long_help = ProgramName::example(SHARE_HELP))]
+    Upload(UploadArgs),
+    /// Read and write DataResources on a Coordinator (hosted API or selfhost).
+    Data {
+        #[command(subcommand)]
+        command: data::DataCommand,
+    },
+    /// Inspect a local multi-app Workspace and validate every pane Capsule.
+    Workspace {
+        #[command(subcommand)]
+        command: workspace::WorkspaceCommand,
+    },
+    /// Inspect repository execution evidence without building or launching it.
+    #[command(
+        display_order = 90,
+        after_long_help = ProgramName::example("Example: ckd form-inspect ./project\nInspect source hints before building. With --derivation and --contract, also show the route and what it must satisfy.")
+    )]
+    FormInspect(FormInspectArgs),
+    /// Automation: inspect or supply scoped input to an existing Formation Search.
+    #[command(
+        display_order = 90,
+        after_long_help = ProgramName::example("When a remote Formation reports needs_input, take its search_id and run:\n  ckd form-input --search-id <SEARCH_ID> --api <API> --token-file <FILE>\nRun without --item first to inspect the list. After supplying input, repeat the original Formation command.")
+    )]
     FormInput(formation_input::InputArgs),
-    /// Produce bounded Formation proposals through a scoped Session bridge.
+    /// Automation: propose a route through a scoped Formation Session bridge.
+    #[command(
+        display_order = 90,
+        after_long_help = ProgramName::example("The owner starts remote Formation with a Session provider and --session-bridge <FILE>.\nWith that scoped connection, use ckd form-session --connection <FILE> status, then next for the current exchange.")
+    )]
     FormSession(formation_session::SessionArgs),
-    /// Explicitly authorize a retained Source result for functional verification.
+    /// Automation: authorize a retained Formation result for functional verification.
+    #[command(
+        display_order = 90,
+        after_long_help = ProgramName::example("Use the Search ID and retained result from a completed Source Formation.\n  ckd form-verify --source-search-id <ID> --plan <PLAN> --owner-token-file <FILE> --api <API> --authorize-functional-verification")
+    )]
     FormVerify(formation_verify::VerifyArgs),
     /// Take part in the Runtime Network: advertise this host's execution
     /// environments and run the Formation attempts addressed to it.
-    #[command(subcommand)]
+    #[command(
+        subcommand,
+        display_order = 90,
+        after_long_help = ProgramName::example("Register and run remote Formation work on this host with ckd runtime-network serve. See its help for the Coordinator URL, token file, and local work directories.")
+    )]
     RuntimeNetwork(RuntimeNetworkCommand),
     /// Report this binary's build identity (version, commit, profile).
     ///
     /// `--version` stays exactly as it was — a human-readable release-line
     /// string. This is the machine-readable form, and the only way to learn
-    /// which commit a given `ato` artifact was built from.
+    /// which commit a given `ckd` artifact was built from.
     Version {
         /// Emit a single JSON object instead of human-readable lines.
         #[arg(long)]
@@ -199,6 +354,10 @@ enum Commands {
     PortablePeerShim(PortablePeerShimArgs),
     #[command(name = "__portable-instance-worker", hide = true)]
     PortableInstanceWorker(PortableInstanceWorkerArgs),
+    #[command(name = "__portable-run-worker", hide = true)]
+    PortableRunWorker { directory: PathBuf },
+    #[command(name = "__publication-worker", hide = true)]
+    PublicationWorker { preparation_id: String },
     /// 6b-D2 experimental: build a frozen source's root Dockerfile with a
     /// private builder into a verified OCI archive and an authored OCI route.
     #[command(name = "__source-oci-build", hide = true)]
@@ -229,7 +388,7 @@ struct SourceOciAcquireBaseArgs {
 
 #[derive(Debug, Args)]
 struct SourceOciBuildArgs {
-    /// `ato.source-oci-request/1` JSON.
+    /// `ckd.source-oci-request/1` JSON.
     #[arg(long)]
     request: PathBuf,
     /// New, short absolute directory for this job's private builder session
@@ -242,18 +401,129 @@ struct SourceOciBuildArgs {
     out: PathBuf,
 }
 
+#[derive(Debug, Args)]
+struct FormPreviewArgs {
+    /// Artifact directory printed by `ckd form`.
+    artifact: PathBuf,
+    /// Print the URL and keep serving without opening a browser.
+    #[arg(long)]
+    no_open: bool,
+}
+
+#[derive(Debug, Args)]
+struct ProjectStopArgs {
+    /// Path to a project directory initialized by `ckd init`.
+    capsule: String,
+}
+
+#[derive(Debug, Args)]
+struct FormInspectArgs {
+    /// Local source directory to scan for declared or hinted runtimes, ports, and entrypoints.
+    path: PathBuf,
+    /// Print the full inspection document as JSON, including on a terminal.
+    #[arg(long)]
+    json: bool,
+    /// Optional canonical D JSON, inspected without changing or executing it.
+    #[arg(long, requires = "contract")]
+    derivation: Option<PathBuf>,
+    /// The unchanged K whose observations the selected D must satisfy.
+    #[arg(long, requires = "derivation")]
+    contract: Option<PathBuf>,
+}
+
+#[derive(Subcommand)]
+enum FormationCommands {
+    /// Build and verify an application from a source directory.
+    Build(Box<FormArgs>),
+    /// Open a loopback preview of a saved static artifact.
+    Preview(FormPreviewArgs),
+    /// Inspect a source directory without building or launching.
+    Inspect(FormInspectArgs),
+    /// Inspect or supply scoped input to an existing remote Search.
+    Input(formation_input::InputArgs),
+    /// Work through a scoped Formation Session.
+    Session(formation_session::SessionArgs),
+    /// Authorize functional verification of a retained Source result.
+    Verify(formation_verify::VerifyArgs),
+}
+
+#[derive(Subcommand)]
+enum ProjectCommands {
+    /// Initialize an authored directory with a ckd.toml.
+    Init(InitArgs),
+    /// Continue the selected branch or start a new branch from history.
+    Resume(ResumeArgs),
+    /// Stop the project's active Run and save its branch head.
+    Stop(ProjectStopArgs),
+    /// Export a sealed point to a portable Capsule.
+    Encap(EncapArgs),
+}
+
+#[derive(Subcommand)]
+enum RuntimeCommands {
+    /// Run Formation work assigned by the Runtime Network.
+    #[command(subcommand)]
+    Network(RuntimeNetworkCommand),
+    /// Manage verified Model Sets on this host.
+    #[command(subcommand)]
+    ModelSet(model_cache::ModelSetCommands),
+    /// Serve a local MLX model as a generation endpoint.
+    #[command(subcommand)]
+    Llm(LlmCommands),
+}
+
+#[derive(Subcommand)]
+enum LlmCommands {
+    /// Serve a local MLX model as the System One generation endpoint.
+    Serve(llm_serve::ServeArgs),
+}
+
 #[derive(Subcommand)]
 enum AppCommands {
+    /// Install a local or Hub Capsule as an independent Instance and open it.
+    #[command(
+        display_order = 90,
+        after_long_help = ProgramName::example("Compatibility command for creating and starting a separately managed Instance. The existing workflow remains supported.\nFind the Instance ID with ckd app list. Stop and restart it with ckd app stop and ckd app start.")
+    )]
+    Install(AppInstallArgs),
+    /// List apps installed or imported on this machine and their Run status.
+    List {
+        /// Output the list as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Import an immutable portable bundle as a new independent Instance.
     Import(AppImportArgs),
     /// Start a new durable Run for an imported Instance.
     Start(AppStartArgs),
     /// Stop the active Run without deleting the Instance.
-    Stop { instance: String },
+    Stop {
+        /// Local Instance ID from `ckd app list`.
+        instance: String,
+    },
     /// Print Instance metadata and its active Run, if any.
-    Inspect { instance: String },
+    Inspect {
+        /// Local Instance ID from `ckd app list`.
+        instance: String,
+    },
     /// Export the immutable Application and this Instance's saved snapshot.
     Export(AppExportArgs),
+    /// Show local Run data, pending data, and downloaded bundle sizes.
+    Storage,
+    /// Decide what to do with an earlier Run's pending data.
+    Recover {
+        /// ID from ckd app storage.
+        data_id: String,
+        #[arg(value_enum)]
+        policy: run_data::ExitPolicy,
+    },
+    /// Delete a saved local Run state. Downloaded bundles stay cached.
+    DataRemove {
+        /// ID from ckd app storage.
+        data_id: String,
+    },
+    /// Delete cached bundles. Saved and pending data are kept.
+    CacheClear,
 }
 
 #[derive(Subcommand)]
@@ -264,25 +534,35 @@ enum DesktopCommands {
 
 #[derive(Debug, Args)]
 struct InitArgs {
+    /// Path to an existing project directory containing a schema 1 ckd.toml.
+    #[arg(value_name = "DIRECTORY")]
     capsule: String,
+    /// Seal the initial state without starting a Run. Start later with `ckd resume`.
     #[arg(long)]
     initial_only: bool,
-    #[arg(long = "bind", value_parser = parse_binding)]
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
+    #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
 
 #[derive(Debug, Args)]
 struct ResumeArgs {
+    /// Project directory, optionally with @BRANCH or @BRANCH#RECORD. Defaults to main.
     selector: String,
+    /// Continue from the selected point on a new named branch.
     #[arg(long)]
     branch: Option<String>,
-    #[arg(long = "bind", value_parser = parse_binding)]
+    /// Supply a value for a [[binding]] ID in this project's ckd.toml.
+    #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
 }
 
 #[derive(Debug, Args)]
 struct EncapArgs {
+    /// Project directory, optionally with @BRANCH or @BRANCH#RECORD. Defaults to main.
     selector: String,
+    /// Include a materializer by ID (repeatable). Uses the project's [encap]
+    /// materializers when set, otherwise ckd.replay@1.
     #[arg(long = "materialize")]
     materializers: Vec<String>,
     #[arg(short, long, default_value = "computation.capsule")]
@@ -291,6 +571,7 @@ struct EncapArgs {
 
 #[derive(Debug, Args)]
 struct PackArgs {
+    /// Source directory with a ckd.capsule/2 ckd.toml declaring the app and its routes.
     #[arg(default_value = ".")]
     source: PathBuf,
     #[arg(short, long, default_value = "application.capsule")]
@@ -299,18 +580,80 @@ struct PackArgs {
 
 #[derive(Debug, Args)]
 struct RunArgs {
+    /// A portable `.capsule` file, or a Hub reference
+    /// `capsules/<owner>/<name>[:tag|@sha256:<hex>]`.
     capsule: PathBuf,
-    /// Select one declared DerivationRef. Required when the bundle has more than one route.
+    /// Select one declared DerivationRef explicitly.
+    ///
+    /// A bundle with several routes never picks one for you: without this flag
+    /// it either asks on a terminal or refuses with exit 2.
     #[arg(long)]
     derivation: Option<String>,
-    #[arg(long = "bind", value_parser = parse_binding)]
-    bindings: Vec<(String, String)>,
-    /// Verify the local realization without opening a browser, then exit.
+    /// List declared routes and whether this host can run them, then exit.
+    #[arg(long, group = "inspection")]
+    list_derivations: bool,
+    /// List the app's declared connection IDs and protocols without starting it.
+    #[arg(long, group = "inspection")]
+    list_bindings: bool,
+    /// Emit the route or binding list as JSON, including on a terminal.
+    #[arg(long, requires = "inspection")]
+    json: bool,
+    /// Show full route identifiers, host diagnostics, and connection errors.
     #[arg(long)]
+    verbose: bool,
+    /// Accept the selected Derivation's declared permissions without the
+    /// interactive confirmation.
+    ///
+    /// It never selects a Derivation and never admits a route this host cannot
+    /// run.
+    #[arg(long)]
+    accept_permissions: bool,
+    /// Set a declared non-secret runtime input. Use --list-bindings to see IDs.
+    ///
+    /// Example: --bind database_url=https://db.example. Unspecified required
+    /// inputs are prompted for on a terminal. Use the prompt or --bind-env for secrets.
+    #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
+    bindings: Vec<(String, String)>,
+    /// Read a portable app's Binding value from an existing environment variable.
+    ///
+    /// Example: --bind-env admin_password=CKD_ADMIN_PASSWORD. Supply the
+    /// variable through your secret store or automation environment.
+    #[arg(long = "bind-env", value_name = "BINDING_ID=ENV_VAR", value_parser = run_bindings::parse_env)]
+    binding_env: Vec<(String, String)>,
+    /// Verify the temporary Run, stop it and exit without opening a browser.
+    #[arg(long, visible_alias = "verify-only")]
     no_open: bool,
+    /// Keep the app running without opening a browser.
+    #[arg(long, conflicts_with_all = ["no_open", "inspection"])]
+    headless: bool,
+    /// Choose what to do with the local working copy after a successful stop.
+    #[arg(long, value_enum, conflicts_with_all = ["no_open", "inspection"])]
+    on_exit: Option<run_data::ExitPolicy>,
+    /// Start with independent data and resolve the requested app revision again.
+    #[arg(long, conflicts_with_all = ["data_id", "no_open", "inspection"])]
+    fresh: bool,
+    /// Continue this ID from ckd app storage at its saved app revision.
+    #[arg(long, conflicts_with_all = ["no_open", "inspection"])]
+    data_id: Option<String>,
     /// Write the shared Contract verification receipt as canonical JSON.
     #[arg(long)]
     verification_receipt: Option<PathBuf>,
+    /// Run an unsigned/ad-hoc native desktop artifact through the explicit
+    /// local override the route must declare. Recorded in the receipt; never
+    /// relaxes filesystem, state, egress or lifecycle policy.
+    #[arg(long)]
+    allow_unsigned_native: bool,
+    /// Fetch a managed Rust toolchain into $CKD_HOME and build a source-backed
+    /// native route. Without this approval the Run refuses before downloading
+    /// anything; a bundle can require a toolchain but cannot grant the right to
+    /// install one.
+    #[arg(long)]
+    allow_native_source_build: bool,
+    /// API origin used to resolve `capsules/<owner>/<name>` references and
+    /// to report a successful Run's receipt. Same origin as
+    /// `ckd login --api-url`.
+    #[arg(long, env = "CKD_API_URL", default_value = auth_device::DEFAULT_API_URL)]
+    api_url: String,
 }
 
 #[derive(Debug, Args)]
@@ -330,20 +673,65 @@ struct ReformArgs {
 }
 
 #[derive(Debug, Args)]
+struct AppInstallArgs {
+    /// Portable application file or Hub reference (capsules/<owner>/<name>).
+    capsule: PathBuf,
+    /// Select a declared route. Find its reference with `ckd run <CAPSULE> --list-derivations`.
+    #[arg(long)]
+    derivation: Option<String>,
+    /// API origin for resolving Hub references.
+    #[arg(long, env = "CKD_API_URL", default_value = auth_device::DEFAULT_API_URL)]
+    api_url: String,
+    /// Approve downloading a managed Rust toolchain and building the declared native route.
+    #[arg(long)]
+    allow_native_source_build: bool,
+    /// Approve the selected route's declared local override for an unsigned native artifact.
+    #[arg(long)]
+    allow_unsigned_native: bool,
+    /// Accept the selected route's declared permissions without an interactive prompt.
+    #[arg(long)]
+    accept_permissions: bool,
+    /// Write the first Run's verification receipt as canonical JSON.
+    #[arg(long)]
+    verification_receipt: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
 struct AppImportArgs {
+    /// Local portable application .capsule file.
     capsule: PathBuf,
     /// Select one declared DerivationRef. Required when the bundle has more than one route.
     #[arg(long)]
     derivation: Option<String>,
+    /// Approve the saved-data migration the import named in its refusal.
+    ///
+    /// Never implied: without this flag an import whose saved data needs a
+    /// migration is refused with `state-migration-approval-required`.
+    #[arg(long)]
+    approve_state_migration: bool,
 }
 
 #[derive(Debug, Args)]
 struct AppStartArgs {
+    /// Explicitly approve this Run's declared source build and managed toolchain.
+    #[arg(long = "allow-native-source-build")]
+    approve_source_build: bool,
+    /// Allow this Run's declared local unsigned-native override.
+    #[arg(long)]
+    allow_unsigned_native: bool,
+    /// Local Instance ID from `ckd app list`.
     instance: String,
-    /// Rebind one declared runtime connection for this Run. Values are not persisted.
-    #[arg(long = "bind", value_parser = parse_binding)]
+    /// Set a declared connection for this Run. Use --list-bindings for IDs and protocols.
+    ///
+    /// For example, --bind database_url=https://db.example assigns an endpoint
+    /// URL when the app declares database_url. The value is not saved.
+    #[arg(long = "bind", value_name = "BINDING_ID=VALUE", value_parser = parse_binding)]
     bindings: Vec<(String, String)>,
-    /// Leave the durable Run active without opening its Surface.
+    /// List the app's declared connection IDs and protocols without starting it.
+    #[arg(long)]
+    list_bindings: bool,
+    /// Start the Run without opening its Surface. The Run stays active after
+    /// the CLI exits. Stop it with `ckd app stop <INSTANCE>`.
     #[arg(long)]
     no_open: bool,
     /// Copy the Run-scoped canonical verification receipt to this path.
@@ -363,7 +751,7 @@ struct NativeBundleArgs {
     /// The source directory whose tree the bundle carries.
     #[arg(default_value = ".")]
     source: PathBuf,
-    /// The `ato.capsule/1` manifest. Defaults to `<source>/capsule.toml`.
+    /// The `ckd.capsule/1` manifest. Defaults to `<source>/ckd.toml`.
     #[arg(long)]
     manifest: Option<PathBuf>,
     /// Application title, part of the bundled Application object.
@@ -388,6 +776,27 @@ struct StaticBundleArgs {
     /// Portable tree schema: v1 (default) or v2. v2 carries arbitrary binary media.
     #[arg(long, default_value = "v1")]
     tree_schema: String,
+    /// Pack a source that has no ckd.toml with this App Preset. Required
+    /// when the source has no manifest and refused when it has one.
+    #[arg(long, value_enum)]
+    preset: Option<StaticBundlePreset>,
+}
+
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+enum StaticBundlePreset {
+    /// Exactly one HTML file: the whole app is that one document.
+    SingleHtml,
+    /// A static website: the tree is served as-is from its root index.html.
+    StaticFiles,
+}
+
+impl StaticBundlePreset {
+    fn authoring(self) -> ato_formation::preset::AppPreset {
+        match self {
+            Self::SingleHtml => ato_formation::preset::AppPreset::SingleHtml,
+            Self::StaticFiles => ato_formation::preset::AppPreset::StaticFiles,
+        }
+    }
 }
 
 #[derive(Debug, Args)]
@@ -399,7 +808,11 @@ struct PortableInstanceWorkerArgs {
 
 #[derive(Debug, Args)]
 struct ExportPlanArgs {
+    /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
+    /// API URL used for public Hub references. Local files are read directly.
+    #[arg(long, env = "CKD_API_URL", default_value = auth_device::DEFAULT_API_URL)]
+    api_url: String,
     #[arg(long, value_enum, default_value_t = PortableExportProfile::Cached)]
     portability: PortableExportProfile,
     #[arg(long)]
@@ -411,7 +824,11 @@ struct ExportPlanArgs {
 
 #[derive(Debug, Args)]
 struct ExportArgs {
+    /// Local portable application .capsule file or public capsules/<owner>/<name>[:tag|@digest] reference.
     capsule: PathBuf,
+    /// API URL used for public Hub references. Local files are read directly.
+    #[arg(long, env = "CKD_API_URL", default_value = auth_device::DEFAULT_API_URL)]
+    api_url: String,
     #[arg(long, value_enum)]
     portability: PortableExportProfile,
     #[arg(short, long)]
@@ -445,16 +862,22 @@ struct PortablePeerShimArgs {
 
 #[derive(Debug, Args)]
 struct UploadArgs {
+    /// Initialized project directory, optionally with @BRANCH or @BRANCH#RECORD.
     selector: String,
+    /// Include a materializer by ID (repeatable). Uses the project's [encap]
+    /// materializers when set, otherwise ckd.replay@2.
     #[arg(long = "materialize")]
     materializers: Vec<String>,
-    #[arg(long, env = "ATO_API_URL")]
+    /// Destination API URL. Use the same URL with ckd login.
+    #[arg(long, env = "CKD_API_URL")]
     api_url: String,
-    /// Bearer token; defaults to ATO_API_TOKEN, then a credential saved by `ato login`.
-    #[arg(long, env = "ATO_API_TOKEN", hide_env_values = true)]
+    /// Bearer token; defaults to CKD_API_TOKEN, then a credential saved by `ckd login`.
+    #[arg(long, env = "CKD_API_TOKEN", hide_env_values = true)]
     auth_token: Option<String>,
+    /// API access to the uploaded graph. Defaults to private.
     #[arg(long, value_enum, default_value = "private")]
     visibility: VisibilityPolicy,
+    /// Reuse the same key when retrying an identical upload, for example project-main-42. Use a new key when the request changes.
     #[arg(long)]
     idempotency_key: Option<String>,
     #[arg(long, default_value_t = 4, value_parser = clap::value_parser!(u8).range(1..=32))]
@@ -471,8 +894,8 @@ struct UploadArgs {
 
 #[derive(Debug, Args)]
 struct LoginArgs {
-    /// Ato API origin to authenticate against.
-    #[arg(long, env = "ATO_API_URL", default_value = auth_device::DEFAULT_API_URL)]
+    /// API origin to authenticate against.
+    #[arg(long, env = "CKD_API_URL", default_value = auth_device::DEFAULT_API_URL)]
     api_url: String,
     /// Print the approval URL and wait instead of opening a browser.
     #[arg(long)]
@@ -481,14 +904,17 @@ struct LoginArgs {
 
 /// The request IS the whole statement: which directory, which Runtime
 /// ('local' only in Phase 1), whether build steps may reach the network, and
-/// how many candidates to try. A 'capsule.toml' inside the directory is
+/// how many candidates to try. A 'ckd.toml' inside the directory is
 /// honored strictly; without one, every preset the source honestly fits is
 /// tried in turn.
 #[derive(Debug, Args)]
 struct FormArgs {
-    /// The directory to form.
+    /// Source directory, such as a site with an index.html.
     path: PathBuf,
-    /// The Runtime to form on. Phase 1 admits exactly 'local'.
+    /// Write the full formation result as JSON, including on a terminal.
+    #[arg(long)]
+    json: bool,
+    /// Runtime for local formation. Use --runtime-network for a remote search.
     #[arg(long, default_value = "local")]
     runtime: String,
     /// Whether build steps may reach the network.
@@ -497,7 +923,7 @@ struct FormArgs {
     /// Candidate Derivations to try before giving up.
     #[arg(long, default_value_t = 8)]
     max_attempts: usize,
-    /// Where verified artifacts are written, content-addressed.
+    /// Where verified artifacts are saved. Defaults to the CKD formation cache.
     #[arg(long)]
     out: Option<PathBuf>,
     /// Scratch space for attempts: staged workspaces, build caches.
@@ -505,103 +931,150 @@ struct FormArgs {
     work_root: Option<PathBuf>,
     /// Also verify the running candidate in a browser against the
     /// '--accept' prompt. Only a browser PASS forms the candidate.
-    #[arg(long, requires = "accept")]
+    #[arg(long, requires = "accept", help_heading = "Browser verification")]
     verify_browser: bool,
     /// The acceptance prompt, in plain language. Kept verbatim in the
     /// browser Contract.
-    #[arg(long, requires = "verify_browser")]
+    #[arg(
+        long,
+        help_heading = "Browser verification",
+        requires = "verify_browser"
+    )]
     accept: Option<String>,
     /// The browser verifier helper (apps/formation-browser-verifier). Without
     /// one, a browser verification is recorded as unavailable — never passed.
-    #[arg(long, env = "ATO_BROWSER_VERIFIER")]
+    #[arg(
+        long,
+        help_heading = "Browser verification",
+        env = "CKD_BROWSER_VERIFIER"
+    )]
     browser_verifier: Option<PathBuf>,
     /// The Node binary that runs the browser verifier.
-    #[arg(long, env = "ATO_NODE", default_value = "node")]
+    #[arg(
+        long,
+        help_heading = "Browser verification",
+        env = "CKD_NODE",
+        default_value = "node"
+    )]
     node: String,
     /// The Chrome/Chromium binary the verifier drives.
-    #[arg(long, env = "ATO_BROWSER_CHROME_PATH")]
+    #[arg(
+        long,
+        help_heading = "Browser verification",
+        env = "CKD_BROWSER_CHROME_PATH"
+    )]
     browser_chrome: Option<PathBuf>,
     /// Development only: run the browser verifier and its browser directly on
     /// this host, with the host filesystem visible to them, when the verifier
     /// sandbox (Linux + bubblewrap) is not available. Recorded as
     /// `containment: none` in the receipt; never available on a Runtime
     /// Network Runtime.
-    #[arg(long, requires = "verify_browser")]
+    #[arg(
+        long,
+        help_heading = "Browser verification",
+        requires = "verify_browser"
+    )]
     allow_uncontained_browser_verifier: bool,
     /// Satisfy the Contract on the Runtime Network instead of this machine:
     /// every authorized route × every available owned Runtime, hard-filtered,
     /// executed and verified. `--runtime local` is unaffected.
-    #[arg(long)]
+    #[arg(long, help_heading = "Runtime Network")]
     runtime_network: bool,
     /// The coordinator (ato-api) base URL.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_API")]
+    #[arg(
+        long,
+        help_heading = "Runtime Network",
+        env = "CKD_RUNTIME_NETWORK_API"
+    )]
     api: Option<String>,
     /// A file holding the bearer token that acts for the requesting account.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_TOKEN_FILE")]
+    #[arg(
+        long,
+        help_heading = "Runtime Network",
+        env = "CKD_RUNTIME_NETWORK_TOKEN_FILE"
+    )]
     token_file: Option<PathBuf>,
-    /// An authorized route (capsule.toml). Repeatable; default: the
-    /// directory's own capsule.toml. Every route must bind to the same K.
-    #[arg(long = "route")]
+    /// An authorized route (ckd.toml). Repeatable; default: the
+    /// directory's own ckd.toml. Every route must bind to the same K.
+    #[arg(long = "route", help_heading = "Runtime Network")]
     routes: Vec<PathBuf>,
     /// Run only on this Runtime (runner id). No fallback elsewhere.
-    #[arg(long)]
+    #[arg(long, help_heading = "Runtime Network")]
     exact_runtime: Option<String>,
     /// `first_pass` stops at the first verified route; `all` attempts every
     /// admissible candidate.
-    #[arg(long, default_value = "first_pass", value_parser = ["first_pass", "all"])]
+    #[arg(long, help_heading = "Runtime Network", default_value = "first_pass", value_parser = ["first_pass", "all"])]
     mode: String,
     /// May control-plane-managed Runtimes be used?
-    #[arg(long)]
+    #[arg(long, help_heading = "Runtime Network")]
     allow_managed: bool,
     /// Continue this Runtime Network search instead of starting a new one.
     /// The search keeps the budget its first request stated: every budget
     /// option, `--max-attempts` and `--mode` included, must state it exactly,
     /// and what earlier requests spent stays spent.
-    #[arg(long)]
+    #[arg(long, help_heading = "Runtime Network")]
     search_id: Option<String>,
     /// The search's lifetime from its first request, in seconds (at most
     /// 7 days). Never extended.
-    #[arg(long, default_value_t = 30 * 60)]
+    #[arg(long, help_heading = "Runtime Network", default_value_t = 30 * 60)]
     deadline_seconds: u64,
     /// Logical source bytes the search may hand to Runtimes, over all of its
     /// attempts (at most 10 GiB).
-    #[arg(long, default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_TRANSFER_BYTES)]
+    #[arg(long, help_heading = "Runtime Network", default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_TRANSFER_BYTES)]
     max_transfer_bytes: u64,
     /// Logical bytes the search may expand on Runtimes (at most 10 GiB).
-    #[arg(long, default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_EXPANDED_BYTES)]
+    #[arg(long, help_heading = "Runtime Network", default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_EXPANDED_BYTES)]
     max_expanded_bytes: u64,
     /// Logical artifact bytes the search may have Runtimes keep (at most
     /// 10 GiB).
-    #[arg(long, default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_STORED_BYTES)]
+    #[arg(long, help_heading = "Runtime Network", default_value_t = ato_formation_worker::runtime_network::MAX_SEARCH_STORED_BYTES)]
     max_stored_bytes: u64,
     /// Let a decision provider pick the next attempt among those the search
-    /// offers (Stage 5a). `jev` reads ATO_DECISION_JEV_API_KEY (never the
+    /// offers (Stage 5a). `jev` reads CKD_DECISION_JEV_API_KEY (never the
     /// browser judge's key). Without a usable answer the search takes its
     /// deterministic default. Frozen with the search.
-    #[arg(long, value_parser = ["jev"], requires = "runtime_network")]
+    #[arg(long, help_heading = "Runtime Network", value_parser = ["jev"], requires = "runtime_network")]
     decision_provider: Option<String>,
     /// Decision points the provider may answer over the whole search (1–64).
-    #[arg(long, default_value_t = 8, requires = "decision_provider")]
+    #[arg(
+        long,
+        help_heading = "Runtime Network",
+        default_value_t = 8,
+        requires = "decision_provider"
+    )]
     max_decisions: u32,
     /// How long a decision point waits for the provider, in milliseconds
     /// (1000–120000).
-    #[arg(long, default_value_t = 30_000, requires = "decision_provider")]
+    #[arg(
+        long,
+        help_heading = "Runtime Network",
+        default_value_t = 30_000,
+        requires = "decision_provider"
+    )]
     decision_timeout_ms: u64,
     /// Generate one bounded typed Python draft after known D exhaustion.
-    /// Uses ATO_GENERATION_JEV_API_KEY, separately from decision/browser keys.
-    #[arg(long, value_parser = ["jev"], requires_all = ["runtime_network", "generation_entrypoints"])]
+    /// Uses CKD_GENERATION_JEV_API_KEY, separately from decision/browser keys.
+    #[arg(long, help_heading = "Runtime Network", value_parser = ["jev"], requires_all = ["runtime_network", "generation_entrypoints"])]
     generation_provider: Option<String>,
     /// Explicit source entrypoint authorization: opaque-id=relative-file.py.
     /// Repeat for up to 16 files. Model sees IDs, never the paths or source.
-    #[arg(long = "generation-entrypoint", requires = "generation_provider")]
+    #[arg(
+        long = "generation-entrypoint",
+        requires = "generation_provider",
+        help_heading = "Runtime Network"
+    )]
     generation_entrypoints: Vec<String>,
     /// External exploration ceiling, frozen K, source authorization and
     /// pinned provider/spend config (JSON or TOML). No normal Run approval.
-    #[arg(long, requires = "runtime_network", conflicts_with_all = ["generation_provider", "verify_browser"])]
+    #[arg(long, help_heading = "Runtime Network", requires = "runtime_network", conflicts_with_all = ["generation_provider", "verify_browser"])]
     exploration_config: Option<PathBuf>,
     /// Publish a scoped connection for a logged-in CandidateProducer agent.
     /// Only the trusted requester may access its own token and private journal.
-    #[arg(long, requires = "exploration_config")]
+    #[arg(
+        long,
+        help_heading = "Runtime Network",
+        requires = "exploration_config"
+    )]
     session_bridge: Option<PathBuf>,
 }
 
@@ -614,10 +1087,10 @@ enum RuntimeNetworkCommand {
 #[derive(Debug, Args)]
 struct RuntimeNetworkServeArgs {
     /// The coordinator (ato-api) base URL.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_API")]
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_API")]
     api: String,
     /// A file holding this Runtime's runner token.
-    #[arg(long, env = "ATO_RUNTIME_NETWORK_TOKEN_FILE")]
+    #[arg(long, env = "CKD_RUNTIME_NETWORK_TOKEN_FILE")]
     token_file: PathBuf,
     /// Scratch for attempts.
     #[arg(long)]
@@ -627,13 +1100,13 @@ struct RuntimeNetworkServeArgs {
     out: Option<PathBuf>,
     /// The browser verifier helper (apps/formation-browser-verifier). It is
     /// advertised only when it runs contained (Linux + bubblewrap).
-    #[arg(long, env = "ATO_BROWSER_VERIFIER")]
+    #[arg(long, env = "CKD_BROWSER_VERIFIER")]
     browser_verifier: Option<PathBuf>,
     /// The Node binary that runs the browser verifier.
-    #[arg(long, env = "ATO_NODE", default_value = "node")]
+    #[arg(long, env = "CKD_NODE", default_value = "node")]
     node: String,
     /// The Chrome/Chromium binary the verifier drives.
-    #[arg(long, env = "ATO_BROWSER_CHROME_PATH")]
+    #[arg(long, env = "CKD_BROWSER_CHROME_PATH")]
     browser_chrome: Option<PathBuf>,
     /// Stop after handling this many attempts.
     #[arg(long)]
@@ -667,8 +1140,8 @@ impl BuildIdentity {
     pub fn current() -> Self {
         Self {
             version: env!("CARGO_PKG_VERSION"),
-            git_commit: env!("ATO_BUILD_GIT_SHA"),
-            git_dirty: env!("ATO_BUILD_GIT_DIRTY"),
+            git_commit: env!("CKD_BUILD_GIT_SHA"),
+            git_dirty: env!("CKD_BUILD_GIT_DIRTY"),
             profile: if cfg!(debug_assertions) {
                 "debug"
             } else {
@@ -678,12 +1151,12 @@ impl BuildIdentity {
     }
 }
 
-fn version(json: bool) -> Result<()> {
+fn version(json: bool, program: ProgramName) -> Result<()> {
     let identity = BuildIdentity::current();
     if json {
         println!("{}", serde_json::to_string(&identity)?);
     } else {
-        println!("ato {}", identity.version);
+        println!("{} {}", program.as_str(), identity.version);
         println!("commit: {}", identity.git_commit);
         println!("dirty: {}", identity.git_dirty);
         println!("profile: {}", identity.profile);
@@ -691,19 +1164,175 @@ fn version(json: bool) -> Result<()> {
     Ok(())
 }
 
+/// The process exit code a refusal asks for.
+///
+/// A missing explicit decision (a Derivation to name, a permission to accept)
+/// is a usage contract, not a crash: it exits 2 like a malformed invocation.
+pub fn cli_exit_code(error: &anyhow::Error) -> i32 {
+    derivation_selection::exit_code(error)
+}
+
+fn command_with_help(full: bool, program: ProgramName) -> clap::Command {
+    let program_name = program.as_str();
+    let long_about = format!(
+        "CKD - Run, create, and share Capsule applications.\n\nOpen an app:      {program_name} run ./application.capsule\nManage app data:  {program_name} app storage\nBuild from HTML:  {program_name} form ./site --out ./formed\nShare a bundle:   {program_name} share push ./application.capsule --hub-url <URL>"
+    );
+    let command = Cli::command()
+        .name(program_name)
+        .long_about(long_about)
+        .arg(
+            clap::Arg::new("help-all")
+                .long("help-all")
+                .help("Show all commands, including authoring and automation tools")
+                .action(clap::ArgAction::HelpLong),
+        );
+    let groups: &[(&str, &[&str])] = if full {
+        &[
+            ("Use apps", &["run", "app", "workspace", "hub", "login"]),
+            (
+                "Create and share",
+                &[
+                    "form",
+                    "share",
+                    "publish",
+                    "formation",
+                    "form-preview",
+                    "pack",
+                    "reform",
+                    "export-plan",
+                    "export",
+                    "upload",
+                ],
+            ),
+            (
+                "Author a recorded project",
+                &["project", "init", "resume", "stop", "encap"],
+            ),
+            (
+                "Formation and runtime tools",
+                &[
+                    "runtime",
+                    "form-inspect",
+                    "form-input",
+                    "form-session",
+                    "form-verify",
+                    "runtime-network",
+                    "model-set",
+                    "llm",
+                    "data",
+                ],
+            ),
+            ("CLI information", &["version"]),
+        ]
+    } else {
+        &[(
+            "Main commands",
+            &["run", "app", "form", "share", "hub", "login"],
+        )]
+    };
+    let public: BTreeMap<_, _> = command
+        .get_subcommands()
+        .filter(|command| !command.is_hide_set())
+        .map(|command| (command.get_name(), command.get_about()))
+        .collect();
+    let width = public.keys().map(|name| name.len()).max().unwrap_or(0);
+    let mut template = String::from("{before-help}{about-with-newline}\n{usage-heading} {usage}\n");
+    for (heading, names) in groups {
+        template.push('\n');
+        writeln!(template, "{heading}:").expect("write to String");
+        for name in *names {
+            if let Some(about) = public.get(name).copied().flatten() {
+                writeln!(template, "  {name:width$}  {about}").expect("write to String");
+            }
+        }
+    }
+    if full {
+        writeln!(template, "  {:width$}  Print help for a command.", "help")
+            .expect("write to String");
+    }
+    template.push_str("\n{options}{after-help}");
+    if !full {
+        template.push_str(&format!(
+            "\nSee all commands with {program_name} --help-all."
+        ));
+    }
+    command.help_template(template)
+}
+
+fn command_usage_error(mut error: clap::Error, args: &[String]) -> clap::Error {
+    use clap::builder::StyledStr;
+    use clap::error::{ContextKind, ContextValue};
+    if args.get(1).is_some_and(|value| value == "hub")
+        && args.get(2).is_some_and(|value| value == "describe")
+        && matches!(error.get(ContextKind::InvalidArg), Some(ContextValue::Strings(missing))
+            if missing.iter().any(|arg| arg.starts_with("--derivation")))
+    {
+        error.insert(
+            ContextKind::Suggested,
+            ContextValue::StyledStrs(vec![StyledStr::from(ProgramName::example(
+                "Find the required route reference with `ckd run <REFERENCE> --list-derivations`.",
+            ))]),
+        );
+        return error;
+    }
+    let invalid = match error.get(ContextKind::InvalidSubcommand) {
+        Some(ContextValue::String(name)) => name.clone(),
+        _ => return error,
+    };
+    let hint = match (args.get(1).map(String::as_str), invalid.as_str()) {
+        (Some("status"), "status") => Some(
+            "List installed apps and their Run status with `ckd app list`. Inspect one with `ckd app inspect <INSTANCE>`.",
+        ),
+        (Some("doctor"), "doctor") => Some(
+            "Check whether this machine can run a Capsule with `ckd run <CAPSULE> --list-derivations`. Check the Coordinator with `ckd data health`.",
+        ),
+        (Some("hub"), "search") if args.get(2).is_some_and(|arg| arg == "search") => Some(
+            "Search public apps at https://ato.run/capsules. Run a result with `ckd run capsules/<owner>/<name>`.",
+        ),
+        _ => None,
+    };
+    if let Some(hint) = hint {
+        error.remove(ContextKind::SuggestedSubcommand);
+        error.insert(
+            ContextKind::Suggested,
+            ContextValue::StyledStrs(vec![StyledStr::from(ProgramName::example(hint))]),
+        );
+    } else if let Some(ContextValue::Strings(mut suggestions)) =
+        error.remove(ContextKind::SuggestedSubcommand)
+    {
+        let distance = if invalid.len() <= 4 { 1 } else { 2 };
+        suggestions.retain(|name| {
+            !name.starts_with("__") && strsim::damerau_levenshtein(&invalid, name) <= distance
+        });
+        if !suggestions.is_empty() {
+            error.insert(
+                ContextKind::SuggestedSubcommand,
+                ContextValue::Strings(suggestions),
+            );
+        }
+    }
+    error
+}
+
 pub fn run() -> Result<()> {
     // Re-entry from INSIDE the build sandbox (Linux): bwrap execs this same
     // binary with sandbox-exec as argv[1]. Not a user-facing subcommand, so
     // it is handled before clap ever sees argv.
     let argv: Vec<String> = std::env::args().collect();
+    let program = ProgramName::current();
     if argv.get(1).is_some_and(|arg| arg == "sandbox-exec") {
         return ato_formation_worker::sandbox_exec::sandbox_exec(&argv[2..]);
     }
-    match Cli::parse().command {
-        Commands::Version { json } => version(json),
+    let full_help = argv.get(1).is_some_and(|arg| arg == "--help-all");
+    let cli = command_with_help(full_help, program)
+        .try_get_matches_from(&argv)
+        .and_then(|matches| Cli::from_arg_matches(&matches))
+        .unwrap_or_else(|error| command_usage_error(error, &argv).exit());
+    match cli.command {
+        Commands::Version { json } => version(json, program),
         Commands::Init(args) => init(args),
         Commands::Resume(args) => resume(args),
-        Commands::Stop { capsule } => stop(&capsule),
+        Commands::Stop(args) => stop(&args.capsule),
         Commands::Encap(args) => encap(args),
         Commands::Pack(args) => pack(args),
         Commands::NativeBundle(args) => native_bundle(args),
@@ -711,44 +1340,55 @@ pub fn run() -> Result<()> {
         Commands::Run(args) => run_capsule(args),
         Commands::Reform(args) => run_reform(args),
         Commands::ModelSet { command } => model_cache::execute(command),
+        Commands::Llm { command } => match command {
+            LlmCommands::Serve(args) => llm_serve::serve(&args),
+        },
         Commands::App { command } => match command {
+            AppCommands::Install(args) => install_local_application(args),
             AppCommands::Import(args) => import_local_application(args),
+            AppCommands::List { json } => list_local_instances(json),
             AppCommands::Start(args) => start_local_instance(args),
             AppCommands::Stop { instance } => stop_local_instance(&instance),
             AppCommands::Inspect { instance } => inspect_local_instance(&instance),
             AppCommands::Export(args) => export_local_instance(args),
+            AppCommands::Storage => run_data::storage(),
+            AppCommands::Recover { data_id, policy } => run_data::recover(&data_id, policy),
+            AppCommands::DataRemove { data_id } => run_data::remove(&data_id),
+            AppCommands::CacheClear => run_data::clear_cache(),
         },
         Commands::ExportPlan(args) => export_plan(args),
         Commands::Export(args) => export_portable(args),
         Commands::Login(args) => login(args),
         Commands::Upload(args) => upload(args),
-        Commands::Form(args) if args.runtime_network => form_on_runtime_network(*args),
-        Commands::Form(args) => form(*args),
-        Commands::FormInspect {
-            path,
-            derivation,
-            contract,
-        } => {
-            let evidence = ato_formation::repository_evidence::inspect(&path)?;
-            let declared = match (derivation, contract) {
-                (Some(d), Some(k)) => {
-                    let d: ato_formation::authoring::BoundDerivation = read_inspection_json(&d)?;
-                    let k: ato_formation::authoring::BoundContract = read_inspection_json(&k)?;
-                    Some(serde_json::to_value(
-                        ato_formation::requirements::inspection::inspect(&d, &k),
-                    )?)
-                }
-                (None, None) => None,
-                _ => bail!("--derivation and --contract must be supplied together"),
-            };
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&serde_json::json!({
-                    "repository": evidence, "declared_execution": declared,
-                }))?
-            );
-            Ok(())
-        }
+        Commands::Share { command } => hub::run_share(command),
+        Commands::Hub { command } => hub::run(command),
+        Commands::Publish(command) => publication::run(command),
+        Commands::Form(args) => build_formation(*args),
+        Commands::FormPreview(args) => preview_formation(&args.artifact, args.no_open),
+        Commands::Formation(command) => match command {
+            FormationCommands::Build(args) => build_formation(*args),
+            FormationCommands::Preview(args) => preview_formation(&args.artifact, args.no_open),
+            FormationCommands::Inspect(args) => inspect_formation_args(args),
+            FormationCommands::Input(args) => formation_input::run(args),
+            FormationCommands::Session(args) => formation_session::run(args),
+            FormationCommands::Verify(args) => formation_verify::run(args),
+        },
+        Commands::Project(command) => match command {
+            ProjectCommands::Init(args) => init(args),
+            ProjectCommands::Resume(args) => resume(args),
+            ProjectCommands::Stop(args) => stop(&args.capsule),
+            ProjectCommands::Encap(args) => encap(args),
+        },
+        Commands::Runtime(command) => match command {
+            RuntimeCommands::Network(RuntimeNetworkCommand::Serve(args)) => {
+                runtime_network_serve(args)
+            }
+            RuntimeCommands::ModelSet(command) => model_cache::execute(command),
+            RuntimeCommands::Llm(LlmCommands::Serve(args)) => llm_serve::serve(&args),
+        },
+        Commands::Data { command } => data::run(data::DataArgs { command }),
+        Commands::Workspace { command } => workspace::run(workspace::WorkspaceArgs { command }),
+        Commands::FormInspect(args) => inspect_formation_args(args),
         Commands::FormInput(args) => formation_input::run(args),
         Commands::FormSession(args) => formation_session::run(args),
         Commands::FormVerify(args) => formation_verify::run(args),
@@ -774,8 +1414,21 @@ pub fn run() -> Result<()> {
         #[cfg(unix)]
         Commands::PortablePeerShim(args) => portable_peer_shim(args),
         Commands::PortableInstanceWorker(args) => portable_instance_worker(args),
+        Commands::PortableRunWorker { directory } => run_worker::worker(directory),
+        Commands::PublicationWorker { preparation_id } => publication::worker(&preparation_id),
         Commands::SourceOciBuild(args) => source_oci_build(args),
         Commands::SourceOciAcquireBase(args) => source_oci_acquire_base(args),
+    }
+}
+
+/// Process entry point of the `ckd` executable.
+///
+/// The first argv element selects the name the CLI presents; everything else
+/// is identical, so either executable is the same runtime.
+pub fn run_process() {
+    if let Err(error) = run() {
+        eprintln!("error: {error:#}");
+        std::process::exit(cli_exit_code(&error));
     }
 }
 
@@ -793,7 +1446,10 @@ fn source_oci_build(args: SourceOciBuildArgs) -> Result<()> {
     let authored = if let Some(capsule_toml) = &materialized.capsule_toml {
         let authored = args.out.join("authored");
         fs::create_dir(&authored)?;
-        fs::write(authored.join("capsule.toml"), capsule_toml)?;
+        fs::write(
+            authored.join(ato_formation::capsule_toml::CKD_FILE_NAME),
+            capsule_toml,
+        )?;
         fs::write(authored.join(PROVENANCE_FILE), &provenance)?;
         Some(authored)
     } else {
@@ -870,7 +1526,19 @@ fn source_oci_acquire_base(args: SourceOciAcquireBaseArgs) -> Result<()> {
 }
 
 fn pack(args: PackArgs) -> Result<()> {
-    let (bytes, bundle) = build_authored_bundle_v2(&args.source).with_context(|| {
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
+    let compiled = build_authored_bundle_v2(&args.source);
+    if let Err(ato_portable_application::PortableApplicationError::Io { path, source }) = &compiled
+        && path == &manifest
+        && source.kind() == std::io::ErrorKind::NotFound
+    {
+        bail!(
+            "Missing {}. Add a ckd.capsule/2 manifest using the example in `ckd pack --help`. For a static site with index.html, try `ckd form {}`",
+            manifest.display(),
+            display_path_argument(&args.source)
+        );
+    }
+    let (bytes, bundle) = compiled.with_context(|| {
         format!(
             "compile portable Application from {}",
             args.source.display()
@@ -890,8 +1558,8 @@ fn pack(args: PackArgs) -> Result<()> {
 
 /// Print whether each declared Derivation can run on this host, and why.
 ///
-/// `ato pack` still succeeds: the bundle is immutable and this host's
-/// capabilities are not part of it. This is the diagnosis `ato run` acts on,
+/// `ckd pack` still succeeds: the bundle is immutable and this host's
+/// capabilities are not part of it. This is the diagnosis `ckd run` acts on,
 /// produced from the same observed facts, so the two cannot disagree.
 fn report_route_capabilities(bundle: &ato_objects::PortableApplicationBundle) {
     let mut routes = Vec::new();
@@ -923,79 +1591,137 @@ fn report_route_capabilities(bundle: &ato_objects::PortableApplicationBundle) {
         .collect();
     let host = ato_host_facts::HostFacts::probe(&requirements);
     for (derivation, validated, requirement) in &routes {
-        let status = ato_host_facts::execution_status(&host, requirement);
-        let connector = match validated.realization {
-            ato_portable_application::PortableRealizationKind::StaticWeb => "not-applicable",
-            ato_portable_application::PortableRealizationKind::LocalProcess => "process",
-            _ => host
-                .connector_choice()
-                .map(|choice| choice.as_str())
-                .unwrap_or("none"),
-        };
-        let platform = validated
-            .derivation
-            .runtimes
-            .get(ato_portable_application::OCI_PLATFORM_RUNTIME)
-            .or_else(|| {
-                validated.derivation.steps.iter().find_map(|step| {
-                    step.runtimes
-                        .get(ato_portable_application::OCI_PLATFORM_RUNTIME)
-                })
-            })
-            .map(String::as_str)
-            .unwrap_or("none");
-        for line in capability_lines(
-            derivation,
-            validated.realization.label(),
-            platform,
-            connector,
-            &status,
-        ) {
+        for line in route_capability_lines(derivation, validated, requirement, &host) {
             println!("{line}");
         }
     }
 }
 
-/// The lines `ato pack` prints for one Derivation.
+/// The capability lines for one validated route.
 ///
-/// Kept as a pure function so the wording is snapshot-tested rather than
-/// assembled in three places.
-fn capability_lines(
+/// `ckd pack`'s report and the Hub Run preflight both print these, so a route
+/// is diagnosed with one vocabulary whether it was packed locally or fetched
+/// from the Hub.
+fn route_capability_lines(
     derivation: &str,
-    route: &str,
-    platform: &str,
-    connector: &str,
-    status: &ato_host_facts::CapabilityStatus,
+    validated: &ValidatedPortableApplication,
+    requirements: &ato_host_facts::ExecutionRequirements,
+    host: &ato_host_facts::HostFacts,
 ) -> Vec<String> {
-    let runnable = if status.state == ato_host_facts::CapabilityState::Advertised {
-        "yes"
-    } else {
-        "no"
-    };
-    let mut lines = vec![format!(
-        "capability derivation_ref={derivation} route={route} platform={platform} connector={connector} runnable={runnable} state={:?}",
-        status.state
-    )];
-    for reason in &status.reasons {
-        let kind = if reason.code.is_warning() {
-            "warning"
-        } else {
-            "reason"
-        };
-        lines.push(format!(
-            "capability {kind}={} message={}",
-            reason.code.as_str(),
-            reason.message
-        ));
+    let status = ato_host_facts::execution_status(host, requirements);
+    let connector = derivation_selection::connector_for(validated, host);
+    // The platform is read from the same route projection admission uses, so
+    // the reported value and the admitted value cannot drift.
+    let platform = requirements.platform.as_deref().unwrap_or("none");
+    derivation_selection::capability_lines(
+        derivation,
+        validated.realization.label(),
+        platform,
+        connector,
+        &status,
+    )
+}
+
+/// The host conditions a refused Hub Run is missing.
+///
+/// Kept beside [`capability_lines`] so the required environment is printed in
+/// the same `field=value` vocabulary as the rest of the diagnosis.
+fn required_environment(requirements: &ato_host_facts::ExecutionRequirements) -> String {
+    format!(
+        "platform={} native_platform={} container={} state={}",
+        requirements.platform.as_deref().unwrap_or("none"),
+        requirements.native_platform.as_deref().unwrap_or("none"),
+        requirements.needs_container,
+        requirements.needs_state,
+    )
+}
+
+/// Refuse a portable Run before asking for Binding values when the host
+/// cannot run the selected Derivation.
+///
+/// The decision is the existing `ato_host_facts` admission, never a Hub-side
+/// judgement. The Run attempt uses the same measured `HostFacts`.
+fn preflight_portable_route(
+    validated: &ValidatedPortableApplication,
+    runtime_root: &Path,
+    args: &RunArgs,
+    hub: Option<&hub_public::ResolvedHubCapsule>,
+    routes: usize,
+    detailed: bool,
+) -> Result<ato_host_facts::HostFacts> {
+    if !detailed || !args.no_open {
+        eprintln!(
+            "Checking {} ({}) on this machine…",
+            validated.application.title,
+            validated.realization.label()
+        );
     }
-    lines
+    let requirements =
+        ato_portable_application::portable_run::execution_requirements_for(validated, runtime_root);
+    let host = ato_host_facts::HostFacts::probe(std::slice::from_ref(&requirements));
+    let status = ato_host_facts::execution_status(&host, &requirements);
+    if status.state == ato_host_facts::CapabilityState::Advertised {
+        return Ok(host);
+    }
+    let code = if hub.is_some() {
+        hub_public::ERR_CAPABILITY_UNAVAILABLE
+    } else {
+        derivation_selection::ERR_CAPABILITY_UNAVAILABLE
+    };
+    if detailed {
+        for line in route_capability_lines(
+            validated.derivation_ref.as_str(),
+            validated,
+            &requirements,
+            &host,
+        ) {
+            eprintln!("{line}");
+        }
+        eprintln!(
+            "capability required {}",
+            required_environment(&requirements)
+        );
+    }
+    if let Some(refusal) = status
+        .reasons
+        .iter()
+        .find(|reason| reason.code == ato_host_facts::ReasonCode::OciContainerRelayUnsupported)
+    {
+        let command = route_listing_command(&args.capsule, &args.api_url);
+        let next = if routes > 1 {
+            format!("Check for another route declared by the publisher: {command}")
+        } else {
+            format!("Check this bundle on the Linux machine before starting it: {command}")
+        };
+        bail!(
+            "{code}: {} did not start. {} No containers were started by this command.\n{next}",
+            validated.application.title,
+            refusal.message
+        );
+    }
+    if detailed {
+        let reference = hub.map_or_else(
+            || args.capsule.display().to_string(),
+            |resolved| resolved.reference.reference(),
+        );
+        bail!(
+            "{code}: {reference} cannot run {} on this host, so the Run was not started. {}",
+            validated.derivation_ref,
+            admission_reasons(&status.reasons)
+        );
+    }
+    bail!(
+        "{code}: {} did not start. {} For host details, retry with --verbose.",
+        validated.application.title,
+        admission_reasons(&status.reasons)
+    )
 }
 
 fn native_bundle(args: NativeBundleArgs) -> Result<()> {
-    let manifest = args.manifest.unwrap_or_else(|| {
-        args.source
-            .join(ato_formation::capsule_toml::CAPSULE_FILE_NAME)
-    });
+    let manifest = match args.manifest {
+        Some(path) => path,
+        None => ato_formation::capsule_toml::manifest_path(&args.source)?,
+    };
     let (bytes, bundle) =
         ato_portable_application::build_native_bundle(&args.source, &manifest, &args.title)
             .with_context(|| {
@@ -1016,20 +1742,45 @@ fn native_bundle(args: NativeBundleArgs) -> Result<()> {
     Ok(())
 }
 
-/// Compile an `ato.capsule/1` static Web route into a portable wire v3 bundle
-/// with no build: the packer hashes the tree this route already declares.
+/// Compile an `ckd.capsule/1` static Web route, or a source that fits an App
+/// Preset, into a portable wire v3 bundle with no build: the packer hashes the
+/// tree that route declares.
 fn static_bundle(args: StaticBundleArgs) -> Result<()> {
     let schema = match args.tree_schema.as_str() {
-        "v1" => "ato.portable-tree/1",
-        "v2" => "ato.portable-tree/2",
+        "v1" => "ckd.portable-tree/1",
+        "v2" => "ckd.portable-tree/2",
         other => anyhow::bail!("unknown --tree-schema {other}"),
     };
-    let (bytes, bundle) = ato_portable_application::build_static_bundle_with_schema(
-        &args.source,
-        &args.title,
-        schema,
-    )
+    let manifest = ato_formation::capsule_toml::manifest_path(&args.source)?;
+    let packed = if manifest.exists() {
+        if args.preset.is_some() {
+            anyhow::bail!(
+                "{} already exists; --preset is only for a source without ckd.toml or capsule.toml",
+                manifest.display()
+            );
+        }
+        // A manifested source keeps the existing behaviour: the packer reads
+        // the authoring file it already has.
+        ato_portable_application::build_static_bundle_with_schema(&args.source, &args.title, schema)
+    } else {
+        let preset = args.preset.with_context(|| {
+            format!(
+                "no {} in {}; pass --preset single-html or --preset static-files",
+                ato_formation::capsule_toml::CKD_FILE_NAME,
+                args.source.display()
+            )
+        })?;
+        // The Preset synthesizes the same authoring pair an author would have
+        // written by hand; the packer binds it to the tree it hashes.
+        ato_portable_application::build_static_bundle_with_draft(
+            &args.source,
+            &args.title,
+            schema,
+            ato_formation::preset::synthesize_authoring(preset.authoring()),
+        )
+    }
     .with_context(|| format!("compile static bundle from {}", args.source.display()))?;
+    let (bytes, bundle) = packed;
     fs::write(&args.output, &bytes)
         .with_context(|| format!("write static bundle {}", args.output.display()))?;
     println!("Packed: {}", args.output.display());
@@ -1076,17 +1827,12 @@ fn portable_peer_shim(args: PortablePeerShimArgs) -> Result<()> {
 }
 
 fn desktop_inspect(project: &str) -> Result<()> {
-    let path = project_path(project, false)?;
+    let path = project_path(project)?;
     let view = desktop_control::inspect(&path)?;
     println!("{}", serde_json::to_string(&view)?);
     Ok(())
 }
 
-/// Run a Formation request against the local Runtime and print the result.
-///
-/// The JSON result goes to stdout either way — the attempts are the
-/// evidence. Exit status says which variant came back: 'formed' is success,
-/// 'no_verified_route' is not.
 fn read_token(path: &Path) -> Result<String> {
     Ok(std::fs::read_to_string(path)
         .with_context(|| format!("cannot read the token file {}", path.display()))?
@@ -1112,7 +1858,7 @@ fn browser_verifier_command(
         .with_context(|| format!("cannot read the browser verifier at {}", dir.display()))?;
     let contained = chrome
         .as_deref()
-        .context("the browser verifier needs --browser-chrome (or ATO_BROWSER_CHROME_PATH)")
+        .context("the browser verifier needs --browser-chrome (or CKD_BROWSER_CHROME_PATH)")
         .and_then(|chrome| BrowserVerifierSandboxSpec::node_helper(&dir, node, chrome));
     match contained {
         Ok(spec) => {
@@ -1339,8 +2085,80 @@ fn runtime_network_serve(args: RuntimeNetworkServeArgs) -> Result<()> {
             }),
             poll: std::time::Duration::from_secs(2),
             max_tickets: args.max_attempts,
+            idle_exit: None,
         },
     )
+}
+
+fn inspect_formation(
+    path: &Path,
+    derivation: Option<&Path>,
+    contract: Option<&Path>,
+    json: bool,
+) -> Result<()> {
+    use ato_formation::authoring::{BoundContract, BoundDerivation};
+    let evidence = ato_formation::repository_evidence::inspect(path)
+        .with_context(|| format!("inspect {}", path.display()))?;
+    let declarations = (derivation.zip(contract))
+        .map(|(d, k)| -> Result<(BoundDerivation, BoundContract)> {
+            Ok((read_inspection_json(d)?, read_inspection_json(k)?))
+        })
+        .transpose()?;
+    let execution = declarations
+        .as_ref()
+        .map(|(d, k)| ato_formation::requirements::inspection::inspect(d, k));
+    if json || !std::io::stdout().is_terminal() {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "repository": evidence, "declared_execution": execution,
+            }))?
+        );
+        return Ok(());
+    }
+
+    println!("Source: {}", path.display());
+    let signals: std::collections::BTreeSet<_> =
+        evidence.facts.iter().map(|fact| fact.signal).collect();
+    if signals.is_empty() {
+        println!("No execution hints found.");
+    } else {
+        let signals = signals
+            .iter()
+            .map(|signal| format!("{signal:?}"))
+            .collect::<Vec<_>>();
+        println!("Execution hints: {}", signals.join(", "));
+    }
+    if !evidence.entrypoint_names.is_empty() {
+        println!("Entrypoint names: {}", evidence.entrypoint_names.join(", "));
+    }
+    if !evidence.declared_container_ports.is_empty() {
+        let ports = evidence
+            .declared_container_ports
+            .iter()
+            .map(u16::to_string)
+            .collect::<Vec<_>>();
+        println!("Declared container ports: {}", ports.join(", "));
+    }
+    if let Some(execution) = execution {
+        println!(
+            "Declared route: {} components and {} ports",
+            execution.components.len(),
+            execution.ports.len()
+        );
+    }
+    if !evidence.unscanned_files.is_empty() {
+        println!(
+            "Files not fully scanned: {}",
+            evidence.unscanned_files.join(", ")
+        );
+    }
+    println!(
+        "To build and verify this source, run: ckd form {}",
+        display_path_argument(path)
+    );
+    println!("Use --json for the complete inspection.");
+    Ok(())
 }
 
 fn read_inspection_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
@@ -1355,11 +2173,29 @@ fn read_inspection_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T
     serde_json::from_slice(&bytes).context("invalid inspection JSON")
 }
 
+fn build_formation(args: FormArgs) -> Result<()> {
+    if args.runtime_network {
+        form_on_runtime_network(args)
+    } else {
+        form(args)
+    }
+}
+
+fn inspect_formation_args(args: FormInspectArgs) -> Result<()> {
+    inspect_formation(
+        &args.path,
+        args.derivation.as_deref(),
+        args.contract.as_deref(),
+        args.json,
+    )
+}
+
 fn form(args: FormArgs) -> Result<()> {
     use ato_formation::request::{
         ContractSource, FormationNetworkPolicy, FormationPolicy, FormationRequest, FormationResult,
         InitialCondition, RuntimeConstraint, SearchBudget,
     };
+    use ato_formation_worker::local::{LocalArtifact, run_with_artifact};
 
     let network = match args.network.as_str() {
         "denied" => FormationNetworkPolicy::Denied,
@@ -1369,7 +2205,7 @@ fn form(args: FormArgs) -> Result<()> {
     let out_dir = args.out.unwrap_or_else(|| {
         dirs::cache_dir()
             .unwrap_or_else(std::env::temp_dir)
-            .join("ato")
+            .join("ckd")
             .join("formation")
     });
     let work_root = args.work_root.unwrap_or_else(|| out_dir.join("work"));
@@ -1410,30 +2246,153 @@ fn form(args: FormArgs) -> Result<()> {
         browser_verifier,
         browser_budget: ato_formation::browser::BrowserBudget::default(),
     };
-    let result = ato_formation_worker::local::run(&request, &env)?;
-    println!("{}", serde_json::to_string_pretty(&result)?);
-    match result {
-        FormationResult::Formed { .. } => Ok(()),
-        FormationResult::NoVerifiedRoute { .. } => {
-            bail!("formation produced no verified route")
+    let (result, artifact) = run_with_artifact(&request, &env)?;
+    if args.json || !std::io::stdout().is_terminal() {
+        println!("{}", serde_json::to_string_pretty(&result)?);
+    }
+    match (result, artifact) {
+        (FormationResult::Formed { .. }, Some(artifact)) => {
+            if !args.json {
+                match artifact {
+                    LocalArtifact::StaticWeb(path) => {
+                        eprintln!("Static site saved to {}", path.display());
+                        eprintln!(
+                            "Preview it with: ckd formation preview {}",
+                            display_path_argument(&path)
+                        );
+                    }
+                    LocalArtifact::ProcessArchive(path) => {
+                        eprintln!("Verified process workspace saved to {}", path.display());
+                    }
+                }
+            }
+            Ok(())
+        }
+        (FormationResult::NoVerifiedRoute { attempts, .. }, _) => {
+            let mut reasons = Vec::new();
+            for attempt in &attempts {
+                if let Some(failure) = &attempt.failure
+                    && !reasons.contains(&failure.message.as_str())
+                {
+                    reasons.push(failure.message.as_str());
+                }
+                if reasons.len() == 3 {
+                    break;
+                }
+            }
+            if reasons.is_empty() {
+                bail!(
+                    "Formation produced no verified route. Use `ckd form --json` for attempt details"
+                );
+            }
+            bail!(
+                "Formation produced no verified route:\n  {}",
+                reasons.join("\n  ")
+            );
+        }
+        (FormationResult::Formed { .. }, None) => {
+            bail!("Formation did not report a saved artifact")
         }
     }
 }
 
+fn preview_formation(artifact: &Path, no_open: bool) -> Result<()> {
+    let artifact = artifact
+        .canonicalize()
+        .with_context(|| format!("open Formation artifact directory {}", artifact.display()))?;
+    let digest = artifact
+        .file_name()
+        .and_then(|name| name.to_str())
+        .filter(|name| {
+            name.len() == 64
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
+        .context("Use the unrenamed static artifact directory printed by `ckd form`")?;
+    let stop = terminal_shutdown_flag()?;
+    let cache = ato_home()?.join("cache");
+    fs::create_dir_all(&cache)?;
+    let scratch = tempfile::Builder::new()
+        .prefix("ato-form-preview-")
+        .tempdir_in(cache)?;
+    let server = ato_runtime_attempt::retained::preview_static_artifact(
+        &artifact,
+        &format!("sha256:{digest}"),
+        scratch.path(),
+    )
+    .with_context(|| format!("validate static Formation artifact {}", artifact.display()))?;
+    let url = server.base_url();
+    println!("Preview: {url}");
+    println!("Press Ctrl-C to stop the preview.");
+    if !no_open && let Err(error) = open_browser(&url) {
+        eprintln!("Open {url} in your browser ({error})");
+    }
+    while !stop.load(Ordering::Relaxed) {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn terminal_shutdown_flag() -> Result<Arc<AtomicBool>> {
+    let flag = Arc::new(AtomicBool::new(false));
+    signal_hook::flag::register(signal_hook::consts::SIGINT, Arc::clone(&flag))?;
+    signal_hook::flag::register(signal_hook::consts::SIGTERM, Arc::clone(&flag))?;
+    Ok(flag)
+}
+
+#[cfg(windows)]
+fn terminal_shutdown_flag() -> Result<&'static AtomicBool> {
+    use windows::Win32::System::Console::{CTRL_BREAK_EVENT, CTRL_C_EVENT, SetConsoleCtrlHandler};
+    use windows::core::BOOL;
+
+    static STOP: AtomicBool = AtomicBool::new(false);
+    unsafe extern "system" fn on_console_event(event: u32) -> BOOL {
+        if matches!(event, CTRL_C_EVENT | CTRL_BREAK_EVENT) {
+            STOP.store(true, Ordering::Relaxed);
+            return BOOL(1);
+        }
+        BOOL(0)
+    }
+    // Windows calls a process-lifetime function that only touches a static flag.
+    unsafe { SetConsoleCtrlHandler(Some(on_console_event), true)? };
+    Ok(&STOP)
+}
+
 fn init(args: InitArgs) -> Result<()> {
-    let project = project_path(&args.capsule, true)?;
-    let repository = LocalCapsuleRepository::open(&project)?;
-    if repository.head("main")?.is_some() {
+    let project = Path::new(&args.capsule);
+    let config = load_config(project).with_context(|| {
+        format!(
+            "`ckd init` needs a valid schema 1 ckd.toml (legacy: capsule.toml) in {}. See `ckd init --help`",
+            project.display()
+        )
+    })?;
+    let project = project_path(&args.capsule)?;
+    let bindings: BTreeMap<_, _> = args.bindings.into_iter().collect();
+    preflight(&project, &config, &bindings)?;
+
+    let report_repository = || {
+        format!(
+            "Capsule initialization failed. {} may contain files from this attempt",
+            project.join(".capsule").display()
+        )
+    };
+    let repository = LocalCapsuleRepository::open(&project).with_context(report_repository)?;
+    if repository
+        .head("main")
+        .with_context(report_repository)?
+        .is_some()
+    {
         bail!(
             "Capsule is already initialized at {}",
             repository.root().display()
         );
     }
-    let config = load_config(&project)?;
-    let bindings: BTreeMap<_, _> = args.bindings.iter().cloned().collect();
-    preflight(&repository, &config, &bindings)?;
-    let initial = initial_computation(&repository, config)?;
-    repository.create_branch("main", &initial, None)?;
+    let initial = initial_computation(&repository, config).with_context(report_repository)?;
+    repository
+        .create_branch("main", &initial, None)
+        .with_context(report_repository)?;
     println!("{initial}");
     if !args.initial_only {
         start_durable(
@@ -1443,7 +2402,14 @@ fn init(args: InitArgs) -> Result<()> {
             &bindings,
             None,
             &cli_materializers,
-        )?;
+        )
+        .with_context(|| {
+            format!(
+                "Capsule initialized at {}, but its Run could not start. Fix the error and retry with `ckd resume {}`",
+                repository.root().display(),
+                display_path_argument(&project)
+            )
+        })?;
         // The CLI exits here, so the run is reparented to init and reaped by
         // it. Nothing to wait on.
     }
@@ -1452,7 +2418,7 @@ fn init(args: InitArgs) -> Result<()> {
 
 fn resume(args: ResumeArgs) -> Result<()> {
     let selector: CapsuleSelector = args.selector.parse()?;
-    let project = project_path(&selector.capsule, false)?;
+    let project = project_path(&selector.capsule)?;
     let repository = LocalCapsuleRepository::open(project)?;
     let selected = repository.resolve(&selector)?;
     let selected_state = load_runtime_state(&selected, repository.objects())?;
@@ -1508,7 +2474,7 @@ fn resume(args: ResumeArgs) -> Result<()> {
 }
 
 fn stop(capsule: &str) -> Result<()> {
-    let project = project_path(capsule, false)?;
+    let project = project_path(capsule)?;
     let repository = LocalCapsuleRepository::open(project)?;
     let sealed =
         ato_local_execution::stop_and_seal(&repository)?.context("Capsule has no active Run")?;
@@ -1518,13 +2484,13 @@ fn stop(capsule: &str) -> Result<()> {
 
 fn encap(args: EncapArgs) -> Result<()> {
     let selector: CapsuleSelector = args.selector.parse()?;
-    let project = project_path(&selector.capsule, false)?;
+    let project = project_path(&selector.capsule)?;
     let repository = LocalCapsuleRepository::open(project)?;
     let target = repository.resolve(&selector)?;
     let state = load_runtime_state(&target, repository.objects())?;
     let selected = if args.materializers.is_empty() {
         if state.config.encap.materializers.is_empty() {
-            vec!["ato.replay@1".to_owned()]
+            vec!["ckd.replay@1".to_owned()]
         } else {
             state.config.encap.materializers.clone()
         }
@@ -1553,7 +2519,7 @@ fn encode_materializations(
     let capture_policy = workspace_policy(&state.config)?;
     let (records_v2, replay_anchor, record_frontier_ref) = if selected
         .iter()
-        .any(|materializer| materializer == "ato.replay@2")
+        .any(|materializer| materializer == "ckd.replay@2")
     {
         let (records, anchor, frontier) =
             load_run_record_frontier(repository, &selector.branch, target)?;
@@ -1595,13 +2561,13 @@ fn encode_materializations(
 fn upload(args: UploadArgs) -> Result<()> {
     let token = auth_device::resolve_token(args.auth_token, &args.api_url)?;
     let selector: CapsuleSelector = args.selector.parse()?;
-    let project = project_path(&selector.capsule, false)?;
+    let project = project_path(&selector.capsule)?;
     let repository = LocalCapsuleRepository::open(project)?;
     let target = repository.resolve(&selector)?;
     let state = load_runtime_state(&target, repository.objects())?;
     let selected = if args.materializers.is_empty() {
         if state.config.encap.materializers.is_empty() {
-            vec!["ato.replay@2".to_owned()]
+            vec!["ckd.replay@2".to_owned()]
         } else {
             state.config.encap.materializers.clone()
         }
@@ -1614,7 +2580,7 @@ fn upload(args: UploadArgs) -> Result<()> {
         .map(|entry| GraphMaterialization {
             id: entry.materializer_id.clone(),
             descriptor_ref: entry.descriptor_ref.clone(),
-            restore_capability: if entry.materializer_id == "ato.snapshot@1" {
+            restore_capability: if entry.materializer_id == "ckd.snapshot@1" {
                 GraphRestoreCapability::VerifyOnly
             } else {
                 GraphRestoreCapability::Supported
@@ -1742,7 +2708,7 @@ fn load_run_record_frontier(
     }
     let [association] = matches.as_slice() else {
         bail!(
-            "ato.replay@2 requires exactly one sealed RecordFrontier for {target}; found {}",
+            "ckd.replay@2 requires exactly one sealed RecordFrontier for {target}; found {}",
             matches.len()
         );
     };
@@ -1764,22 +2730,141 @@ fn load_run_record_frontier(
     ))
 }
 
-fn run_capsule(args: RunArgs) -> Result<()> {
-    if args.capsule.extension().and_then(|value| value.to_str()) != Some("capsule")
-        || !args.capsule.is_file()
-    {
+fn read_local_bundle(path: &Path, require_capsule_extension: bool) -> Result<Vec<u8>> {
+    let input = path.display();
+    let metadata = match fs::metadata(path) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            bail!("Capsule file does not exist: {input}. Check the path and try again");
+        }
+        Err(error) => return Err(error).with_context(|| format!("read Capsule file {input}")),
+    };
+    if metadata.is_dir() {
         bail!(
-            "`ato run` accepts only a portable .capsule file; author repositories with `ato init`"
+            "{input} is a directory. Pass a portable .capsule file. To preview a static artifact produced by `ckd form`, use `ckd formation preview`"
         );
     }
-    let bytes = fs::read(&args.capsule)?;
-    match decode_capsule_bundle_document(&bytes)? {
-        CapsuleBundleDocument::ComputationV2(bundle) => run_computation_bundle(args, bundle),
+    if !metadata.is_file() {
+        bail!("{input} is not a regular file. Pass a portable .capsule file");
+    }
+    if require_capsule_extension && path.extension().is_none_or(|value| value != "capsule") {
+        bail!("{input} does not have a .capsule extension. Pass a portable .capsule file");
+    }
+    fs::read(path).with_context(|| format!("read Capsule file {input}"))
+}
+
+fn admission_reasons(reasons: &[ato_host_facts::Reason]) -> String {
+    let messages = reasons
+        .iter()
+        .filter(|reason| !reason.code.is_warning())
+        .map(|reason| reason.message.as_str())
+        .collect::<Vec<_>>();
+    if messages.is_empty() {
+        "This machine does not meet the route's requirements.".to_owned()
+    } else {
+        messages.join("\n")
+    }
+}
+
+fn run_capsule(mut args: RunArgs) -> Result<()> {
+    // `capsules/<owner>/<name>[:tag|@digest]` is a Hub reference only when no
+    // such local path exists: an existing file keeps exactly its old meaning.
+    let detailed = args.verbose || !std::io::stderr().is_terminal();
+    let data = if args.no_open || args.list_bindings || args.list_derivations {
+        None
+    } else {
+        Some(run_data::select(&args)?)
+    };
+    let saved = data.as_ref().and_then(|data| data.selected.as_ref());
+    if let Some(saved) = saved {
+        args.derivation = Some(saved.derivation().to_owned());
+    }
+    if !args.no_open
+        && saved.is_none()
+        && !args.capsule.exists()
+        && let Some(reference) = args
+            .capsule
+            .to_str()
+            .filter(|value| value.starts_with("capsules/"))
+    {
+        eprintln!("Looking up {reference} on the Hub…");
+    }
+    let pulled = if let Some(saved) = saved {
+        saved.source()
+    } else {
+        hub_public::resolve_for_run_with_progress(
+            &args.capsule,
+            &args.api_url,
+            &ato_home()?,
+            !args.no_open && !args.list_bindings && !args.list_derivations,
+        )
+        .map(|hub| {
+            let path = hub
+                .as_ref()
+                .map_or(&args.capsule, |resolved| &resolved.bundle_path);
+            (path.clone(), hub)
+        })
+    };
+    let (local_path, hub) = pulled
+        .map_err(|error| {
+            if !args.verbose
+                && error.downcast_ref::<reqwest::Error>().is_some_and(|error| error.is_connect() || error.is_timeout())
+                && let Ok(url) = reqwest::Url::parse(&args.api_url)
+            {
+                let origin = url.origin().ascii_serialization();
+                return anyhow::anyhow!(
+                    "Could not fetch the Capsule from Capsule Hub at {origin}. Check your connection and the --api-url, then retry. Use --verbose for connection details"
+                );
+            }
+            error
+        })?;
+    if let Some(resolved) = &hub {
+        if detailed {
+            eprintln!(
+                "Resolved {} [{}] -> {}",
+                resolved.reference.reference(),
+                resolved.reference.query(),
+                resolved.digest
+            );
+        } else {
+            eprintln!("Found {} on the Hub.", resolved.reference.reference());
+        }
+    }
+    let bytes = read_local_bundle(&local_path, true)?;
+    let bundle = decode_capsule_bundle_document(&bytes)
+        .with_context(|| format!("invalid .capsule file {}", local_path.display()))?;
+    match bundle {
+        CapsuleBundleDocument::ComputationV2(bundle) => {
+            if args.data_id.is_some() || args.fresh || args.on_exit.is_some() || args.headless {
+                bail!("These Run data options require a portable application bundle (wire v3/v4)");
+            }
+            if args.list_bindings {
+                bail!(
+                    "--list-bindings requires a portable application bundle. Authored computation bundles declare their bindings in ckd.toml"
+                );
+            }
+            if args.list_derivations {
+                // A computation-root wire v2 bundle declares no Derivation; the
+                // listing surface is the portable application's, and silently
+                // starting a Run instead would be the wrong answer to a
+                // read-only request.
+                bail!(
+                    "--list-derivations requires a portable application (wire v3/v4); this is a computation-root wire v2 bundle"
+                );
+            }
+            if hub.is_some() {
+                bail!(
+                    "{}: the Hub served a computation-root wire v2 bundle; a Hub capsule is a portable application (wire v3/v4)",
+                    hub_public::ERR_INVALID_BUNDLE
+                );
+            }
+            run_computation_bundle(args, bundle)
+        }
         CapsuleBundleDocument::PortableApplicationV3(bundle) => {
-            run_portable_application(args, &bytes, bundle)
+            run_portable_application(args, &bytes, bundle, hub.as_ref(), data)
         }
         CapsuleBundleDocument::PortableApplicationV4(bundle) => {
-            run_portable_application(args, &bytes, bundle)
+            run_portable_application(args, &bytes, bundle, hub.as_ref(), data)
         }
     }
 }
@@ -1788,15 +2873,121 @@ fn local_application_store() -> Result<LocalApplicationStore> {
     LocalApplicationStore::open(ato_home()?).map_err(Into::into)
 }
 
-fn import_local_application(args: AppImportArgs) -> Result<()> {
-    if args.capsule.extension().and_then(|value| value.to_str()) != Some("capsule")
-        || !args.capsule.is_file()
-    {
-        bail!("`ato app import` accepts only a portable .capsule file");
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LocalWorkerLaunch {
+    bindings: BTreeMap<String, String>,
+    approve_source_build: bool,
+    allow_unsigned_native: bool,
+}
+
+fn install_local_application(args: AppInstallArgs) -> Result<()> {
+    let home = ato_home()?;
+    let hub = hub_public::resolve_for_run(&args.capsule, &args.api_url, &home)?;
+    let path = hub
+        .as_ref()
+        .map_or(&args.capsule, |resolved| &resolved.bundle_path);
+    let bytes = read_local_bundle(path, false)?;
+    let bundle = portable_export_bundle(&bytes)
+        .with_context(|| format!("Invalid portable application file {}", path.display()))?;
+    check_requested_derivation(
+        &bundle,
+        args.derivation.as_deref(),
+        &args.capsule,
+        &args.api_url,
+    )?;
+    let candidates =
+        derivation_selection::candidates(&bundle, &bundle_sha256(&bytes), &home.join("runs"))?;
+    let selected = match derivation_selection::resolve_choice(
+        &bundle.index.derivations,
+        args.derivation.as_deref(),
+    ) {
+        DerivationChoice::Explicit(reference) | DerivationChoice::Only(reference) => reference,
+        DerivationChoice::NeedsSelection if stdin_is_a_terminal() => select_from_menu(&candidates)?,
+        DerivationChoice::NeedsSelection => {
+            for line in derivation_selection::render_candidates(&candidates) {
+                eprintln!("{line}");
+            }
+            return Err(derivation_selection::selection_required(&candidates));
+        }
+    };
+    let candidate = candidates
+        .derivations
+        .iter()
+        .find(|candidate| candidate.derivation_ref == selected)
+        .context("the selected Derivation is not in this capsule")?;
+    if let Some(invalid) = &candidate.invalid {
+        bail!("{invalid}");
     }
-    let bytes =
-        fs::read(&args.capsule).with_context(|| format!("read {}", args.capsule.display()))?;
-    let instance = local_application_store()?.import(&bytes, args.derivation.as_deref())?;
+    if !candidate.runnable {
+        return Err(derivation_selection::capability_unavailable(
+            candidate,
+            &args.capsule.display().to_string(),
+        ));
+    }
+    for line in derivation_selection::render_permissions(candidate) {
+        eprintln!("{line}");
+    }
+    if !candidate.permissions.is_empty() && !args.accept_permissions {
+        if !stdin_is_a_terminal() {
+            bail!("installation requires --accept-permissions or an interactive terminal");
+        }
+        confirm_permissions(candidate)?;
+    }
+    let store = local_application_store()?;
+    let instance = store.import(&bytes, Some(&selected))?;
+    // Print the recovery handle even if preparation fails; do not label a
+    // failed first launch as a completed installation.
+    println!("Imported Instance: {}", instance.instance_id);
+    start_local_instance(AppStartArgs {
+        instance: instance.instance_id.clone(),
+        bindings: Vec::new(),
+        list_bindings: false,
+        no_open: false,
+        verification_receipt: args.verification_receipt,
+        approve_source_build: args.allow_native_source_build,
+        allow_unsigned_native: args.allow_unsigned_native,
+    })?;
+    if let Some(resolved) = hub
+        && let Some(run) = store.active_run(&instance.instance_id)?
+        && let Some(receipt) = run.receipt_path.as_ref()
+    {
+        let path = store
+            .run_root(&instance.instance_id, &run.run_id)?
+            .join(receipt);
+        if let Ok(bytes) = fs::read(path)
+            && let Ok(receipt) = serde_json::from_slice(&bytes)
+        {
+            hub_public::report_successful_run(&resolved, &receipt);
+        }
+    }
+    println!(
+        "Installed. Restart with: ckd app start {}{}{}",
+        instance.instance_id,
+        if args.allow_native_source_build {
+            " --allow-native-source-build"
+        } else {
+            ""
+        },
+        if args.allow_unsigned_native {
+            " --allow-unsigned-native"
+        } else {
+            ""
+        }
+    );
+    Ok(())
+}
+
+fn import_local_application(args: AppImportArgs) -> Result<()> {
+    let bytes = read_local_bundle(&args.capsule, true)?;
+    let approval = if args.approve_state_migration {
+        StateMigrationApproval::granted()
+    } else {
+        StateMigrationApproval::not_granted()
+    };
+    let instance = local_application_store()?
+        .import_with_state_migration(&bytes, args.derivation.as_deref(), approval)
+        .with_context(|| format!("Import {}", args.capsule.display()))?;
     println!("{}", serde_json::to_string_pretty(&instance)?);
     Ok(())
 }
@@ -1808,8 +2999,29 @@ fn start_local_instance(args: AppStartArgs) -> Result<()> {
     let bundle_bytes = store.bundle_bytes(&instance)?;
     let bundle = portable_export_bundle(&bundle_bytes)?;
     let selected = validate_bundle_for_derivation(&bundle, &instance.selected_derivation_ref)?;
-    resolve_application_bindings(&selected.application, &bindings)?;
-    let binding_payload = serde_json::to_vec(&bindings)?;
+    if args.list_bindings {
+        return print_application_bindings(
+            &selected.application,
+            false,
+            "Supply a value for this Run with --bind BINDING_ID=VALUE.",
+        );
+    }
+    resolve_application_bindings(&selected.application, &bindings).with_context(|| {
+        format!(
+            "Check the app's declared connection IDs with `ckd app start {} --list-bindings`",
+            instance.instance_id
+        )
+    })?;
+    // The state this Run will actually receive is observed before a Run exists.
+    // A snapshot reference in the Instance metadata is never evidence by itself:
+    // if the live state no longer observes the saved digests, start fails with
+    // `instance_state_unverified` and no Run is claimed, so no receipt exists.
+    store.observe_run_state(&instance.instance_id, &instance.selected_derivation_ref)?;
+    let binding_payload = serde_json::to_vec(&LocalWorkerLaunch {
+        bindings,
+        approve_source_build: args.approve_source_build,
+        allow_unsigned_native: args.allow_unsigned_native,
+    })?;
     let starting = store.claim_run(&instance.instance_id)?;
     let run_root = store.run_root(&instance.instance_id, &starting.run_id)?;
     if matches!(
@@ -1830,7 +3042,7 @@ fn start_local_instance(args: AppStartArgs) -> Result<()> {
         .arg(&instance.instance_id)
         .arg(&starting.run_id)
         .arg(&starting.token)
-        .env("ATO_HOME", ato_home()?)
+        .env("CKD_HOME", ato_home()?)
         .stdin(Stdio::piped())
         .stdout(stdout.try_clone()?)
         .stderr(stdout);
@@ -1851,7 +3063,10 @@ fn start_local_instance(args: AppStartArgs) -> Result<()> {
         let _ = store.release_run(&instance.instance_id, &starting.token);
         return Err(error).context("deliver runtime Bindings to local Instance worker");
     }
+    println!("Preparing Instance: {}", instance.instance_id);
+    println!("Progress log: {}", log_path.display());
     let wait_started = Instant::now();
+    let startup_timeout = if args.approve_source_build { 7200 } else { 600 };
     let active = loop {
         if let Some(active) = store.active_run(&instance.instance_id)?
             && active.token == starting.token
@@ -1866,11 +3081,11 @@ fn start_local_instance(args: AppStartArgs) -> Result<()> {
                 log_path.display()
             );
         }
-        if wait_started.elapsed() > Duration::from_secs(60) {
+        if wait_started.elapsed() > Duration::from_secs(startup_timeout) {
             terminate_unactivated_worker(&mut child);
             let _ = store.release_run(&instance.instance_id, &starting.token);
             bail!(
-                "local Instance worker did not become active within 60 seconds; see {}",
+                "local Instance worker did not become active within {startup_timeout} seconds; see {}",
                 log_path.display()
             );
         }
@@ -1895,8 +3110,24 @@ fn start_local_instance(args: AppStartArgs) -> Result<()> {
     println!("Run: {}", active.run_id);
     println!("Capsule: {}", instance.contract_ref);
     println!("Route: {}", instance.selected_derivation_ref);
-    println!("URL: {url}");
-    if !args.no_open {
+    if selected
+        .native
+        .as_ref()
+        .is_some_and(|n| n.descriptor.local_window)
+    {
+        println!("Surface: local desktop window");
+        for (id, path) in store.filesystem_state_paths(&instance.instance_id)? {
+            println!("Saved data ({id}): {}", path.display());
+        }
+    } else {
+        println!("URL: {url}");
+    }
+    if !args.no_open
+        && !selected
+            .native
+            .as_ref()
+            .is_some_and(|n| n.descriptor.local_window)
+    {
         open_browser(url)?;
     }
     Ok(())
@@ -1943,6 +3174,42 @@ fn prevent_worker_from_inheriting_parent_stdio() -> Result<()> {
     Ok(())
 }
 
+fn list_local_instances(json: bool) -> Result<()> {
+    #[derive(serde::Serialize)]
+    struct InstanceSummary {
+        instance_id: String,
+        application_id: String,
+        created_at: String,
+        status: &'static str,
+    }
+
+    let store = local_application_store()?;
+    let entries = store
+        .instances()?
+        .into_iter()
+        .map(|instance| {
+            let active = store.active_run(&instance.instance_id)?;
+            Ok(InstanceSummary {
+                instance_id: instance.instance_id,
+                application_id: instance.application_id,
+                created_at: instance.created_at,
+                status: active.as_ref().map_or("stopped", |run| run.status.as_str()),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    if json {
+        println!("{}", serde_json::to_string_pretty(&entries)?);
+    } else if entries.is_empty() {
+        println!("No local apps. Install one with: ckd app install <CAPSULE>");
+    } else {
+        println!("{:<46} STATUS", "INSTANCE");
+        for entry in entries {
+            println!("{:<46} {}", entry.instance_id, entry.status);
+        }
+    }
+    Ok(())
+}
+
 fn inspect_local_instance(instance_id: &str) -> Result<()> {
     let store = local_application_store()?;
     let instance = store.instance(instance_id)?;
@@ -1986,6 +3253,7 @@ fn export_local_instance(args: AppExportArgs) -> Result<()> {
 
 fn stop_local_instance(instance_id: &str) -> Result<()> {
     let store = local_application_store()?;
+    store.instance(instance_id)?;
     let active = store
         .active_run(instance_id)?
         .context("local Instance has no active Run")?;
@@ -2076,7 +3344,7 @@ fn record_stop(root: Option<&Path>, stopped: &Result<()>) -> Result<()> {
     use ato_runtime_attempt::realize::StopClass;
     let class = StopClass::of(stopped);
     let record = serde_json::json!({
-        "schema": "ato.local-run-lifecycle/1",
+        "schema": "ckd.local-run-lifecycle/1",
         "stop": if stopped.is_ok() { "succeeded" } else { "failed" },
         "stop_confirmed": class.is_confirmed(),
         "scratch_removed": matches!(class, StopClass::Confirmed),
@@ -2134,10 +3402,11 @@ fn portable_instance_worker(args: PortableInstanceWorkerArgs) -> Result<()> {
         .take(1024 * 1024)
         .read_to_end(&mut binding_payload)
         .context("read runtime Bindings from parent")?;
-    let bindings = if binding_payload.is_empty() {
-        BTreeMap::new()
+    let launch: LocalWorkerLaunch = if binding_payload.is_empty() {
+        LocalWorkerLaunch::default()
     } else {
-        serde_json::from_slice(&binding_payload).context("decode runtime Bindings from parent")?
+        serde_json::from_slice(&binding_payload)
+            .context("decode local worker launch options from parent")?
     };
     let store = local_application_store()?;
     let claimed = store
@@ -2149,7 +3418,7 @@ fn portable_instance_worker(args: PortableInstanceWorkerArgs) -> Result<()> {
     {
         bail!("local Instance Run claim does not match this worker");
     }
-    let result = portable_instance_worker_claimed(&store, &claimed, &bindings);
+    let result = portable_instance_worker_claimed(&store, &claimed, &launch);
     if let Err(error) = &result
         && let Some(ato_runtime_attempt::realize::CandidateStopFailure::Unconfirmed {
             reason,
@@ -2169,7 +3438,7 @@ fn portable_instance_worker(args: PortableInstanceWorkerArgs) -> Result<()> {
 fn portable_instance_worker_claimed(
     store: &LocalApplicationStore,
     claimed: &LocalInstanceRun,
-    bindings: &BTreeMap<String, String>,
+    launch: &LocalWorkerLaunch,
 ) -> Result<()> {
     #[cfg(unix)]
     let shutdown = Some({
@@ -2185,25 +3454,13 @@ fn portable_instance_worker_claimed(
     let bundle_bytes = store.bundle_bytes(&instance)?;
     let bundle = portable_export_bundle(&bundle_bytes)?;
     let selected = validate_bundle_for_derivation(&bundle, &instance.selected_derivation_ref)?;
-    let restored_snapshot = store.restored_snapshot(&claimed.instance_id)?;
-    if selected.realization != PortableRealizationKind::StaticWeb
-        && restored_snapshot.as_ref().is_some_and(|snapshot| {
-            !snapshot.assets.is_empty()
-                || snapshot.resources.iter().any(|resource| {
-                    resource.protocol != STATE_FILESYSTEM_PROTOCOL
-                        || !selected
-                            .derivation
-                            .state
-                            .iter()
-                            .any(|state| state.id == resource.slot)
-                })
-        })
-    {
-        bail!(
-            "local dynamic Instance snapshot restore supports only its declared filesystem state"
-        );
-    }
-    let restored_snapshot_ref = instance.data_snapshot_ref.clone();
+    // Authoritative Run gate, immediately before the attempt is built: the state
+    // the runtime is about to receive must observe the saved digests. Only then
+    // does the attempt cite the saved snapshot, so the common verifier can only
+    // mark that requirement Satisfied from state this Run actually gets.
+    let observed =
+        store.observe_run_state(&claimed.instance_id, &instance.selected_derivation_ref)?;
+    let restored_snapshot_ref = observed.snapshot_ref;
     let static_state = if selected.realization == PortableRealizationKind::StaticWeb {
         store
             .local_surface_snapshot(&claimed.instance_id)?
@@ -2240,8 +3497,15 @@ fn portable_instance_worker_claimed(
             restored_snapshot_ref: restored_snapshot_ref.as_deref(),
             static_state,
             filesystem_state: Some(&filesystem_state),
-            bindings: Some(bindings),
+            bindings: Some(&launch.bindings),
             run_id: Some(&claimed.run_id),
+            host_facts: None,
+        },
+        launch.allow_unsigned_native,
+        if launch.approve_source_build {
+            ato_portable_application::portable_run::NativeSourceConsent::Approved
+        } else {
+            ato_portable_application::portable_run::NativeSourceConsent::Unavailable
         },
     )?;
     let result = (|| -> Result<_> {
@@ -2272,6 +3536,9 @@ fn portable_instance_worker_claimed(
                     .is_some_and(|flag| flag.load(Ordering::Relaxed))
             {
                 return Ok((started.runtime.local_storage()?, request.exists()));
+            }
+            if started.runtime.local_window && started.runtime.live.exited()?.is_some() {
+                return Ok((started.runtime.local_storage()?, false));
             }
             if started.runtime.stops_when_a_service_exits {
                 started.runtime.try_wait()?;
@@ -2328,9 +3595,19 @@ fn local_run_process_identity(run: &LocalInstanceRun) -> Result<OwnedProcessIden
     })
 }
 
+fn read_export_input(capsule: &Path, api_url: &str) -> Result<Vec<u8>> {
+    if capsule.exists() {
+        return read_local_bundle(capsule, false);
+    }
+    let hub = hub_public::resolve_for_run(capsule, api_url, &ato_home()?)?;
+    let path = hub
+        .as_ref()
+        .map_or(capsule, |resolved| &resolved.bundle_path);
+    read_local_bundle(path, false)
+}
+
 fn export_plan(args: ExportPlanArgs) -> Result<()> {
-    let bytes =
-        fs::read(&args.capsule).with_context(|| format!("read {}", args.capsule.display()))?;
+    let bytes = read_export_input(&args.capsule, &args.api_url)?;
     let bundle = portable_export_bundle(&bytes)?;
     let mut plan = plan_portable_export(&bundle, bytes.len(), args.portability)?;
     if args.oci_archive.is_some() && args.portability != PortableExportProfile::Offline {
@@ -2421,8 +3698,7 @@ fn export_plan(args: ExportPlanArgs) -> Result<()> {
 }
 
 fn export_portable(args: ExportArgs) -> Result<()> {
-    let bytes =
-        fs::read(&args.capsule).with_context(|| format!("read {}", args.capsule.display()))?;
+    let bytes = read_export_input(&args.capsule, &args.api_url)?;
     let bundle = portable_export_bundle(&bytes)?;
     if args.output.exists() {
         bail!("export output already exists: {}", args.output.display());
@@ -2495,6 +3771,11 @@ fn portable_export_archives(
 }
 
 fn run_computation_bundle(args: RunArgs, bundle: CapsuleBundle) -> Result<()> {
+    if !args.binding_env.is_empty() {
+        bail!(
+            "--bind-env is available for portable applications. This authored computation bundle uses --bind BINDING_ID=VALUE"
+        );
+    }
     if args.no_open || args.verification_receipt.is_some() {
         bail!(
             "--no-open and --verification-receipt are available only for portable application v3 bundles"
@@ -2692,57 +3973,358 @@ fn contract_refusal_message(receipt: &ContractVerificationReceipt) -> String {
     }
 }
 
+/// Whether the numbered menu can be shown.
+///
+/// A test harness has no terminal, so `CKD_TEST_ASSUME_TTY=1` opts into the
+/// interactive path over a pipe. It only ever *adds* a prompt: the
+/// non-interactive refusal is unchanged when it is unset, and the prompt still
+/// requires an answer.
+fn stdin_is_a_terminal() -> bool {
+    std::io::stdin().is_terminal()
+        || std::env::var("CKD_TEST_ASSUME_TTY").is_ok_and(|value| value == "1")
+}
+
+/// Ask which declared Derivation to run.
+///
+/// Only called when stdin is a terminal: a non-interactive invocation never
+/// guesses, it refuses with the candidate list and exit 2.
+fn select_from_menu(candidates: &derivation_selection::DerivationCandidates) -> Result<String> {
+    for line in derivation_selection::render_candidates(candidates) {
+        println!("{line}");
+    }
+    loop {
+        print!(
+            "Select a derivation [1-{}] (q to quit): ",
+            candidates.derivations.len()
+        );
+        std::io::stdout().flush()?;
+        let mut answer = String::new();
+        if std::io::stdin().read_line(&mut answer)? == 0 {
+            eprintln!();
+            return Err(derivation_selection::selection_required(candidates));
+        }
+        match derivation_selection::parse_menu_answer(&answer, candidates.derivations.len()) {
+            Some(derivation_selection::MenuAnswer::Index(index)) => {
+                return Ok(candidates.derivations[index].derivation_ref.clone());
+            }
+            Some(derivation_selection::MenuAnswer::Quit) => {
+                bail!("the Run was cancelled; nothing was started")
+            }
+            None => eprintln!(
+                "choose a number between 1 and {}",
+                candidates.derivations.len()
+            ),
+        }
+    }
+}
+
+/// Ask before exercising the selected route's declared permissions.
+///
+/// The answer is never implied: a Run that needs permissions and has no
+/// terminal is refused instead, and --accept-permissions is the only way to
+/// skip this prompt.
+fn confirm_permissions(candidate: &DerivationCandidate) -> Result<()> {
+    debug_assert!(!candidate.permissions.is_empty());
+    eprint!("Run this Derivation with these permissions? [y/N] ");
+    std::io::stderr().flush()?;
+    let mut answer = String::new();
+    if std::io::stdin().read_line(&mut answer)? == 0 {
+        bail!("the Run was cancelled; nothing was started");
+    }
+    let answer = answer.trim();
+    if answer.eq_ignore_ascii_case("y") || answer.eq_ignore_ascii_case("yes") {
+        Ok(())
+    } else {
+        bail!("the Run was cancelled; nothing was started")
+    }
+}
+
+fn route_listing_command(capsule: &Path, api_url: &str) -> String {
+    let input = display_path_argument(capsule);
+    let mut next = format!(
+        "{} run {input} --list-derivations",
+        ProgramName::current().as_str()
+    );
+    if !capsule.exists()
+        && api_url != auth_device::DEFAULT_API_URL
+        && let Ok(mut url) = reqwest::Url::parse(api_url)
+        && url.set_username("").is_ok()
+        && url.set_password(None).is_ok()
+    {
+        let url = display_path_argument(Path::new(url.as_str()));
+        write!(next, " --api-url {url}").expect("write to String");
+    }
+    next
+}
+
+fn check_requested_derivation(
+    bundle: &PortableApplicationBundle,
+    requested: Option<&str>,
+    capsule: &Path,
+    api_url: &str,
+) -> Result<()> {
+    if let Some(requested) = requested
+        && !bundle
+            .index
+            .derivations
+            .iter()
+            .any(|reference| reference == requested)
+    {
+        let next = route_listing_command(capsule, api_url);
+        bail!(
+            "selected derivation `{requested}` is not declared by this bundle.\nDeclared routes:\n  {}\nCheck which routes your machine can run: {next}",
+            bundle.index.derivations.join("\n  ")
+        );
+    }
+    Ok(())
+}
+
+fn print_application_bindings(
+    application: &ato_portable_application::ValidatedApplication,
+    json: bool,
+    input_help: &str,
+) -> Result<()> {
+    if json || !std::io::stdout().is_terminal() {
+        println!("{}", serde_json::to_string_pretty(&application.bindings)?);
+    } else if application.bindings.is_empty() {
+        println!("{} declares no runtime connections.", application.title);
+    } else {
+        println!("Runtime connections for {}:", application.title);
+        for binding in &application.bindings {
+            let required = if binding.required {
+                "required"
+            } else {
+                "optional"
+            };
+            println!("  {}  {}  {required}", binding.id, binding.protocol);
+        }
+        println!("{input_help}");
+    }
+    Ok(())
+}
+
 fn run_portable_application(
-    args: RunArgs,
+    mut args: RunArgs,
     bundle_bytes: &[u8],
     bundle: ato_objects::PortableApplicationBundle,
+    hub: Option<&hub_public::ResolvedHubCapsule>,
+    data: Option<run_data::Selection>,
 ) -> Result<()> {
-    #[cfg(unix)]
-    let shutdown = Some({
-        let flag = Arc::new(AtomicBool::new(false));
-        signal_hook::flag::register(signal_hook::consts::SIGINT, Arc::clone(&flag))?;
-        signal_hook::flag::register(signal_hook::consts::SIGTERM, Arc::clone(&flag))?;
-        flag
-    });
-    #[cfg(not(unix))]
-    let shutdown: Option<Arc<AtomicBool>> = None;
-    let bindings = runtime_binding_values(args.bindings)?;
-    let selected_derivation = match args.derivation.as_deref() {
-        Some(reference) => reference.to_owned(),
-        None if bundle.index.derivations.len() == 1 => bundle.index.derivations[0].clone(),
-        None => bail!(
-            "portable Capsule declares {} derivations; select one with --derivation <sha256:...>",
-            bundle.index.derivations.len()
-        ),
-    };
+    let detailed = args.verbose || !std::io::stderr().is_terminal();
+    if args.list_bindings {
+        check_requested_derivation(
+            &bundle,
+            args.derivation.as_deref(),
+            &args.capsule,
+            &args.api_url,
+        )?;
+        let route = match &args.derivation {
+            Some(reference) => reference,
+            None => bundle
+                .index
+                .derivations
+                .first()
+                .context("the Capsule declares no routes")?,
+        };
+        let application = validate_bundle_for_derivation(&bundle, route)?.application;
+        return print_application_bindings(
+            &application,
+            args.json,
+            "Run the app to enter required values, or use --bind-env BINDING_ID=ENV_VAR in a script.",
+        );
+    }
+    if args.list_derivations {
+        // Listing reads the same bytes a Run would and probes the same host
+        // facts, but starts nothing and keeps no Run scratch.
+        let admission_root = ato_home()?.join("runs");
+        let candidates = derivation_selection::candidates(
+            &bundle,
+            &bundle_sha256(bundle_bytes),
+            &admission_root,
+        )?;
+        if args.json || !std::io::stdout().is_terminal() {
+            println!("{}", serde_json::to_string_pretty(&candidates)?);
+        } else {
+            let lines = if args.verbose {
+                derivation_selection::render_candidates(&candidates)
+            } else {
+                derivation_selection::render_route_list(&candidates)
+            };
+            for line in lines {
+                println!("{line}");
+            }
+        }
+        return Ok(());
+    }
+    check_requested_derivation(
+        &bundle,
+        args.derivation.as_deref(),
+        &args.capsule,
+        &args.api_url,
+    )?;
+    let choice =
+        derivation_selection::resolve_choice(&bundle.index.derivations, args.derivation.as_deref());
+    // A Run that has to ask which route to start asks before it prepares
+    // anything: a non-interactive invocation is refused with the candidates and
+    // leaves no Run scratch behind.
+    if matches!(choice, DerivationChoice::NeedsSelection) && !stdin_is_a_terminal() {
+        let admission_root = ato_home()?.join("runs");
+        let candidates = derivation_selection::candidates(
+            &bundle,
+            &bundle_sha256(bundle_bytes),
+            &admission_root,
+        )?;
+        for line in derivation_selection::render_candidates(&candidates) {
+            eprintln!("{line}");
+        }
+        return Err(derivation_selection::selection_required(&candidates));
+    }
     let cache = ato_home()?.join("cache");
     fs::create_dir_all(&cache)?;
     let runtime = tempfile::Builder::new()
         .prefix("ato-portable-run-")
-        .tempdir_in(cache)?;
+        .tempdir_in(&cache)?;
+    // A bundle with more than one route is a choice. Every declared route is
+    // projected against these same host facts, so the screen a person answers
+    // and the admission the Run applies cannot disagree.
+    let candidates = if bundle.index.derivations.len() > 1 {
+        Some(derivation_selection::candidates(
+            &bundle,
+            &bundle_sha256(bundle_bytes),
+            runtime.path(),
+        )?)
+    } else {
+        None
+    };
+    let (selected_derivation, chosen_from_menu) = match choice {
+        DerivationChoice::Explicit(reference) | DerivationChoice::Only(reference) => {
+            (reference, false)
+        }
+        DerivationChoice::NeedsSelection => {
+            let candidates = candidates
+                .as_ref()
+                .expect("a bundle with several routes has candidates");
+            (select_from_menu(candidates)?, true)
+        }
+    };
+    // The selected route is admitted and its declared permissions are shown
+    // before anything is realized. A route this host cannot run is refused by
+    // name; no other declared route is ever tried instead.
+    let candidate = candidates.as_ref().and_then(|candidates| {
+        candidates
+            .derivations
+            .iter()
+            .find(|candidate| candidate.derivation_ref == selected_derivation)
+    });
+    if let Some(invalid) = candidate.and_then(|candidate| candidate.invalid.as_ref()) {
+        bail!("{invalid}");
+    }
+    use ato_portable_application::portable_run::{NativeSourceConsent, preflight_local_run};
+    let validated = validate_bundle_for_derivation(&bundle, &selected_derivation)?;
+    let has_managed_data =
+        !validated.derivation.state.is_empty() || bundle.index.instance_snapshot_ref.is_some();
+    let managed_root = (data.is_some() && has_managed_data)
+        .then(run_data::planned_runtime_root)
+        .transpose()?;
+    let preflight_root = managed_root.as_deref().unwrap_or(runtime.path());
+    let host = preflight_portable_route(
+        &validated,
+        preflight_root,
+        &args,
+        hub,
+        bundle.index.derivations.len(),
+        detailed,
+    )?;
+    if let Some(candidate) = candidate {
+        if detailed {
+            for line in derivation_selection::render_permissions(candidate) {
+                eprintln!("{line}");
+            }
+        } else if !candidate.permissions.is_empty() {
+            eprintln!("Requested permissions:");
+            for permission in &candidate.permissions {
+                eprintln!("  - {}: {}", permission.kind, permission.detail);
+            }
+        }
+        if derivation_selection::needs_permission_confirmation(
+            chosen_from_menu,
+            args.accept_permissions,
+            candidate,
+        ) {
+            confirm_permissions(candidate)?;
+        }
+    }
+    let native_source_consent = if args.allow_native_source_build {
+        NativeSourceConsent::Approved
+    } else if std::io::stdin().is_terminal() {
+        NativeSourceConsent::Denied
+    } else {
+        NativeSourceConsent::Unavailable
+    };
+    if let Some(failure) = preflight_local_run(
+        &validated,
+        preflight_root,
+        &cache,
+        &host,
+        native_source_consent,
+    ) {
+        bail!("the Run did not start: {}", failure.message);
+    }
+    let shutdown = terminal_shutdown_flag()?;
+    #[cfg(unix)]
+    let cancelled = shutdown.as_ref();
+    #[cfg(windows)]
+    let cancelled = shutdown;
+    let binding_environment = run_bindings::resolve(
+        &validated.application,
+        std::mem::take(&mut args.bindings),
+        std::mem::take(&mut args.binding_env),
+        cancelled,
+    )?;
+    if cancelled.load(Ordering::Relaxed) {
+        bail!("the Run was cancelled. No workload was started");
+    }
+    if let Some(data) = data {
+        if has_managed_data {
+            let mut entry = match data.selected {
+                Some(selected) => selected,
+                None => run_data::LockedEntry::create(data.target, &validated, bundle_bytes)?,
+            };
+            let (draft, bundle_path) = entry.begin(&validated, &bundle, bundle_bytes)?;
+            eprintln!("Starting and checking {}…", validated.application.title);
+            let launch = run_worker::Launch {
+                bundle_path,
+                digest: bundle_sha256(bundle_bytes),
+                derivation: selected_derivation,
+                binding_environment,
+                allow_unsigned_native: args.allow_unsigned_native,
+                allow_native_source_build: args.allow_native_source_build,
+            };
+            return run_worker::foreground(&args, hub, &mut entry, &draft, launch, cancelled);
+        }
+        eprintln!("This route declares no managed local app data.");
+    }
     let runtime_root = runtime.keep();
-    // A Run that fails verification publishes nothing: `--verification-receipt`
-    // names the receipt of a Run that was accepted. The attempt record (and,
-    // for a scenario, the transcript under the runtime scratch) is the failure
-    // evidence; writing a receipt here would make a refused Run look published.
-    let started = start_and_verify_portable_application(
+    if !detailed || !args.no_open {
+        eprintln!("Starting and checking {}…", validated.application.title);
+    }
+    // Retain the normal attempt evidence once the requested Run proceeds to
+    // admission and realization. Early refusals and cancelled prompts drop
+    // their temporary directory before this point.
+    let started = start_portable_attempt(
         bundle_bytes,
-        bundle,
-        &selected_derivation,
+        &bundle,
+        &validated,
         &runtime_root,
-        shutdown.as_deref(),
+        Some(cancelled),
         PortableRuntimeState {
-            bindings: Some(&bindings),
+            host_facts: Some(&host),
             ..PortableRuntimeState::default()
         },
-    );
-    // A Run that fails verification publishes nothing, exactly as it did
-    // before the Formation Generalization line was integrated: the attempt
-    // record (and, for a scenario, the transcript under the runtime scratch)
-    // is the failure evidence. Copying a receipt persisted by the common
-    // attempt into `--verification-receipt` made a refused Run look published
-    // and broke `scenario_verification`'s failure contract.
-    let started = started?;
+        &binding_environment,
+        args.allow_unsigned_native,
+        native_source_consent,
+    )?;
     let mut runtime = started.runtime;
     let receipt = started.receipt;
     let result = (|| -> Result<()> {
@@ -2751,31 +4333,53 @@ fn run_portable_application(
                 .with_context(|| format!("write verification receipt {}", path.display()))?;
             copy_scenario_sidecars(&runtime_root, &scenario_sidecar_directory(path))?;
         }
-        println!("Capsule: {}", receipt.contract_ref);
-        println!("Route: {}", receipt.derivation_ref);
-        println!("Runtime: {}", runtime.label());
-        if let Some(bundle) = &receipt.bundle_sha256 {
-            println!("Bundle: {bundle}");
-        }
-        println!("URL: {}", runtime.base_url());
         if !receipt.fully_satisfied {
             bail!("{}", contract_refusal_message(&receipt));
         }
-        if args.no_open {
+        if args.verbose || !std::io::stdout().is_terminal() {
+            println!("Capsule: {}", receipt.contract_ref);
+            println!("Route: {}", receipt.derivation_ref);
+            println!("Runtime: {}", runtime.label());
+            if let Some(bundle) = &receipt.bundle_sha256 {
+                println!("Bundle: {bundle}");
+            }
+        } else if args.no_open {
+            println!("Verified the app. The temporary Run will now stop.");
+        } else {
+            println!("App ready.");
+        }
+        if runtime.local_window {
+            println!("Surface: local desktop window");
+        } else if !runtime.base_url().is_empty() {
+            println!("URL: {}", runtime.base_url());
+        } else {
+            println!("URL: none (a terminal route answers over its PTY)");
+        }
+        // Run accounting is evidence from this Run only: a fully satisfied
+        // receipt for the bytes the Hub resolved. Best-effort, after the Run
+        // was accepted, and it never changes the exit code.
+        if let Some(resolved) = hub {
+            hub_public::report_successful_run(resolved, &receipt);
+        }
+        if args.no_open || runtime.base_url().is_empty() {
             return Ok(());
         }
-        open_browser(runtime.base_url())?;
+        if !args.headless && !runtime.local_window {
+            open_browser(runtime.base_url())?;
+        }
         println!("Press Ctrl-C to stop the local realization.");
         loop {
-            if shutdown
-                .as_deref()
-                .is_some_and(|flag| flag.load(Ordering::Relaxed))
-            {
+            if shutdown.load(Ordering::Relaxed) {
                 return Ok(());
             }
             // A service group is one Application: when any service exits, the
             // whole group must be explicitly stopped, even when polling fails.
-            if runtime.stops_when_a_service_exits {
+            if runtime.local_window && runtime.live.exited()?.is_some() {
+                return Ok(());
+            }
+            if validated.realization == PortableRealizationKind::LocalProcess
+                || runtime.stops_when_a_service_exits
+            {
                 runtime.try_wait()?;
             }
             #[cfg(not(unix))]
@@ -2885,7 +4489,7 @@ fn write_transformation_report(out: &Path, report: &TransformationReportV1) -> R
         .with_context(|| format!("write transformation report {}", path.display()))
 }
 
-/// `ato reform <existing.capsule> <new-source> --out <dir>`: build a candidate
+/// `ckd reform <existing.capsule> <new-source> --out <dir>`: build a candidate
 /// Derivation from a NEW source under the OLD bundle's frozen Contract, then
 /// run it through the existing portable attempt so the existing verifier is the
 /// only judge of K. Nothing is published, activated or selected implicitly.
@@ -3001,6 +4605,11 @@ fn run_reform(args: ReformArgs) -> Result<()> {
             bindings: Some(&bindings),
             ..PortableRuntimeState::default()
         },
+        // Transformation verifies a candidate; it never applies a local
+        // override to an unsigned native artifact, and never installs a
+        // toolchain to do it.
+        false,
+        ato_portable_application::portable_run::NativeSourceConsent::Unavailable,
     );
 
     // The candidate directory survives the reform runtime; keep the transcript
@@ -3116,6 +4725,7 @@ struct StartedPortableApplication {
 /// admission, the start record, the HTTP observation, K's verdicts and the
 /// receipt are the Runtime's; this only supplies what to run and keeps the
 /// verified candidate that is handed off.
+#[allow(clippy::too_many_arguments)]
 fn start_portable_attempt(
     bundle_bytes: &[u8],
     bundle: &ato_objects::PortableApplicationBundle,
@@ -3124,8 +4734,9 @@ fn start_portable_attempt(
     shutdown: Option<&AtomicBool>,
     runtime_state: PortableRuntimeState<'_>,
     binding_environment: &BTreeMap<String, String>,
+    native_local_override: bool,
+    native_source_consent: ato_portable_application::portable_run::NativeSourceConsent,
 ) -> Result<StartedPortableApplication> {
-    use ato_runtime_attempt::admission::EffectAuthorization;
     use ato_runtime_attempt::attempt::{AttemptRequest, Continuation, ReceiptContext, run_attempt};
     use ato_runtime_attempt::build_sandbox::NetworkPolicy;
     use ato_runtime_attempt::journal::AttemptJournal;
@@ -3134,22 +4745,27 @@ fn start_portable_attempt(
     // objects are cached, and which executable applies a portable sandbox
     // policy. The executor is shared with the hosted Formation worker, so
     // these no longer come from the CLI's own globals.
-    let cache_root = ato_home()?.join("cache");
+    let ato_home_dir = ato_home()?;
+    let cache_root = ato_home_dir.join("cache");
     let sandbox_shim = std::env::current_exe()
-        .context("locate ato sandbox shim")?
+        .context("locate ckd sandbox shim")?
         .canonicalize()
-        .context("canonicalize ato sandbox shim")?;
+        .context("canonicalize ckd sandbox shim")?;
     let portable_run_context = ato_portable_application::portable_run::PortableRunContext {
         cache_root: &cache_root,
         sandbox_shim: &sandbox_shim,
         sandbox_subcommand: "__portable-sandbox-exec",
-        // Admission probes this host with the selected route's own
-        // requirements; `ato run` refuses before realization on the same
-        // decision `ato pack` reported.
-        host: None,
+        // Admission uses the caller's measurement when it has one (a
+        // Hub-resolved Run preflight) and otherwise probes this host with the
+        // selected route's own requirements. Either way `ckd run` refuses
+        // before realization on the same decision `ckd pack` reported.
+        host: runtime_state.host_facts,
+        native_local_override,
+        ato_home: &ato_home_dir,
+        native_source_consent,
     };
     let spec = validated.attempt_spec(runtime_state.restored_snapshot_ref);
-    // A local Instance's Run is the attempt; `ato run` starts a new one.
+    // A local Instance's Run is the attempt; `ckd run` starts a new one.
     let fresh = format!(
         "run-{}-{}",
         std::process::id(),
@@ -3181,9 +4797,14 @@ fn start_portable_attempt(
             // The person ran exactly this Derivation. That authorizes running
             // it; it confirms no effect beyond the disposable ones, and the
             // validator admits only pure single-step routes here.
-            authorization: EffectAuthorization::UserInvoked {
-                derivation_ref: validated.derivation_ref.as_str(),
-            },
+            // A person ran exactly this Derivation. When they also accepted
+            // the declared requirements (a native source build's fixed crate
+            // egress), that consent travels with the attempt; otherwise the
+            // common policy still refuses a D that declares any.
+            authorization: ato_portable_application::portable_run::run_authorization(
+                validated,
+                native_source_consent,
+            ),
             // A Run builds nothing.
             network: NetworkPolicy::Denied,
             browser: None,
@@ -3289,16 +4910,27 @@ fn start_portable_attempt(
         PortableRealizationKind::OciContainer => "OCI container",
         PortableRealizationKind::OciServiceGroup => "OCI service group",
         PortableRealizationKind::ProcessServiceGroup => "native process group",
+        PortableRealizationKind::NativeDesktop => "native desktop",
     };
-    let base_url = live
-        .endpoint()
-        .map(|endpoint| endpoint.trim_end_matches('/').to_owned())
-        .context("the verified candidate answers nowhere")?;
+    // A native Terminal route is observed through the PTY the Adapter owns:
+    // it opens no listening socket, so there is no URL to hand back. Every
+    // other route still has to answer somewhere, so a missing endpoint stays
+    // an error for them.
+    let terminal_route = validated.derivation.native_surface.is_some();
+    let base_url = match live.endpoint() {
+        Some(endpoint) => endpoint.trim_end_matches('/').to_owned(),
+        None if terminal_route => String::new(),
+        None => bail!("the verified candidate answers nowhere"),
+    };
     Ok(StartedPortableApplication {
         runtime: PortableLocalRuntime {
             live,
             base_url,
             label,
+            local_window: validated
+                .native
+                .as_ref()
+                .is_some_and(|n| n.descriptor.local_window),
             stops_when_a_service_exits: matches!(
                 validated.realization,
                 PortableRealizationKind::OciServiceGroup
@@ -3318,8 +4950,12 @@ struct PortableRuntimeState<'a> {
     /// The Run this start belongs to, when the caller keeps one (a local
     /// Instance). The receipt names it from the start.
     run_id: Option<&'a str>,
+    /// Host facts the caller already measured for this Run. `None` lets the
+    /// common admission probe for itself.
+    host_facts: Option<&'a ato_host_facts::HostFacts>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn start_and_verify_portable_application(
     bundle_bytes: &[u8],
     bundle: ato_objects::PortableApplicationBundle,
@@ -3327,13 +4963,16 @@ fn start_and_verify_portable_application(
     runtime_root: &Path,
     shutdown: Option<&AtomicBool>,
     runtime_state: PortableRuntimeState<'_>,
+    native_local_override: bool,
+    native_source_consent: ato_portable_application::portable_run::NativeSourceConsent,
 ) -> Result<StartedPortableApplication> {
     let validated = validate_bundle_for_derivation(&bundle, selected_derivation)?;
     let empty_bindings = BTreeMap::new();
     let binding_environment = resolve_application_bindings(
         &validated.application,
         runtime_state.bindings.unwrap_or(&empty_bindings),
-    )?;
+    )
+    .context("Use --list-bindings to see the app's declared connection IDs")?;
     start_portable_attempt(
         bundle_bytes,
         &bundle,
@@ -3342,6 +4981,8 @@ fn start_and_verify_portable_application(
         shutdown,
         runtime_state,
         &binding_environment,
+        native_local_override,
+        native_source_consent,
     )
 }
 
@@ -3353,6 +4994,7 @@ struct PortableLocalRuntime {
     label: &'static str,
     /// A service group is one Application: any service exiting ends the Run.
     stops_when_a_service_exits: bool,
+    local_window: bool,
 }
 
 impl PortableLocalRuntime {
@@ -3495,14 +5137,14 @@ fn reference_registry() -> Result<ReferenceRegistry> {
 }
 
 fn preflight(
-    repository: &LocalCapsuleRepository,
+    project: &Path,
     config: &ato_local_execution::authoring::AuthoringConfig,
     bindings: &BTreeMap<String, String>,
 ) -> Result<()> {
     let registry = adapter_registry()?;
     let context = AdapterContext {
-        workspace: repository.project(),
-        objects: repository.objects(),
+        workspace: project,
+        objects: &MemoryObjectStore::default(),
     };
     for instance in
         ato_local_execution::authoring::adapter_instances(config, bindings, false, false)?
@@ -3514,30 +5156,36 @@ fn preflight(
     Ok(())
 }
 
-fn project_path(value: &str, create: bool) -> Result<PathBuf> {
+fn project_path(value: &str) -> Result<PathBuf> {
     let path = PathBuf::from(value);
-    if create {
-        fs::create_dir_all(&path)?;
-    }
     if !path.is_dir() {
         bail!("local Capsule project does not exist: {}", path.display());
     }
     Ok(path.canonicalize()?)
 }
 
+fn display_path_argument(path: &Path) -> String {
+    let path = path.to_string_lossy();
+    #[cfg(not(windows))]
+    let path = path.replace('\'', "'\\''");
+    #[cfg(windows)]
+    let path = path.replace('\'', "''");
+    format!("'{path}'")
+}
+
 fn ato_home() -> Result<PathBuf> {
-    if let Some(value) = std::env::var_os("ATO_HOME") {
+    if let Some(value) = std::env::var_os("CKD_HOME") {
         return Ok(PathBuf::from(value));
     }
     Ok(dirs::home_dir()
         .context("home directory is unavailable")?
-        .join(".ato"))
+        .join(".ckd"))
 }
 
 fn parse_binding(value: &str) -> Result<(String, String), String> {
-    let (name, value) = value
-        .split_once('=')
-        .ok_or_else(|| "expected BINDING_ID=VALUE".to_owned())?;
+    let (name, value) = value.split_once('=').ok_or_else(|| {
+        "expected BINDING_ID=VALUE, for example database_url=https://db.example".to_owned()
+    })?;
     if name.is_empty() || value.is_empty() {
         return Err("binding id and value must be non-empty".to_owned());
     }
@@ -3558,7 +5206,43 @@ fn runtime_binding_values(bindings: Vec<(String, String)>) -> Result<BTreeMap<St
 mod tests {
     use super::*;
 
-    /// The words `ato pack` prints are part of what an operator acts on, so
+    #[test]
+    fn native_install_and_restart_require_explicit_per_run_overrides() {
+        let parsed =
+            Cli::try_parse_from(["ckd", "app", "install", "capsules/ato/solidcraft"]).unwrap();
+        let Commands::App {
+            command: AppCommands::Install(args),
+        } = parsed.command
+        else {
+            panic!("expected install")
+        };
+        assert!(
+            !args.allow_native_source_build
+                && !args.allow_unsigned_native
+                && !args.accept_permissions
+        );
+        let parsed = Cli::try_parse_from([
+            "ckd",
+            "app",
+            "start",
+            "instance",
+            "--allow-native-source-build",
+            "--allow-unsigned-native",
+        ])
+        .unwrap();
+        let Commands::App {
+            command: AppCommands::Start(args),
+        } = parsed.command
+        else {
+            panic!("expected start")
+        };
+        assert!(args.approve_source_build && args.allow_unsigned_native);
+        let default = LocalWorkerLaunch::default();
+        assert!(!default.approve_source_build && !default.allow_unsigned_native);
+        assert!(serde_json::from_str::<LocalWorkerLaunch>(r#"{"bindings":{},"approve_source_build":false,"allow_unsigned_native":false,"unknown":true}"#).is_err());
+    }
+
+    /// The words `ckd pack` prints are part of what an operator acts on, so
     /// they are pinned here: a reason code and its message, or a warning and
     /// its message, but never a bare "unavailable".
     #[test]
@@ -3572,7 +5256,7 @@ mod tests {
             )],
         };
         assert_eq!(
-            capability_lines(
+            derivation_selection::capability_lines(
                 "sha256:abc",
                 "OCI Service Group",
                 "linux/amd64",
@@ -3594,7 +5278,7 @@ mod tests {
             )],
         };
         assert_eq!(
-            capability_lines(
+            derivation_selection::capability_lines(
                 "sha256:def",
                 "OCI Container",
                 "linux/arm64",
@@ -3608,6 +5292,59 @@ mod tests {
         );
     }
 
+    /// A Hub Run of a route this host cannot run is refused with the same
+    /// `capability_lines` vocabulary `ckd pack` prints, before anything starts.
+    #[test]
+    fn a_hub_run_refusal_reuses_the_pack_capability_vocabulary() {
+        let source =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/native-desktop-multi-d");
+        let (_, bundle) = ato_portable_application::build_authored_bundle_v2(&source)
+            .expect("the native desktop fixture packs");
+        let routes: Vec<_> = bundle
+            .index
+            .derivations
+            .iter()
+            .map(|derivation| validate_bundle_for_derivation(&bundle, derivation).unwrap())
+            .collect();
+        let windows = routes
+            .iter()
+            .find(|route| {
+                route
+                    .native
+                    .as_ref()
+                    .is_some_and(|native| native.descriptor.os.as_str() == "windows")
+            })
+            .expect("the fixture declares a Windows route");
+        let derivation_ref = windows.derivation_ref.to_string();
+        let requirements = ato_portable_application::portable_run::execution_requirements_for(
+            windows,
+            Path::new("run"),
+        );
+        let host = ato_host_facts::HostFacts::probe(std::slice::from_ref(&requirements));
+        let lines = route_capability_lines(&derivation_ref, windows, &requirements, &host);
+        // A Windows native route is fail-closed on every host: another OS has
+        // no adapter for it, and Windows lacks the mandatory containment.
+        assert_ne!(
+            ato_host_facts::execution_status(&host, &requirements).state,
+            ato_host_facts::CapabilityState::Advertised
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("runnable=no") && line.contains("state=Unavailable")),
+            "{lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("capability reason=")),
+            "{lines:?}"
+        );
+        assert_eq!(
+            required_environment(&requirements),
+            "platform=none native_platform=windows/x86_64 container=false state=false"
+        );
+    }
     fn receipt_with(
         observations: Vec<ato_formation::verify::ReceiptObservation>,
     ) -> ContractVerificationReceipt {
@@ -3805,18 +5542,18 @@ mod tests {
     #[test]
     fn public_cli_has_only_the_capsule_lifecycle() {
         for command in ["init", "resume", "stop", "encap", "run"] {
-            assert!(Cli::try_parse_from(["ato", command, "value"]).is_ok());
+            assert!(Cli::try_parse_from(["ckd", command, "value"]).is_ok());
         }
         for removed in ["lock", "decap", "snapshot"] {
-            assert!(Cli::try_parse_from(["ato", removed]).is_err());
+            assert!(Cli::try_parse_from(["ckd", removed]).is_err());
         }
         assert!(
             Cli::try_parse_from([
-                "ato",
+                "ckd",
                 "upload",
                 "value",
                 "--api-url",
-                "https://staging.api.ato.run",
+                "https://stg-api.openexplore.app",
                 "--auth-token",
                 "redacted",
             ])
@@ -3826,33 +5563,39 @@ mod tests {
 
     #[test]
     fn login_supplies_the_upload_token_when_no_flag_is_given() {
-        assert!(Cli::try_parse_from(["ato", "login"]).is_ok());
+        assert!(Cli::try_parse_from(["ckd", "login"]).is_ok());
         assert!(
             Cli::try_parse_from([
-                "ato",
+                "ckd",
                 "login",
                 "--api-url",
-                "https://staging.api.ato.run",
+                "https://stg-api.openexplore.app",
                 "--headless",
             ])
             .is_ok()
         );
         assert!(
-            Cli::try_parse_from(["ato", "upload", "value", "--api-url", "https://api.ato.run"])
-                .is_ok()
+            Cli::try_parse_from([
+                "ckd",
+                "upload",
+                "value",
+                "--api-url",
+                "https://api.openexplore.app"
+            ])
+            .is_ok()
         );
     }
 
     #[test]
     fn formation_inspection_requires_a_paired_contract_and_derivation() {
-        assert!(Cli::try_parse_from(["ato", "form-inspect", "."]).is_ok());
+        assert!(Cli::try_parse_from(["ckd", "form-inspect", "."]).is_ok());
         assert!(
-            Cli::try_parse_from(["ato", "form-inspect", ".", "--derivation", "d.json"]).is_err()
+            Cli::try_parse_from(["ckd", "form-inspect", ".", "--derivation", "d.json"]).is_err()
         );
-        assert!(Cli::try_parse_from(["ato", "form-inspect", ".", "--contract", "k.json"]).is_err());
+        assert!(Cli::try_parse_from(["ckd", "form-inspect", ".", "--contract", "k.json"]).is_err());
         assert!(
             Cli::try_parse_from([
-                "ato",
+                "ckd",
                 "form-inspect",
                 ".",
                 "--derivation",
@@ -3889,7 +5632,7 @@ mod tests {
         for operation in ["status", "next", "cancel"] {
             assert!(
                 Cli::try_parse_from([
-                    "ato",
+                    "ckd",
                     "form-session",
                     "--connection",
                     "session.json",
@@ -3897,11 +5640,11 @@ mod tests {
                 ])
                 .is_ok()
             );
-            assert!(Cli::try_parse_from(["ato", "form-session", operation]).is_err());
+            assert!(Cli::try_parse_from(["ckd", "form-session", operation]).is_err());
         }
         assert!(
             Cli::try_parse_from([
-                "ato",
+                "ckd",
                 "form-session",
                 "--connection",
                 "session.json",
@@ -3930,7 +5673,7 @@ mod tests {
     fn durable_instance_export_is_a_separate_app_operation() {
         assert!(
             Cli::try_parse_from([
-                "ato",
+                "ckd",
                 "app",
                 "export",
                 "linst_example",
@@ -3946,9 +5689,22 @@ mod tests {
         let args = RunArgs {
             capsule: PathBuf::from("."),
             derivation: None,
+            list_derivations: false,
+            list_bindings: false,
+            json: false,
+            verbose: false,
+            accept_permissions: false,
             bindings: Vec::new(),
+            binding_env: Vec::new(),
             no_open: false,
+            headless: false,
+            on_exit: None,
+            fresh: false,
+            data_id: None,
             verification_receipt: None,
+            allow_native_source_build: false,
+            allow_unsigned_native: false,
+            api_url: auth_device::DEFAULT_API_URL.to_owned(),
         };
         assert!(
             run_capsule(args)
@@ -3962,7 +5718,7 @@ mod tests {
     fn snapshot_id_uses_materializer_vocabulary() {
         assert_eq!(
             ato_materializer_snapshot::SNAPSHOT_MATERIALIZER_ID,
-            "ato.snapshot@1"
+            "ckd.snapshot@1"
         );
     }
 

@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-deepseek-d2-evidence/1",
+  "schema": "ckd.formation-deepseek-d2-evidence/1",
   "tested_ato": "be6acd8a547ae4077035e2a551b3c0a78cc84bc4",
   "ato_base": "c4bb53564669065aa6c47d1ed283e02ac6fa68ae",
   "d1": {
@@ -37,7 +37,7 @@
   "provider": "deepseek",
   "model": "mock-deepseek-d2 (synthetic; NOT a live model ID)",
   "live_model": null,
-  "prompt_version": "ato.formation-candidate-producer-prompt/1",
+  "prompt_version": "ckd.formation-candidate-producer-prompt/1",
   "prompt_sha256": "a3217b28b4242fdc03e11fe5dee7d91fbbc47b79358c4ae31601002b7a81ea50",
   "mock_http_requests": 13,
   "mock_producer_reservations": 14,
@@ -55,9 +55,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -94,7 +94,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -112,7 +112,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "662743b9d5d541f183645fee9cb3fa7613269f1f6757932936ad24bcdd4dfd8f"
     },
@@ -129,9 +129,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -157,7 +157,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "bf5dbdfaef5c72aec8c02a3a4ecc96a565a371e8cf8389c071f61e6e91142b3a"
     },
@@ -173,9 +173,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -201,7 +201,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "16e630f90f9f4d7671a436625cc5a15641b3b3e1e1f48c665632e0ff7e551063"
     },
@@ -218,9 +218,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -246,7 +246,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "49ff7a0e26ec75e45daa7c7cdce08c089ca264e1fe1a66754d333724c1ec4e37"
     },
@@ -263,9 +263,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -291,7 +291,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "dee58ec0e95a2dd4a63ee9dd0f73618c1731eac4dbbfeb93af5f61fec29b4f9b"
     },
@@ -307,9 +307,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -335,7 +335,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "1cc652c1b3ee259268d219208103de82a8ed7d0ab4340ad0b1d0720b3d462a46"
     },
@@ -351,9 +351,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -379,7 +379,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "97c93ab17fe4fe54e164ae826bc92f7bb799bd5414520e2f3bea9f7cb5fdfd99"
     },
@@ -395,9 +395,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -423,7 +423,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "1de7fc3ab0a9ba8b8d4dbacf0d60b3d6df59b3bb207b2d2ec7dff152ce35f17c"
     },
@@ -439,9 +439,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -468,9 +468,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -496,7 +496,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "36cff28d15b4b4573f6eccf02ab51485740a7a210391d33373af8a1e528e9a60"
     },
@@ -512,9 +512,9 @@
         "provenance": {
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": null,
             "output_tokens": null
@@ -540,7 +540,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "4fa833be050dbb6b8fd65f43cba0c5da75e9fdebf4e4afa8e8d61a5b91246502"
     },
@@ -557,9 +557,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -585,7 +585,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "8e151dacf1bbe1f0809a365c1ced30690e596ad3ba4f23782b84f5b81bdbf087"
     },
@@ -602,9 +602,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -641,7 +641,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -659,7 +659,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "1d2a30ace5b561812fdd0247630039d4d5c6e6849c84b242e0020b90ebc1f2e4"
     },
@@ -676,9 +676,9 @@
           "estimated_cost_usd_micros": 444,
           "kind": "llm",
           "model": "mock-deepseek-d2",
-          "prompt_version": "ato.formation-candidate-producer-prompt/1",
+          "prompt_version": "ckd.formation-candidate-producer-prompt/1",
           "provider": "deepseek",
-          "schema": "ato.formation-proposal-provenance/1",
+          "schema": "ckd.formation-proposal-provenance/1",
           "usage": {
             "input_tokens": 321,
             "output_tokens": 123
@@ -715,7 +715,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -733,7 +733,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "provider_request_sha256": "d84935f85b8f47520627387161a64a1024b05e4c19ce96c70136bd52fde10947"
     }

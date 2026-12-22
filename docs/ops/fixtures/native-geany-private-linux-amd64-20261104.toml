@@ -1,7 +1,7 @@
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "oci.image"
@@ -29,14 +29,14 @@ name = "oci.working_dir"
 version = "/app"
 [[derive.step]]
 id = "main"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 op = "serve"
 argv = ["--new-instance", "--no-msgwin", "/app/main.py"]
 cwd = "."
 env = { HOME = "/tmp" }
 [derive.native_surface]
 kind = "pixel_stream"
-profile = "ato.pixel-stream.v1"
+profile = "ckd.pixel-stream.v1"
 width = 640
 height = 480
 port = "app.native"
@@ -48,15 +48,15 @@ probe_timeout_ms = 10000
 probe_settle_ms = 1000
 [[port]]
 id = "app.native"
-use = "ato.tcp@1"
+use = "ckd.tcp@1"
 from = "main"
 [[port]]
 id = "app.probe"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "main"
 [[contract.require]]
 id = "actual-result"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.probe"
 path = "/result"
 expect = { status = 200, body_digest = "sha256:7b8ab639863f5b895e7656b186a9665bb92c51f88df46d2a04570c19a12c37ce" }

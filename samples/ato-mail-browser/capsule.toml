@@ -1,4 +1,4 @@
-schema = "ato.capsule/2"
+schema = "ckd.capsule/2"
 
 # Browser acceptance slice for the self-hosted mail work.
 #
@@ -16,12 +16,12 @@ surface_path = "/health"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[state]]
 id = "mail_data"
-use = "ato.state.filesystem@1"
+use = "ckd.state.filesystem@1"
 mount = "/var/lib/stalwart"
 access = "read-write"
 
@@ -32,21 +32,21 @@ mode = "all"
 # mail transport. Those are the staging browser gate (README).
 [[contract.observation]]
 id = "webmail-health"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/health"
 status = 200
 
 [[contract.observation]]
 id = "webmail-ui"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 path = "/login"
 status = 200
 
 [[derivation]]
 id = "mail-browser"
-use = "ato.oci@1"
+use = "ckd.oci@1"
 runtimes = { "oci.platform" = "linux/amd64" }
 
 [[derivation.service]]

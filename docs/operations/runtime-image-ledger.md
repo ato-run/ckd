@@ -4,7 +4,7 @@
 
 Phase-2 foundation. This change adds a read-only tool
 (`tools/runtime-image-ledger`) and a versioned inventory format
-(`ato.runtime-image-inventory/1`). It does **not** change the execution path,
+(`ckd.runtime-image-inventory/1`). It does **not** change the execution path,
 `lib/formation`, or `ato-api`; it adds no CI wiring and writes nothing to D1.
 
 > **This tool validates DECLARED evidence. It does not scan, sign, or verify an
@@ -44,7 +44,7 @@ This ledger is the reviewed half of the two-layer design:
 | Policy / allowlist (human-reviewed) | this repository, a versioned `*.json` file | digest, base digests, expected runtime versions, declared SBOM/scan/provenance refs, K/D refs, status, waiver |
 | Observed facts (append-only) | ato-api D1 (planned) | which attempt verified which digest with which receipt, when |
 
-The ato repository is where reviewers can see and approve a policy change. D1
+The ckd repository is where reviewers can see and approve a policy change. D1
 is where runtime observations accumulate. This PR adds only the first layer and
 the validator for it; see [Planned D1 index mapping](#planned-d1-index-mapping).
 
@@ -70,7 +70,7 @@ the validator for it; see [Planned D1 index mapping](#planned-d1-index-mapping).
 
 ## Inventory schema
 
-Schema id: `ato.runtime-image-inventory/1`.
+Schema id: `ckd.runtime-image-inventory/1`.
 
 All structs use `deny_unknown_fields`; unknown fields, unknown enum variants,
 and missing required fields fail parsing (exit 1). A full example is
@@ -78,7 +78,7 @@ and missing required fields fail parsing (exit 1). A full example is
 
 ```json
 {
-  "schema": "ato.runtime-image-inventory/1",
+  "schema": "ckd.runtime-image-inventory/1",
   "images": [
     {
       "image_digest": "sha256:1111…64 lowercase hex…",
@@ -172,7 +172,7 @@ and the JSON field. Exit status is 1 when any finding exists.
 
 | Rule | Code(s) |
 |---|---|
-| Schema must be `ato.runtime-image-inventory/1` | `schema_unsupported` |
+| Schema must be `ckd.runtime-image-inventory/1` | `schema_unsupported` |
 | Digests are `sha256:` + 64 lowercase hex | `image_digest_invalid`, `base_digest_invalid`, `sbom_digest_invalid`, `patch_digest_invalid` |
 | Image digests are unique | `image_digest_duplicate` |
 | Runtime versions are exact `x.y.z` | `runtime_version_not_exact` |
@@ -226,7 +226,7 @@ Example:
 ```console
 $ cargo run -p ato-runtime-image-ledger -- \
     validate tools/runtime-image-ledger/fixtures/valid-inventory.json
-valid: 2 image(s), 1 patch candidate(s) [ato.runtime-image-inventory/1]
+valid: 2 image(s), 1 patch candidate(s) [ckd.runtime-image-inventory/1]
 
 $ cargo run -p ato-runtime-image-ledger -- \
     validate tools/runtime-image-ledger/fixtures/waiver-missing.json

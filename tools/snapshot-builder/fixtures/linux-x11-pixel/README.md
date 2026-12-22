@@ -1,7 +1,7 @@
 # Linux X11 pixel-stream fixture
 
 Deterministic-shape Dockerfile-import fixture for the authenticated
-`ato.pixel-stream.v1` vertical slice. The image starts Xvfb, Openbox, one xterm
+`ckd.pixel-stream.v1` vertical slice. The image starts Xvfb, Openbox, one xterm
 application, a build-readiness HTTP endpoint on `8080`, and a guest-private RFB
 endpoint on `5900`.
 
@@ -14,7 +14,7 @@ The readiness gate correlates all four build signals before seal:
 
 Use the snapshot-builder `dockerfile_import` lane with `Dockerfile`,
 `port_override=8080`, and `readiness_http_path=/health`. Register the trusted
-surface requirement as `pixel_stream / ato.pixel-stream.v1`, and emit these
+surface requirement as `pixel_stream / ckd.pixel-stream.v1`, and emit these
 explicit restore endpoints:
 
 ```json

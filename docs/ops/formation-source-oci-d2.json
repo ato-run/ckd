@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-source-oci-d2/1",
+  "schema": "ckd.formation-source-oci-d2/1",
   "wave": "6b-D2 (offline integration)",
   "host": {
     "name": "ubuntu-sugamo",
@@ -99,7 +99,7 @@
       }
     ],
     "reproducibility": "not claimed; outputs are observed digests of this build",
-    "schema": "ato.source-oci-materialization/1"
+    "schema": "ckd.source-oci-materialization/1"
   },
   "pack": {
     "bundle_sha256": "sha256:449601045b8a94f1b50e45dfc3b0d7978409701d3b69a243895345c235e07640",

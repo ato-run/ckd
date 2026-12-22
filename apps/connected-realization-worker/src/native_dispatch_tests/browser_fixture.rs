@@ -190,7 +190,7 @@ pub(super) struct BrowserFixture {
 impl BrowserFixture {
     pub fn create() -> Self {
         let root = PathBuf::from(
-            std::env::var_os("ATO_NATIVE_BROWSER_FIXTURE_DIR")
+            std::env::var_os("CKD_NATIVE_BROWSER_FIXTURE_DIR")
                 .expect("explicit new own fixture directory"),
         );
         assert!(root.is_absolute());
@@ -199,7 +199,7 @@ impl BrowserFixture {
             .create(&root)
             .expect("create new private fixture directory");
         let origin = origin(
-            &std::env::var("ATO_NATIVE_BROWSER_ORIGIN")
+            &std::env::var("CKD_NATIVE_BROWSER_ORIGIN")
                 .unwrap_or_else(|_| "https://127.0.0.1:4179".into()),
         )
         .unwrap();

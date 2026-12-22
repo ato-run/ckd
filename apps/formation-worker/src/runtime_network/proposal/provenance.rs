@@ -2,7 +2,7 @@
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
-pub const PROVENANCE_SCHEMA: &str = "ato.formation-proposal-provenance/1";
+pub const PROVENANCE_SCHEMA: &str = "ckd.formation-proposal-provenance/1";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProviderIdentity {

@@ -17,7 +17,7 @@ target binary.
   advertising `runtime_launch` on merged-`/usr` hosts (every Ubuntu host we
   run). A binary older than `bf16c46b` uses the previous `PATH` probe and is
   also acceptable.
-- Know whether the target understands `ato.runtime-launch-spec.v2`. If it does
+- Know whether the target understands `ckd.runtime-launch-spec.v2`. If it does
   not, it must not advertise `runtime_feature=oci_service_group_v1`, and the
   control plane will stop scheduling OCI service groups to it — confirm that
   nothing depends on groups running there.
@@ -29,18 +29,18 @@ target binary.
   capabilities it advertises. A runner can advertise
   `runner_persistent_volume_v1` while its binary predates
   `StateAttachmentV1.backing`; such a binary rejects the lease with
-  `ATO_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD`. Check the commit with
+  `CKD_ERR_RUNTIME_LAUNCH_SPEC_FORBIDDEN_FIELD`. Check the commit with
   `git merge-base --is-ancestor a7c35792b <target>`, and treat the
   [compatibility matrix](compatibility-matrix.md) as part of this precondition.
-- Know whether the target understands `ato.runtime-launch-spec.v3`
+- Know whether the target understands `ckd.runtime-launch-spec.v3`
   (Runner-local persistent volumes). A target without it, or without
-  `ATO_RUNNER_STATE_VOLUME_ROOT`, does not advertise
+  `CKD_RUNNER_STATE_VOLUME_ROOT`, does not advertise
   `runtime_feature=runner_persistent_volume_v1`. Every Instance whose state
   already lives in a volume on this Runner then fails to launch with
   `state_volume_runner_unavailable` until a volume-capable binary is back.
   That is intended: its data stays in the volume and is never rebuilt from an
   older revision or moved to another Runner. Never delete or move
-  `<ATO_RUNNER_STATE_VOLUME_ROOT>/<runner_id>/volumes/` as part of a rollback.
+  `<CKD_RUNNER_STATE_VOLUME_ROOT>/<runner_id>/volumes/` as part of a rollback.
 
 ## 1. Stop new assignment
 
@@ -84,7 +84,7 @@ slot worker of the Runner, owned by the service user and outside any work
 root:
 
 ```sh
-Environment=ATO_RUNNER_STATE_VOLUME_ROOT=/var/lib/ato-runner-volumes
+Environment=CKD_RUNNER_STATE_VOLUME_ROOT=/var/lib/ato-runner-volumes
 ```
 
 ```sh

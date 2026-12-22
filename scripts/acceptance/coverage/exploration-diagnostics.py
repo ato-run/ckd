@@ -191,7 +191,7 @@ def analyze(ledger, root):
         funnels[kind] = {name: {'count': len(values), 'indices': sorted(values)}
                          for name, values in [('shortage_detected', detected), ('matching_change_proposed', proposed),
                                               ('valid_D', valid), ('reexecuted', rerun), ('same_K_recovered', recovered)]}
-    return {'schema': 'ato.formation-exploration-diagnostics/1',
+    return {'schema': 'ckd.formation-exploration-diagnostics/1',
             'original_ledger_sha256': digest(ledger),
             'runtime_pin': ledger['ato_pin'], 'api_pin': ledger['ato_api_pin'],
             'totals': {'apps': len(applications), 'called': sum(a['called'] for a in applications),

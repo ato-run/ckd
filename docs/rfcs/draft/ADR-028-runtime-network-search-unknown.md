@@ -49,7 +49,7 @@ only govern fallback after a **known** result.
 
 `SatisfyRequest.search_id` is an opaque identifier, scoped to the requesting
 user. It contains no K, source, user identity, or secret. Each current CLI
-`ato form --runtime-network` invocation generates a fresh random id and prints
+`ckd form --runtime-network` invocation generates a fresh random id and prints
 it with the request id. Stage 4 will persist and reuse it in SearchState; that
 full state machine is not introduced here. Starting a fresh id is an explicit
 new exploration, not a retry of the stopped search.
@@ -132,7 +132,7 @@ The requester reads `search_id`, `unknown_attempts` (including resolved history)
 and `unknown`/`stopped` terminal states. The CLI reports UNKNOWN as
 `effect_unknown`, never unsatisfied/inconclusive/exhausted.
 
-Both repositories update the existing internal `ato.runtime-network/0` contract
+Both repositories update the existing internal `ckd.runtime-network/0` contract
 in one coordinated change; no remote deployment is part of this stage. Identical
 JSON fixtures and SHA-256 manifests in both repositories test the request and
 all journal states and the required owner stop evidence. This is an internal wire change, not v1 interoperability.

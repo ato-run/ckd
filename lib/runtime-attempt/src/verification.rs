@@ -20,15 +20,16 @@ use ato_formation::scenario::ScenarioObservation;
 use ato_formation::verify::{
     CONTRACT_VERIFICATION_RECEIPT_SCHEMA, CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V2,
     CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3, CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4,
-    ContractVerification, ContractVerificationReceipt, RuntimeHttpObservation, RuntimeObservation,
-    RuntimeTlsObservation, VerificationExecutionEvidence, VerificationTargetKind, verify_runtime,
+    CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5, ContractVerification, ContractVerificationReceipt,
+    RuntimeHttpObservation, RuntimeObservation, RuntimeTerminalObservation, RuntimeTlsObservation,
+    VerificationExecutionEvidence, VerificationTargetKind, verify_runtime,
 };
 
 use crate::spec::AttemptSpec;
 
 /// Immutable verification input retained at Formation for later Run attempts.
 /// The value is evidence input, not itself a receipt or an authorization to run.
-pub const FROZEN_VERIFICATION_SCHEMA: &str = "ato.frozen-verification-input/1";
+pub const FROZEN_VERIFICATION_SCHEMA: &str = "ckd.frozen-verification-input/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -254,6 +255,32 @@ pub fn verify_observed_candidate(
     http: Vec<RuntimeHttpObservation>,
     scenarios: Vec<ScenarioObservation>,
     tls: Vec<RuntimeTlsObservation>,
+    execution: VerificationExecutionEvidence,
+    context: &ReceiptContext<'_>,
+) -> VerificationPoint {
+    verify_observed_candidate_with_terminal(
+        spec,
+        http,
+        scenarios,
+        tls,
+        Vec::new(),
+        execution,
+        context,
+    )
+}
+
+/// The same decision, with the terminal exchanges a native route measured.
+///
+/// Kept separate from [`verify_observed_candidate`] so every caller that has no
+/// Terminal surface states that by construction rather than by passing an empty
+/// list at each site.
+#[allow(clippy::too_many_arguments)]
+pub fn verify_observed_candidate_with_terminal(
+    spec: &AttemptSpec<'_>,
+    http: Vec<RuntimeHttpObservation>,
+    scenarios: Vec<ScenarioObservation>,
+    tls: Vec<RuntimeTlsObservation>,
+    terminal: Vec<RuntimeTerminalObservation>,
     mut execution: VerificationExecutionEvidence,
     context: &ReceiptContext<'_>,
 ) -> VerificationPoint {
@@ -263,6 +290,7 @@ pub fn verify_observed_candidate(
         instance_snapshot_ref: spec.instance_snapshot_ref.clone(),
         scenarios,
         tls,
+        terminal,
     };
     let verification = verify_runtime(spec.contract, &observation);
     let mut receipt = ContractVerificationReceipt::for_attempt(
@@ -288,7 +316,9 @@ pub fn verify_observed_candidate(
             .as_ref()
             .is_some_and(|evidence| evidence.tls.is_some())
     });
-    receipt.schema = if execution.connector.is_some() {
+    receipt.schema = if execution.native.is_some() {
+        CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V5.to_owned()
+    } else if execution.connector.is_some() {
         CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V4.to_owned()
     } else if carries_tls {
         CONTRACT_VERIFICATION_RECEIPT_SCHEMA_V3.to_owned()
@@ -381,7 +411,7 @@ mod tests {
 
     fn derivation() -> BoundDerivation {
         serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {}, "steps": [],
             "ports": [{ "id": "app.http", "protocol": "http", "from": "process" }],
             "state": [],
@@ -425,7 +455,7 @@ mod tests {
             Err(FrozenVerificationInputError::DerivationMismatch),
         );
         decoded = frozen.clone();
-        decoded.schema = "ato.frozen-verification-input/2".into();
+        decoded.schema = "ckd.frozen-verification-input/2".into();
         assert_eq!(
             decoded.validate_assignment(&contract_ref, &derivation_ref),
             Err(FrozenVerificationInputError::UnsupportedSchema),
@@ -692,7 +722,7 @@ mod tests {
         assert_consistent(&point, &contract);
         assert!(point.receipt.fully_satisfied);
         let receipt = &point.receipt;
-        assert_eq!(receipt.schema, "ato.contract-verification-receipt/1");
+        assert_eq!(receipt.schema, "ckd.contract-verification-receipt/1");
         assert_eq!(receipt.target.kind, VerificationTargetKind::AtoRunHosted);
         assert_eq!(receipt.bundle_sha256.as_deref(), Some("sha256:bundle"));
         assert_eq!(receipt.contract_ref, "sha256:k");
@@ -707,7 +737,7 @@ mod tests {
                 body_sha256: Some(digest(PROOF)),
                 input: None,
                 digest: None,
-
+                captured_bytes: None,
                 tls: None,
             })
         );
@@ -911,7 +941,7 @@ mod tests {
             point.receipt.target.kind,
             VerificationTargetKind::FormationRuntime
         );
-        assert_eq!(point.receipt.schema, "ato.contract-verification-receipt/1");
+        assert_eq!(point.receipt.schema, "ckd.contract-verification-receipt/1");
     }
 
     #[test]

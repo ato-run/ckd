@@ -178,11 +178,11 @@ fn an_authored_route_is_the_only_candidate() {
         (
             "capsule.toml",
             r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -191,19 +191,19 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "main.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -213,7 +213,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -257,7 +257,7 @@ fn an_invalid_authored_document_fails_hard() {
         ("index.html", "<!doctype html><h1>hello</h1>"),
         (
             "capsule.toml",
-            r#"schema = "ato.capsule/1"
+            r#"schema = "ckd.capsule/1"
 [[[broken"#,
         ),
     ]);
@@ -478,11 +478,11 @@ fn the_frozen_tree_does_not_outlive_the_formation() {
 // ── a process candidate, end to end ─────────────────────────────────────────
 
 const AUTHORED_PROCESS: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -491,19 +491,19 @@ version = "3.12.7"
 
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "/app/server.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -513,7 +513,7 @@ status = 200
 
 [[contract.require]]
 id = "source-identity"
-use = "ato.contract.workspace@1"
+use = "ckd.contract.workspace@1"
 input = "workspace"
 
 [contract.require.expect]
@@ -750,16 +750,16 @@ fn a_route_for_another_platform_is_filtered_before_it_runs() {
         ("windows", "x86_64")
     };
     let toml = format!(
-        r#"schema = "ato.capsule/1"
+        r#"schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
@@ -767,12 +767,12 @@ spa_fallback = false
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"
@@ -909,23 +909,23 @@ fn a_verified_candidate_whose_artifact_cannot_be_kept_keeps_its_verdicts() {
 
 fn static_route(requirements: &str, extra: &str) -> String {
     format!(
-        r#"schema = "ato.capsule/1"
+        r#"schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 {requirements}
@@ -936,7 +936,7 @@ from = "site"
 
 fn http_requirement(id: &str, path: &str, expect: &str) -> String {
     format!(
-        "[[contract.require]]\nid = \"{id}\"\nuse = \"ato.contract.http@1\"\nport = \"app.http\"\n\
+        "[[contract.require]]\nid = \"{id}\"\nuse = \"ckd.contract.http@1\"\nport = \"app.http\"\n\
          path = \"{path}\"\n\n[contract.require.expect]\n{expect}\n"
     )
 }

@@ -32,7 +32,7 @@ Practical consequences:
 
 - `capsule.toml` is authoring input, not Capsule identity.
 - A `.capsule` file is transport, not the Capsule itself. Wire v2 is rooted at
-  a `ComputationRef`; wire v3 profile `ato.portable-application/1` is rooted at
+  a `ComputationRef`; wire v3 profile `ckd.portable-application/1` is rooted at
   the canonical `BoundContract`'s `ContractRef`.
 - State is a purpose-specific projection of a Computation.
 - PortRef is logical and persistent; Binding owns its mapping to a physical
@@ -48,7 +48,7 @@ Practical consequences:
   application v3; never grow v2 with optional v3 fields or fall back between
   profiles.
 - `CapsuleId = root_contract_ref` for v3. Recompute it from the bundled canonical
-  `ato.contract/1` bytes. Treat the whole-file SHA-256 only as transport equality.
+  `ckd.contract/1` bytes. Treat the whole-file SHA-256 only as transport equality.
 - Validate canonical JCS, lowercase SHA-256 references, descriptor sizes,
   payload digests, sorted uniqueness, and the exact reachable object closure
   before realization. Unknown fields and unsupported profiles fail closed.
@@ -67,7 +67,7 @@ Practical consequences:
   route must not rewrite K. Every runtime must select a declared D explicitly
   when more than one exists, and the receipt must name that selected D.
 - The current interoperability gate admits declared Static Web, pinned Python
-  `ato.process@1`, and pinned OCI routes over immutable workspace trees. The
+  `ckd.process@1`, and pinned OCI routes over immutable workspace trees. The
   Datasette acceptance uses one Python route and one OCI route for the same K.
   CLI and the ato.run development import UI select a declared DerivationRef
   explicitly; neither may infer, replace, or silently fall back to another D.
@@ -78,23 +78,22 @@ Practical consequences:
 ## Repository Structure
 
 This directory is the `ato-run/ato` Git repository and a Rust workspace. The
-desktop app under `apps/desktop` and the Nacelle provider under
-`extensions/providers/nacelle` have separate build boundaries and are excluded
-from the root Cargo workspace.
+Nacelle provider under `extensions/providers/nacelle` has a separate build
+boundary and is excluded from the root Cargo workspace. The Desktop lives in the
+separate `ato-run/ato-desktop` repository.
 
 ### Git Commit Rules
 
 - Commit per logical change, not per file touched.
 - Commit in small, coherent chunks during implementation so progress is saved incrementally.
 - Do not hardcode a commit author identity. Use the currently authenticated `gh` user for GitHub operations, and use the current repository/global `git config user.name` and `git config user.email` for local commits. Do not add any `Co-Authored-By` lines.
-- Message format: `<scope>(<app>): <what changed>` — e.g., `fix(ato-desktop): guard evaluate_script after PageLoadEvent::Finished`
+- Message format: `<scope>(<app>): <what changed>` — e.g., `fix(cli): reject an unknown capsule profile`
 
 ## Repository layout
 
 ```text
 apps/
-├── cli/                         # lifecycle CLI and supervisor
-└── desktop/                     # GPUI + Wry shell; separate workspace
+└── cli/                         # lifecycle CLI and supervisor
 lib/
 ├── computation/                 # Semantic Core values and identity
 ├── kernel/                      # Evolution
@@ -115,18 +114,18 @@ tools/
 
 ## Build/Test/Lint Commands
 
-Hermetic CLI, desktop, MCP, and manual smoke verification must use a fresh env root on every run by default. In this repo, `scripts/ato-test-shell.sh` and `tests/manual/config.sh` should allocate a unique root per invocation; reuse is allowed only as an explicit opt-in with `ATO_TEST_REUSE_ENV_ROOT=1` plus `ATO_TEST_ENV_ROOT=<existing-root>` when debugging state carry-over.
+Hermetic CLI, desktop, MCP, and manual smoke verification must use a fresh env root on every run by default. In this repo, `scripts/ato-test-shell.sh` and `tests/manual/config.sh` should allocate a unique root per invocation; reuse is allowed only as an explicit opt-in with `CKD_TEST_REUSE_ENV_ROOT=1` plus `CKD_TEST_ENV_ROOT=<existing-root>` when debugging state carry-over.
 
 ### Root Rust workspace
 
 ```bash
 # Build
  cargo build --workspace                    # All crates
- cargo build -p ato-cli                     # CLI package
+ cargo build -p ckd                         # CLI package
 
 # Test
  cargo test --workspace                     # All tests
- cargo test -p ato-cli test_name            # Single CLI test
+ cargo test -p ckd test_name                # Single CLI test
  cargo test -p ato-computation --lib test_fn
  cargo test -- --nocapture                 # Show output
 
@@ -138,16 +137,6 @@ Hermetic CLI, desktop, MCP, and manual smoke verification must use a fresh env r
  cargo check --workspace && cargo test --workspace --no-fail-fast && cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-### Desktop (GPUI + Wry)
-
-```bash
-cd apps/desktop
-
-# Dev
-cargo run --bin ato-desktop
-
-# Test
-cargo test
 
 # Bundle (macOS)
 cargo run --manifest-path xtask/Cargo.toml -- bundle --target darwin-arm64
@@ -200,12 +189,12 @@ feat/* (feature flag only) ──PR──▶ nightly
 
 ### Documentation ownership
 
-- General user documentation is owned by [ato.run docs](https://ato.run/docs/);
+- General user documentation is owned by [ato.run docs](https://openexplore.app/docs/);
   `docs/` in this repository is technical documentation (architecture, RFC/ADR,
   protocol and implementation specifications, operations, archive). See
   `docs/README.md`.
 - Roadmap and work tracking are GitHub Issues/Projects. Do not add a Markdown
-  roadmap; `docs/archive/2026/legacy/OPEN_ISSUES_ROADMAP.md` is historical.
+  roadmap; the archived `OPEN_ISSUES_ROADMAP.md` (ato-archive-2026-11) is historical.
 - Prefer an explicit `Status: Current|Draft|Archived` line; directory position
   (`rfcs/accepted`, `rfcs/draft`, `archive/`) carries status when a page has
   none. `Current` does not imply implemented, deployed or verified.
@@ -220,7 +209,6 @@ feat/* (feature flag only) ──PR──▶ nightly
 - **extensions/adapters**: physical interactions mapped to logical Protocols
 - **extensions/materializers**: physical encoding and restoration strategies
 - **apps/cli**: lifecycle supervision and product assembly
-- **apps/desktop**: separate GPUI + Wry shell (NOT Tauri)
 - **extensions/providers/nacelle**: OS-native sandbox and source execution provider
 - **services/netd**: session network broker
 - **tools/snapshot-builder**: Ready-State implementation tooling, not Capsule identity
@@ -232,8 +220,6 @@ feat/* (feature flag only) ──PR──▶ nightly
   `docs/rfcs/accepted/CAPSULE_CLI_LIFECYCLE.md` and CLI tests.
 - For `extensions/providers/nacelle`, consult its local documentation before
   changing provider or sandbox behavior.
-- For `apps/desktop` (GPUI + Wry shell), follow Rust + GPUI patterns; do NOT
-  apply Tauri/TypeScript patterns.
 - Keep app-specific release flow, semver policy, and test commands in the nearest app-level `AGENTS.md` instead of duplicating operational detail here.
 
 ### Semantic core, explicit realization
@@ -313,7 +299,7 @@ try {
 
 ### Portable application execution boundaries
 
-- `ato.portable-application/1` のPython processとOCI containerはAdapter routeであり、
+- `ckd.portable-application/1` のPython processとOCI containerはAdapter routeであり、
   Kernel/Coreへapplication種別やdomain-specific actionを追加しない。
 - validatorは全declared Derivationのschema、digest、closureを検証するが、runtime能力判定は
   明示選択された1つのDにだけ行う。format invalid、admission failure、execution failure、
@@ -329,7 +315,7 @@ try {
 
 ### Durable local portable Instances
 
-- `ato run <file.capsule>`はephemeralのまま維持する。durable import/start/stopは別の
+- `ckd run <file.capsule>`はephemeralのまま維持する。durable import/start/stopは別の
   Application Instance lifecycleとして実装し、author repositoryの`init/resume/stop`へ
   Contract-root bundleを読み替えない。
 - Local Application/Instance ID、保存path、active worker、PID、process group、endpoint、
@@ -374,7 +360,7 @@ placement-specific semantic roots.
 
 ## Key Paths
 
-- `~/.ato/config.toml`: CLI configuration
+- `~/.ckd/config.toml`: CLI configuration
 - `.capsule/objects/`: immutable Computation and content objects
 - `.capsule/refs/heads/`: mutable branch pointers
 - `.capsule/records/`: Evolution evidence
@@ -385,9 +371,8 @@ placement-specific semantic roots.
 
 ## Troubleshooting
 
-- **Engine Discovery**: Set `NACELLE_PATH` or use `ato engine register`
+- **Engine Discovery**: Set `NACELLE_PATH` or use `ckd engine register`
 - **Build Failures**: `cargo clean && cargo build`
-- **Desktop ato binary**: Develop ato-desktop against a locally-built CLI by setting `ATO_DESKTOP_ATO_BIN=target/debug/ato` (or `target/release/ato`). Without this, Desktop falls back to `$PATH` resolution which may pick up an older installed release. Desktop logs the resolved binary path on startup.
 - **Debug**: Use `tracing`, `RUST_BACKTRACE=1`
 
 ## Release Notes

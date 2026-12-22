@@ -4,7 +4,7 @@ services:
     container_name: ato-openlist
     user: "${OPENLIST_UID:-1001}:${OPENLIST_GID:-1001}"
     volumes:
-      - "${ATO_STATE_DIR:-./data}/openlist:/opt/openlist/data"
+      - "${CKD_STATE_DIR:-./data}/openlist:/opt/openlist/data"
     ports:
       - "${OPENLIST_PORT:-5244}:5244"
     environment:
@@ -25,8 +25,8 @@ services:
       - OPENLIST_PUBLIC_DOMAIN=${OPENLIST_PUBLIC_DOMAIN:?OPENLIST_PUBLIC_DOMAIN is required for the public/selfhost profile}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - "${ATO_STATE_DIR:-./data}/caddy/data:/data"
-      - "${ATO_STATE_DIR:-./data}/caddy/config:/config"
+      - "${CKD_STATE_DIR:-./data}/caddy/data:/data"
+      - "${CKD_STATE_DIR:-./data}/caddy/config:/config"
     ports:
       - "80:80"
       - "443:443"

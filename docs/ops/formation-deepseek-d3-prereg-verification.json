@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-deepseek-d3-prereg-verification/1",
+  "schema": "ckd.formation-deepseek-d3-prereg-verification/1",
   "tested_ato_sha": "10ad1cd8338e8261cc5bd5e944c38867f22bfe8b",
   "plan_sha256": "b67607c6cff1de5339f79822bd3e5d6610d1663dcce6e3f0d6b418ef8a2a1585",
   "receiver": "38668a97e7632256b33074b0d223670c16b76bfd",

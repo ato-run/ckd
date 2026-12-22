@@ -1,5 +1,5 @@
 {
-  "schema": "ato.static-web-manifest/v1",
+  "schema": "ckd.static-web-manifest/v1",
   "materialization_id": "mat_fixture",
   "entry_path": "index.html",
   "routing": { "spa_fallback": true },

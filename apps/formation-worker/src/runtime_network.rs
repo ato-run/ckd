@@ -44,10 +44,11 @@ use crate::executor::LocalAttemptExecutor;
 use crate::job::{PlannedCandidate, digest, plan_candidate};
 use crate::journal::{AttemptJournal, AttemptLedger, AttemptPermit, AttemptRecordState};
 use crate::local::{self, host_triple};
-use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT, containment_available};
+use crate::sandbox::{BuildLimits, NetworkPolicy, TOOLCHAIN_ROOT};
 use anyhow::ensure;
 use ato_formation::source::FileVerifiedArchive;
 use ato_runtime_attempt::admission::EffectAuthorization;
+use ato_runtime_attempt::containment;
 use ato_runtime_attempt::formation_realizer::FormationRealizer;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -62,7 +63,7 @@ mod publication;
 pub mod source_handoff;
 mod source_oci_exploration;
 
-pub const PROTOCOL: &str = "ato.runtime-network/0";
+pub const PROTOCOL: &str = "ckd.runtime-network/0";
 /// The one execution environment a host advertises in Phase 1: itself.
 pub const NATIVE_ENVIRONMENT: &str = "native";
 /// Largest source archive a request carries inline.
@@ -177,7 +178,7 @@ pub struct LegacySourceTicket {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum BuildRecordRetention {
-    #[serde(rename = "ato.build-record/1")]
+    #[serde(rename = "ckd.build-record/1")]
     V1,
 }
 
@@ -513,11 +514,9 @@ pub fn probe_facts(browser_verifier: Option<&BrowserVerifierCommand>) -> BTreeMa
     if let Some(vendor) = cpu_vendor() {
         facts.insert("cpu.vendor".to_owned(), vendor);
     }
-    let contained = containment_available();
-    facts.insert(
-        "containment".to_owned(),
-        if contained { "bwrap+landlock" } else { "none" }.to_owned(),
-    );
+    let containment_label = containment::formation_containment_label();
+    let contained = containment_label != "none";
+    facts.insert("containment".to_owned(), containment_label.to_owned());
     // A process candidate is realized only under containment (ADR-019).
     facts.insert("runtime.process".to_owned(), contained.to_string());
     // Binding-aware serve() replaces this conservative standalone probe.
@@ -980,7 +979,7 @@ pub fn serve_generation(
         None
     };
     if let Some(context) = submission.generation_context_for(&raw["failures"], &raw["evidence"])? {
-        point.schema = "ato.formation-generation-point/2".into();
+        point.schema = "ckd.formation-generation-point/2".into();
         point.context = Some(context);
     }
     let Ok(claim) = client.claim_generation(satisfy_id, point.revision) else {
@@ -1158,7 +1157,7 @@ fn prepare_frozen_submission(
     let route_files: Vec<PathBuf> = if explicit_contract.is_some() && routes.is_empty() {
         Vec::new()
     } else if routes.is_empty() {
-        vec![frozen.root.join("capsule.toml")]
+        vec![ato_formation::capsule_toml::manifest_path(&frozen.root)?]
     } else {
         routes.to_vec()
     };
@@ -1179,7 +1178,7 @@ fn prepare_frozen_submission(
         .collect::<Result<_>>()?;
     if auto_known {
         if let Some(text) = ato_formation::capsule_toml::read_capsule_toml(&frozen.root)? {
-            recipes.push(("source capsule.toml".into(), text));
+            recipes.push(("source manifest".into(), text));
         } else if let Ok(drafts) = ato_formation::preset::candidate_authoring(&evidence) {
             for draft in drafts {
                 if let Ok(text) = ato_formation::capsule_toml::render_capsule_toml(&draft) {
@@ -1825,7 +1824,7 @@ impl Client {
         let request = self
             .http
             .get(self.url(&format!("/attempts/{attempt_id}/{kind}")))
-            .header("x-ato-attempt-fence", fence)
+            .header("x-ckd-attempt-fence", fence)
             .timeout(SOURCE_TRANSFER_TIMEOUT);
         let response = self.http.execute(self.prepare(request)?)?;
         anyhow::ensure!(
@@ -2000,7 +1999,10 @@ pub fn ticket_runtime_profile(
     publisher: Option<&Client>,
 ) -> ato_formation::request::RuntimeProfile {
     let mut profile = local::probe_local_runtime();
-    let contained = profile.get("formation.containment") == Some("bwrap+landlock");
+    let contained = containment::process_containment_accepted(
+        profile.get(containment::CAPABILITY_KEY),
+        containment::active(),
+    );
     bind_http_port_capability(
         &mut profile.capabilities,
         contained,
@@ -2021,6 +2023,9 @@ pub struct ServeConfig {
     pub poll: Duration,
     /// Handle at most this many tickets, then return.
     pub max_tickets: Option<u32>,
+    /// Return after this long without a ticket. A disposable host uses it to
+    /// end before its own lifetime cap could stop an attempt part-way.
+    pub idle_exit: Option<Duration>,
     pub exploration: Option<ExplorationSandbox>,
 }
 
@@ -2131,6 +2136,7 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
 
     let delivery = delivery::Delivery::open(&config.out_dir.join("delivery"))?;
     let mut handled = 0_u32;
+    let mut idle_since = std::time::Instant::now();
     let outcome = (|| -> Result<()> {
         loop {
             if config.max_tickets.is_some_and(|max| handled >= max) {
@@ -2139,6 +2145,13 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
             let ticket = match delivery.claim(&client) {
                 Ok(Some(ticket)) => ticket,
                 Ok(None) => {
+                    if config
+                        .idle_exit
+                        .is_some_and(|limit| idle_since.elapsed() >= limit)
+                    {
+                        eprintln!("[runtime-network] idle; leaving the network");
+                        return Ok(());
+                    }
                     std::thread::sleep(config.poll);
                     continue;
                 }
@@ -2185,6 +2198,7 @@ pub fn serve(config: &ServeConfig) -> Result<()> {
             // and nobody can say what it did.
             delivery.report(&client, &ticket, &report)?;
             handled += 1;
+            idle_since = std::time::Instant::now();
         }
     })();
     stop.store(true, Ordering::Relaxed);
@@ -3420,7 +3434,7 @@ impl Client {
                     self.send(
                         self.http
                             .put(self.url(&format!("{path}/{id}/content")))
-                            .header("x-ato-attempt-fence", ticket.fence)
+                            .header("x-ckd-attempt-fence", ticket.fence)
                             .timeout(SOURCE_TRANSFER_TIMEOUT)
                             .body(prepared.bytes.clone()),
                     )
@@ -3430,7 +3444,7 @@ impl Client {
                     self.send(
                         self.http
                             .post(self.url(&format!("{path}/{id}/finalize")))
-                            .header("x-ato-attempt-fence", ticket.fence)
+                            .header("x-ckd-attempt-fence", ticket.fence)
                             .timeout(SOURCE_TRANSFER_TIMEOUT),
                     )?
                     .context("missing retained finalization")

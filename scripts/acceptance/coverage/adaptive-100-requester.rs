@@ -48,7 +48,7 @@ impl DecisionProvider for MeteredDecision<'_> {
         let ready=cfg.model=="jev-1.13.0" && cfg.input_token_cap==65536 && cfg.input_price==42000
             && cfg.reservation_usd_micros==reservation && bytes.len()<=48*1024;
         // One create-new + fsync before from_env. Existing reservation prevents a second send.
-        if !ready || durable_new(&cfg.request_record,&json!({"schema":"ato.formation-adaptive-decision-reservation/1",
+        if !ready || durable_new(&cfg.request_record,&json!({"schema":"ckd.formation-adaptive-decision-reservation/1",
             "seq":point.seq,"request_sha256":format!("sha256:{:x}",Sha256::digest(&bytes)),
             "request_bytes":bytes.len(),"request":request,"model":cfg.model,"input_token_cap":cfg.input_token_cap,
             "reserved_usd_micros":reservation,"status":"reserved_before_credential_read"})).is_err() {
@@ -68,7 +68,7 @@ impl DecisionProvider for MeteredDecision<'_> {
         } else if matches!(answer,ProviderAnswer::Choice{..}) && !matches {
             answer=ProviderAnswer::Fallback {reason:"model_mismatch"};
         }
-        let row=json!({"schema":"ato.formation-adaptive-decision-response/1","seq":point.seq,
+        let row=json!({"schema":"ckd.formation-adaptive-decision-response/1","seq":point.seq,
             "latency_ms":start.elapsed().as_millis(),"answer":answer.submission(point.seq),
             "input_tokens":input,"output_tokens":output,"observed_usage":input.is_some() && output.is_some(),
             "model_matches":matches,"reserved_usd_micros":reservation,
@@ -88,7 +88,7 @@ fn main()->Result<()> {
         let model=config.live_llm.context("producer config")?;
         ensure!(model.budget.validate()?==81102 && model.budget.max_calls==1,"producer budget");
         ensure!(model.config.model=="deepseek-flash" && model.config.endpoint=="https://api.deepseek.com"
-            && model.config.max_output_tokens==2048 && model.config.prompt_version=="ato.formation-candidate-producer-prompt/2",
+            && model.config.max_output_tokens==2048 && model.config.prompt_version=="ckd.formation-candidate-producer-prompt/2",
             "producer pin");
         let decision=config.decision.context("decision config")?;
         ensure!(decision.model=="jev-1.13.0" && decision.input_token_cap==65536

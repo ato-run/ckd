@@ -8,7 +8,7 @@ historical 5b-a design and prompt-v1 acceptance (one valid decline).
 ## Decision
 
 5b-b changes model information, not model authority. The only draft remains
-`ato.formation-derivation-draft/1`, `python_script`, an owner-authorized opaque
+`ckd.formation-derivation-draft/1`, `python_script`, an owner-authorized opaque
 entrypoint ID. Canonicalization, static validation, same frozen K, ordinary
 Runtime admission/execution/verification and fresh receipt acceptance remain
 mandatory. Context never enters D/K identity or supplies capabilities.
@@ -34,7 +34,7 @@ The existing archive verification and symlink refusal are unchanged.
 `DetectorEvidence` is reused only for presence facts; its arbitrary versions,
 module names, manifest contents and paths are not provider inputs.
 
-`ato.formation-generation-context/1` contains:
+`ckd.formation-generation-context/1` contains:
 
 - `entrypoints`: sorted opaque `id`, fixed `language=python`, size bucket,
   scan status, fixed import/framework markers, function/class count buckets,
@@ -70,9 +70,9 @@ messages, logs, receipts, arbitrary payloads or host identity. The immutable
 source summary is combined with current failure/inspection evidence after
 checking the owner-authorized entrypoint set.
 
-The requester-local point explicitly uses `ato.formation-generation-point/2`.
+The requester-local point explicitly uses `ckd.formation-generation-point/2`.
 Historical points without a version and prompt-v1 APIs remain supported.
-Prompt `ato.formation-generation-prompt/2` puts the typed context only in state;
+Prompt `ckd.formation-generation-prompt/2` puts the typed context only in state;
 question instructions and option descriptions are fixed. It asks for a
 candidate plausibly satisfying the same K, or decline if evidence is inadequate,
 never code, shell, argv, paths, source patch, URL or new permissions. Presence

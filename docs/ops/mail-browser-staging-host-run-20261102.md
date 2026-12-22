@@ -1,7 +1,7 @@
 # Remote Linux Ato Run browser check (2026-11-02)
 
 Status: local PASS on a **remote Linux host** (the staging runner host
-`ubuntu-sugamo`, x86_64). This is still an ephemeral `ato run`, not a hosted
+`ubuntu-sugamo`, x86_64). This is still an ephemeral `ckd run`, not a hosted
 staging Run with a lease/receipt; it is the first time the stateful browser
 slice ran on Linux with the CLI as a non-root user.
 
@@ -11,7 +11,7 @@ slice ran on Linux with the CLI as a non-root user.
   Stalwart thin image and the patched Missive image (linux/amd64), pinned them in
   a loopback registry and packed a stateful variant of
   `samples/ato-mail-browser` (K: `/health`, `/login`; state `mail_data`).
-- `ato run` satisfied K and served `http://127.0.0.1:37943` on the host.
+- `ckd run` satisfied K and served `http://127.0.0.1:37943` on the host.
 - Seeded the demo account through Stalwart's JMAP registry (admin bootstrap) from
   a helper container on the Run's network.
 - From the host macOS Chrome, through an SSH local forward

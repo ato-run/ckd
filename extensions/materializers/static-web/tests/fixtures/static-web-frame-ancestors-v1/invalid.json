@@ -1,7 +1,16 @@
 [
   [],
   ["https://ato.run"],
-  ["https://app.ato.run", "https://ato.run", "https://staging.ato.run"],
-  ["https://ato.run", "https://app.ato.run", "https://example.com"],
-  ["https://ato.run", "https://app.ato.run", "https://staging.ato.run", "https://example.com"]
+  ["https://openexplore.app", "https://ato.run", "https://stg.openexplore.app"],
+  ["https://ato.run", "https://openexplore.app"],
+  ["https://ato.run", "https://openexplore.app", "https://stg.openexplore.app", "https://example.com"],
+  ["https://ato.run", "https://openexplore.app", "https://staging.store.ato.run", "https://stg.openexplore.app"],
+  ["https://ato.run", "https://app.ato.run", "https://stg-app.ato.run", "https://openexplore.app", "https://stg.openexplore.app"],
+  ["https://ato.run", "https://stg-app.ato.run", "https://app.ato.run"],
+  ["https://ato.run", "https://app.ato.run", "https://staging.store.ato.run"],
+  ["https://ato.run", "https://app.ato.run", "https://staging.ato.run"],
+  ["https://ato.run", "https://ato.run", "https://openexplore.app", "https://stg.openexplore.app"],
+  ["https://ato.run/", "https://openexplore.app", "https://stg.openexplore.app"],
+  ["http://ato.run", "https://openexplore.app", "https://stg.openexplore.app"],
+  ["https://ATO.run", "https://openexplore.app", "https://stg.openexplore.app"]
 ]

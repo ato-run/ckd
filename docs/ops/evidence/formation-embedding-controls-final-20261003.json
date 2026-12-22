@@ -1,12 +1,12 @@
 {
-  "schema": "ato.formation-final-embedding-controls/1",
+  "schema": "ckd.formation-final-embedding-controls/1",
   "execution_pin": "3bb28192419f4a12cf2566cab57a8f641cf88018",
   "API_pin": "02a9e58bbf2f8b27c6f976107995c5c14f662a8f",
   "scope": "Actual isolated Coordinator/Runtime Source-owned static build permission control; separate fresh Searches at the same Source/K, fixed exchanges, not independent provider/OSS acceptance",
   "controller_sha256": "7591a08767d30abe0597797916fad79a055aaedab26459cafe80f0f8680c18f0",
   "controls": [
     {
-      "schema": "ato.formation-final-embedding-control/1",
+      "schema": "ckd.formation-final-embedding-control/1",
       "case": "forbidden",
       "owner_explicit_nonsecret_embedding_permission": false,
       "artifact_publication_authorized": false,
@@ -230,7 +230,7 @@
         "unknown_at": null
       },
       "budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-02T09:10:52.745Z",
         "deadline_at": "2026-10-02T09:11:22.745Z",
@@ -272,7 +272,7 @@
       "raw_proof_sha256": "9191b0abdf67b4ea4cf038ed4c8dd20b6386ac1dce4bf5e2d2974b2dcd0801d3"
     },
     {
-      "schema": "ato.formation-final-embedding-control/1",
+      "schema": "ckd.formation-final-embedding-control/1",
       "case": "allowed",
       "owner_explicit_nonsecret_embedding_permission": true,
       "artifact_publication_authorized": true,
@@ -376,7 +376,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -562,7 +562,7 @@
         "unknown_at": null
       },
       "budget": {
-        "budget_version": "ato.runtime-network.search-budget/0",
+        "budget_version": "ckd.runtime-network.search-budget/0",
         "mode": "first_pass",
         "created_at": "2026-10-02T09:12:03.439Z",
         "deadline_at": "2026-10-02T09:12:33.439Z",

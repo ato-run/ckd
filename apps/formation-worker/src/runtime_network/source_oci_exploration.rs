@@ -403,7 +403,7 @@ impl SourceOciRealizer<'_> {
             archive,
             image_reference: image.into(),
             provenance: serde_json::json!({
-                "schema":"ato.oci-image-acquisition/1","image":image,"platform":config.maximum_recipe.platform,
+                "schema":"ckd.oci-image-acquisition/1","image":image,"platform":config.maximum_recipe.platform,
                 "archive_sha256":binding.archive_sha256,"config_digest":facts.config_digest,"platform_manifest_digest":facts.manifest_digest,"layer_digests":facts.layer_digests,
                 "acquisition":{"network":"none; prebound verified archive","authority":"explicit operator archive binding"},
                 "build":"not required for existing image","outputs":{"archive_bytes":bytes,"archive_sha256":binding.archive_sha256}

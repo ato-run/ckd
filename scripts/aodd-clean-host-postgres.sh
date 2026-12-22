@@ -2,7 +2,7 @@
 # AODD validation — clean macOS arm64 host, no Homebrew PostgreSQL.
 #
 # Refs: #92 (clean-host gate), #119 (verified tool artifact downloader),
-#       #120 (ato-postgres migration to ATO_TOOL_*).
+#       #120 (ato-postgres migration to CKD_TOOL_*).
 #
 # Run this on a fresh macOS arm64 host that has never installed
 # Homebrew PostgreSQL. It produces a Usecase Receipt under
@@ -97,25 +97,25 @@ else
   log "         where 'which pg_isready' is empty AND no /opt/homebrew"
   log "         or /usr/local Postgres binaries exist. Current host"
   log "         shows leftover Postgres binaries (see above). The"
-  log "         remaining phases will still exercise ATO_TOOL_*-based"
+  log "         remaining phases will still exercise CKD_TOOL_*-based"
   log "         resolution, but the final 'clean-host' claim cannot"
   log "         be made from this run."
 fi
 
 # ────────────────────────────────────────────────────────────
-# Phase B — start state of $ATO_HOME
+# Phase B — start state of $CKD_HOME
 # ────────────────────────────────────────────────────────────
 
-step "Phase B — $ATO_HOME state before run"
+step "Phase B — $CKD_HOME state before run"
 
-ATO_HOME_DIR="${ATO_HOME:-$HOME/.ato}"
-log "ATO_HOME = $ATO_HOME_DIR"
+CKD_HOME_DIR="${CKD_HOME:-$HOME/.ckd}"
+log "CKD_HOME = $CKD_HOME_DIR"
 
-if [ -d "$ATO_HOME_DIR/store/tools" ]; then
-  ls -la "$ATO_HOME_DIR/store/tools/" >"$RECEIPT_DIR/store-tools-before.txt" 2>&1 || true
+if [ -d "$CKD_HOME_DIR/store/tools" ]; then
+  ls -la "$CKD_HOME_DIR/store/tools/" >"$RECEIPT_DIR/store-tools-before.txt" 2>&1 || true
   log "existing store/tools/ contents recorded to receipt."
 else
-  printf '(empty: %s/store/tools/ does not exist)\n' "$ATO_HOME_DIR" \
+  printf '(empty: %s/store/tools/ does not exist)\n' "$CKD_HOME_DIR" \
     >"$RECEIPT_DIR/store-tools-before.txt"
   log "store/tools/ does not exist yet — first-run download will populate it."
 fi
@@ -161,20 +161,20 @@ read -r -p "[aodd] Press Enter when the Desktop run has completed (success or fa
 # Phase D — post-run inventory
 # ────────────────────────────────────────────────────────────
 
-step "Phase D — post-run state of $ATO_HOME"
+step "Phase D — post-run state of $CKD_HOME"
 
-if [ -d "$ATO_HOME_DIR/store/tools" ]; then
-  ls -la "$ATO_HOME_DIR/store/tools/" >"$RECEIPT_DIR/store-tools-after.txt" 2>&1 || true
-  POSTGRES_DIR="$(ls -d "$ATO_HOME_DIR"/store/tools/postgresql-darwin-* 2>/dev/null | head -1 || true)"
+if [ -d "$CKD_HOME_DIR/store/tools" ]; then
+  ls -la "$CKD_HOME_DIR/store/tools/" >"$RECEIPT_DIR/store-tools-after.txt" 2>&1 || true
+  POSTGRES_DIR="$(ls -d "$CKD_HOME_DIR"/store/tools/postgresql-darwin-* 2>/dev/null | head -1 || true)"
   if [ -n "$POSTGRES_DIR" ]; then
     log "tool artifact installed: $POSTGRES_DIR"
-    cat "$POSTGRES_DIR/.ato-tool-artifact.json" 2>/dev/null \
+    cat "$POSTGRES_DIR/.ckd-tool-artifact.json" 2>/dev/null \
       >"$RECEIPT_DIR/postgresql-artifact-meta.json" || true
   else
     log "WARNING: no postgresql-darwin-* under store/tools/ — resolver did not run."
   fi
 else
-  log "WARNING: $ATO_HOME_DIR/store/tools/ does not exist — resolver did not run."
+  log "WARNING: $CKD_HOME_DIR/store/tools/ does not exist — resolver did not run."
 fi
 
 # ────────────────────────────────────────────────────────────
@@ -191,7 +191,7 @@ scan_logs_for() {
   local label="$2"
   local out
   out="$(rg --no-heading --line-number "$pattern" \
-    "$ATO_HOME_DIR/logs" "$ATO_HOME_DIR/runs" 2>/dev/null || true)"
+    "$CKD_HOME_DIR/logs" "$CKD_HOME_DIR/runs" 2>/dev/null || true)"
   if [ -n "$out" ]; then
     {
       printf -- '\n--- %s ---\n' "$label"
@@ -246,13 +246,13 @@ steps:
     action: "host inventory"
     observation: "see host-inventory.txt; CLEAN=$CLEAN"
   - phase: B
-    action: "$ATO_HOME state before run"
+    action: "$CKD_HOME state before run"
     observation: "see store-tools-before.txt"
   - phase: C
     action: "operator drove Desktop manually: capsule://github.com/Koh0920/WasedaP2P"
     observation: "see operator transcript"
   - phase: D
-    action: "$ATO_HOME state after run"
+    action: "$CKD_HOME state after run"
     observation: "see store-tools-after.txt + postgresql-artifact-meta.json (if present)"
   - phase: E
     action: "forbidden-path scan over logs/ and runs/"

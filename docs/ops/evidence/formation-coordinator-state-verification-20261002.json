@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-coordinator-state-functional-proof/1",
+  "schema": "ckd.formation-coordinator-state-functional-proof/1",
   "helper_code_pin": "e7e75b5249e0f2eaadbf47561a7da6aeaff57a12",
   "common_Runtime_code_pin": "e185f2d97d869615e23a83f950efb147d317f6b7",
   "API_pin": "fa825a176b715962351466dc1a7149bec5979c7f",

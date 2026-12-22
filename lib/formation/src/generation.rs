@@ -14,8 +14,8 @@ use crate::authoring::{
 use crate::capsule_toml::parse_capsule_toml;
 use crate::search::SearchCandidate;
 
-pub const GENERATION_POLICY_SCHEMA: &str = "ato.formation-generation-policy/1";
-pub const GENERATION_DRAFT_SCHEMA: &str = "ato.formation-derivation-draft/1";
+pub const GENERATION_POLICY_SCHEMA: &str = "ckd.formation-generation-policy/1";
+pub const GENERATION_DRAFT_SCHEMA: &str = "ckd.formation-derivation-draft/1";
 pub const MAX_ENTRYPOINTS: usize = 16;
 pub const MAX_TIMEOUT_MS: u64 = 30_000;
 pub const MAX_CAPSULE_TOML_BYTES: usize = 64 * 1024;

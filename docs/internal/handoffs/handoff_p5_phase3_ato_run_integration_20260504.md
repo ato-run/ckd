@@ -1,5 +1,5 @@
 ---
-title: "Handoff: Capsule Dependency Contracts P5 Phase 3 — `ato run` Integration"
+title: "Handoff: Capsule Dependency Contracts P5 Phase 3 — `ckd run` Integration"
 status: handoff
 date: "2026-05-04"
 related:
@@ -7,7 +7,7 @@ related:
   - "docs/plan_capsule_dependency_contracts_20260504.md"
 ---
 
-# Handoff: P5 Phase 3 — `ato run` Integration
+# Handoff: P5 Phase 3 — `ckd run` Integration
 
 This document is the entry point for the next session implementing P5 phase 3 of the dependency-contract feature. Read it first.
 
@@ -44,11 +44,11 @@ The accepted RFC `docs/rfcs/accepted/CAPSULE_DEPENDENCY_CONTRACTS.md` (v1.6) def
 
 ## 2. What P5 phase 3 must do
 
-The orchestrator from P5 phase 2 (`crates/ato-cli/src/application/dependency_runtime/orchestrator.rs::start_all`) is a complete, well-tested standalone module. Phase 3 wires it into the actual `ato run` command path so that when a user invokes `ato run` on a capsule with a `[dependencies.*]` block, the orchestrator launches the providers and injects their `runtime_exports` into the consumer's env.
+The orchestrator from P5 phase 2 (`crates/ato-cli/src/application/dependency_runtime/orchestrator.rs::start_all`) is a complete, well-tested standalone module. Phase 3 wires it into the actual `ckd run` command path so that when a user invokes `ckd run` on a capsule with a `[dependencies.*]` block, the orchestrator launches the providers and injects their `runtime_exports` into the consumer's env.
 
 ### 2.1 Concrete tasks
 
-1. **Identify the integration site in `ato run`**.
+1. **Identify the integration site in `ckd run`**.
    - Entry: `crates/ato-cli/src/cli/dispatch/run.rs::execute_run_like_command` (~682 LOC)
    - The function loads the consumer manifest and lockfile, prepares the runtime, and launches the consumer target. Phase 3 hooks between lockfile load and consumer launch.
 
@@ -165,7 +165,7 @@ The orchestrator already uses these internally; phase 3 only needs to instantiat
 
 ### 3.4 The integration point (where to hook in)
 
-`crates/ato-cli/src/cli/dispatch/run.rs::execute_run_like_command` — the existing `ato run` entry point, ~682 LOC. Phase 3 should add a code path between lockfile load and consumer launch that builds `OrchestratorInput` and threads `RunningGraph` through to the consumer's launch.
+`crates/ato-cli/src/cli/dispatch/run.rs::execute_run_like_command` — the existing `ckd run` entry point, ~682 LOC. Phase 3 should add a code path between lockfile load and consumer launch that builds `OrchestratorInput` and threads `RunningGraph` through to the consumer's launch.
 
 The **existing** external-capsule adapter is at:
 - `crates/ato-cli/src/adapters/runtime/external_capsule/mod.rs` — entry point
@@ -224,7 +224,7 @@ C: **Real Postgres E2E** (= phase 7, separate session): WasedaP2P + `ato/postgre
 
 ## 6. Recommended PR structure
 
-PR 8: `feat(ato-cli): integrate dep-contract orchestrator into ato run`
+PR 8: `feat(ato-cli): integrate dep-contract orchestrator into ckd run`
 
 - Add `dependency_lock_from_capsule_lock` helper to capsule (if Option A in §4.1)
 - New `dispatch::run::launch_dep_contracts` (or similar) that:

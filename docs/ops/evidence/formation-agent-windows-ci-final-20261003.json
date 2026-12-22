@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-agent-windows-ci-final/1",
+  "schema": "ckd.formation-agent-windows-ci-final/1",
   "measurement_id": "formation-agent-ci-20261003-02",
   "date": "2026-10-03",
   "prior_measurement": "formation-agent-ci-20261003-01",

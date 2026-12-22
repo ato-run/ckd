@@ -54,10 +54,16 @@ pub enum EffectAuthorization<'a> {
     /// This grants only the fixed logical HTTP bind, never ordinary Run rights.
     PrivateIsolatedFormation,
     /// A person started a Run of exactly this Derivation in the foreground
-    /// (`ato run <capsule>`). It authorizes running that D; it is not a
+    /// (`ckd run <capsule>`). It authorizes running that D; it is not a
     /// confirmation of effects the D declares beyond the disposable ones,
     /// which still need a confirmation this request does not carry.
     UserInvoked { derivation_ref: &'a str },
+    /// A person started exactly this Derivation *and* explicitly accepted the
+    /// requirements it declares (the CLI listed them and was told yes, for
+    /// example a native source build's fixed crate egress). It authorizes
+    /// those declared requirements for this D only; it still confirms no
+    /// declared effect beyond the disposable ones.
+    UserAuthorizedDeclaredRequirements { derivation_ref: &'a str },
     /// Search-scoped grant issued from an external frozen ceiling. It is not
     /// a user Run authorization and cannot be carried by a retained artifact.
     Exploration {
@@ -79,6 +85,9 @@ impl EffectAuthorization<'_> {
             Self::Unattended => "unattended",
             Self::PrivateIsolatedFormation => "private_isolated_formation",
             Self::UserInvoked { .. } => "user_invoked",
+            Self::UserAuthorizedDeclaredRequirements { .. } => {
+                "user_authorized_declared_requirements"
+            }
             Self::Exploration { .. } => "exploration",
             Self::FunctionalVerification { .. } => "functional_verification",
         }
@@ -91,7 +100,7 @@ pub fn private_http_bind_ceiling() -> ExecutionRequirements {
     ExecutionRequirements {
         authority: vec![AuthorityRequirement {
             phase: ExecutionPhase::Runtime,
-            protocol: "ato.http@1".into(),
+            protocol: "ckd.http@1".into(),
             resource: "app.http".into(),
             operation: ResourceOperation::Bind,
         }],
@@ -116,7 +125,9 @@ pub fn admit(
     admit_with_model_delivery(spec, authorization, browser, false, None)
 }
 
-pub(crate) fn admit_with_model_delivery(
+/// Evaluate declared admission with the capabilities of the selected realizer,
+/// without starting a workload.
+pub fn admit_with_model_delivery(
     spec: &AttemptSpec<'_>,
     authorization: EffectAuthorization<'_>,
     browser: Option<&BrowserVerification>,
@@ -205,6 +216,14 @@ pub(crate) fn admit_with_model_delivery(
                 return refused(
                     error.0,
                     "D requires conditions outside its search-scoped grant",
+                );
+            }
+        }
+        EffectAuthorization::UserAuthorizedDeclaredRequirements { derivation_ref } => {
+            if derivation_ref != spec.derivation_ref {
+                return refused(
+                    "authorization_mismatch",
+                    "the authorized requirements name another D",
                 );
             }
         }
@@ -316,7 +335,7 @@ mod tests {
 
     fn derivation(effects: EffectClass) -> BoundDerivation {
         let mut derivation: BoundDerivation = serde_json::from_value(serde_json::json!({
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "inputs": [], "runtimes": {}, "steps": [], "ports": [], "state": [],
             "effects": "pure"
         }))
@@ -327,7 +346,7 @@ mod tests {
 
     fn check(effects: EffectClass, authorization: EffectAuthorization<'_>) -> Option<String> {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let derivation = derivation(effects);
@@ -347,7 +366,7 @@ mod tests {
     /// The policy gate in front of every entry, as an attempt would see it.
     fn check_derivation(derivation: &BoundDerivation) -> Option<String> {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let spec = AttemptSpec {
@@ -366,7 +385,7 @@ mod tests {
     fn node_step(version: &str) -> ato_formation::authoring::BoundStep {
         ato_formation::authoring::BoundStep {
             id: "build".to_owned(),
-            protocol: "ato.process@1".to_owned(),
+            protocol: "ckd.process@1".to_owned(),
             op: "exec".to_owned(),
             argv: vec!["node".to_owned(), "build.js".to_owned()],
             cwd: String::new(),
@@ -386,20 +405,20 @@ mod tests {
     #[test]
     fn private_formation_grants_only_the_isolated_http_bind() {
         let contract = BoundContract {
-            schema: "ato.contract/1".into(),
+            schema: "ckd.contract/1".into(),
             requirements: vec![],
         };
         for (requirements, expected) in [
             (
-                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"app.http","operation":"bind"}]}),
+                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"bind"}]}),
                 None,
             ),
             (
-                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"app.http","operation":"execute"}]}),
+                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"app.http","operation":"execute"}]}),
                 Some("execution_authority_required"),
             ),
             (
-                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ato.http@1","resource":"other","operation":"bind"}]}),
+                serde_json::json!({"authority":[{"phase":"runtime","protocol":"ckd.http@1","resource":"other","operation":"bind"}]}),
                 Some("execution_authority_required"),
             ),
             (
@@ -467,7 +486,7 @@ mod tests {
         .expect("a network requirement");
         let grant = route.requirements.clone();
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let spec = AttemptSpec {
@@ -518,6 +537,68 @@ mod tests {
         assert_eq!(check_derivation(&route), None);
     }
 
+    /// A person who accepted the requirements the CLI listed (for example a
+    /// native source build's fixed crate egress) authorizes those
+    /// requirements for that exact D. A plain user-invoked Run still refuses
+    /// any declared requirement, and an authorization names one D only.
+    #[test]
+    fn a_user_authorization_covers_the_declared_requirements_of_that_d() {
+        let contract = BoundContract {
+            schema: "ckd.contract/1".into(),
+            requirements: vec![],
+        };
+        let mut d = derivation(EffectClass::Pure);
+        d.requirements = serde_json::from_value(serde_json::json!({
+            "network": [{"phase":"build","host":"crates.io","port":443}]
+        }))
+        .unwrap();
+        let spec = AttemptSpec {
+            contract: &contract,
+            contract_ref: "sha256:k",
+            derivation: &d,
+            derivation_ref: "sha256:d",
+            shape: CandidateShape::Process,
+            input_refs: Default::default(),
+            instance_snapshot_ref: None,
+            scenarios: vec![],
+        };
+        assert_eq!(
+            admit(
+                &spec,
+                EffectAuthorization::UserInvoked {
+                    derivation_ref: "sha256:d"
+                },
+                None
+            )
+            .map(|failure| failure.code)
+            .as_deref(),
+            Some("execution_authority_required")
+        );
+        assert_eq!(
+            admit(
+                &spec,
+                EffectAuthorization::UserAuthorizedDeclaredRequirements {
+                    derivation_ref: "sha256:d"
+                },
+                None
+            )
+            .map(|failure| failure.code),
+            None
+        );
+        assert_eq!(
+            admit(
+                &spec,
+                EffectAuthorization::UserAuthorizedDeclaredRequirements {
+                    derivation_ref: "sha256:other"
+                },
+                None
+            )
+            .map(|failure| failure.code)
+            .as_deref(),
+            Some("authorization_mismatch")
+        );
+    }
+
     #[test]
     fn a_started_run_authorizes_running_its_derivation_and_nothing_more() {
         let user = EffectAuthorization::UserInvoked {
@@ -555,7 +636,7 @@ mod tests {
     #[test]
     fn a_route_consuming_a_model_set_is_refused_where_nothing_can_deliver_it() {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let mut derivation = derivation(EffectClass::Pure);
@@ -593,17 +674,17 @@ mod tests {
     #[test]
     fn native_admission_requires_the_exact_trusted_profile_and_keeps_other_gates() {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let mut d = derivation(EffectClass::Pure);
         d.steps = serde_json::from_value(serde_json::json!([
-            {"id":"serve", "protocol":"ato.oci@1", "op":"serve"}
+            {"id":"serve", "protocol":"ckd.oci@1", "op":"serve"}
         ]))
         .unwrap();
         d.ports = serde_json::from_value(serde_json::json!([
-            {"id":"app.native", "protocol":"ato.tcp@1", "from":"serve"},
-            {"id":"app.probe", "protocol":"ato.http@1", "from":"serve"}
+            {"id":"app.native", "protocol":"ckd.tcp@1", "from":"serve"},
+            {"id":"app.probe", "protocol":"ckd.http@1", "from":"serve"}
         ]))
         .unwrap();
         d.native_surface = Some(
@@ -630,7 +711,7 @@ mod tests {
         let spec = make_spec(&d);
         for profile in [
             None,
-            Some(("ato.terminal-surface.v1", derivation_ref.as_str())),
+            Some(("ckd.terminal-surface.v1", derivation_ref.as_str())),
         ] {
             assert_eq!(
                 admit_with_model_delivery(
@@ -651,7 +732,7 @@ mod tests {
                 EffectAuthorization::Unattended,
                 None,
                 false,
-                Some(("ato.pixel-stream.v1", &derivation_ref))
+                Some(("ckd.pixel-stream.v1", &derivation_ref))
             )
             .is_none()
         );
@@ -661,7 +742,7 @@ mod tests {
                 EffectAuthorization::Unattended,
                 None,
                 false,
-                Some(("ato.pixel-stream.v1", "sha256:other"))
+                Some(("ckd.pixel-stream.v1", "sha256:other"))
             )
             .map(|f| f.code)
             .as_deref(),
@@ -677,7 +758,7 @@ mod tests {
                 EffectAuthorization::Unattended,
                 None,
                 false,
-                Some(("ato.pixel-stream.v1", &derivation_ref))
+                Some(("ckd.pixel-stream.v1", &derivation_ref))
             )
             .map(|f| f.code)
             .as_deref(),
@@ -692,7 +773,7 @@ mod tests {
                 EffectAuthorization::Unattended,
                 None,
                 false,
-                Some(("ato.pixel-stream.v1", &derivation_ref))
+                Some(("ckd.pixel-stream.v1", &derivation_ref))
             )
             .map(|f| f.code)
             .as_deref(),
@@ -711,7 +792,7 @@ mod tests {
                 EffectAuthorization::Unattended,
                 None,
                 false,
-                Some(("ato.pixel-stream.v1", &external_ref))
+                Some(("ckd.pixel-stream.v1", &external_ref))
             )
             .map(|f| f.code)
             .as_deref(),
@@ -722,7 +803,7 @@ mod tests {
     #[test]
     fn a_host_condition_is_refused_by_every_entry_before_authority() {
         let contract = BoundContract {
-            schema: "ato.contract/1".to_owned(),
+            schema: "ckd.contract/1".to_owned(),
             requirements: Vec::new(),
         };
         let mut derivation = derivation(EffectClass::Pure);

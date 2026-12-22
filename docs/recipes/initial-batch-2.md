@@ -1,8 +1,8 @@
 # Recipe Batch 2 — AODD Results
 
 **Branch:** `feat/initial-recipe-batch-2` (commit `1558b9b5`)  
-**Validated by:** `ato` v0.5.2 (local dev build, `target/debug/ato`)  
-**ATO_HOME policy:** fresh `$HOME/.ato-batch2/<app>/` per run (not `/tmp` — see note below)  
+**Validated by:** `ckd` v0.5.2 (local dev build, `target/debug/ato`)  
+**CKD_HOME policy:** fresh `$HOME/.ckd-batch2/<app>/` per run (not `/tmp` — see note below)  
 **Platform:** macOS arm64, Podman machine-based OCI  
 **Date:** 2026-05-23
 
@@ -12,7 +12,7 @@
 > For image tag pinning audit, see [image-tag-pinning-audit.md](./image-tag-pinning-audit.md).
 > For secret cleanup plan, see [secret-cleanup-plan.md](./secret-cleanup-plan.md).
 
-All 5 Batch 2 targets passed clean ATO_HOME AODD on first attempt.
+All 5 Batch 2 targets passed clean CKD_HOME AODD on first attempt.
 
 | App | Status | Recipe path | Startup | Endpoint | State | Cleanup | Notes |
 |---|---|---|---:|---|---|---|---|
@@ -66,7 +66,7 @@ are shared into the VM by default. State paths under `/tmp` cause:
 ```
 statfs /tmp/...: no such file or directory
 ```
-**Workaround:** Use `$HOME/...` for both `ATO_HOME` and `--state` paths in AODD.  
+**Workaround:** Use `$HOME/...` for both `CKD_HOME` and `--state` paths in AODD.  
 **Follow-up:** Document this in Ato CLI help / error message; consider detecting and surfacing
 the error with a clear diagnostic rather than the generic container creation failure.
 
@@ -82,16 +82,16 @@ Rootless podman containers (the default on macOS/Linux) cannot bind port 80 insi
 2. **Podman `/tmp` mount diagnostic** — surface a clear error when state path is not accessible
    inside the podman VM (currently shows generic container creation failure)
 3. **filebrowser admin credentials UX** — first-run credentials are printed to container logs only;
-   consider surfacing them in `ato run` output
+   consider surfacing them in `ckd run` output
 4. **Batch 3 candidates:** Stirling-PDF, linkwarden, nocodb-revisit (pin), lobe-chat, pgweb
 
 ## Validation
 
 ```
 cargo fmt --all            — pass
-cargo check -p capsule -p ato-cli  — pass
-cargo test -p ato-cli oci_multi_service --lib  — pass
-cargo test -p ato-cli oci_session --lib  — pass
+cargo check -p capsule -p ckd  — pass
+cargo test -p ckd oci_multi_service --lib  — pass
+cargo test -p ckd oci_session --lib  — pass
 cargo test -p capsule oci_compose_lock --lib  — pass
 git diff --check  — pass
 ```

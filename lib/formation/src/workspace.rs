@@ -21,7 +21,7 @@ use crate::proposal::{
     WorkspaceStaticBuild,
 };
 
-pub const WORKSPACE_INVENTORY_SCHEMA: &str = "ato.formation-workspace-inventory/1";
+pub const WORKSPACE_INVENTORY_SCHEMA: &str = "ckd.formation-workspace-inventory/1";
 /// Declared patterns read from the root manifest.
 pub const MAX_WORKSPACE_PATTERNS: usize = 32;
 /// Path segments per pattern.
@@ -558,7 +558,7 @@ mod tests {
                     max_source_bytes: 0,
                 },
             });
-            let batch = br#"{"schema":"ato.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"node_static_workspace@1","workspace_id":"w_0"}]}]}"#;
+            let batch = br#"{"schema":"ckd.formation-proposal/1","proposals":[{"kind":"propose_derivation","operations":[{"operation":"node_static_workspace@1","workspace_id":"w_0"}]}]}"#;
             let out = CandidateRegistry::new(frozen)
                 .unwrap()
                 .validate_batch(

@@ -12,7 +12,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
-/// Pinned so a decision can be reproduced; override with ATO_DECISION_JEV_MODEL.
+/// Pinned so a decision can be reproduced; override with CKD_DECISION_JEV_MODEL.
 pub const DEFAULT_DECISION_MODEL: &str = "jev-1.13.0";
 pub const JEV_BASE_URL: &str = "https://api.typesafe.ai";
 /// The largest request sent to the provider (Jev's budget is 32k tokens).
@@ -254,12 +254,12 @@ pub struct JevDecisionProvider {
     http: reqwest::blocking::Client,
 }
 impl JevDecisionProvider {
-    /// `ATO_DECISION_JEV_API_KEY` (never the Browser judge's `JEV_API_KEY`) and
-    /// optionally `ATO_DECISION_JEV_MODEL`.
+    /// `CKD_DECISION_JEV_API_KEY` (never the Browser judge's `JEV_API_KEY`) and
+    /// optionally `CKD_DECISION_JEV_MODEL`.
     pub fn from_env(timeout: Duration) -> Result<Self> {
-        let key = std::env::var("ATO_DECISION_JEV_API_KEY")
-            .context("ATO_DECISION_JEV_API_KEY is not set")?;
-        let model = std::env::var("ATO_DECISION_JEV_MODEL")
+        let key = std::env::var("CKD_DECISION_JEV_API_KEY")
+            .context("CKD_DECISION_JEV_API_KEY is not set")?;
+        let model = std::env::var("CKD_DECISION_JEV_MODEL")
             .unwrap_or_else(|_| DEFAULT_DECISION_MODEL.to_owned());
         Self::new(JEV_BASE_URL, &key, &model, timeout)
     }

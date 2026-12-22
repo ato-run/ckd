@@ -1,4 +1,4 @@
-//! Authored `ato.process@1` `exec` steps, projected into the build plan.
+//! Authored `ckd.process@1` `exec` steps, projected into the build plan.
 //!
 //! A route is `exec* serve`. Each exec is D semantics — argv, cwd, env and
 //! network are all part of the `DerivationRef` — and lands in the
@@ -54,11 +54,11 @@ fn code(error: &anyhow::Error) -> String {
 }
 
 const HEAD: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[runtime]]
@@ -69,7 +69,7 @@ version = "3.12.7"
 const INSTALL: &str = r#"
 [[derive.step]]
 id = "install"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-m", "pip", "install", "--target", "deps", "-r", "requirements.txt"]
 network = "dependency-resolution"
@@ -78,7 +78,7 @@ network = "dependency-resolution"
 const GENERATE: &str = r#"
 [[derive.step]]
 id = "generate"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "gen.py", "a b", ""]
 cwd = "tools"
@@ -90,19 +90,19 @@ EXPECTED = "x y"
 const SERVE: &str = r#"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["/opt/ato/toolchains/python/3.12.7/bin/python3", "-B", "app.py"]
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 
 [[contract.require]]
 id = "app-responds"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/health"
@@ -188,22 +188,22 @@ fn without_exec_the_platform_still_installs_the_dependencies() {
 }
 
 const STATIC_BUILD: &str = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 
 [[derive.step]]
 id = "build"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "exec"
 argv = ["/bin/sh", "-c", "mkdir -p dist && echo '<!doctype html>' > dist/index.html"]
 
 [[derive.step]]
 id = "site"
-use = "ato.browser@1"
+use = "ckd.browser@1"
 op = "serve"
 source = "workspace"
 root = "dist"
@@ -211,12 +211,12 @@ entry = "index.html"
 
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "site"
 
 [[contract.require]]
 id = "root"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"

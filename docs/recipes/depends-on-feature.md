@@ -105,7 +105,7 @@ service_target = "db"
 
 | App | Stack | Status | Notes |
 |-----|-------|--------|-------|
-| umami | app + postgres | **pass** | HTTP 200 `/api/heartbeat`, clean ATO_HOME, `ato stop --all` OK |
+| umami | app + postgres | **pass** | HTTP 200 `/api/heartbeat`, clean CKD_HOME, `ckd stop --all` OK |
 | logto | app + postgres | **partial** | v1.26.0 requires multi-step DB init; upstream issue, not Ato |
 
 ## Follow-ups

@@ -7,7 +7,7 @@ use ato_adapter_oci::OciMount;
 
 use super::resolved::ResolvedRuntimeLaunchContext;
 
-const GUEST_ROOT: &str = "/.ato-data";
+const GUEST_ROOT: &str = "/.ckd-data";
 
 fn directory(path: &Path) -> Result<()> {
     ensure!(path.is_absolute(), "OCI data path must be absolute");
@@ -148,8 +148,8 @@ mod tests {
         let mut mounts = vec![];
         let mut env = BTreeMap::new();
         attach(&context, "/app", &mut mounts, &mut env).unwrap();
-        assert_eq!(env["ATO_INPUT_ASSETS_DIR"], "/.ato-data/inputs/0");
-        assert_eq!(env["ATO_OUTPUT_DIR"], "/.ato-data/outputs");
+        assert_eq!(env["ATO_INPUT_ASSETS_DIR"], "/.ckd-data/inputs/0");
+        assert_eq!(env["ATO_OUTPUT_DIR"], "/.ckd-data/outputs");
         assert!(output.is_dir());
         assert_eq!(mounts[0].host_path, assets);
         assert!(!mounts[0].writable);
@@ -169,12 +169,12 @@ mod tests {
             env_name: "ATO_INPUT_ASSETS_DIR".into(),
             path: root.path().to_path_buf(),
         }]);
-        for workspace in ["/.ato-data", "/.ato-data/app", "/"] {
+        for workspace in ["/.ckd-data", "/.ckd-data/app", "/"] {
             assert!(attach(&context, workspace, &mut vec![], &mut BTreeMap::new()).is_err());
         }
         let mut mounts = vec![OciMount {
             host_path: root.path().to_path_buf(),
-            guest_path: "/.ato-data/state".into(),
+            guest_path: "/.ckd-data/state".into(),
             writable: true,
         }];
         assert!(attach(&context, "/app", &mut mounts, &mut BTreeMap::new()).is_err());

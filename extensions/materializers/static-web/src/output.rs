@@ -15,7 +15,11 @@ use tempfile::TempDir;
 
 const BROWSER_RUNNER_BRIDGE_PATH: &str = "__ato/browser-runner-bridge-v0.1.2.js";
 const BROWSER_RUNNER_BRIDGE_JS: &[u8] = include_bytes!("../assets/browser-runner-bridge-v0.1.2.js");
-const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://stg-app.ato.run"><meta name="ato-browser-runner-verifier-origins" content="https://api.ato.run,https://staging.api.ato.run"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js"></script>"#;
+/// The controller origins are the `parent_origin` values the bridge accepts:
+/// the window that frames (or opened) the App and drives it. They are the
+/// produced frame ancestors, in the same order, so every origin allowed to
+/// frame a bundle can also control it; a test pins the two together.
+const BROWSER_RUNNER_BRIDGE_TAG: &str = r#"<meta name="ato-browser-runner-controller-origins" content="https://ato.run,https://openexplore.app,https://stg.openexplore.app"><meta name="ato-browser-runner-verifier-origins" content="https://api.openexplore.app,https://stg-api.openexplore.app"><meta name="ato-browser-runner-state-observation" content="dom_text"><script type="module" src="/__ato/browser-runner-bridge-v0.1.2.js"></script>"#;
 
 /// Reserved artifact path of the Browser Instance State Bridge (State lane).
 pub const INSTANCE_STATE_BRIDGE_PATH: &str = "__ato/instance-state-bridge-v1.js";
@@ -31,9 +35,9 @@ const INSTANCE_STATE_BRIDGE_TAG: &str = r#"<script id="__ato_instance_state_v1" 
 /// is opt-in: the default leaves the built output byte-for-byte untouched.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct StaticWebInstrumentation {
-    /// `ato.browser@1` Operation lane bridge.
+    /// `ckd.browser@1` Operation lane bridge.
     pub browser_runner_bridge: bool,
-    /// `ato.materialize.browser@1` State lane bridge.
+    /// `ckd.materialize.browser@1` State lane bridge.
     pub instance_state_bridge: bool,
 }
 
@@ -402,6 +406,21 @@ mod tests {
     }
 
     #[test]
+    fn browser_runner_controllers_are_the_produced_frame_ancestors() {
+        // The bridge accepts a `parent_origin` only from this list. An origin
+        // that may frame the bundle but not control it (production
+        // OpenExplore was missing after the rename) breaks the Operation lane
+        // there while staging keeps working.
+        let marker = r#"<meta name="ato-browser-runner-controller-origins" content=""#;
+        let start = BROWSER_RUNNER_BRIDGE_TAG.find(marker).unwrap() + marker.len();
+        let end = start + BROWSER_RUNNER_BRIDGE_TAG[start..].find('"').unwrap();
+        assert_eq!(
+            &BROWSER_RUNNER_BRIDGE_TAG[start..end],
+            crate::STATIC_WEB_FRAME_ANCESTORS_V1.join(",")
+        );
+    }
+
+    #[test]
     fn browser_runner_injection_fails_closed_on_reserved_path_collision() {
         let image = tempfile::tempdir().unwrap();
         let output = image.path().join("srv/app/dist");
@@ -562,7 +581,7 @@ mod tests {
     }
 }
 
-/// The State lane's format is owned by `ato.materialize.browser@1`, but it is
+/// The State lane's format is owned by `ckd.materialize.browser@1`, but it is
 /// READ by an asset shipped from this crate. These tests are the only place
 /// the two are pinned to each other; without them the bridge and the
 /// Materializer could drift into two incompatible "localStorage state" formats
@@ -599,7 +618,7 @@ mod state_contract_tests {
         // that differs would mean the injected document is not what the
         // Materializer would have produced for the same state.
         assert_eq!(encode_state(&parsed).unwrap(), FIXTURE.as_bytes());
-        assert_eq!(BROWSER_MATERIALIZER_ID, "ato.materialize.browser@1");
+        assert_eq!(BROWSER_MATERIALIZER_ID, "ckd.materialize.browser@1");
     }
 
     #[test]
@@ -615,7 +634,7 @@ mod state_contract_tests {
         assert!(bridge.contains("Object.defineProperty(storage, name,"));
         assert!(!bridge.contains("storage.setItem = function"));
         assert!(bridge.contains("local_storage"));
-        assert!(bridge.contains("\"ato.browser-instance-state@1\""));
+        assert!(bridge.contains("\"ckd.browser-instance-state@1\""));
         assert!(bridge.contains("\"/__ato/instance-state/local-storage\""));
         // Inert without an instance behind the request: the same artifact
         // bytes are served on the public Static Web lane.

@@ -7,8 +7,8 @@ semantics/evidence unchanged. Corrected c0 merged as #1419 at
 
 ## Decision: explicit opt-in, no authority expansion
 
-The new local `ato.formation-generation-point/3` carries context/2 and uses
-`ato.formation-generation-prompt/3`. Context/1, point/1, point/2 and prompts/1–2
+The new local `ckd.formation-generation-point/3` carries context/2 and uses
+`ckd.formation-generation-prompt/3`. Context/1, point/1, point/2 and prompts/1–2
 keep their meanings and existing tests. No default provider or selector changes.
 No goal/Contract projection is added: mixing it with source-context recovery
 would confound a later evaluation. Safe K/goal information is only a potential
@@ -39,9 +39,9 @@ failure/evidence fields are projected, never copied to the provider point.
 The local point consists only of:
 
 ```
-schema = ato.formation-generation-point/3
+schema = ckd.formation-generation-point/3
 revision, expires_at, claimed, entrypoint_ids
-context = ato.formation-generation-context/2
+context = ckd.formation-generation-context/2
 ```
 
 Public request and response validators require `claimed=true`; pre-claim local
@@ -96,7 +96,7 @@ No fixture label, E1 case, HTTP status literal or expected outcome is supplied.
 ## Response and wire compatibility
 
 The existing strict finite-answer validator is reused. Accepted drafts remain
-exactly `ato.formation-derivation-draft/1`, `python_script`, offered opaque ID.
+exactly `ckd.formation-derivation-draft/1`, `python_script`, offered opaque ID.
 Decline must pair with `none`. Unknown answers, fields, permissions, paths,
 argv, code, K changes, Runtime/effect instructions cannot become a draft.
 Canonical compiler, admission, same-K verification and receipts are untouched.

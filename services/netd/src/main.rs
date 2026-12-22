@@ -1,4 +1,4 @@
-//! `ato-netd` — session-scoped ato network broker (slice A skeleton).
+//! `ato-netd` — session-scoped ckd network broker (slice A skeleton).
 //!
 //! See #294 for the overall architecture and #296 for this slice's
 //! scope. Slice A intentionally ships **no** ingress proxy, **no** DNS
@@ -27,7 +27,7 @@ use clap::Parser;
 #[derive(Debug, Parser)]
 #[command(
     name = "ato-netd",
-    about = "ato network broker (skeleton; see #294 / #296)",
+    about = "ckd network broker (skeleton; see #294 / #296)",
     version
 )]
 struct Cli {
@@ -175,12 +175,12 @@ async fn run_daemon(override_path: Option<PathBuf>) -> ExitCode {
         }
     };
 
-    // Derive ATO_HOME from the shared wire-crate path resolver so that
-    // `ato-netd` and every other ato binary agree on the root.
+    // Derive CKD_HOME from the shared wire-crate path resolver so that
+    // `ato-netd` and every other ckd binary agree on the root.
     let ato_home = match netd::net::control::ato_home_dir() {
         Ok(p) => p,
         Err(err) => {
-            eprintln!("ato-netd: cannot resolve ATO_HOME: {err}");
+            eprintln!("ato-netd: cannot resolve CKD_HOME: {err}");
             return ExitCode::from(2);
         }
     };

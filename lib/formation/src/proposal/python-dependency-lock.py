@@ -46,7 +46,7 @@ for path in wheels:
                 with path.open('rb') as stream:
                     artifact_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
                 # Identify refused bytes without reporting header/body values.
-                print(json.dumps(dict(schema='ato.python-wheel-metadata-failure/1',
+                print(json.dumps(dict(schema='ckd.python-wheel-metadata-failure/1',
                                       artifact_sha256=artifact_digest,
                                       field=key, count=len(values))), file=sys.stderr)
                 raise ValueError('dependency_wheel_metadata_duplicate')
@@ -61,7 +61,7 @@ for path in wheels:
     artifacts.append(dict(file=path.name, name=name, version=version, sha256=digest, bytes=size))
 if len({a['name'].lower().replace('_', '-') for a in artifacts}) != len(artifacts):
     raise ValueError('dependency_resolution_ambiguous')
-manifest = dict(schema='ato.python-dependency-artifacts/1', artifacts=artifacts)
+manifest = dict(schema='ckd.python-dependency-artifacts/1', artifacts=artifacts)
 with (root / 'artifacts.json').open('x') as stream:
     json.dump(manifest, stream, sort_keys=True, separators=(',', ':'))
 with (root / 'requirements.lock').open('x') as stream:

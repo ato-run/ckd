@@ -1,6 +1,6 @@
 # Ato runtime browser check — local (2026-11-02)
 
-Status: **local PASS for the Ato runtime path** (`ato run`, OCI service group,
+Status: **local PASS for the Ato runtime path** (`ckd run`, OCI service group,
 Linux). This is the first time the mail client was reached in a browser through
 an Ato Run rather than a manual Docker pair. It is **not** staging and **not**
 production: the Run was realized by the local CLI on a Linux Docker host (a
@@ -8,7 +8,7 @@ container sharing the host Docker socket), with locally built/derived images.
 
 ## Result
 
-- `ato run` started the two-service group, every declared observation
+- `ckd run` started the two-service group, every declared observation
   (`webmail-health` `/health` 200, `webmail-ui` `/login` 200) was satisfied,
   and the CLI kept serving at `http://127.0.0.1:55705`.
 - The browser check (`scripts/ops/mail-browser-check.mjs`) then opened that URL,
@@ -46,7 +46,7 @@ preparation must satisfy:
 ## What was used
 
 - A Linux container with the host Docker socket, Rust, Docker CLI 27, Chromium
-  and Node 22 (the CLI must be a Linux binary because `ato run` refuses OCI
+  and Node 22 (the CLI must be a Linux binary because `ckd run` refuses OCI
   routes on macOS).
 - The current CLI built from the S3 worktree (`cargo build -p ato-cli --bin ato`).
 - A **local-only** demo capsule (`.tmp`, not committed) derived from the D1
@@ -89,7 +89,7 @@ docker exec ato-linux sh -c 'apt-get update && apt-get install -y docker.io'
 #    registry and pin the digests in a local-only capsule
 
 # 3. run and drive it
-ATO_HOME=/host/shared/ato-home /path/to/ato run demo.capsule
+CKD_HOME=/host/shared/ato-home /path/to/ato run demo.capsule
 CHROME_BIN=/usr/bin/chromium MAIL_CLIENT_URL=http://127.0.0.1:<port> \
   MAIL_USER=demo@demo.test MAIL_PASSWORD=<test> \
   OUT_DIR=/host/shared/evidence node scripts/ops/mail-browser-check.mjs

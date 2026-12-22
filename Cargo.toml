@@ -17,6 +17,7 @@ members = [
     "lib/objects",
     "lib/sandbox",
     "lib/ato-host-facts",
+    "lib/pty-host",
     "lib/tls-observe",
     "extensions/adapters/api",
     "extensions/adapters/process",
@@ -41,7 +42,6 @@ members = [
     "extensions/contracts",
     "extensions/planner",
     "tools/snapshot-builder",
-    "tools/legacy-vm-inspector",
     "tools/arch-check",
     "tools/cert-export",
     "tools/receipt-authority",
@@ -49,25 +49,11 @@ members = [
     "lib/ipc",
     "lib/host-control",
     "services/netd",
+    "services/capsulehub",
+    "services/coordinator",
 ]
 
-# `desktop` (and its xtask) are kept OUT of the workspace so they keep their own
-# Cargo.lock and release lifecycle. release-plz invokes `cargo package` to
-# compute version diffs even for crates marked `release = false`, and excluding
-# them entirely is the reliable way to keep that off their manifests.
-#
-# The original reason given here was that their git-only deps (`gpui`,
-# `gpui-component`, `wry`) lack crates.io versions. That is no longer true of
-# anything in the tree: the GPUI shell was dismantled and `apps/desktop` now
-# depends only on `anyhow`, `ato-ipc` and `serde_json`, all on crates.io. The
-# exclusion is kept for the lockfile/release-plz reasons above, not that one.
-# Builds inside `apps/desktop/` still work.
 exclude = [
-    "apps/desktop",
-    "apps/desktop/xtask",
-    "apps/desktop/.tmp",
-    "apps/desktop/vendor",
-    "apps/desktop-tauri",
     "services/ato-tsnetd",
     "extensions/providers/nacelle",
     "extensions/semantics/workspace",
@@ -76,7 +62,7 @@ exclude = [
 
 [workspace.package]
 edition = "2024"
-repository = "https://github.com/ato-run/ato"
+repository = "https://github.com/ato-run/ckd"
 homepage = "https://ato.run"
 authors = ["ato-run"]
 

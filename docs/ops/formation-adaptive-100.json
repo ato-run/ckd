@@ -1,5 +1,5 @@
 {
-  "schema": "ato.formation-adaptive-100/1",
+  "schema": "ckd.formation-adaptive-100/1",
   "wave": "Formation6b-F",
   "ato_pin": "e494e9375cf1151fc2884d545047dfbdad52c2cc",
   "ato_api_pin": "dcc3049a69051ed6d1c7819580ed1e171815c34c",
@@ -416,7 +416,7 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "endpoint": "https://api.deepseek.com",
-      "prompt_version": "ato.formation-candidate-producer-prompt/2",
+      "prompt_version": "ckd.formation-candidate-producer-prompt/2",
       "max_output_tokens": 2048,
       "timeout_ms": 30000,
       "thinking": {
@@ -861,7 +861,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -918,7 +918,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -1166,7 +1166,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -1203,14 +1203,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:01a686c9948eacb3e32a31f53206548a2331364cdfa887632d3e46dca4a69045\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/manage.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:01a686c9948eacb3e32a31f53206548a2331364cdfa887632d3e46dca4a69045\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/manage.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:01a686c9948eacb3e32a31f53206548a2331364cdfa887632d3e46dca4a69045",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -1218,13 +1218,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -1236,7 +1236,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -1330,7 +1330,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -1430,7 +1430,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -1467,14 +1467,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:1ea9cff5e90db4c4009907e15a599b835f1e21f7b45d1ec0a58ea72d1d2a970e\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/setup.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:1ea9cff5e90db4c4009907e15a599b835f1e21f7b45d1ec0a58ea72d1d2a970e\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/setup.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:1ea9cff5e90db4c4009907e15a599b835f1e21f7b45d1ec0a58ea72d1d2a970e",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -1482,13 +1482,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -1500,7 +1500,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -1594,7 +1594,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -1695,7 +1695,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -1732,14 +1732,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:5dcc9e34548a7c53e369ef5f0911f46ce3414a93aa1404d32e5e04955de11431\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/changedetection.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:5dcc9e34548a7c53e369ef5f0911f46ce3414a93aa1404d32e5e04955de11431\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/changedetection.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:5dcc9e34548a7c53e369ef5f0911f46ce3414a93aa1404d32e5e04955de11431",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -1747,13 +1747,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -1765,7 +1765,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -1859,7 +1859,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -2696,7 +2696,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -2765,7 +2765,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -2987,7 +2987,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -3024,14 +3024,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:d484bb2c4847369c0ae7e7fca1a43daaaed957f43748c92b76888507efe6f295\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/main.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:d484bb2c4847369c0ae7e7fca1a43daaaed957f43748c92b76888507efe6f295\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/main.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:d484bb2c4847369c0ae7e7fca1a43daaaed957f43748c92b76888507efe6f295",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -3039,13 +3039,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -3057,7 +3057,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -3151,7 +3151,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -3582,7 +3582,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -3639,7 +3639,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -3817,7 +3817,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -3874,7 +3874,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -4963,7 +4963,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -5000,14 +5000,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:d13d898c7c880d1d6b87f9e5d765afc719ca371c9a6f6a2e018bdcb787551ef4\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/cps.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:d13d898c7c880d1d6b87f9e5d765afc719ca371c9a6f6a2e018bdcb787551ef4\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/cps.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:d13d898c7c880d1d6b87f9e5d765afc719ca371c9a6f6a2e018bdcb787551ef4",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -5015,13 +5015,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -5033,7 +5033,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -5127,7 +5127,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -5334,7 +5334,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -5371,14 +5371,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:12880a21e4486f75630ea69bfc91cff64235080d26587c153cc77eba367b487e\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/server.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:12880a21e4486f75630ea69bfc91cff64235080d26587c153cc77eba367b487e\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/server.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:12880a21e4486f75630ea69bfc91cff64235080d26587c153cc77eba367b487e",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -5386,13 +5386,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -5404,7 +5404,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -5498,7 +5498,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -7399,7 +7399,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -7456,7 +7456,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -7601,7 +7601,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -7658,7 +7658,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -7803,7 +7803,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -7860,7 +7860,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -8005,7 +8005,7 @@
                 "outcome": "satisfied"
               }
             ],
-            "schema": "ato.contract-verification-receipt/1",
+            "schema": "ckd.contract-verification-receipt/1",
             "target": {
               "kind": "formation-runtime"
             }
@@ -8062,7 +8062,7 @@
               "outcome": "satisfied"
             }
           ],
-          "schema": "ato.contract-verification-receipt/1",
+          "schema": "ckd.contract-verification-receipt/1",
           "target": {
             "kind": "formation-runtime"
           }
@@ -9059,7 +9059,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -9096,14 +9096,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:631a7637db9f57bd3ee0466ca8a6d36242d933bc9481d02ff00574f2596d4548\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/api.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:631a7637db9f57bd3ee0466ca8a6d36242d933bc9481d02ff00574f2596d4548\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/api.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:631a7637db9f57bd3ee0466ca8a6d36242d933bc9481d02ff00574f2596d4548",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -9111,13 +9111,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -9129,7 +9129,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -9223,7 +9223,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -9750,7 +9750,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -9787,14 +9787,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:072ef8bfb21c42d336c89d85dfd064fbe4d73755465b0bf06e21c49114134f2c\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/setup.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:072ef8bfb21c42d336c89d85dfd064fbe4d73755465b0bf06e21c49114134f2c\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/setup.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:072ef8bfb21c42d336c89d85dfd064fbe4d73755465b0bf06e21c49114134f2c",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -9802,13 +9802,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -9820,7 +9820,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -9914,7 +9914,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -10014,7 +10014,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -10051,14 +10051,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:9fba27db7134ec464c7553f1ef6087baa3dc8611280f6fd7c70e4d7fac742706\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/manage.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:9fba27db7134ec464c7553f1ef6087baa3dc8611280f6fd7c70e4d7fac742706\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/manage.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:9fba27db7134ec464c7553f1ef6087baa3dc8611280f6fd7c70e4d7fac742706",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -10066,13 +10066,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -10084,7 +10084,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -10178,7 +10178,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -10278,7 +10278,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -10315,14 +10315,14 @@
               }
             ]
           },
-          "capsule_toml": "schema = \"ato.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ato.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ato.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:ba2553ff4a2a6ec46aed20afdd7e84bfdf1654ff42c6061ae9898b04b8d62e73\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/pdm_build.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ato.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ato.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ato.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
+          "capsule_toml": "schema = \"ckd.capsule/1\"\n\n[[contract.require]]\nid = \"root\"\nmethod = \"GET\"\npath = \"/\"\nport = \"app.http\"\nuse = \"ckd.contract.http@1\"\n\n[contract.require.expect]\nstatus = 200\n\n[[contract.require]]\nid = \"source-identity\"\ninput = \"workspace\"\nuse = \"ckd.contract.workspace@1\"\n\n[contract.require.expect]\ndigest = \"sha256:ba2553ff4a2a6ec46aed20afdd7e84bfdf1654ff42c6061ae9898b04b8d62e73\"\n\n[[derive.step]]\nargv = [\"/opt/ato/toolchains/python/3.12.7/bin/python3\", \"-B\", \"/app/pdm_build.py\"]\ncwd = \".\"\nid = \"app\"\nop = \"serve\"\nuse = \"ckd.process@1\"\n\n[[input]]\nid = \"workspace\"\npath = \".\"\nuse = \"ckd.workspace@1\"\n\n[[port]]\nfrom = \"app\"\nguest_port = 8000\nid = \"app.http\"\nuse = \"ckd.http@1\"\n\n[[runtime]]\nname = \"python\"\nversion = \"3.12.7\"\n",
           "derivation": {
             "effects": "pure",
             "inputs": [
               {
                 "content_ref": "sha256:ba2553ff4a2a6ec46aed20afdd7e84bfdf1654ff42c6061ae9898b04b8d62e73",
                 "id": "workspace",
-                "protocol": "ato.workspace@1"
+                "protocol": "ckd.workspace@1"
               }
             ],
             "ports": [
@@ -10330,13 +10330,13 @@
                 "from": "app",
                 "guest_port": 8000,
                 "id": "app.http",
-                "protocol": "ato.http@1"
+                "protocol": "ckd.http@1"
               }
             ],
             "runtimes": {
               "python": "3.12.7"
             },
-            "schema": "ato.derivation/1",
+            "schema": "ckd.derivation/1",
             "state": [],
             "steps": [
               {
@@ -10348,7 +10348,7 @@
                 "cwd": ".",
                 "id": "app",
                 "op": "serve",
-                "protocol": "ato.process@1"
+                "protocol": "ckd.process@1"
               }
             ]
           },
@@ -10442,7 +10442,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,
@@ -10647,7 +10647,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": null,
       "no_call_reason": "requester_snapshot_exceeds_existing_source_object_cap",
@@ -12777,7 +12777,7 @@
             "operation": "python_http_process@1"
           }
         ],
-        "schema": "ato.formation-operation-catalog/1"
+        "schema": "ckd.formation-operation-catalog/1"
       },
       "call_reason": "nonempty_catalog_after_actual_known_D_exhaustion",
       "no_call_reason": null,
@@ -12846,7 +12846,7 @@
         "output_tokens": 74,
         "reservation_settlement": "full_reserved_ceiling_charged_no_refund",
         "reserved_usd_micros": 2753,
-        "schema": "ato.formation-adaptive-decision-response/1",
+        "schema": "ckd.formation-adaptive-decision-response/1",
         "seq": 0
       },
       "charged_reservation_usd_micros": 83855,

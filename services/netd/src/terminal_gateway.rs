@@ -442,7 +442,7 @@ mod tests {
     use crate::surface_authorization::{AuthorizedSurfaceAccess, SurfaceAuthorizationError};
     use crate::surface_websocket_auth::SURFACE_ASSERTION_HEADER;
 
-    const ORIGIN_VALUE: &str = "https://app.ato.run";
+    const ORIGIN_VALUE: &str = "https://openexplore.app";
     static NEXT_SOCKET: AtomicU64 = AtomicU64::new(1);
 
     fn short_socket_path(label: &str) -> PathBuf {
@@ -482,6 +482,7 @@ mod tests {
                 framebuffer_resize_until: None,
                 principal: "user-1".into(),
                 grant_id: assertion.to_string(),
+                grant_expires_at: u64::MAX,
             })
         }
     }

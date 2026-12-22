@@ -712,7 +712,7 @@ mod tests {
 
     impl MaterializationReferences for TestMaterializationReferences {
         fn materializer_id(&self) -> &str {
-            "ato.materialize.vm.snapshot@1"
+            "ckd.materialize.vm.snapshot@1"
         }
 
         fn outgoing(
@@ -783,7 +783,7 @@ mod tests {
             .put(&serde_jcs::to_vec(&vec![second_vm.to_string()]).unwrap())
             .unwrap();
         let materialization = |descriptor: &ContentRef| GraphMaterialization {
-            id: "ato.materialize.vm.snapshot@1".to_owned(),
+            id: "ckd.materialize.vm.snapshot@1".to_owned(),
             descriptor_ref: descriptor.to_string(),
             restore_capability: GraphRestoreCapability::Supported,
         };

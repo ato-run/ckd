@@ -1,5 +1,5 @@
 {
-  "protocol": "ato.formation-job.v1",
+  "protocol": "ckd.formation-job.v1",
   "job_id": "fjob_01M1K2NOTESFIXTURE000000",
   "request_idempotency_key": "notes-fixture-first-submission",
   "source": {

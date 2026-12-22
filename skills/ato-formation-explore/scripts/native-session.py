@@ -46,7 +46,7 @@ PROMPT = ("Use the explicitly invoked ato-formation-explore Skill for the one "
 def owner_context(proof, agent):
     """A measured owner statement, never a Source-supplied instruction."""
     checks = proof.get("checks", {})
-    if (proof.get("schema") != "ato.formation-producer-isolation-os-fixture/1"
+    if (proof.get("schema") != "ckd.formation-producer-isolation-os-fixture/1"
             or proof.get("private_fixture_class_count") != len(ISOLATION.CANARIES)
             or not isinstance(checks, dict) or not ISOLATION.BOUNDARY_CHECKS.issubset(checks)
             or not isinstance(proof.get("model_policy_sha256"), str)
@@ -436,7 +436,7 @@ def run(args):
     processes = []
     handles = []
     socket_identity = None
-    result = {"schema": "ato.formation-native-session-launch/1", "agent": args.agent,
+    result = {"schema": "ckd.formation-native-session-launch/1", "agent": args.agent,
               "version": args.version, "search_id": view["search_id"],
               "configuration_ref": view["configuration_ref"], "deadline_ms": deadline,
               "binaries": pins, "Ato_direct_LLM_calls": 0,

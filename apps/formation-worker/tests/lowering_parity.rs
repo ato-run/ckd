@@ -26,7 +26,7 @@ fn lowering_preserves_canonical_identity_and_physical_behavior() {
         std::fs::write(tree.path().join("app.py"), "print('fixture')").unwrap();
         std::fs::write(tree.path().join("index.html"), "fixture").unwrap();
         let mut text = String::from(
-            "schema = \"ato.capsule/1\"\n[[input]]\nid = \"workspace\"\nuse = \"ato.workspace@1\"\npath = \".\"\n",
+            "schema = \"ckd.capsule/1\"\n[[input]]\nid = \"workspace\"\nuse = \"ckd.workspace@1\"\npath = \".\"\n",
         );
         if case != "static" {
             let (runtime, version) = if case == "python" || case == "exec" {
@@ -45,10 +45,10 @@ fn lowering_preserves_canonical_identity_and_physical_behavior() {
             .unwrap();
         }
         if case == "exec" || case == "build-serve" {
-            text += "[[derive.step]]\nid = \"prepare\"\nuse = \"ato.process@1\"\nop = \"exec\"\nargv = [\"/bin/echo\", \"a b\"]\ncwd = \".\"\n[derive.step.env]\nBUILD_MODE = \"fixture\"\n";
+            text += "[[derive.step]]\nid = \"prepare\"\nuse = \"ckd.process@1\"\nop = \"exec\"\nargv = [\"/bin/echo\", \"a b\"]\ncwd = \".\"\n[derive.step.env]\nBUILD_MODE = \"fixture\"\n";
         }
         if case == "static" {
-            text += "[[derive.step]]\nid = \"site\"\nuse = \"ato.browser@1\"\nop = \"serve\"\nsource = \"workspace\"\nroot = \"\"\nentry = \"index.html\"\n";
+            text += "[[derive.step]]\nid = \"site\"\nuse = \"ckd.browser@1\"\nop = \"serve\"\nsource = \"workspace\"\nroot = \"\"\nentry = \"index.html\"\n";
         } else {
             let executable = if case == "python" || case == "exec" {
                 "python3"
@@ -56,10 +56,10 @@ fn lowering_preserves_canonical_identity_and_physical_behavior() {
                 "node"
             };
             text += &format!(
-                "[[derive.step]]\nid = \"site\"\nuse = \"ato.process@1\"\nop = \"serve\"\nargv = [{executable:?}, \"app.py\", \"a b\"]\n[derive.step.env]\nMODE = \"fixture\"\n"
+                "[[derive.step]]\nid = \"site\"\nuse = \"ckd.process@1\"\nop = \"serve\"\nargv = [{executable:?}, \"app.py\", \"a b\"]\n[derive.step.env]\nMODE = \"fixture\"\n"
             );
         }
-        text += "[[port]]\nid = \"app.http\"\nuse = \"ato.http@1\"\nfrom = \"site\"\nguest_port = 8000\n[[contract.require]]\nid = \"http\"\nuse = \"ato.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = \"/\"\n[contract.require.expect]\nstatus = 200\n";
+        text += "[[port]]\nid = \"app.http\"\nuse = \"ckd.http@1\"\nfrom = \"site\"\nguest_port = 8000\n[[contract.require]]\nid = \"http\"\nuse = \"ckd.contract.http@1\"\nport = \"app.http\"\nmethod = \"GET\"\npath = \"/\"\n[contract.require.expect]\nstatus = 200\n";
         let draft = parse_capsule_toml(&text).unwrap();
         let source = SourceClosureRef::derive(
             &format!("sha256:{}", "1".repeat(64)),
@@ -90,7 +90,7 @@ fn lowering_preserves_canonical_identity_and_physical_behavior() {
         );
     }
     let bytes = serde_json::to_vec_pretty(&actual).unwrap();
-    if let Some(path) = std::env::var_os("ATO_TEST_CAPTURE_LOWERING_BASELINE") {
+    if let Some(path) = std::env::var_os("CKD_TEST_CAPTURE_LOWERING_BASELINE") {
         std::fs::write(path, &bytes).unwrap();
     }
     let expected: serde_json::Value =
@@ -208,27 +208,27 @@ fn canonical_arguments_are_not_roundtripped_through_a_command_string() {
     let tree = tempfile::tempdir().unwrap();
     std::fs::write(tree.path().join("app.py"), "print('fixture')").unwrap();
     let text = r#"
-schema = "ato.capsule/1"
+schema = "ckd.capsule/1"
 [[input]]
 id = "workspace"
-use = "ato.workspace@1"
+use = "ckd.workspace@1"
 path = "."
 [[runtime]]
 name = "python"
 version = "3.12.7"
 [[derive.step]]
 id = "app"
-use = "ato.process@1"
+use = "ckd.process@1"
 op = "serve"
 argv = ["python3", "app.py", "", "a b", "a'quote", 'a"quote', "$HOME", "a\\b"]
 [[port]]
 id = "app.http"
-use = "ato.http@1"
+use = "ckd.http@1"
 from = "app"
 guest_port = 8000
 [[contract.require]]
 id = "http"
-use = "ato.contract.http@1"
+use = "ckd.contract.http@1"
 port = "app.http"
 method = "GET"
 path = "/"

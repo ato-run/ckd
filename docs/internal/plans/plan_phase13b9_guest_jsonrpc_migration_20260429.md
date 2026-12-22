@@ -27,7 +27,7 @@ revision_notes: |
 
 ## TL;DR (v2.1)
 
-ato-cli `ato guest` の `guest.v1` 独自プロトコルを JSON-RPC 2.0 に移行する。
+ato-cli `ckd guest` の `guest.v1` 独自プロトコルを JSON-RPC 2.0 に移行する。
 LSP 流の **envelope auto-detect** で旧/新を併設し、明示的 negotiation は不要。
 
 v2.1 で確定した点:
@@ -142,7 +142,7 @@ CAPSULE_IPC_SPEC の更新に「`capsule/invoke` は Service-to-Service の予�
 guest.rs:521 / nacelle/src/sync.rs:249 の writer (WASI sandbox の virtual mount path `/sync`) で
 同じ名前が **異なる文脈** で使われている:
 
-- **host 側 env (reader)**: ato-desktop など caller が `ato guest` を起動する際に渡す
+- **host 側 env (reader)**: ato-desktop など caller が `ckd guest` を起動する際に渡す
   → **`CAPSULE_IPC_SYNC_PATH` にリネーム**
 - **WASI mount path (writer for wasm modules)**: wasmtime が wasm モジュールに見せる虚パス
   → **`SYNC_PATH=/sync` のまま維持** (WASI 規約として温存)
