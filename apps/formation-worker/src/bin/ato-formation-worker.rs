@@ -1317,7 +1317,9 @@ fn queue_mode(args: &[String]) -> Result<QueueMode> {
 /// run). The runner token is `CKD_FORMATION_TOKEN`.
 fn runtime_network_serve(args: &[String]) -> Result<()> {
     if args.first().map(String::as_str) != Some("serve") {
-        return Err(anyhow!("usage: runtime-network serve --api-base URL --work-root DIR --out DIR"));
+        return Err(anyhow!(
+            "usage: runtime-network serve --api-base URL --work-root DIR --out DIR"
+        ));
     }
     let args = &args[1..];
     let api = flag(args, "--api-base")
@@ -1351,24 +1353,29 @@ fn runtime_network_serve(args: &[String]) -> Result<()> {
     let identity = compiled.into_binary_identity()?;
     eprintln!("[runtime-network] binary sha256={}", identity.sha256);
     if boundary != ContainmentBoundary::None {
-        eprintln!("[runtime-network] containment boundary={}", boundary.as_str());
+        eprintln!(
+            "[runtime-network] containment boundary={}",
+            boundary.as_str()
+        );
     }
     std::fs::create_dir_all(&work_root)?;
     std::fs::create_dir_all(&out_dir)?;
-    ato_formation_worker::runtime_network::serve(&ato_formation_worker::runtime_network::ServeConfig {
-        api,
-        token,
-        work_root,
-        out_dir,
-        shim: std::env::current_exe().context("cannot locate this worker's own binary")?,
-        // The browser verifier needs Node and Chrome; this Runtime offers
-        // the HTTP verifier only and never advertises a browser.
-        browser_verifier: None,
-        poll: Duration::from_secs(2),
-        max_tickets,
-        idle_exit,
-        exploration,
-    })
+    ato_formation_worker::runtime_network::serve(
+        &ato_formation_worker::runtime_network::ServeConfig {
+            api,
+            token,
+            work_root,
+            out_dir,
+            shim: std::env::current_exe().context("cannot locate this worker's own binary")?,
+            // The browser verifier needs Node and Chrome; this Runtime offers
+            // the HTTP verifier only and never advertises a browser.
+            browser_verifier: None,
+            poll: Duration::from_secs(2),
+            max_tickets,
+            idle_exit,
+            exploration,
+        },
+    )
 }
 
 /// The operator's exploration sandbox ceiling from `--exploration-sandbox PATH`.
@@ -1381,10 +1388,9 @@ fn exploration_sandbox(
         return Ok(None);
     };
     let bytes = std::fs::read(path).with_context(|| format!("cannot read {path}"))?;
-    Ok(Some(
-        serde_json::from_slice(&bytes)
-            .with_context(|| format!("invalid exploration sandbox JSON in {path}"))?,
-    ))
+    Ok(Some(serde_json::from_slice(&bytes).with_context(|| {
+        format!("invalid exploration sandbox JSON in {path}")
+    })?))
 }
 
 /// The operator's containment boundary: default `none` keeps fail-closed.
@@ -1578,8 +1584,16 @@ mod exploration_sandbox_tests {
                 .unwrap();
         assert_eq!(networked.ceiling.network.len(), 1);
         std::fs::write(&path, r#"{"ceiling":{}}"#).unwrap();
-        assert!(exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()])).is_err());
-        assert!(exploration_sandbox(&args(&["--exploration-sandbox", "/nonexistent/exploration.json"])).is_err());
+        assert!(
+            exploration_sandbox(&args(&["--exploration-sandbox", path.to_str().unwrap()])).is_err()
+        );
+        assert!(
+            exploration_sandbox(&args(&[
+                "--exploration-sandbox",
+                "/nonexistent/exploration.json"
+            ]))
+            .is_err()
+        );
     }
 }
 
