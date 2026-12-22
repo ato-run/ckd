@@ -15,3 +15,4 @@ COPY --chown=1000:1000 config.yaml /home/filebrowser/config.yaml
 # Demo content served at /srv (pair with an ephemeral copy-up mount on /srv so
 # anonymous users can also create/edit files that die with the run).
 COPY --chown=1000:1000 demo/ /srv/
+USER filebrowser
