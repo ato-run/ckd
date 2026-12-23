@@ -7,7 +7,7 @@ license = "MPL-2.0"
 
 [dependencies]
 anyhow = "1.0.100"
-rustls-pemfile = "2.2.0"
+rustls-pki-types = { version = "1.16.0", features = ["std"] }
 tokio = { version = "1.48.0", features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-rustls = "0.26.4"
 tracing = "0.1.41"
