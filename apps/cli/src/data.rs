@@ -1487,7 +1487,7 @@ struct PlannedOperation {
 fn plan_operations(file: &Path, protocol: &str) -> Result<Vec<PlannedOperation>> {
     let text = std::fs::read_to_string(file)
         .with_context(|| format!("failed to read the operations file {}", file.display()))?;
-    let value: Value = serde_yaml_ng::from_str(&text)
+    let value: Value = serde_saphyr::from_str(&text)
         .with_context(|| format!("{} is not valid YAML", file.display()))?;
     if value.get("schema").and_then(Value::as_str) != Some("ckd.operations/v2") {
         bail!(

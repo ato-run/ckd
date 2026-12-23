@@ -5,3 +5,4 @@ WORKDIR /srv
 COPY index.html /srv/index.html
 EXPOSE 8080
 CMD ["python3", "-m", "http.server", "8080", "--directory", "/srv"]
+USER 65534:65534

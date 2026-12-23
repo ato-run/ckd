@@ -20,9 +20,9 @@ use std::time::Instant;
 use async_trait::async_trait;
 use ato_ipc::net::resolver::{ResolveOptions, ResolvedRecord, ResolverError};
 use hickory_resolver::{
-    TokioAsyncResolver,
+    TokioResolver,
     config::{ResolverConfig, ResolverOpts},
-    error::{ResolveError, ResolveErrorKind},
+    net::{DnsError, NetError, runtime::TokioRuntimeProvider},
     proto::rr::{RData, RecordType},
 };
 use tokio::time::{Duration, timeout};
@@ -46,12 +46,12 @@ pub trait Resolver: Send + Sync {
 
 /// Resolver backed by the host's system DNS configuration.
 ///
-/// Uses Hickory's [`TokioAsyncResolver`] configured from the OS resolver
+/// Uses Hickory's [`TokioResolver`] configured from the OS resolver
 /// settings (`/etc/resolv.conf` on Unix, system configuration on macOS /
 /// Windows).  Provides CNAME chain extraction and per-record TTL — neither
 /// of which is available via `tokio::net::lookup_host`.
 pub struct SystemResolver {
-    inner: Arc<TokioAsyncResolver>,
+    inner: Arc<TokioResolver>,
 }
 
 impl std::fmt::Debug for SystemResolver {
@@ -63,7 +63,8 @@ impl std::fmt::Debug for SystemResolver {
 impl SystemResolver {
     /// Create a `SystemResolver` using the host's system DNS configuration.
     pub fn new() -> Result<Self, ResolverError> {
-        let resolver = TokioAsyncResolver::tokio_from_system_conf()
+        let resolver = TokioResolver::builder_tokio()
+            .and_then(|builder| builder.build())
             .map_err(|e| ResolverError::BackendUnavailable(e.to_string()))?;
         Ok(Self {
             inner: Arc::new(resolver),
@@ -72,7 +73,10 @@ impl SystemResolver {
 
     /// Create a `SystemResolver` from explicit Hickory config (useful in tests).
     pub fn with_config(config: ResolverConfig, opts: ResolverOpts) -> Self {
-        let resolver = TokioAsyncResolver::tokio(config, opts);
+        let resolver = TokioResolver::builder_with_config(config, TokioRuntimeProvider::default())
+            .with_options(opts)
+            .build()
+            .unwrap_or_else(|error| panic!("invalid resolver configuration: {error}"));
         Self {
             inner: Arc::new(resolver),
         }
@@ -102,7 +106,7 @@ impl Resolver for SystemResolver {
 /// compiles, but [`DohResolver::new`] will return
 /// [`ResolverError::BackendUnavailable`].
 pub struct DohResolver {
-    inner: Arc<TokioAsyncResolver>,
+    inner: Arc<TokioResolver>,
     upstream: String,
 }
 
@@ -123,7 +127,7 @@ impl DohResolver {
     pub fn new(upstream_url: &str) -> Result<Self, ResolverError> {
         #[cfg(feature = "doh")]
         {
-            use hickory_resolver::config::{NameServerConfigGroup, ResolverConfig, ResolverOpts};
+            use hickory_resolver::config::NameServerConfig;
 
             let upstream = upstream_url.to_string();
             // Parse the upstream URL to extract hostname and IP.
@@ -146,9 +150,17 @@ impl DohResolver {
                 ))
             })?;
             let port = url.port().unwrap_or(443);
-            let ns_group = NameServerConfigGroup::from_ips_https(&[ip], port, host.clone(), true);
-            let config = ResolverConfig::from_parts(None, vec![], ns_group);
-            let resolver = TokioAsyncResolver::tokio(config, ResolverOpts::default());
+            let mut ns = NameServerConfig::https(ip, Arc::from(host.as_str()), None);
+            if port != 443 {
+                for connection in &mut ns.connections {
+                    connection.port = port;
+                }
+            }
+            let config = ResolverConfig::from_parts(None, vec![], vec![ns]);
+            let resolver =
+                TokioResolver::builder_with_config(config, TokioRuntimeProvider::default())
+                    .build()
+                    .map_err(|e| ResolverError::BackendUnavailable(e.to_string()))?;
             Ok(Self {
                 inner: Arc::new(resolver),
                 upstream,
@@ -247,7 +259,7 @@ impl Resolver for Chain {
 /// absence (NxDomain-equivalent, no AAAA records) is treated as an empty
 /// list rather than an error.
 async fn resolve_with_hickory(
-    resolver: &TokioAsyncResolver,
+    resolver: &TokioResolver,
     name: &str,
     backend: &str,
     opts: &ResolveOptions,
@@ -265,18 +277,18 @@ async fn resolve_with_hickory(
     let mut addrs_v4: Vec<Ipv4Addr> = Vec::new();
     let mut ttl_seconds: Option<u32> = None;
 
-    for record in a_lookup.records() {
-        match record.data() {
-            Some(RData::CNAME(cname)) => {
+    for record in a_lookup.answers() {
+        match &record.data {
+            RData::CNAME(cname) => {
                 // Push the owner name (source of the alias).
-                cname_chain.push(record.name().to_string());
+                cname_chain.push(record.name.to_string());
                 // Push the target so the chain includes both sides of each hop.
                 cname_chain.push(cname.0.to_string());
             }
-            Some(RData::A(a)) => {
+            RData::A(a) => {
                 addrs_v4.push(a.0);
                 if ttl_seconds.is_none() {
-                    ttl_seconds = Some(record.ttl());
+                    ttl_seconds = Some(record.ttl);
                 }
             }
             _ => {}
@@ -292,11 +304,11 @@ async fn resolve_with_hickory(
     if remaining > Duration::ZERO {
         match timeout(remaining, resolver.lookup(name, RecordType::AAAA)).await {
             Ok(Ok(aaaa_lookup)) => {
-                for record in aaaa_lookup.records() {
-                    if let Some(RData::AAAA(aaaa)) = record.data() {
+                for record in aaaa_lookup.answers() {
+                    if let RData::AAAA(aaaa) = &record.data {
                         addrs_v6.push(aaaa.0);
                         if ttl_seconds.is_none() {
-                            ttl_seconds = Some(record.ttl());
+                            ttl_seconds = Some(record.ttl);
                         }
                     }
                 }
@@ -321,23 +333,23 @@ async fn resolve_with_hickory(
 
 // ── Error mapping ─────────────────────────────────────────────────────────────
 
-fn map_hickory_error(e: ResolveError, name: &str) -> ResolverError {
-    match e.kind() {
-        ResolveErrorKind::NoRecordsFound { response_code, .. } => {
+fn map_hickory_error(e: NetError, name: &str) -> ResolverError {
+    match &e {
+        NetError::Dns(DnsError::NoRecordsFound(no_records)) => {
             use hickory_resolver::proto::op::ResponseCode;
-            match response_code {
+            match no_records.response_code {
                 ResponseCode::NXDomain => ResolverError::NxDomain(name.to_string()),
                 ResponseCode::ServFail => ResolverError::Servfail(e.to_string()),
                 _ => ResolverError::TransportFailure(e.to_string()),
             }
         }
-        ResolveErrorKind::Io(_) => ResolverError::TransportFailure(e.to_string()),
-        ResolveErrorKind::Timeout => ResolverError::Timeout(name.to_string()),
-        ResolveErrorKind::Proto(_) => ResolverError::TransportFailure(e.to_string()),
+        NetError::Io(_) => ResolverError::TransportFailure(e.to_string()),
+        NetError::Timeout => ResolverError::Timeout(name.to_string()),
+        NetError::Proto(_) => ResolverError::TransportFailure(e.to_string()),
         _ => ResolverError::BackendUnavailable(e.to_string()),
     }
 }
 
-fn is_no_records(e: &ResolveError) -> bool {
-    matches!(e.kind(), ResolveErrorKind::NoRecordsFound { .. })
+fn is_no_records(e: &NetError) -> bool {
+    matches!(e, NetError::Dns(DnsError::NoRecordsFound(_)))
 }

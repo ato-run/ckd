@@ -35,7 +35,7 @@ default = []
 # Enable DNS-over-HTTPS support in the DohResolver backend (requires a TLS
 # stack). Without it the struct exists but `DohResolver::new` returns
 # `BackendUnavailable`.
-doh = ["hickory-resolver/dns-over-https-rustls"]
+doh = ["hickory-resolver/https-ring"]
 
 [package.metadata.ato-architecture]
 layer = "service"
@@ -51,7 +51,7 @@ ato-ipc = { path = "../../lib/ipc", version = "0.1.0" }
 async-trait = "0.1"
 # DNS resolver backends — Hickory provides structured CNAME chains,
 # per-record TTL, and typed errors that tokio::net::lookup_host cannot.
-hickory-resolver = "0.24"
+hickory-resolver = "0.26"
 
 clap = { version = "4.0", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
