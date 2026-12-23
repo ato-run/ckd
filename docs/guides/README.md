@@ -24,5 +24,4 @@ owned by the [ato.run documentation](https://openexplore.app/docs/); see the
   and independent PRs.
 
 Component-specific instructions stay with their source, including
-[Nacelle](../../extensions/providers/nacelle/CONTRIBUTING.md),
 [manual tests](../../tests/manual/README.md).

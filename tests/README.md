@@ -2,7 +2,7 @@
 
 This directory contains two categories of test assets:
 
-1. **Fixtures** — capsule directories consumed by `ato-cli` and `nacelle` test harnesses
+1. **Fixtures** — capsule directories consumed by `ato-cli` test harnesses
 2. **Manual test suites** — pre-release verification scripts (`tests/manual/`)
 
 ## Fixtures
@@ -14,7 +14,7 @@ Minimal capsule fixtures for CI integration tests. Not meant as "how to use ato"
 | `test-concurrent-a`, `test-concurrent-b` | Concurrent capsule execution (§3 parallel download lock) |
 | `test-sandbox` | Sandbox boundary enforcement (§4) |
 
-These are consumed by `apps/ato-cli` and `apps/nacelle` test harnesses.
+These are consumed by `apps/ato-cli` test harnesses.
 
 ## Manual Test Suites (`tests/manual/`)
 

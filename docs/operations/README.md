@@ -24,7 +24,6 @@ flag state with the operation record.
 
 For enrollment and host diagnosis use the
 [Connected Runner guide](../guides/connected-runner-self-host.md).
-For the provider-specific security boundary use [Nacelle security policy](../../extensions/providers/nacelle/SECURITY.md).
 Never include credential values, session cookies, signed capability URLs or
 private application data in evidence committed to Git. External state is
 rebound at runtime rather than captured as identity.

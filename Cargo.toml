@@ -55,7 +55,6 @@ members = [
 
 exclude = [
     "services/ato-tsnetd",
-    "extensions/providers/nacelle",
     "extensions/semantics/workspace",
     "extensions/adapters/repository",
 ]

@@ -28,8 +28,8 @@ Use the workspace [Cargo.toml](Cargo.toml), [toolchain](rust-toolchain.toml)
 and [CI workflows](.github/workflows/) to choose checks. The root Rust baseline
 is `cargo check --workspace`, `cargo test --workspace --no-fail-fast`,
 `cargo fmt --all -- --check` and
-`cargo clippy --all-targets --all-features -- -D warnings`. Desktop and Nacelle
-have separate build boundaries. Use fresh isolated environment roots for
+`cargo clippy --all-targets --all-features -- -D warnings`. Desktop
+has a separate build boundary. Use fresh isolated environment roots for
 runtime tests; see [test isolation](docs/internal/testing-isolation.md).
 
 General user documentation is owned by [ato.run](https://openexplore.app/docs/);
@@ -46,4 +46,4 @@ canonical owner rather than copying a contract into several guides.
 Commit coherent changes with the configured repository identity and no
 Co-Authored-By trailer. Describe final behavior, validation and remaining
 limits in the PR. Do not publish credentials, personal data or unredacted
-application logs. For provider-specific security details read [Nacelle security policy](extensions/providers/nacelle/SECURITY.md).
+application logs.

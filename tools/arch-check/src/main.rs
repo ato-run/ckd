@@ -18,7 +18,6 @@ const FORBIDDEN_PACKAGES: &[&str] = &[
     "protocol",
     "ato-semantics-workspace",
     "ato-adapter-repository",
-    "ato-provider-nacelle",
     "ato-provider-snapshot",
 ];
 

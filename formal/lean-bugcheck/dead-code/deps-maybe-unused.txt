@@ -14,11 +14,6 @@ apps/runtime-object-graph/Cargo.toml	dependencies	thiserror
 extensions/adapters/browser/Cargo.toml	dependencies	base64
 extensions/materializers/api/Cargo.toml	dev-dependencies	tempfile
 extensions/materializers/static-web/Cargo.toml	dependencies	data-encoding
-extensions/providers/nacelle/Cargo.toml	dependencies	tracing-subscriber
-extensions/providers/nacelle/Cargo.toml	dependencies	wasi-common
-extensions/providers/nacelle/Cargo.toml	dependencies	wasmtime
-extensions/providers/nacelle/Cargo.toml	dependencies	wasmtime-wasi
-extensions/providers/nacelle/ebpf/Cargo.toml	dependencies	aya-ebpf-macros
 lib/ato-host-facts/Cargo.toml	dependencies	thiserror
 lib/ato-host-facts/Cargo.toml	dependencies	tracing
 lib/runtime-attempt/Cargo.toml	dependencies	serde_jcs

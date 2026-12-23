@@ -4,41 +4,7 @@
   Theorems describe the modeled decision logic and its intended properties.
 -/
 
-/-! ## 1. extensions/providers/nacelle/src/system/path.rs :: validate_path -/
-namespace PathAllow
-/-- Absolute path = list of components; `[]` is `/`. Symlink-free world, so
-    `canonicalize` is the identity on existing paths. -/
-abbrev Path := List Nat
-
-/-- Number of leading components of the nearest existing ancestor
-    (the `while let Some(c) = cur { if c.exists() ... cur = c.parent() }` loop). -/
-def keep (ex : Path → Bool) (a : Path) : Nat → Nat
-  | 0 => 0
-  | k+1 => if ex (a.take (k+1)) then k+1 else keep ex a k
-
-/-- Root the code actually whitelists for the allowed entry `a`. -/
-def codeRoot (ex : Path → Bool) (a : Path) : Path := a.take (keep ex a a.length)
-
-def validate (ex : Path → Bool) (allowed : List Path) (p : Path) : Bool :=
-  allowed.any (fun a => (codeRoot ex a).isPrefixOf p)
-
-/-- Intended property: accepted paths lie under an allowed entry. -/
-def spec (allowed : List Path) (p : Path) : Bool := allowed.any (fun a => a.isPrefixOf p)
-
-/-- Fix: keep the non-existing remainder (as the code already does for the
-    *candidate* path).  Then the whitelisted root is the entry itself. -/
-def fixedRoot (ex : Path → Bool) (a : Path) : Path :=
-  codeRoot ex a ++ a.drop (keep ex a a.length)
-
-theorem fixedRoot_eq (ex : Path → Bool) (a : Path) : fixedRoot ex a = a := by
-  simp [fixedRoot, codeRoot]
-
-theorem fixed_sound (ex : Path → Bool) (allowed : List Path) (p : Path) :
-    allowed.any (fun a => (fixedRoot ex a).isPrefixOf p) = spec allowed p := by
-  simp [spec, fixedRoot_eq]
-end PathAllow
-
-/-! ## 2. services/netd/src/surface_websocket_auth.rs :: grant replay cache -/
+/-! ## 1. services/netd/src/surface_websocket_auth.rs :: grant replay cache -/
 namespace Grants
 /-- The cache uses a nondecreasing high-water time and retains unexpired grants. -/
 def cutoff (highWater now : Nat) : Nat := max highWater now
@@ -62,7 +28,7 @@ theorem rollback_does_not_revive (highWater now expiry : Nat) (h : expiry ≤ hi
 theorem fresh_after_expiry : accepted 20 20 30 false = true := by decide
 end Grants
 
-/-! ## 3. services/netd/src/egress/policy.rs :: TransferBudget::consume -/
+/-! ## 2. services/netd/src/egress/policy.rs :: TransferBudget::consume -/
 namespace Budget
 structure B where
   used : Nat
@@ -99,7 +65,7 @@ theorem consumeU64_sound (limit : Nat) (b : B) (n : Nat)
   omega
 end Budget
 
-/-! ## 4. services/netd/src/egress/{gate.rs,policy.rs} :: DENIED_RANGES / check_addr -/
+/-! ## 3. services/netd/src/egress/{gate.rs,policy.rs} :: DENIED_RANGES / check_addr -/
 namespace Egress
 inductive Addr
   | v4 (n : Nat)
@@ -152,7 +118,7 @@ theorem no_loopback_or_linklocal (a : Addr) (h : allowed a = true) :
     · simp [effectiveV4, hn] at hm
 end Egress
 
-/-! ## 5. extensions/materializers/static-web/src/manifest.rs :: validate (dead branches) -/
+/-! ## 4. extensions/materializers/static-web/src/manifest.rs :: validate (dead branches) -/
 namespace StaticWeb
 def MAX_SAFE_JSON_INTEGER := 9007199254740991
 def MAX_FILE_SIZE := 67108864
@@ -169,7 +135,7 @@ theorem checked_add_never_overflows (total size : Nat)
   simp [MAX_TOTAL_SIZE, MAX_FILE_SIZE] at *; omega
 end StaticWeb
 
-/-! ## 6. services/capsulehub/src/rate_limit.rs :: RateLimiter::allow (fixed window) -/
+/-! ## 5. services/capsulehub/src/rate_limit.rs :: RateLimiter::allow (fixed window) -/
 namespace RateLimit
 structure Bkt where
   start : Nat
@@ -192,7 +158,7 @@ theorem boundary_burst :
     r1.2 = true ∧ r2.2 = true := by decide
 end RateLimit
 
-/-! ## 7. lib/runtime-attempt/src/launch/storage_capacity.rs :: check_capacity -/
+/-! ## 6. lib/runtime-attempt/src/launch/storage_capacity.rs :: check_capacity -/
 namespace StorageCapacity
 /-- This models only the comparison, not filesystem observation or reservation. -/
 def admitted (available required : Nat) : Bool := !(available < required)
@@ -206,7 +172,7 @@ theorem equal_capacity_admitted (n : Nat) : admitted n n = true := by
   simp [admitted]
 end StorageCapacity
 
-/-! ## 8. lib/objects/src/repository.rs :: commit_observation -/
+/-! ## 7. lib/objects/src/repository.rs :: commit_observation -/
 namespace RecordContinuity
 /-- The commit gate checks token, expected cursor and stream but not the record's source head. -/
 def commitAllowed (tokenOk headOk streamOk : Bool) (_recordBeforeMatches : Bool) : Bool :=
@@ -221,7 +187,7 @@ theorem mismatched_record_BUG :
   ⟨true, true, true, false, by decide⟩
 end RecordContinuity
 
-/-! ## 9. lib/computation/src/lib.rs :: Connection::new, Boundary, identifiers -/
+/-! ## 8. lib/computation/src/lib.rs :: Connection::new, Boundary, identifiers -/
 
 /-! Small total helpers used by the models below (definitional, so `decide` reduces them). -/
 namespace Model
@@ -338,7 +304,7 @@ theorem boundary_has_one_value (m : List (Nat × PortDef)) (k : Nat) (v w : Port
   exact lookup_insert_same (binsert m k v) k w
 
 end BoundaryIdentity
-/-! ## 10. lib/kernel/src/lib.rs :: register and register_protocol -/
+/-! ## 9. lib/kernel/src/lib.rs :: register and register_protocol -/
 namespace KernelRegistration
 
 /-- A semantics registry, modeled as id -> registered behavior marker.
@@ -428,7 +394,7 @@ theorem protocol_duplicate_replaces_BUG :
 
 end KernelRegistration
 
-/-! ## 11. lib/compose/src/validate.rs :: validate_iteratively -/
+/-! ## 10. lib/compose/src/validate.rs :: validate_iteratively -/
 namespace ComposeDepth
 
 /-- Graph: node id (a BTreeMap key, i.e. NodeId) -> child references, kept in
@@ -638,7 +604,7 @@ theorem listed_nodes_BUG : validate gListed 2 0 64 = true ∧ ¬ Spec gListed 2 
 
 end ComposeDepth
 
-/-! ## 12. apps/cli/src/derivation_selection.rs :: resolve_choice -/
+/-! ## 11. apps/cli/src/derivation_selection.rs :: resolve_choice -/
 namespace CliChoice
 inductive Choice where
   | explicit (value : Nat)
@@ -682,7 +648,7 @@ theorem no_receipt_without_selection (a b : Nat) (rest : List Nat) :
     (executed (a :: b :: rest) none).map receiptRef = none := rfl
 end CliChoice
 
-/-! ## 13. apps/cli/src/lib.rs :: resume and
+/-! ## 12. apps/cli/src/lib.rs :: resume and
     extensions/adapters/workspace/src/lib.rs :: restore_workspace -/
 namespace CliResumeOrder
 /-- A file's content is abstracted to a number; a workspace is a total map, so
@@ -771,7 +737,7 @@ theorem resumed_workspace_exceeds_snapshot (named : String → Bool)
   simp [restore, hm]
 end CliResumeOrder
 
-/-! ## 14. stale active Run lease: no command reclaims it -/
+/-! ## 13. stale active Run lease: no command reclaims it -/
 namespace LeaseRecovery
 /-- claim_active_run refuses whenever runs/active.json exists, without checking
     whether the recorded Run is still alive (lib/objects/src/repository.rs:803). -/
@@ -800,7 +766,7 @@ theorem fresh_lease_is_claimable : claim false = some true := rfl
 end LeaseRecovery
 
 
-/-! ## 15. lib/runtime-attempt/src/data_plane.rs :: ModelCache::ensure_bounded -/
+/-! ## 14. lib/runtime-attempt/src/data_plane.rs :: ModelCache::ensure_bounded -/
 namespace DataPlaneQuota
 
 /-- ensure_bounded's projected usage: what the cache will hold once this entry is
@@ -901,7 +867,7 @@ theorem the_gap_is_the_growth_condition :
 
 end DataPlaneQuota
 
-/-! ## 16. lib/runtime-attempt/src/data_plane/ranges.rs :: hydrate ranges -/
+/-! ## 15. lib/runtime-attempt/src/data_plane/ranges.rs :: hydrate ranges -/
 namespace RangeResume
 
 /-- have + index * chunk_bytes: the first byte of the index-th range of a batch
@@ -986,7 +952,7 @@ theorem batch_covers_the_uncovered_prefix
 
 end RangeResume
 
-/-! ## 17. lib/local-execution/src/authoring.rs vs lib/compose/src/validate.rs :: wiring gates -/
+/-! ## 16. lib/local-execution/src/authoring.rs vs lib/compose/src/validate.rs :: wiring gates -/
 namespace WiringGate
 open Model
 
@@ -1078,7 +1044,7 @@ theorem fixedAccepts_sound (c : Cfg) (h : fixedAccepts c = true) :
 
 end WiringGate
 
-/-! ## 18. lib/local-execution/src/authoring.rs :: process_environment / project_peer_address -/
+/-! ## 17. lib/local-execution/src/authoring.rs :: process_environment / project_peer_address -/
 namespace PeerProjection
 open Model
 
@@ -1121,7 +1087,7 @@ theorem same_edges_different_projection :
 
 end PeerProjection
 
-/-! ## 19. lib/compose/src/validate.rs, lib/objects/src/lib.rs :: resolution trust boundary -/
+/-! ## 18. lib/compose/src/validate.rs, lib/objects/src/lib.rs :: resolution trust boundary -/
 namespace ResolveTrust
 
 def readLen (actual expected : Nat) : Nat := min actual (expected + 1)
@@ -1163,7 +1129,7 @@ theorem accepts_implies_size (ms mb al er ar : Nat) (h : accepts ms mb al er ar 
 
 end ResolveTrust
 
-/-! ## 20. lib/computation/src/lib.rs :: identifier alphabet -/
+/-! ## 19. lib/computation/src/lib.rs :: identifier alphabet -/
 namespace IdentifierSyntax
 
 inductive Ch where
@@ -1259,7 +1225,7 @@ theorem valid_segment_no_upper (s : List Ch) (h : validSegment s = true) :
 end IdentifierSyntax
 
 
-/-! ## 21. lib/local-execution/src/authoring.rs :: [encap] materializers in sealed identity -/
+/-! ## 20. lib/local-execution/src/authoring.rs :: [encap] materializers in sealed identity -/
 namespace MaterializerIdentity
 
 /-- authoring config のうち computation に関わる部分（process / port / connection）。 -/
@@ -1323,7 +1289,7 @@ theorem declared_request_is_the_only_identity_effect :
 
 end MaterializerIdentity
 
-/-! ## 22. apps/portable-application/src/local_instance.rs :: independent imports -/
+/-! ## 21. apps/portable-application/src/local_instance.rs :: independent imports -/
 namespace InstanceIndependence
 
 structure Import where
@@ -1351,7 +1317,7 @@ theorem same_bytes_share_application (d : Nat) :
 
 end InstanceIndependence
 
-/-! ## 23. apps/portable-application/src/lib.rs :: claim_run / activate_run lease -/
+/-! ## 22. apps/portable-application/src/lib.rs :: claim_run / activate_run lease -/
 namespace InstanceLease
 
 inductive Status where
@@ -1527,7 +1493,7 @@ theorem active_lease_allows_user_stop :
 
 end InstanceLease
 
-/-! ## 24. apps/portable-application/src/lib.rs :: stop identity check -/
+/-! ## 23. apps/portable-application/src/lib.rs :: stop identity check -/
 namespace StopIdentity
 
 structure Observed where
@@ -1563,7 +1529,7 @@ theorem stop_requires_all_three (recorded : Observed) :
 
 end StopIdentity
 
-/-! ## 25. apps/portable-application/src/local_instance.rs :: v4 snapshot restore evidence -/
+/-! ## 24. apps/portable-application/src/local_instance.rs :: v4 snapshot restore evidence -/
 namespace SnapshotRestore
 
 structure Item where
@@ -1629,7 +1595,7 @@ theorem empty_gate_is_true : gate [] (fun _ => 0) = true := rfl
 end SnapshotRestore
 
 
-/-! ## 26. lib/objects/src/repository.rs :: active_run recovery, next_sequence -/
+/-! ## 25. lib/objects/src/repository.rs :: active_run recovery, next_sequence -/
 namespace RecordRecovery
 
 /-- 1件の Record。`before` = head_before, `after` = head_after。 -/
@@ -1739,7 +1705,7 @@ theorem resync_restores_progress : commitAccepted 102 102 = true := by decide
 
 end RecordRecovery
 
-/-! ## 27. lib/objects/src/repository.rs :: create_branch origin/head order -/
+/-! ## 26. lib/objects/src/repository.rs :: create_branch origin/head order -/
 namespace BranchOriginOrder
 
 structure State where
@@ -1837,7 +1803,7 @@ theorem fixed_success_publishes_both :
 
 end BranchOriginOrder
 
-/-! ## 28. services/netd/src/egress/gate.rs :: IPv4-embedded IPv6 deny ranges -/
+/-! ## 27. services/netd/src/egress/gate.rs :: IPv4-embedded IPv6 deny ranges -/
 namespace EgressCidr
 
 inductive Fam where
@@ -2020,7 +1986,7 @@ theorem fixed_spec : Spec deniedFixed :=
 
 end EgressCidr
 
-/-! ## 29. services/netd/src/egress/policy.rs :: interleaved budget consume -/
+/-! ## 28. services/netd/src/egress/policy.rs :: interleaved budget consume -/
 namespace BudgetInterleave
 
 structure Budget where
@@ -2101,7 +2067,7 @@ theorem refused_bytes_are_still_counted :
 end BudgetInterleave
 
 
-/-! ## 30. lib/runtime-attempt/src/journal.rs :: attempt reserve / UNKNOWN barrier -/
+/-! ## 29. lib/runtime-attempt/src/journal.rs :: attempt reserve / UNKNOWN barrier -/
 namespace HostedAttemptJournal
 
 inductive AttemptState where
@@ -2195,7 +2161,7 @@ theorem started_journal_refuses_other (aid other : Nat) (h : other ≠ aid) :
 
 end HostedAttemptJournal
 
-/-! ## 31. apps/connected-realization-worker/src/runtime_launch/lease.rs :: execution authorization -/
+/-! ## 30. apps/connected-realization-worker/src/runtime_launch/lease.rs :: execution authorization -/
 namespace HostedExecutionAuthorization
 
 structure Auth where
@@ -2340,7 +2306,7 @@ theorem renewal_can_shorten :
 
 end HostedExecutionAuthorization
 
-/-! ## 32. apps/connected-realization-worker/src/runtime_launch/lease.rs :: lease lifetime -/
+/-! ## 31. apps/connected-realization-worker/src/runtime_launch/lease.rs :: lease lifetime -/
 namespace HostedLeaseLifetime
 
 structure Lease where
@@ -2406,7 +2372,7 @@ theorem fixed_bounded_by_expiry (l : Lease) : fixedLifetime l ≤ l.expirySecs :
 
 end HostedLeaseLifetime
 
-/-! ## 33. apps/connected-realization-worker/src/lib.rs :: failure wire codes -/
+/-! ## 32. apps/connected-realization-worker/src/lib.rs :: failure wire codes -/
 namespace HostedFailureCode
 
 inductive Cause where
@@ -2472,7 +2438,7 @@ theorem spec_code_is_injective : Function.Injective specCode := by
 end HostedFailureCode
 
 
-/-! ## 34. lib/objects/src/portable_bundle.rs :: version/profile dispatch -/
+/-! ## 33. lib/objects/src/portable_bundle.rs :: version/profile dispatch -/
 namespace BundleDispatch
 
 def profileV3 : String := "ckd.portable-application/1"
@@ -2549,7 +2515,7 @@ theorem v4_shape_refuses_the_v3_profile :
 
 end BundleDispatch
 
-/-! ## 35. lib/objects/src/portable_bundle.rs :: sorted arrays and payload digests -/
+/-! ## 34. lib/objects/src/portable_bundle.rs :: sorted arrays and payload digests -/
 namespace PortableShape
 
 /-- portable_bundle.rs::is_strictly_sorted, as a boolean over Nat references
@@ -2635,7 +2601,7 @@ theorem both_inclusions_mean_equality (a b : List Nat)
 
 end PortableShape
 
-/-! ## 36. lib/objects/src/bundle.rs :: v2 closure visited kinds -/
+/-! ## 35. lib/objects/src/bundle.rs :: v2 closure visited kinds -/
 namespace BundleClosureV2
 
 /-- Refs are natural numbers. residual x = some g means the object at x is a
@@ -2743,7 +2709,7 @@ theorem the_fixed_traversal_still_covers_the_buggy_one :
 
 end BundleClosureV2
 
-/-! ## 37. lib/objects/src/portable_bundle.rs :: declared size bounds -/
+/-! ## 36. lib/objects/src/portable_bundle.rs :: declared size bounds -/
 namespace BundleBounds
 
 /-- portable_bundle.rs::MAX_BUNDLE_BYTES. -/
