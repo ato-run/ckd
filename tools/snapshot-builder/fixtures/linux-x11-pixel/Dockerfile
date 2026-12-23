@@ -16,10 +16,14 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY start-pixel-fixture.sh health.py terminal.sh /opt/ato-pixel-fixture/
-RUN chmod 0755 \
+RUN useradd --system --uid 10001 --user-group --home-dir /tmp/ato-home --create-home ato \
+    && chmod 0755 \
     /opt/ato-pixel-fixture/start-pixel-fixture.sh \
     /opt/ato-pixel-fixture/health.py \
     /opt/ato-pixel-fixture/terminal.sh
+
+# The fixture only binds unprivileged ports (8080/5900) and writes under /tmp.
+USER ato
 
 EXPOSE 8080 5900
 

@@ -57,3 +57,29 @@ fn fixture_generates_no_session_or_vnc_credentials_before_seal() {
     // host gateway owns session authorization after restore).
     assert!(START_SCRIPT.contains("-SecurityTypes None"));
 }
+
+#[test]
+fn fixture_does_not_run_the_gui_processes_as_root() {
+    // Regression for Trivy DS-0002: every process in the pixel-stream fixture
+    // must run as the non-root `ato` user (health, Xvfb, window manager, xterm,
+    // and the RFB server all inherit the image user).
+    assert!(
+        DOCKERFILE.contains("USER ato"),
+        "fixture must run as the non-root ato user, not root"
+    );
+    assert!(
+        !DOCKERFILE.contains("USER root") && !DOCKERFILE.contains("USER 0"),
+        "fixture must not switch back to root"
+    );
+    // The service user is created before the last USER switch.
+    let useradd = DOCKERFILE
+        .find("useradd")
+        .expect("Dockerfile creates the ato user");
+    let last_user = DOCKERFILE
+        .rfind("USER ato")
+        .expect("Dockerfile sets USER ato");
+    assert!(
+        useradd < last_user,
+        "USER ato is set after the user is created"
+    );
+}
