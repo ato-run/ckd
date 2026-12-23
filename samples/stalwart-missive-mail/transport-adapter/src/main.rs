@@ -11,6 +11,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail, ensure};
+use rustls_pki_types::{CertificateDer, ServerName, pem::PemObject};
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
@@ -19,7 +20,7 @@ use tokio::{
 };
 use tokio_rustls::{
     TlsConnector,
-    rustls::{ClientConfig, RootCertStore, pki_types::ServerName},
+    rustls::{ClientConfig, RootCertStore},
 };
 use tracing::{info, warn};
 use url::Url;
@@ -161,7 +162,7 @@ fn tls_connector(ca_pem: &PathBuf) -> Result<TlsConnector> {
     let mut reader = BufReader::new(file);
     let mut roots = RootCertStore::empty();
     let mut count = 0usize;
-    for certificate in rustls_pemfile::certs(&mut reader) {
+    for certificate in <CertificateDer as PemObject>::pem_reader_iter(&mut reader) {
         roots
             .add(certificate.context("decode relay CA certificate")?)
             .context("add relay CA certificate")?;
