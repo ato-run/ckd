@@ -77,9 +77,7 @@ Practical consequences:
 
 ## Repository Structure
 
-This directory is the `ato-run/ato` Git repository and a Rust workspace. The
-Nacelle provider under `extensions/providers/nacelle` has a separate build
-boundary and is excluded from the root Cargo workspace. The Desktop lives in the
+This directory is the `ato-run/ato` Git repository and a Rust workspace. The Desktop lives in the
 separate `ato-run/ato-desktop` repository.
 
 ### Git Commit Rules
@@ -103,7 +101,6 @@ lib/
 extensions/
 ├── adapters/                    # process, PTY, workspace, binding, HTTP
 ├── materializers/               # replay, snapshot, public API
-└── providers/nacelle/           # source runtime and sandbox; separate boundary
 services/
 ├── netd/                        # session network broker
 └── ato-tsnetd/                  # Go tailnet sidecar
@@ -209,7 +206,6 @@ feat/* (feature flag only) ──PR──▶ nightly
 - **extensions/adapters**: physical interactions mapped to logical Protocols
 - **extensions/materializers**: physical encoding and restoration strategies
 - **apps/cli**: lifecycle supervision and product assembly
-- **extensions/providers/nacelle**: OS-native sandbox and source execution provider
 - **services/netd**: session network broker
 - **tools/snapshot-builder**: Ready-State implementation tooling, not Capsule identity
 
@@ -218,8 +214,6 @@ feat/* (feature flag only) ──PR──▶ nightly
 - Treat this root file as the workspace-wide baseline.
 - For `apps/cli`, verify public behavior against
   `docs/rfcs/accepted/CAPSULE_CLI_LIFECYCLE.md` and CLI tests.
-- For `extensions/providers/nacelle`, consult its local documentation before
-  changing provider or sandbox behavior.
 - Keep app-specific release flow, semver policy, and test commands in the nearest app-level `AGENTS.md` instead of duplicating operational detail here.
 
 ### Semantic core, explicit realization
@@ -371,7 +365,7 @@ placement-specific semantic roots.
 
 ## Troubleshooting
 
-- **Engine Discovery**: Set `NACELLE_PATH` or use `ckd engine register`
+- **Engine Discovery**: use `ckd engine register`
 - **Build Failures**: `cargo clean && cargo build`
 - **Debug**: Use `tracing`, `RUST_BACKTRACE=1`
 
@@ -381,9 +375,8 @@ placement-specific semantic roots.
 > `.claude/skills/ato-release/SKILL.md` are unverified against the current repo
 > layout. Known mismatches: there is no `release-plz.yml` in
 > `.github/workflows/` (step 2 below instructs dispatching it); the skill's
-> `crates/ato-cli`, `crates/ato-desktop`, and `crates/nacelle` paths do not
-> exist (the CLI lives under `apps/cli`, nacelle under
-> `extensions/providers/nacelle`); and no `Security Audit` workflow file exists
+> `crates/ato-cli` and `crates/ato-desktop` paths do not
+> exist (the CLI lives under `apps/cli`); and no `Security Audit` workflow file exists
 > under that name (step 6). Do not treat either as the current authoritative
 > checklist. Confirming the release flow is a separate task.
 

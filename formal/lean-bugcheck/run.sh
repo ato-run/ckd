@@ -15,9 +15,6 @@ if grep -nE '(^|[^[:alnum:]_])sorry([^[:alnum:]_]|$)' "$HERE/AtoBugcheck.lean"; 
   echo 'Lean source contains sorry' >&2
   exit 1
 fi
-echo '== missing allowlist root regression'
-rustc --edition 2021 "$HERE/repro/path_widening.rs" -o "$OUT/path"
-"$OUT/path"
 echo '== transfer budget overflow regression'
 awk '/^pub struct TransferBudget/,/^}/' "$REPO/services/netd/src/egress/policy.rs" > "$OUT/transfer_budget.rs"
 awk '/^impl TransferBudget/,/^}/' "$REPO/services/netd/src/egress/policy.rs" >> "$OUT/transfer_budget.rs"

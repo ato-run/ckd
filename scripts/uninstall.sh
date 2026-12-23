@@ -206,7 +206,6 @@ confirm_purge
 
 remove_target "$CKD_INSTALL_DIR/ato" binaries
 remove_target "$CKD_INSTALL_DIR/ckd" binaries
-remove_target "$CKD_INSTALL_DIR/nacelle" binaries
 
 case "$(uname -s)" in
     Darwin)
