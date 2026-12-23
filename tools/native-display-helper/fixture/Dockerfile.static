@@ -6,4 +6,6 @@ COPY main.c /main.c
 RUN cc -static -O2 -o /native-app /main.c -lX11 -lxcb -lXau -lXdmcp -pthread
 FROM scratch
 COPY --from=build /native-app /native-app
+# The static X11 client only needs the shared X socket; run it unprivileged.
+USER 65534:65534
 CMD ["/native-app"]
