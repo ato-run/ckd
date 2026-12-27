@@ -2,7 +2,9 @@ use ato_formation::{
     authoring::{BindingContext, bind},
     capsule_toml::parse_capsule_toml,
     exploration::FormationConfig,
-    requirements::{ExecutionPhase, ExecutionRequirements, NetworkRequirement},
+    requirements::{
+        ExecutionPhase, ExecutionRequirements, NetworkRequirement, PageRequirement, PageUse,
+    },
 };
 
 fn endpoint(phase: ExecutionPhase, host: &str) -> NetworkRequirement {
@@ -44,6 +46,7 @@ fn authority_ceiling_is_exact_and_phase_scoped() {
         network: vec![endpoint(ExecutionPhase::Dependencies, "pypi.org")],
         authority: vec![],
         host: None,
+        page: vec![],
     };
     assert!(ceiling.within(&ceiling).is_ok());
     let runtime = ExecutionRequirements {
@@ -51,6 +54,7 @@ fn authority_ceiling_is_exact_and_phase_scoped() {
         network: vec![endpoint(ExecutionPhase::Runtime, "pypi.org")],
         authority: vec![],
         host: None,
+        page: vec![],
     };
     assert_eq!(
         runtime.within(&ceiling).unwrap_err().0,
@@ -102,6 +106,7 @@ fn unsafe_or_ambiguous_endpoint_forms_are_not_requirements() {
             network: vec![endpoint(ExecutionPhase::Build, host)],
             authority: vec![],
             host: None,
+            page: vec![],
         };
         assert!(requirements.validate().is_err(), "{host}");
     }
@@ -135,4 +140,104 @@ fn capsule_requirement_parse_and_canonical_order_agree() {
         ExecutionPhase::Dependencies
     );
     assert!(d.derivation_ref().is_ok());
+}
+
+const PAGE_ROWS: &str = "\n[[requirements.page]]\nuse = \"style\"\nhost = \"fonts.googleapis.com\"\n\n[[requirements.page]]\nuse = \"font\"\nhost = \"fonts.gstatic.com\"\n";
+
+fn bound(text: &str) -> ato_formation::authoring::BoundDerivation {
+    bind(
+        &parse_capsule_toml(text).unwrap(),
+        &BindingContext {
+            source_closure_ref: &format!("sha256:{}", "a".repeat(64)),
+        },
+    )
+    .unwrap()
+    .1
+}
+
+fn page(usage: PageUse, host: &str) -> ExecutionRequirements {
+    ExecutionRequirements {
+        page: vec![PageRequirement {
+            usage,
+            host: host.into(),
+        }],
+        ..Default::default()
+    }
+}
+
+#[test]
+fn page_rows_are_sealed_sorted_and_change_the_derivation_digest() {
+    let base = include_str!("fixtures/proposal-python.toml");
+    let without = bound(base);
+    let with = bound(&format!("{base}{PAGE_ROWS}"));
+    assert_ne!(
+        with.derivation_ref().unwrap(),
+        without.derivation_ref().unwrap()
+    );
+    assert_eq!(
+        serde_json::to_value(&with).unwrap()["requirements"],
+        serde_json::json!({"page": [
+            {"use": "font", "host": "fonts.gstatic.com"},
+            {"use": "style", "host": "fonts.googleapis.com"}
+        ]})
+    );
+    let other = bound(&format!(
+        "{base}{}",
+        PAGE_ROWS.replace("fonts.gstatic.com", "fonts.bunny.net")
+    ));
+    assert_ne!(
+        with.derivation_ref().unwrap(),
+        other.derivation_ref().unwrap()
+    );
+    // No page rows: the canonical bytes do not mention them.
+    let runtime = ExecutionRequirements {
+        network: vec![endpoint(ExecutionPhase::Runtime, "pypi.org")],
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_string(&runtime).unwrap(),
+        r#"{"network":[{"phase":"runtime","host":"pypi.org","port":443}]}"#
+    );
+}
+
+#[test]
+fn page_hosts_are_exact_public_names_outside_the_platform() {
+    for host in [
+        "*.example.com",
+        "192.0.2.1",
+        "localhost",
+        "printer.local",
+        "Fonts.example.com",
+        "fonts.example.com:8443",
+        "https://fonts.example.com",
+        "openexplore.app",
+        "stg-api.openexplore.app",
+        "ato.run",
+        "x.atousercontent.com",
+    ] {
+        assert!(page(PageUse::Style, host).validate().is_err(), "{host}");
+    }
+    // A name that only ends in the same letters is somebody else's.
+    page(PageUse::Style, "notato.run").validate().unwrap();
+    let mut twice = page(PageUse::Style, "fonts.bunny.net");
+    twice.page.push(twice.page[0].clone());
+    assert!(twice.validate().is_err());
+    twice.page[1].usage = PageUse::Font;
+    twice.validate().unwrap();
+}
+
+#[test]
+fn a_page_row_is_a_requirement_but_never_a_grant_to_the_program() {
+    let rows = page(PageUse::Connect, "api.example.com");
+    assert!(!rows.is_empty());
+    assert!(rows.network.is_empty());
+    rows.within(&ExecutionRequirements::default()).unwrap();
+    assert!(rows.is_page_only() && rows.declares_outbound_effect());
+    let font = page(PageUse::Font, "fonts.bunny.net");
+    assert!(font.is_page_only() && !font.declares_outbound_effect());
+    let mixed = ExecutionRequirements {
+        network: vec![endpoint(ExecutionPhase::Runtime, "api.example.com")],
+        ..font
+    };
+    assert!(!mixed.is_page_only() && mixed.declares_outbound_effect());
 }

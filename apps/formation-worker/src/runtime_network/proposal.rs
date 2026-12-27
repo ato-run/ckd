@@ -1907,6 +1907,7 @@ fn denied_network(attempt: &Value) -> Vec<ato_formation::requirements::NetworkRe
                 network: vec![n.clone()],
                 authority: vec![],
                 host: None,
+                page: vec![],
             })
             .validate()
             .is_ok()
@@ -1933,6 +1934,7 @@ fn denied_authority(attempt: &Value) -> Vec<ato_formation::requirements::Authori
                 network: vec![],
                 authority: vec![a.clone()],
                 host: None,
+                page: vec![],
             })
             .validate()
             .is_ok()

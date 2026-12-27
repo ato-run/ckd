@@ -135,6 +135,7 @@ impl ExplorationContext {
                         network: f.network_denials.clone(),
                         authority: f.authority_denials.clone(),
                         host: None,
+                        page: Vec::new(),
                     })
                     .validate()
                     .is_err()

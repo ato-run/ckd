@@ -22,6 +22,48 @@ pub struct NetworkRequirement {
     pub port: u16,
 }
 
+/// What the page in the browser uses a declared host for.
+///
+/// Declaration order is the canonical sort order: alphabetical, so any other
+/// implementation can reproduce it without knowing this type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PageUse {
+    /// The page calls the host: `fetch`, XHR, beacon, event stream.
+    Connect,
+    /// The page loads a font from the host.
+    Font,
+    /// The page loads a stylesheet from the host.
+    Style,
+}
+
+/// One host the *page* loads from or calls, always https on port 443.
+///
+/// This is never access for the app's own program. It lives beside `network`
+/// instead of inside it because every reader of `network` treats a row as a
+/// destination of the build or of the server process.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PageRequirement {
+    #[serde(rename = "use")]
+    pub usage: PageUse,
+    pub host: String,
+}
+
+/// The platform's own domains. An app may never name them, or a name below
+/// them, as an outside host.
+const PLATFORM_DOMAINS: [&str; 3] = ["ato.run", "atousercontent.com", "openexplore.app"];
+
+/// Whether `host` is one of the platform's own domains or below one.
+pub fn is_platform_host(host: &str) -> bool {
+    PLATFORM_DOMAINS.iter().any(|domain| {
+        host == *domain
+            || host
+                .strip_suffix(domain)
+                .is_some_and(|prefix| prefix.ends_with('.'))
+    })
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ResourceOperation {
@@ -141,6 +183,10 @@ pub struct ExecutionRequirements {
     /// Physical startup gate on the selected D, independent of K's verdict.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<StartupRequirement>,
+    /// Hosts the page in the browser uses. Absent from every route formed
+    /// before it existed, so those routes keep their exact bytes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub page: Vec<PageRequirement>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -317,13 +363,36 @@ impl ExecutionRequirements {
             && self.authority.is_empty()
             && self.host.is_none()
             && self.startup.is_none()
+            && self.page.is_empty()
+    }
+
+    /// Whether `page` is the only thing stated here, so nothing in it asks a
+    /// realizer for a host condition, a startup gate or any program access.
+    pub fn is_page_only(&self) -> bool {
+        !self.page.is_empty()
+            && Self {
+                page: Vec::new(),
+                ..self.clone()
+            }
+            .is_empty()
+    }
+
+    /// Whether a declared row sends what the user enters to another host: a
+    /// page `connect` row, or run-time access of the program. Such a route is
+    /// not `pure`. Fonts and stylesheets are.
+    pub fn declares_outbound_effect(&self) -> bool {
+        self.page.iter().any(|row| row.usage == PageUse::Connect)
+            || self
+                .network
+                .iter()
+                .any(|row| row.phase == ExecutionPhase::Runtime)
     }
 
     pub fn validate(&self) -> Result<(), RequirementError> {
         if let Some(startup) = &self.startup {
             startup.validate()?;
         }
-        if self.network.len() > 64 || self.authority.len() > 64 {
+        if self.network.len() > 64 || self.authority.len() > 64 || self.page.len() > 64 {
             return Err(RequirementError("execution_requirements_bounds"));
         }
         if self
@@ -332,6 +401,13 @@ impl ExecutionRequirements {
             .any(|r| !hostname(&r.host) || !matches!(r.port, 80 | 443))
         {
             return Err(RequirementError("network_requirement_invalid"));
+        }
+        if self
+            .page
+            .iter()
+            .any(|r| !hostname(&r.host) || is_platform_host(&r.host))
+        {
+            return Err(RequirementError("page_requirement_invalid"));
         }
         if self.authority.iter().any(|r| {
             r.protocol.is_empty()
@@ -351,6 +427,7 @@ impl ExecutionRequirements {
         }
         if self.network.iter().collect::<BTreeSet<_>>().len() != self.network.len()
             || self.authority.iter().collect::<BTreeSet<_>>().len() != self.authority.len()
+            || self.page.iter().collect::<BTreeSet<_>>().len() != self.page.len()
         {
             return Err(RequirementError("execution_requirements_duplicate"));
         }
@@ -365,6 +442,7 @@ impl ExecutionRequirements {
         let mut requirements = self.clone();
         requirements.network.sort();
         requirements.authority.sort();
+        requirements.page.sort();
         if let Some(host) = &mut requirements.host {
             host.accelerators.sort();
         }
@@ -375,7 +453,9 @@ impl ExecutionRequirements {
     ///
     /// `host` and `startup` are not compared: it is a placement condition, and a grant can
     /// neither widen nor narrow it. Runtimes that cannot honour a host
-    /// condition refuse it at admission instead.
+    /// condition refuse it at admission instead. `page` is not compared
+    /// either: it is access of the page in the browser, never a grant to the
+    /// program this ceiling bounds.
     pub fn within(&self, ceiling: &Self) -> Result<(), RequirementError> {
         self.validate()?;
         ceiling.validate()?;

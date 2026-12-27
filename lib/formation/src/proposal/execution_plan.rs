@@ -459,6 +459,11 @@ impl ExecutionPlanProposal {
         self.requirements
             .within(&exploration.ceiling)
             .map_err(|e| ProposalError(e.0))?;
+        // The ceiling does not cover page rows, and only the author's own file
+        // may declare them: a generated proposal cannot add a host.
+        if !self.requirements.page.is_empty() {
+            return Err(ProposalError("exploration_authority_exceeded"));
+        }
         if !matches!(self.runtime.name.as_str(), "python" | "node" | "oci") {
             return Err(ProposalError("unsupported_toolchain"));
         }
