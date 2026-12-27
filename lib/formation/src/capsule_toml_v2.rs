@@ -28,7 +28,7 @@ use crate::native_surface::{
 };
 use crate::requirements::{
     ExecutionPhase, ExecutionRequirements, HostRequirement, NetworkRequirement, PageRequirement,
-    is_platform_host,
+    is_platform_host, is_url_domain,
 };
 
 pub const CAPSULE_SCHEMA_V2: &str = "ckd.capsule/2";
@@ -1147,6 +1147,12 @@ fn network_policy(derivation: &Derivation) -> Result<ExecutionRequirements, Caps
     };
     page.validate()
         .map_err(|error| invalid("derivation.page", error.0))?;
+    if page.page.iter().any(|row| !is_url_domain(&row.host)) {
+        return Err(invalid(
+            "derivation.page",
+            "a host must be a domain name, not an address or an invalid name",
+        ));
+    }
     let network = ExecutionRequirements {
         network: derivation.network.clone(),
         ..Default::default()
@@ -1154,6 +1160,12 @@ fn network_policy(derivation: &Derivation) -> Result<ExecutionRequirements, Caps
     network
         .validate()
         .map_err(|error| invalid("derivation.network", error.0))?;
+    if network.network.iter().any(|row| !is_url_domain(&row.host)) {
+        return Err(invalid(
+            "derivation.network",
+            "a host must be a domain name, not an address or an invalid name",
+        ));
+    }
     if derivation
         .network
         .iter()
@@ -3367,10 +3379,19 @@ host = "fonts.gstatic.com"
         );
         assert!(draft.derivations[0].network.is_empty());
         assert!(draft.derivations[1].page.is_empty());
+        // A valid internationalized name, and a digit that is not the last label.
+        for host in ["xn--bcher-kva.example", "1.fonts.example.com"] {
+            parse_capsule_toml_v2(&static_route_with(&page_row("style", host))).unwrap();
+        }
 
         for rows in [
             page_row("style", "*.example.com"),
             page_row("style", "192.0.2.1"),
+            page_row("style", "127.1"),
+            page_row("font", "10.1"),
+            page_row("font", "0x7f.0.0.1"),
+            page_row("font", "0177.0.0.1"),
+            page_row("connect", "xn--a.com"),
             page_row("font", "stg.openexplore.app"),
             page_row("script", "cdn.example.com"),
             page_row("style", "a.example.com") + "port = 443\n",
@@ -3439,6 +3460,10 @@ host = "fonts.gstatic.com"
             network_row("runtime", "api.example.com"),
             network_row("build", "*.example.com"),
             network_row("build", "192.0.2.1"),
+            network_row("build", "127.1"),
+            network_row("build", "0x7f.1"),
+            network_row("build", "0177.0.0.1"),
+            network_row("build", "xn--a.com"),
             network_row("build", "api.openexplore.app"),
             network_row("build", "example.com").replace("443", "8443"),
         ] {

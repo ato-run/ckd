@@ -357,6 +357,27 @@ fn hostname(host: &str) -> bool {
         })
 }
 
+/// Whether a URL parser reads `host` as an IPv4 address (or refuses it as a
+/// broken one): its last label is a number, decimal or `0x`. So `127.1` and
+/// `0x7f.0.0.1` are addresses although `IpAddr` does not parse them.
+///
+/// Not part of [`hostname`]: `network` rows of stored version 1 Derivations
+/// were admitted without it.
+fn ends_in_number(host: &str) -> bool {
+    host.rsplit('.').next().is_some_and(|last| {
+        last.starts_with("0x") || (!last.is_empty() && last.bytes().all(|b| b.is_ascii_digit()))
+    })
+}
+
+/// Whether `https://<host>/` names exactly this domain: no address in any
+/// notation, and no invalid internationalized label. For authoring frontends;
+/// it needs a URL parser the receipt authority does not carry.
+#[cfg(feature = "planning")]
+pub fn is_url_domain(host: &str) -> bool {
+    url::Url::parse(&format!("https://{host}/"))
+        .is_ok_and(|url| matches!(url.host(), Some(url::Host::Domain(domain)) if domain == host))
+}
+
 impl ExecutionRequirements {
     pub fn is_empty(&self) -> bool {
         self.network.is_empty()
@@ -405,7 +426,7 @@ impl ExecutionRequirements {
         if self
             .page
             .iter()
-            .any(|r| !hostname(&r.host) || is_platform_host(&r.host))
+            .any(|r| !hostname(&r.host) || ends_in_number(&r.host) || is_platform_host(&r.host))
         {
             return Err(RequirementError("page_requirement_invalid"));
         }

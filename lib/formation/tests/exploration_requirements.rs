@@ -205,6 +205,11 @@ fn page_hosts_are_exact_public_names_outside_the_platform() {
     for host in [
         "*.example.com",
         "192.0.2.1",
+        "127.1",
+        "10.1",
+        "0x7f.0.0.1",
+        "0177.0.0.1",
+        "example.0x7f",
         "localhost",
         "printer.local",
         "Fonts.example.com",
