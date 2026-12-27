@@ -27,6 +27,7 @@ use ato_formation_worker::sandbox::{
 };
 use ato_runtime_attempt::admission::EffectAuthorization;
 use ato_runtime_attempt::formation_realizer::FormationRealizer;
+use ato_runtime_attempt::realize::CandidateRealizer;
 
 const STATIC_ROUTE: &str = r#"
 schema = "ckd.capsule/1"
@@ -405,5 +406,72 @@ fn dropping_a_handed_off_process_candidate_stops_it() {
     assert!(
         !app.scratch.path().join("attempt/realization").exists(),
         "the realization scratch went with it"
+    );
+}
+
+/// The refusal code of [`FormationRealizer::admit`] alone.
+fn realizer_refusal(route: &str, private: bool) -> Option<String> {
+    let app = fixture(
+        &[
+            ("index.html", "<!doctype html><h1>hi</h1>"),
+            ("server.py", SERVER),
+        ],
+        route,
+    );
+    let shim = PathBuf::from(env!("CARGO_BIN_EXE_ato-formation-worker"));
+    FormationRealizer {
+        planned: &app.planned,
+        source_root: &app.source_root,
+        builder: &LocalAttemptExecutor {
+            shim: shim.clone(),
+            network: NetworkPolicy::Denied,
+            limits: BuildLimits::default(),
+        },
+        shim: &shim,
+        network: NetworkPolicy::Denied,
+        require_private_isolation: private,
+    }
+    .admit(&probe_local_runtime())
+    .map(|failure| failure.code)
+}
+
+#[test]
+fn the_realizer_accepts_font_and_style_rows_of_a_static_app_only() {
+    const REFUSED: Option<&str> = Some("exploration_requirement_enforcement_unavailable");
+    let site = STATIC_ROUTE.replace("PATH", "/");
+    let row = |usage: &str| {
+        format!("\n[[requirements.page]]\nuse = \"{usage}\"\nhost = \"fonts.example.com\"\n")
+    };
+    let network =
+        "\n[[requirements.network]]\nphase = \"build\"\nhost = \"pypi.org\"\nport = 443\n";
+
+    assert_eq!(realizer_refusal(&site, false), None);
+    let fonts = format!("{site}{}{}", row("style"), row("font"));
+    assert_eq!(realizer_refusal(&fonts, false), None);
+    // A host the page may call waits for the user's confirmation step.
+    let connect = format!("{site}{}", row("connect"));
+    assert_eq!(realizer_refusal(&connect, false).as_deref(), REFUSED);
+    // A page row never carries a program row in with it.
+    let mixed = format!("{fonts}{network}");
+    assert_eq!(realizer_refusal(&mixed, false).as_deref(), REFUSED);
+    let process = format!("{PROCESS_ROUTE}{}", row("style"));
+    assert_eq!(realizer_refusal(&process, false).as_deref(), REFUSED);
+    assert_eq!(realizer_refusal(&process, true).as_deref(), REFUSED);
+}
+
+/// The realizer is the second gate. The first, attempt admission, asks for an
+/// authorization of any D that states requirements, and an unattended
+/// Formation has none. Page rows do not change that gate.
+#[test]
+fn an_unattended_attempt_with_page_rows_still_needs_authorization() {
+    let route = format!(
+        "{}\n[[requirements.page]]\nuse = \"style\"\nhost = \"fonts.googleapis.com\"\n",
+        STATIC_ROUTE.replace("PATH", "/")
+    );
+    let site = fixture(&[("index.html", "<!doctype html><h1>hi</h1>")], &route);
+    let outcome = attempt(&site, Continuation::Stop, NetworkPolicy::Denied);
+    assert_eq!(
+        outcome.attempt.failure.expect("refused").code,
+        "execution_authority_required"
     );
 }

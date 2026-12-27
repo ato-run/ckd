@@ -77,6 +77,20 @@ fn containment_refusal(
     None
 }
 
+/// Whether D asks for nothing but fonts and stylesheets of a static page.
+///
+/// Those rows ask this Runtime for nothing: a static candidate has no program,
+/// and its page rows are sealed into the site manifest for the host that
+/// serves it. `connect` rows stay refused here until a user can confirm the
+/// hosts before the app may call them; that is where they plug in. Process
+/// routes stay refused for every row.
+fn static_page_assets_only(planned: &PlannedCandidate) -> bool {
+    let requirements = &planned.derivation.requirements;
+    !planned.plan.lane.is_process()
+        && requirements.is_page_only()
+        && !requirements.declares_outbound_effect()
+}
+
 fn private_build_supported(
     actions: &[ato_formation::execution::BuildAction],
     toolchains: &BTreeMap<String, String>,
@@ -135,7 +149,9 @@ impl CandidateRealizer for FormationRealizer<'_> {
         if planned.derivation.source_oci.is_some()
             || planned.derivation.runtimes.contains_key("oci.image")
             || (!planned.derivation.requirements.is_empty()
+                && !static_page_assets_only(planned)
                 && (!self.require_private_isolation
+                    || !planned.derivation.requirements.page.is_empty()
                     || planned.derivation.requirements.startup.is_some()
                     || planned
                         .derivation
