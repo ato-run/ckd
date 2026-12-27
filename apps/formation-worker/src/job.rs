@@ -22,7 +22,7 @@ use anyhow::{Context, Result, bail};
 use ato_formation::authoring::ContractIdentity;
 use ato_formation::capsule_toml::{parse_capsule_toml, read_capsule_toml};
 use ato_formation::detect::detect;
-use ato_formation::failure::{FailureStage, FormationFailure};
+use ato_formation::failure::{self, FailureStage, FormationFailure};
 use ato_formation::intent::Lane;
 use ato_formation::preset::{
     apply_contract_identity, candidate_authoring, select_preset, synthesize_authoring_with_identity,
@@ -453,10 +453,15 @@ pub fn run_claimed_job_with_ledger(
                 if preset.resolves_dependencies()
                     && job["policy"]["network"].as_str() != Some("dependency_resolution")
                 {
-                    bail!(
-                        "{} needs to install its dependencies, which this lane does not allow",
-                        preset.label()
-                    );
+                    // The code the admission of an authored route gives the
+                    // same refusal.
+                    return Err(FormationFailure::new(
+                        failure::NETWORK_DENIED,
+                        FailureStage::Admission,
+                        failure::build_failure_sentence(failure::NETWORK_DENIED)
+                            .expect("network_denied has a sentence"),
+                    )
+                    .into());
                 }
                 synthesize_authoring_with_identity(preset, identity)
             }
@@ -811,7 +816,10 @@ impl HostedAttemptFailure {
                 code: code.into(),
                 stage: stage.into(),
                 // Detailed causes stay in operator logs; no raw build output on wire.
-                message: format!("Hosted attempt stopped at {stage} ({code})"),
+                message: failure::build_failure_sentence(code).map_or_else(
+                    || format!("Hosted attempt stopped at {stage} ({code})"),
+                    str::to_owned,
+                ),
                 attempt_record: Some(record),
                 receipt: receipt.map(|r| serde_json::json!(r)),
                 outcomes: outcomes.map(|o| serde_json::json!(o)),

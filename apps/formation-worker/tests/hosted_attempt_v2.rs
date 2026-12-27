@@ -726,6 +726,123 @@ fn hosted_python_and_node_use_the_common_process_runtime() {
     }
 }
 
+/// Run a hosted job for a source without a manifest, and return what the
+/// worker reports for it: `None` when the app formed.
+fn report_for(files: &[(&str, &str)], network: &str) -> Option<Value> {
+    let source = scratch_dir();
+    for (name, contents) in files {
+        std::fs::write(source.path().join(name), contents).unwrap();
+    }
+    let fetcher = Fetcher {
+        bytes: ato_formation_worker::pack::pack_tree(source.path()).unwrap(),
+        calls: AtomicUsize::new(0),
+    };
+    let scratch = scratch_dir();
+    let server = ApiFixture::new(false);
+    let api = FormationApi::new(
+        reqwest::blocking::Client::new(),
+        server.url.clone(),
+        "synthetic-test-token".into(),
+    );
+    let context = JobContext {
+        api: &api,
+        fetcher: &fetcher,
+        packer: &Packer,
+        work_root: scratch.path(),
+        shim: Path::new(env!("CARGO_BIN_EXE_ato-formation-worker")),
+        worker_id: "hosted_test",
+        limits: BuildLimits::default(),
+        source_limits: SourceLimits::default(),
+    };
+    let attempt = BuildAttempt {
+        job_id: "hosted_job".into(),
+        attempt_id: "hosted_attempt".into(),
+        attempt_fence: 1,
+    };
+    let job = json!({
+        "job_id": "hosted_job",
+        "source": {"kind": "git_hub", "owner": "ato-run", "repository": "node-app", "resolved_commit_sha": "a".repeat(40), "subdirectory": ""},
+        "target": {"triple": format!("{}-linux-gnu", std::env::consts::ARCH), "workspace_guest_root": "/app"},
+        "policy": {"network": network},
+    });
+    let error = run_claimed_job(&context, &attempt, &job, "compute", "revision", false).err()?;
+    let report = ato_formation_worker::api::classify_failure(&error);
+    Some(json!({"code": report.code, "stage": report.stage, "message": report.message}))
+}
+
+const NODE_LOCK: &str = r#"{"name":"app","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"app","version":"1.0.0"}}}"#;
+
+/// The staging failure of 2026-12-27: an npm app under a policy that denies
+/// the network was reported as an anonymous `build_failed`.
+#[test]
+fn an_npm_app_without_a_network_policy_is_refused_by_name() {
+    let report = report_for(
+        &[
+            (
+                "package.json",
+                r#"{"name":"app","version":"1.0.0","scripts":{"build":"vite build"}}"#,
+            ),
+            ("package-lock.json", NODE_LOCK),
+            ("index.html", "<h1>app</h1>"),
+        ],
+        "denied",
+    )
+    .expect("refused");
+    assert_eq!(report["code"], "network_denied");
+    assert_eq!(report["stage"], "admission");
+    assert_eq!(
+        report["message"].as_str(),
+        ato_formation::failure::build_failure_sentence("network_denied")
+    );
+}
+
+/// The real Node, npm and sandbox; the apps have no dependencies, so nothing
+/// here reaches a registry.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_failed_npm_build_says_which_part_failed_and_never_quotes_it() {
+    if !ato_formation_worker::sandbox::containment_available()
+        || !Path::new("/opt/ato/toolchains/node/22.23.4/bin/node").is_file()
+    {
+        eprintln!("skipping: no bwrap or no provisioned Node 22.23.4");
+        return;
+    }
+    let app = |build: &str, extra: &str| {
+        format!(r#"{{"name":"app","version":"1.0.0","scripts":{{"build":"{build}"}}{extra}}}"#)
+    };
+    let run = |package: String| {
+        report_for(
+            &[
+                ("package.json", &package),
+                ("package-lock.json", NODE_LOCK),
+                ("index.html", "<h1>app</h1>"),
+            ],
+            "dependency_resolution",
+        )
+    };
+
+    assert_eq!(run(app("mkdir dist && cp index.html dist/", "")), None);
+
+    let failed = run(app(
+        "echo /home/builder/.npmrc _authToken=s3cret; exit 1",
+        "",
+    ))
+    .expect("the script failed");
+    assert_eq!(failed["code"], "build_script_failed");
+    assert_eq!(failed["stage"], "build");
+    let message = failed["message"].as_str().unwrap();
+    assert!(
+        !message.contains("s3cret") && !message.contains("/home"),
+        "{message}"
+    );
+
+    // `npm ci` refuses a lockfile that does not match before it downloads.
+    let failed =
+        run(app("true", r#","dependencies":{"left-pad":"1.3.0"}"#)).expect("the install failed");
+    assert_eq!(failed["code"], "dependency_install_failed");
+    assert_eq!(failed["stage"], "build");
+}
+
 #[test]
 fn hosted_v2_golden_is_shared_with_the_receiver() {
     let result: Value =
