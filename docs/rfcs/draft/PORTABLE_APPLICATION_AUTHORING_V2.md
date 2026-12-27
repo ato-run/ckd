@@ -28,7 +28,8 @@ The supported shape is deliberately bounded:
 - one or more HTTP GET observations combined with `mode = "all"`;
 - optional declared Bindings and at most one declared writable filesystem
   state;
-- `effects.default = "pure"`.
+- `effects.default = "pure"`, unless a tcp-egress Binding or an
+  [outside host](#outside-hosts) needs confirmation.
 
 This is not a claim of arbitrary-language dependency resolution or a general
 distributed Application graph. Process routes require a declared Python
@@ -113,6 +114,64 @@ default = "pure"
 
 Unknown fields, duplicate IDs, unsupported protocols, unpinned OCI images,
 invalid paths, and invalid digests fail before bundle generation.
+
+## Outside hosts
+
+A route lists the hosts it uses outside the app. There are two tables, because
+the page in the browser and the app's own program are different things:
+
+| Table | Who uses the host | Fields |
+|---|---|---|
+| `[[derivation.page]]` | The page in the browser | `use`: `style` (load a stylesheet), `font` (load a font) or `connect` (`fetch`, XHR, beacon, event stream); `host`. Always https on port 443 |
+| `[[derivation.network]]` | The app's own program | `phase`: `dependencies`, `build` or `runtime`; `host`; `port` 80 or 443 |
+
+Write them below their `[[derivation]]`. This page uses Google Fonts:
+
+```toml
+[[derivation]]
+id = "web"
+use = "ckd.browser@1"
+runtimes = {}
+entry = "index.html"
+
+[[derivation.page]]
+use = "style"
+host = "fonts.googleapis.com"
+
+[[derivation.page]]
+use = "font"
+host = "fonts.gstatic.com"
+```
+
+`ckd.capsule/1` writes the same rows as `[[requirements.page]]` and
+`[[requirements.network]]`.
+
+- A host is one exact public name in lower case. Wildcards, IP addresses,
+  single-word names, `.local` and `.localhost` are refused, and so are repeated
+  rows. The platform's own domains (`openexplore.app`, `ato.run`,
+  `atousercontent.com` and names below them) are refused in both tables of
+  `ckd.capsule/2` and in `requirements.page`.
+- A `connect` row or a `runtime` network row can send out what the user enters,
+  so `ckd.capsule/2` requires `effects.default = "requires-confirmation"` (or
+  `"non-repeatable"`). Stylesheets, fonts and build steps stay `pure`.
+- A static-web route runs no program and takes no `runtime` row. A native route
+  takes no page rows, because the platform does not serve its page.
+- The rows are part of D, not of K: changing one changes the DerivationRef and
+  leaves the ContractRef alone. A route without them keeps the ref it had.
+- For a static app the page rows are also sealed into the site manifest as
+  `security.connect_src`, `security.style_src` and `security.font_src`. The last
+  two are omitted when empty, so manifests without them keep their digest.
+
+A row is a request, not a grant. It never opens a host to the program, and the
+control plane decides which hosts an app offered to others may use.
+
+What runs today: the Formation realizer accepts `style` and `font` rows of a
+static app. It refuses `connect` rows and every row of a process route. Attempt
+admission still asks for an authorization of any route that states requirements,
+so an unattended Formation refuses these routes with
+`execution_authority_required`. `ckd pack` refuses a static, process or single OCI
+route with `connect`
+or `runtime` rows, because the portable profile admits only `pure` ones there.
 
 ## CLI
 
