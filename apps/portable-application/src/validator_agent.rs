@@ -887,7 +887,9 @@ fn report_with_workspace_bytes(
             entry_path: entry.to_owned(),
             routing: StaticWebRoutingV1 { spa_fallback },
             files,
-            security: StaticWebSecurityV1::producer_policy(Vec::new())?,
+            security: StaticWebSecurityV1::producer_policy(
+                ato_runtime_attempt::static_lane::page_sources(&validated.derivation.requirements),
+            )?,
         };
         let manifest_bytes = manifest.canonical_bytes()?;
         let artifact_files = validated
@@ -2617,5 +2619,94 @@ mod tests {
         assert_eq!(restored.resources[0].size, resource_size);
         assert_eq!(restored.assets[0].content_ref, asset_ref);
         assert_eq!(restored.assets[0].size, asset_size);
+    }
+
+    #[test]
+    fn page_rows_of_an_authored_source_reach_the_imported_site_manifest() {
+        const MANIFEST: &str = r#"
+schema = "ckd.capsule/2"
+
+[application]
+title = "Fonts"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[contract]
+
+[[contract.observation]]
+id = "root"
+use = "ckd.contract.http@1"
+port = "app.http"
+path = "/"
+status = 200
+
+[[derivation]]
+id = "web"
+use = "ckd.browser@1"
+runtimes = {}
+entry = "index.html"
+PAGE
+[effects]
+default = "pure"
+"#;
+        let pack = |page: &str, effect: &str| {
+            let source = tempfile::tempdir().unwrap();
+            std::fs::write(
+                source.path().join("index.html"),
+                "<!doctype html><h1>hi</h1>",
+            )
+            .unwrap();
+            std::fs::write(
+                source.path().join("capsule.toml"),
+                MANIFEST
+                    .replace("PAGE", page)
+                    .replace("\"pure\"", &format!("\"{effect}\"")),
+            )
+            .unwrap();
+            crate::build_authored_bundle_v2(source.path())
+        };
+        let security = |page: &str| {
+            let (bytes, bundle) = pack(page, "pure").unwrap();
+            let (_, validated) = validate_bytes_all(&bytes).unwrap();
+            let job: ValidationJob = serde_json::from_value(serde_json::json!({
+                "job_id": "bvj_page", "claim_id": "claim",
+                "claim_expires_at": "2026-12-27T00:00:00Z", "bundle_id": "bnd_01PAGE",
+                "transport_digest": bundle_sha256(&bytes), "size_bytes": bytes.len(),
+                "download_url": "/bundle"
+            }))
+            .unwrap();
+            let report = report(&job, &bundle, &validated, bytes.len() as u64).unwrap();
+            let manifest: serde_json::Value = serde_json::from_slice(
+                &base64::engine::general_purpose::STANDARD
+                    .decode(report.artifact.unwrap().manifest_base64)
+                    .unwrap(),
+            )
+            .unwrap();
+            (
+                report.root_contract_ref,
+                report.derivation_refs,
+                manifest["security"].clone(),
+            )
+        };
+        const STYLE: &str =
+            "\n[[derivation.page]]\nuse = \"style\"\nhost = \"fonts.googleapis.com\"\n";
+        let (contract, derivations, plain) = security("");
+        assert!(plain.get("style_src").is_none() && plain.get("font_src").is_none());
+        let (with_contract, with_derivations, sealed) = security(STYLE);
+        assert_eq!(
+            sealed["style_src"],
+            serde_json::json!(["https://fonts.googleapis.com"])
+        );
+        assert!(sealed.get("font_src").is_none());
+        // The policy belongs to the route, not to what the app promises.
+        assert_eq!(with_contract, contract);
+        assert_ne!(with_derivations, derivations);
+
+        let connect = STYLE.replace("style", "connect");
+        assert!(pack(&connect, "pure").is_err());
+        assert!(pack(&connect, "requires-confirmation").is_err());
     }
 }

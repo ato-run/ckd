@@ -77,6 +77,8 @@ pub enum StaticWebManifestError {
     InvalidMediaType(String),
     #[error("static web manifest connect-src is not a public https/wss origin: {0}")]
     InvalidConnectSource(String),
+    #[error("static web manifest has an invalid stylesheet or font source: {0}")]
+    InvalidAssetSource(String),
     #[error("static web manifest frame ancestor is not in the v1 trust set: {0}")]
     InvalidFrameAncestor(String),
     #[error("static web manifest has a duplicate security origin: {0}")]
@@ -115,13 +117,37 @@ pub struct StaticWebFileV1 {
 pub struct StaticWebSecurityV1 {
     pub connect_src: Vec<String>,
     pub frame_ancestors: Vec<String>,
+    /// Hosts the page may load stylesheets from. Omitted when empty, so every
+    /// manifest produced before it existed keeps its bytes and digest.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub style_src: Vec<String>,
+    /// Hosts the page may load fonts from. Omitted when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub font_src: Vec<String>,
+}
+
+/// The outside origins one site declares, by what the page uses them for.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct StaticWebPageSources {
+    pub connect_src: Vec<String>,
+    pub style_src: Vec<String>,
+    pub font_src: Vec<String>,
 }
 
 impl StaticWebSecurityV1 {
-    pub fn producer_policy(mut connect_src: Vec<String>) -> Result<Self, StaticWebManifestError> {
+    pub fn producer_policy(sources: StaticWebPageSources) -> Result<Self, StaticWebManifestError> {
+        let StaticWebPageSources {
+            mut connect_src,
+            mut style_src,
+            mut font_src,
+        } = sources;
         canonicalize_connect_sources(&mut connect_src)?;
+        canonicalize_asset_sources(&mut style_src)?;
+        canonicalize_asset_sources(&mut font_src)?;
         Ok(Self {
             connect_src,
+            style_src,
+            font_src,
             frame_ancestors: STATIC_WEB_FRAME_ANCESTORS_V1
                 .iter()
                 .map(|origin| (*origin).to_owned())
@@ -263,6 +289,18 @@ pub fn canonicalize_connect_sources(
     Ok(())
 }
 
+/// [`canonicalize_connect_sources`] for a stylesheet or font origin, which is
+/// always https on the default port.
+pub fn canonicalize_asset_sources(sources: &mut [String]) -> Result<(), StaticWebManifestError> {
+    for value in sources.iter() {
+        validate_connect_source(value)?;
+        if !value.starts_with("https://") || value["https://".len()..].contains(':') {
+            return Err(StaticWebManifestError::InvalidAssetSource(value.clone()));
+        }
+    }
+    canonicalize_connect_sources(sources)
+}
+
 /// Canonical RFC 8785 bytes for the static web contracts.
 ///
 /// `serde_jcs` is used elsewhere in this workspace, but its v0.1 object-key
@@ -362,6 +400,18 @@ fn validate_security(security: &StaticWebSecurityV1) -> Result<(), StaticWebMani
             "security.connect_src must be sorted in ASCII dictionary order".to_owned(),
         ));
     }
+    for (field, sources) in [
+        ("style_src", &security.style_src),
+        ("font_src", &security.font_src),
+    ] {
+        let mut canonical = sources.clone();
+        canonicalize_asset_sources(&mut canonical)?;
+        if canonical != *sources {
+            return Err(StaticWebManifestError::Canonicalization(format!(
+                "security.{field} must be sorted in ASCII dictionary order"
+            )));
+        }
+    }
     let matches = |set: &&[&str]| {
         security
             .frame_ancestors
@@ -416,6 +466,48 @@ mod tests {
     }
 
     #[test]
+    fn style_and_font_sources_are_omitted_when_empty_and_sealed_when_present() {
+        let input = include_str!("../tests/fixtures/static-web-manifest-jcs-v1/input.json");
+        let mut manifest: StaticWebManifestV1 = serde_json::from_str(input).unwrap();
+        let before = manifest.canonical_bytes().unwrap();
+        assert!(
+            !String::from_utf8(before.clone())
+                .unwrap()
+                .contains("_src\":[]")
+        );
+
+        manifest.security = StaticWebSecurityV1::producer_policy(StaticWebPageSources {
+            connect_src: Vec::new(),
+            style_src: vec![
+                "https://fonts.googleapis.com".into(),
+                "https://fonts.bunny.net".into(),
+            ],
+            font_src: vec!["https://fonts.gstatic.com".into()],
+        })
+        .unwrap();
+        let sealed = manifest.canonical_bytes().unwrap();
+        assert_ne!(sealed, before);
+        assert!(
+            String::from_utf8(sealed).unwrap().contains(
+                r#""style_src":["https://fonts.bunny.net","https://fonts.googleapis.com"]"#
+            )
+        );
+
+        manifest.security.style_src.reverse();
+        assert!(manifest.validate().is_err(), "unsorted");
+        for source in [
+            "wss://fonts.example.com",
+            "http://fonts.example.com",
+            "https://*.example.com",
+            "https://fonts.example.com:8443",
+            "https://127.0.0.1",
+        ] {
+            manifest.security.style_src = vec![source.into()];
+            assert!(manifest.validate().is_err(), "{source}");
+        }
+    }
+
+    #[test]
     fn rejects_non_public_connect_sources() {
         for value in [
             "https://localhost",
@@ -462,7 +554,8 @@ mod tests {
             STATIC_WEB_FRAME_ANCESTORS_LEGACY_V1
         );
         assert!(manifest.validate().is_ok());
-        let produced = StaticWebSecurityV1::producer_policy(Vec::new()).unwrap();
+        let produced =
+            StaticWebSecurityV1::producer_policy(StaticWebPageSources::default()).unwrap();
         assert_eq!(produced.frame_ancestors, STATIC_WEB_FRAME_ANCESTORS_V1);
         let legacy = manifest.security.frame_ancestors.clone();
         manifest.security.frame_ancestors = produced.frame_ancestors.clone();

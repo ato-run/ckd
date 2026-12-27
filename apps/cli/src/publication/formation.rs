@@ -199,6 +199,8 @@ pub(super) fn build_process_bundle(
             services: Vec::new(),
             host: None,
             startup: None,
+            network: Vec::new(),
+            page: Vec::new(),
         });
     }
     let spec = PortableAuthoredBundleSpec {

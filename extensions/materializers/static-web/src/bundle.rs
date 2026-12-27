@@ -341,7 +341,10 @@ mod tests {
             image_output_root: PathBuf::from("dist"),
             entry_path: "index.html".into(),
             spa_fallback: true,
-            connect_src: vec!["https://api.example.com:8443".into()],
+            sources: crate::StaticWebPageSources {
+                connect_src: vec!["https://api.example.com:8443".into()],
+                ..Default::default()
+            },
         }
     }
 
