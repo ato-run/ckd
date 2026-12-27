@@ -1316,12 +1316,16 @@ if (process.argv.includes("--version")) console.log(require("/app/package.json")
         ] {
             std::fs::write(source.join(name), contents).unwrap();
         }
-        use std::os::unix::fs::PermissionsExt as _;
-        std::fs::set_permissions(
-            source.join("evil.sh"),
-            std::fs::Permissions::from_mode(0o755),
-        )
-        .unwrap();
+        // The builds run on Linux only; elsewhere this file just has to compile.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            std::fs::set_permissions(
+                source.join("evil.sh"),
+                std::fs::Permissions::from_mode(0o755),
+            )
+            .unwrap();
+        }
     }
 
     fn assert_provisioning_ignored_the_source(yarn: &str) {
