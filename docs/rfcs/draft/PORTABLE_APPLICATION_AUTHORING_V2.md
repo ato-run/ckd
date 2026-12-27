@@ -146,14 +146,18 @@ host = "fonts.gstatic.com"
 `ckd.capsule/1` writes the same rows as `[[requirements.page]]` and
 `[[requirements.network]]`.
 
-- A host is one exact public name in lower case. Wildcards, IP addresses,
-  single-word names, `.local` and `.localhost` are refused, and so are repeated
-  rows. The platform's own domains (`openexplore.app`, `ato.run`,
-  `atousercontent.com` and names below them) are refused in both tables of
-  `ckd.capsule/2` and in `requirements.page`.
+- A host is one exact public name in lower case. Wildcards, IP addresses in any
+  notation (also `127.1` or `0x7f.0.0.1`), invalid `xn--` names, single-word
+  names, `.local` and `.localhost` are refused, and so are repeated rows. The
+  platform's own domains (`openexplore.app`, `ato.run`, `atousercontent.com` and
+  names below them) are refused in both tables of `ckd.capsule/2` and in
+  `requirements.page`. `ckd.capsule/1` checks only the plain notation of an
+  address in `requirements.network`, and does not check `xn--` names.
 - A `connect` row or a `runtime` network row can send out what the user enters,
   so `ckd.capsule/2` requires `effects.default = "requires-confirmation"` (or
-  `"non-repeatable"`). Stylesheets, fonts and build steps stay `pure`.
+  `"non-repeatable"`). Stylesheets, fonts and build steps stay `pure`. With
+  several routes, that value is sealed only into those that declare such a row;
+  the others are sealed as `pure`. A tcp-egress Binding applies to all of them.
 - A static-web route runs no program and takes no `runtime` row. A native route
   takes no page rows, because the platform does not serve its page.
 - The rows are part of D, not of K: changing one changes the DerivationRef and
@@ -165,13 +169,17 @@ host = "fonts.gstatic.com"
 A row is a request, not a grant. It never opens a host to the program, and the
 control plane decides which hosts an app offered to others may use.
 
-What runs today: the Formation realizer accepts `style` and `font` rows of a
-static app. It refuses `connect` rows and every row of a process route. Attempt
-admission still asks for an authorization of any route that states requirements,
-so an unattended Formation refuses these routes with
-`execution_authority_required`. `ckd pack` refuses a static, process or single OCI
-route with `connect`
-or `runtime` rows, because the portable profile admits only `pure` ones there.
+What runs today: a static app whose only requirements are `style` and `font`
+rows is formed, and its packed bundle runs with `ckd run`, without a further
+authorization. An ordinary Formation and `ckd run` refuse every other row you
+write here: `connect`, `network`, and any row of a process route. Accepting the
+listed permissions does not change that. (The fixed build hosts of a native
+source route are separate; `ckd run` asks about them.) `ckd pack` refuses a
+static, process or single OCI route with `connect` or `runtime` rows, because
+the portable profile admits only `pure` ones there.
+
+The local server of `ckd run` does not apply the sealed page policy. That is the
+job of the host that serves the published app.
 
 ## CLI
 
