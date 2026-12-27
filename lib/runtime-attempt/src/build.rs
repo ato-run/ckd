@@ -22,9 +22,13 @@ use ato_adapter_process::{
     StopBudget as ProcessStopBudget, process_group_is_alive, stop_child_and_group,
 };
 #[cfg(unix)]
-use ato_formation::failure::{FailureStage, FormationFailure};
-use ato_formation::intent::BuildStepV1;
-use ato_formation::{authoring::BoundDerivation, execution::ExecutionPlan};
+use ato_formation::failure::FailureStage;
+use ato_formation::failure::{self, FormationFailure};
+use ato_formation::intent::{BuildStepV1, ToolchainAccess};
+use ato_formation::{
+    authoring::BoundDerivation,
+    execution::{BuildAction, ExecutionPlan},
+};
 
 use crate::build_sandbox::{
     BuildSandbox, GUEST_WORKSPACE_ROOT, NetworkPolicy, sandboxed_build_step_command,
@@ -42,6 +46,48 @@ pub type NetworkRefusalObserver<'a> = dyn Fn(
 pub struct BuildStopUnconfirmed {
     pub pid: u32,
     pub cleanup: String,
+}
+
+/// How a step ended without succeeding. The text is for the operator log: it
+/// quotes the step's own output.
+#[derive(Debug, thiserror::Error)]
+#[cfg_attr(not(unix), allow(dead_code))]
+enum StepFailure {
+    #[error("{0}")]
+    Exited(String),
+    #[error("{0}")]
+    TimedOut(String),
+}
+
+/// The code for a step that exited non-zero.
+///
+/// Decided by what the platform granted the step, never by its name or its
+/// output: an authored step may be called `provision-node`, and only the
+/// platform's own provisioning may write the toolchain root.
+fn step_failure_code(action: &BuildAction, step: &BuildStepV1) -> &'static str {
+    let verifies_toolchain = matches!(action, BuildAction::Prerequisite(step)
+        if step.name.starts_with("verify-provisioned-"));
+    if step.toolchain_access == ToolchainAccess::Provision || verifies_toolchain {
+        return failure::TOOLCHAIN_DOWNLOAD_FAILED;
+    }
+    match step.network_phase {
+        Some(ato_formation::requirements::ExecutionPhase::Dependencies) => {
+            failure::DEPENDENCY_INSTALL_FAILED
+        }
+        None if step.needs_network => failure::DEPENDENCY_INSTALL_FAILED,
+        _ => failure::BUILD_SCRIPT_FAILED,
+    }
+}
+
+/// Name a step's failure for the uploader and keep its cause for the operator.
+/// An error that is not about the step itself stays anonymous.
+fn typed_failure(error: anyhow::Error, action: &BuildAction, step: &BuildStepV1) -> anyhow::Error {
+    let code = match error.downcast_ref::<StepFailure>() {
+        Some(StepFailure::Exited(_)) => step_failure_code(action, step),
+        Some(StepFailure::TimedOut(_)) => failure::BUILD_TIME_BUDGET_EXCEEDED,
+        None => return error,
+    };
+    error.context(FormationFailure::build(code))
 }
 
 /// One execution of a job.
@@ -240,13 +286,15 @@ pub fn run_build_controlled(
         .iter()
         .find(|step| step.needs_network && network == NetworkPolicy::Denied)
     {
-        bail!(
+        return Err(anyhow::anyhow!(
             "build step {:?} needs the network and this job's policy denies it",
             step.name
-        );
+        )
+        .context(FormationFailure::build(failure::NETWORK_DENIED)));
     }
 
-    for step in &steps {
+    // `steps` is `plan.actions` lowered one to one.
+    for (action, step) in plan.actions.iter().zip(&steps) {
         let phase = match step.network_phase {
             Some(ato_formation::requirements::ExecutionPhase::Dependencies) => {
                 AttemptPhase::Dependencies
@@ -311,10 +359,11 @@ pub fn run_build_controlled(
             None => configured_remaining,
         };
         if remaining.is_zero() {
-            bail!(
+            return Err(anyhow::anyhow!(
                 "the build exceeded its {}s budget",
                 limits.wall_clock_seconds
-            );
+            )
+            .context(FormationFailure::build(failure::BUILD_TIME_BUDGET_EXCEEDED)));
         }
         let facts = (network == NetworkPolicy::Scoped)
             .then(|| policy_path.with_file_name("execution-facts.jsonl"));
@@ -333,7 +382,7 @@ pub fn run_build_controlled(
         {
             control.remaining(phase)?;
         }
-        let output = result?;
+        let output = result.map_err(|error| typed_failure(error, action, step))?;
         diagnostics.push(crate::variables::redact(
             &bounded_diagnostic(&step.name, &output),
             variables,
@@ -741,14 +790,15 @@ fn run_step_with_variables(
                         )
                         .into());
                     }
-                    bail!(
+                    return Err(StepFailure::Exited(format!(
                         "build step {:?} failed ({status}): {}",
                         step.name,
                         crate::variables::redact(
                             &bounded_diagnostic(&step.name, &combined),
                             variables
                         )
-                    );
+                    ))
+                    .into());
                 }
                 return Ok(combined);
             }
@@ -756,7 +806,8 @@ fn run_step_with_variables(
                 return abort(
                     &mut child,
                     format!("build step {:?} exceeded its time budget", step.name),
-                );
+                )
+                .map_err(|error| StepFailure::TimedOut(format!("{error:#}")).into());
             }
             _ => {}
         }
@@ -899,7 +950,7 @@ mod tests {
                 network_phase: None,
                 cwd_relative: String::new(),
                 env: std::collections::BTreeMap::new(),
-                toolchain_access: ato_formation::intent::ToolchainAccess::ReadOnly,
+                toolchain_access: ToolchainAccess::ReadOnly,
             },
             argv,
         )
@@ -908,6 +959,69 @@ mod tests {
     fn run(script: &str, budget: Duration) -> Result<Vec<u8>> {
         let (step, argv) = step(script);
         run_step_with_facts(&step, &argv, budget, None, None)
+    }
+
+    fn code_of(action: &BuildAction, step: &BuildStepV1, script: &str, budget: Duration) -> String {
+        let argv = vec!["sh".to_owned(), "-c".to_owned(), script.to_owned()];
+        let error = run_step_with_facts(step, &argv, budget, None, None).unwrap_err();
+        let error = typed_failure(error, action, step);
+        // The cause is still there for the operator's log.
+        assert!(format!("{error:#}").contains("build step"), "{error:#}");
+        let failure = error.downcast_ref::<FormationFailure>().expect("typed");
+        assert_eq!(failure.stage, FailureStage::Build);
+        assert!(!failure.message.contains("s3cret"), "{}", failure.message);
+        failure.code.clone()
+    }
+
+    #[test]
+    fn a_failed_step_is_named_by_what_it_was_granted_and_never_quotes_its_output() {
+        const FAIL: &str = "echo /home/builder/.npmrc _authToken=s3cret >&2; exit 1";
+        let minute = Duration::from_secs(60);
+        let authored = BuildAction::Authored { step: 0 };
+
+        let (mut provision, _) = step(FAIL);
+        provision.needs_network = true;
+        provision.toolchain_access = ToolchainAccess::Provision;
+        let platform = BuildAction::Prerequisite(provision.clone());
+        assert_eq!(
+            code_of(&platform, &provision, FAIL, minute),
+            "toolchain_download_failed"
+        );
+
+        let (mut install, _) = step(FAIL);
+        install.needs_network = true;
+        assert_eq!(
+            code_of(&authored, &install, FAIL, minute),
+            "dependency_install_failed"
+        );
+
+        // An authored step cannot borrow the platform's name for itself.
+        let (mut script, _) = step(FAIL);
+        script.name = "verify-provisioned-node".to_owned();
+        assert_eq!(
+            code_of(&authored, &script, FAIL, minute),
+            "build_script_failed"
+        );
+        let platform = BuildAction::Prerequisite(script.clone());
+        assert_eq!(
+            code_of(&platform, &script, FAIL, minute),
+            "toolchain_download_failed"
+        );
+
+        assert_eq!(
+            code_of(&authored, &install, "sleep 600", Duration::from_millis(200)),
+            "build_time_budget_exceeded"
+        );
+    }
+
+    #[test]
+    fn an_error_that_is_not_the_steps_own_stays_anonymous() {
+        let (step, _) = step("true");
+        let argv = vec!["/nonexistent/program".to_owned()];
+        let error =
+            run_step_with_facts(&step, &argv, Duration::from_secs(5), None, None).unwrap_err();
+        let error = typed_failure(error, &BuildAction::Authored { step: 0 }, &step);
+        assert!(error.downcast_ref::<FormationFailure>().is_none());
     }
 
     #[test]

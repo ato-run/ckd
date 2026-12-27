@@ -277,7 +277,15 @@ fn normalize(value: Option<&Value>) -> EvidenceCode {
         Some("candidate_not_observable") => {
             EvidenceCode::Recovery(RecoveryCode::CandidateNotObservable)
         }
-        Some("formation_failed") => EvidenceCode::Recovery(RecoveryCode::FormationFailed),
+        // The build codes are finer names for what this vocabulary knows as
+        // `formation_failed`; it stays closed.
+        Some(
+            "formation_failed"
+            | crate::failure::TOOLCHAIN_DOWNLOAD_FAILED
+            | crate::failure::DEPENDENCY_INSTALL_FAILED
+            | crate::failure::BUILD_SCRIPT_FAILED
+            | crate::failure::BUILD_TIME_BUDGET_EXCEEDED,
+        ) => EvidenceCode::Recovery(RecoveryCode::FormationFailed),
         Some("candidate_stop_unconfirmed") => {
             EvidenceCode::Recovery(RecoveryCode::CandidateStopUnconfirmed)
         }

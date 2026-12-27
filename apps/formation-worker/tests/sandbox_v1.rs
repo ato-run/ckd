@@ -218,7 +218,15 @@ fn a_networked_step_under_a_denied_policy_is_refused() {
         },
     )
     .unwrap_err();
-    assert!(format!("{error}").contains("denies it"), "{error}");
+    assert_eq!(
+        error
+            .downcast_ref::<ato_formation::failure::FormationFailure>()
+            .expect("typed")
+            .code,
+        "network_denied"
+    );
+    // The operator still reads which step, and why.
+    assert!(format!("{error:#}").contains("denies it"), "{error:#}");
 }
 
 #[test]
