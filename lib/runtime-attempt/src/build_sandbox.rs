@@ -86,15 +86,25 @@ pub enum NetworkPolicy {
     DependencyResolution,
     /// No external network interface; CONNECT goes through an owner socket.
     Scoped,
+    /// As `Scoped`, to a fixed list of package registries and toolchain
+    /// hosts. For a source nobody reviewed: install scripts do not run while
+    /// a step has this network, and a candidate process gets none.
+    RegistryOnly,
 }
 
 impl NetworkPolicy {
+    /// Whether a step's only way out is the owner's gate socket.
+    fn gated(self) -> bool {
+        matches!(self, Self::Scoped | Self::RegistryOnly)
+    }
+
     /// The exact string recorded in provenance, so a later reader can tell
     /// whether an artifact was built under isolation or not.
     pub fn provenance(self) -> &'static str {
         match self {
             Self::Denied => "bubblewrap+landlock;network=denied",
             Self::Scoped => "bubblewrap+landlock;network=phase-scoped-connect",
+            Self::RegistryOnly => "bubblewrap+landlock;network=registry-only",
             Self::DependencyResolution => {
                 "bubblewrap+landlock;network=host-unrestricted;trusted-only"
             }
@@ -142,6 +152,9 @@ pub struct SandboxedBuildCommand {
 ///
 /// The source is read-only because a build that edits its own source produces
 /// an artifact whose closure ref no longer describes it.
+///
+/// A provisioning step under [`NetworkPolicy::RegistryOnly`] gets none of the
+/// three; see [`source_is_present`].
 pub struct BuildSandbox<'a> {
     /// Read-only inside the sandbox.
     pub source_root: &'a Path,
@@ -160,6 +173,18 @@ pub struct BuildSandbox<'a> {
     pub limits: BuildLimits,
     /// Read-only unless this step is the platform provisioning a toolchain.
     pub toolchain: ToolchainAccess,
+}
+
+/// Whether a step may see the source and what earlier steps made of it.
+///
+/// A provisioning step runs the platform's own command, but `curl`, npm and
+/// Yarn read settings from the working directory and from `$HOME`, and some of
+/// those settings name a file to execute. In the workspace, that hands an
+/// unreviewed source the toolchain gate and a writable toolchain root. Such a
+/// step needs neither the source nor the shared cache, so it runs in its own
+/// empty `/tmp`. The other policies build reviewed sources and are unchanged.
+fn source_is_present(network: NetworkPolicy, toolchain: ToolchainAccess) -> bool {
+    network != NetworkPolicy::RegistryOnly || toolchain != ToolchainAccess::Provision
 }
 
 pub fn sandboxed_build_command(
@@ -200,6 +225,12 @@ pub fn sandboxed_build_step_command(
         toolchain,
     } = *sandbox;
     ensure!(!workload_argv.is_empty(), "build step has no argv");
+    let with_source = source_is_present(network, toolchain);
+    let cache_root = cache_root.filter(|_| with_source);
+    ensure!(
+        with_source || guest_cwd.is_none(),
+        "a provisioning step has no working directory in the source"
+    );
     require_containment()?;
 
     let mut argv: Vec<String> = vec![
@@ -251,8 +282,8 @@ pub fn sandboxed_build_step_command(
         BUILD_ASSET_ROOT.to_owned(),
     ]);
 
-    if network == NetworkPolicy::Scoped {
-        let socket = broker_socket.context("scoped step has no phase gate")?;
+    if network.gated() {
+        let socket = broker_socket.context("gated step has no gate socket")?;
         argv.extend([
             "--ro-bind".into(),
             path_str(socket, "phase gate")?,
@@ -261,7 +292,7 @@ pub fn sandboxed_build_step_command(
     } else {
         ensure!(
             broker_socket.is_none(),
-            "a non-scoped step cannot receive a gate socket"
+            "a step without a gated network cannot receive a gate socket"
         );
     }
     // Every credential directory becomes an empty tmpfs. `--unshare-all` plus
@@ -274,14 +305,16 @@ pub fn sandboxed_build_step_command(
         ]);
     }
 
-    let source = path_str(source_root, "source root")?;
-    let workspace = path_str(workspace_root, "workspace root")?;
-    argv.extend(["--ro-bind".to_owned(), source, GUEST_SOURCE_ROOT.to_owned()]);
-    argv.extend([
-        "--bind".to_owned(),
-        workspace,
-        GUEST_WORKSPACE_ROOT.to_owned(),
-    ]);
+    if with_source {
+        let source = path_str(source_root, "source root")?;
+        let workspace = path_str(workspace_root, "workspace root")?;
+        argv.extend(["--ro-bind".to_owned(), source, GUEST_SOURCE_ROOT.to_owned()]);
+        argv.extend([
+            "--bind".to_owned(),
+            workspace,
+            GUEST_WORKSPACE_ROOT.to_owned(),
+        ]);
+    }
     if let Some(cache) = cache_root {
         argv.extend([
             "--bind".to_owned(),
@@ -305,11 +338,11 @@ pub fn sandboxed_build_step_command(
     // ambient token in the worker's environment is exactly what an untrusted
     // build would go looking for.
     argv.push("--clearenv".to_owned());
-    for (name, value) in build_environment(network, toolchain_path) {
+    for (name, value) in build_environment(network, toolchain_path, toolchain) {
         argv.extend(["--setenv".to_owned(), name, value]);
     }
 
-    argv.extend(["--chdir".to_owned(), GUEST_WORKSPACE_ROOT.to_owned()]);
+    argv.extend(["--chdir".to_owned(), home(network, toolchain).to_owned()]);
     argv.extend([
         "/.ckd/formation".to_owned(),
         "sandbox-exec".to_owned(),
@@ -324,7 +357,7 @@ pub fn sandboxed_build_step_command(
     for (name, value) in workload_env {
         argv.extend(["--env".to_owned(), format!("{name}={value}")]);
     }
-    if network == NetworkPolicy::Scoped {
+    if network.gated() {
         argv.push("--scoped-network".into());
     }
     argv.push("--".to_owned());
@@ -332,13 +365,26 @@ pub fn sandboxed_build_step_command(
 
     Ok(SandboxedBuildCommand {
         argv,
-        policy: landlock_policy(cache_root.is_some(), toolchain),
+        policy: landlock_policy(with_source, cache_root.is_some(), toolchain),
         network,
     })
 }
 
+/// A step's `$HOME`, and where it starts.
+fn home(network: NetworkPolicy, toolchain: ToolchainAccess) -> &'static str {
+    if source_is_present(network, toolchain) {
+        GUEST_WORKSPACE_ROOT
+    } else {
+        "/tmp"
+    }
+}
+
 /// The env a build sees. Everything else is cleared.
-fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(String, String)> {
+fn build_environment(
+    network: NetworkPolicy,
+    toolchain_path: &[String],
+    toolchain: ToolchainAccess,
+) -> Vec<(String, String)> {
     let path = toolchain_path
         .iter()
         .map(String::as_str)
@@ -347,7 +393,7 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
         .join(":");
     let mut env = vec![
         ("PATH".to_owned(), path),
-        ("HOME".to_owned(), GUEST_WORKSPACE_ROOT.to_owned()),
+        ("HOME".to_owned(), home(network, toolchain).to_owned()),
         ("TMPDIR".to_owned(), "/tmp".to_owned()),
         // Byte-code writing off: `/src` is read-only, and CPython dies trying
         // to create `__pycache__` beside a module it imported from there.
@@ -361,7 +407,7 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
     // `$HOME` here IS the workspace — which becomes the artifact. Every one of
     // them is pointed elsewhere: the cache mount when this step may fill it,
     // the step's own /tmp when it may not.
-    if network == NetworkPolicy::Scoped {
+    if network.gated() {
         for name in ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] {
             env.push((
                 name.into(),
@@ -372,10 +418,11 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
         env.push(("no_proxy".into(), "".into()));
         env.push(("PIP_NO_INPUT".into(), "1".into()));
     }
-    let cache = if network != NetworkPolicy::Denied {
-        GUEST_CACHE_ROOT.to_owned()
+    let has_cache = network != NetworkPolicy::Denied && source_is_present(network, toolchain);
+    let cache = if has_cache {
+        GUEST_CACHE_ROOT
     } else {
-        "/tmp/.ckd-cache".to_owned()
+        "/tmp/.ckd-cache"
     };
     env.push(("npm_config_update_notifier".to_owned(), "false".to_owned()));
     env.push(("XDG_CACHE_HOME".to_owned(), format!("{cache}/xdg")));
@@ -390,6 +437,12 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
     ));
     if network != NetworkPolicy::DependencyResolution {
         env.push(("npm_config_cache".to_owned(), format!("{cache}/npm")));
+    }
+    if network == NetworkPolicy::RegistryOnly {
+        env.extend(crate::registry_network::environment(
+            crate::registry_network::RegistryStage::of(toolchain),
+            cache,
+        ));
     }
     if network == NetworkPolicy::DependencyResolution {
         env.push(("UV_CACHE_DIR".to_owned(), GUEST_CACHE_ROOT.to_owned()));
@@ -423,8 +476,15 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
 }
 
 /// The Landlock policy the shim applies, in GUEST paths.
-fn landlock_policy(with_cache: bool, toolchain: ToolchainAccess) -> SandboxPolicy {
-    let mut writable = vec![PathBuf::from(GUEST_WORKSPACE_ROOT), PathBuf::from("/tmp")];
+fn landlock_policy(
+    with_source: bool,
+    with_cache: bool,
+    toolchain: ToolchainAccess,
+) -> SandboxPolicy {
+    let mut writable = vec![PathBuf::from("/tmp")];
+    if with_source {
+        writable.insert(0, PathBuf::from(GUEST_WORKSPACE_ROOT));
+    }
     // Provisioning writes here on a first build; every other step only reads.
     if toolchain == ToolchainAccess::Provision {
         writable.push(PathBuf::from(TOOLCHAIN_ROOT));
@@ -442,7 +502,9 @@ fn landlock_policy(with_cache: bool, toolchain: ToolchainAccess) -> SandboxPolic
         .chain(SYSTEM_CONFIG_FILES)
         .map(PathBuf::from)
         .collect();
-    readable.push(PathBuf::from(GUEST_SOURCE_ROOT));
+    if with_source {
+        readable.push(PathBuf::from(GUEST_SOURCE_ROOT));
+    }
     if toolchain == ToolchainAccess::ReadOnly {
         readable.push(PathBuf::from(TOOLCHAIN_ROOT));
     }

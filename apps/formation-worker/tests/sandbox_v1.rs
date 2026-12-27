@@ -218,7 +218,15 @@ fn a_networked_step_under_a_denied_policy_is_refused() {
         },
     )
     .unwrap_err();
-    assert!(format!("{error}").contains("denies it"), "{error}");
+    assert_eq!(
+        error
+            .downcast_ref::<ato_formation::failure::FormationFailure>()
+            .expect("typed")
+            .code,
+        "network_denied"
+    );
+    // The operator still reads which step, and why.
+    assert!(format!("{error:#}").contains("denies it"), "{error:#}");
 }
 
 #[test]
@@ -377,6 +385,73 @@ fn only_a_provisioning_step_may_write_the_toolchain_root() {
     let argv = provisioning.argv.join(" ");
     assert!(argv.contains(&format!("--bind {TOOLCHAIN_ROOT} {TOOLCHAIN_ROOT}")));
     assert!(provisioning.policy.read_write_paths.contains(&toolchain));
+}
+
+/// `curl`, npm and Yarn obey configuration files in `$HOME` and the working
+/// directory, and provisioning is the step with the wider gate.
+#[test]
+fn a_registry_only_provisioning_step_never_sees_the_source() {
+    if !containment_available() {
+        eprintln!("skipping: bwrap is unavailable");
+        return;
+    }
+    let (root, source, workspace) = dirs();
+    let cache = root.path().join("cache");
+    let with = |network, toolchain| {
+        sandboxed_build_command(
+            &["true".to_owned()],
+            &BuildSandbox {
+                source_root: &source,
+                workspace_root: &workspace,
+                cache_root: Some(&cache),
+                shim: Path::new("/usr/local/bin/ato-formation-worker"),
+                policy_host_path: Path::new("/tmp/policy.json"),
+                network,
+                broker_socket: (network == NetworkPolicy::RegistryOnly)
+                    .then_some(Path::new("/tmp/gate.sock")),
+                limits: BuildLimits::default(),
+                toolchain,
+            },
+        )
+        .expect("command")
+    };
+    let value = |argv: &[String], name: &str| {
+        let at = argv.iter().position(|arg| arg == name).unwrap();
+        argv[at + 1].clone()
+    };
+
+    let built = with(NetworkPolicy::RegistryOnly, ToolchainAccess::Provision);
+    for hidden in [&source, &workspace, &cache] {
+        let hidden = hidden.to_str().unwrap();
+        assert!(!built.argv.iter().any(|arg| arg == hidden), "{hidden}");
+    }
+    for guest in ["/app", "/src", "/cache"] {
+        assert!(
+            !built.argv.iter().any(|arg| arg.starts_with(guest)),
+            "{guest}: {:?}",
+            built.argv
+        );
+        let guest = PathBuf::from(guest);
+        assert!(!built.policy.read_write_paths.contains(&guest));
+        assert!(!built.policy.read_only_paths.contains(&guest));
+    }
+    assert_eq!(value(&built.argv, "--chdir"), "/tmp");
+    assert_eq!(value(&built.argv, "HOME"), "/tmp");
+
+    // Everything else keeps the workspace it had.
+    for (network, toolchain) in [
+        (NetworkPolicy::RegistryOnly, ToolchainAccess::ReadOnly),
+        (
+            NetworkPolicy::DependencyResolution,
+            ToolchainAccess::Provision,
+        ),
+        (NetworkPolicy::Denied, ToolchainAccess::Provision),
+    ] {
+        let built = with(network, toolchain);
+        assert_eq!(value(&built.argv, "--chdir"), "/app");
+        assert_eq!(value(&built.argv, "HOME"), "/app");
+        assert!(built.argv.iter().any(|arg| arg == "/src"));
+    }
 }
 
 use legacy_execution::{output_root, run_build};

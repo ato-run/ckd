@@ -93,6 +93,8 @@ pub struct EgressPolicy {
     port_allow: Vec<u16>,
     /// Optional limit on the bytes relayed through all tunnels.
     transfer_budget: Option<Arc<TransferBudget>>,
+    /// Refuse a tunnel whose TLS server name is not its CONNECT target.
+    tls_server_name: bool,
 }
 
 impl EgressPolicy {
@@ -132,6 +134,16 @@ impl EgressPolicy {
     pub fn with_transfer_budget(mut self, budget: Arc<TransferBudget>) -> Self {
         self.transfer_budget = Some(budget);
         self
+    }
+
+    /// Builder: only TLS, and only to the host the CONNECT named.
+    pub fn with_tls_server_name(mut self) -> Self {
+        self.tls_server_name = true;
+        self
+    }
+
+    pub fn requires_tls_server_name(&self) -> bool {
+        self.tls_server_name
     }
 
     /// Whether `port` passes a non-empty port allow list.

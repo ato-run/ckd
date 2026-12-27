@@ -426,8 +426,14 @@ impl HostBridge {
             let mut seq = 0_u64;
             while !stop.load(Ordering::Acquire) {
                 children.retain(|t| !t.is_finished());
+                // A connection over the limit waits in the backlog. Closing it
+                // would fail a package manager that opens several at once.
+                if children.len() >= MAX_TUNNELS {
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                    continue;
+                }
                 match listener.accept() {
-                    Ok((mut stream, _)) if children.len() < 16 => {
+                    Ok((mut stream, _)) => {
                         let Some(target) = target else {
                             use std::io::Write;
                             let _ = stream
@@ -456,7 +462,6 @@ impl HostBridge {
                             }
                         }));
                     }
-                    Ok(_) => {}
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                         std::thread::sleep(std::time::Duration::from_millis(10))
                     }
@@ -493,19 +498,60 @@ impl Drop for HostBridge {
     }
 }
 
+/// Tunnels one bridge carries at a time.
+#[cfg(unix)]
+const MAX_TUNNELS: usize = 16;
+
+/// A relay ends after this long without a byte in either direction.
+#[cfg(unix)]
+const RELAY_IDLE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Copy until end of file, an error, or an idle relay. A quiet direction is
+/// not an idle one: while a download runs the client sends nothing.
+#[cfg(unix)]
+fn copy_while_active(
+    from: &mut impl std::io::Read,
+    to: &mut impl std::io::Write,
+    active: &std::sync::Mutex<std::time::Instant>,
+) {
+    let mut buffer = [0_u8; 16 * 1024];
+    loop {
+        match from.read(&mut buffer) {
+            Ok(0) => return,
+            Ok(count) => {
+                if to.write_all(&buffer[..count]).is_err() {
+                    return;
+                }
+                if let Ok(mut at) = active.lock() {
+                    *at = std::time::Instant::now();
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) && active.lock().is_ok_and(|at| at.elapsed() < RELAY_IDLE) => {}
+            Err(_) => return,
+        }
+    }
+}
+
 #[cfg(unix)]
 fn relay(mut unix: std::os::unix::net::UnixStream, mut tcp: std::net::TcpStream) -> Result<()> {
     let mut unix_copy = unix.try_clone()?;
     let mut tcp_copy = tcp.try_clone()?;
-    tcp.set_read_timeout(Some(std::time::Duration::from_secs(10)))?;
-    tcp.set_write_timeout(Some(std::time::Duration::from_secs(10)))?;
-    unix.set_read_timeout(Some(std::time::Duration::from_secs(10)))?;
-    unix.set_write_timeout(Some(std::time::Duration::from_secs(10)))?;
+    tcp.set_read_timeout(Some(RELAY_IDLE))?;
+    tcp.set_write_timeout(Some(RELAY_IDLE))?;
+    unix.set_read_timeout(Some(RELAY_IDLE))?;
+    unix.set_write_timeout(Some(RELAY_IDLE))?;
+    let active = std::sync::Arc::new(std::sync::Mutex::new(std::time::Instant::now()));
+    let upward = active.clone();
     let task = std::thread::spawn(move || {
-        let _ = std::io::copy(&mut unix_copy, &mut tcp_copy);
+        copy_while_active(&mut unix_copy, &mut tcp_copy, &upward);
         let _ = tcp_copy.shutdown(std::net::Shutdown::Write);
     });
-    let _ = std::io::copy(&mut tcp, &mut unix);
+    copy_while_active(&mut tcp, &mut unix, &active);
     let _ = unix.shutdown(std::net::Shutdown::Both);
     let _ = tcp.shutdown(std::net::Shutdown::Both);
     let _ = task.join();
@@ -519,18 +565,19 @@ pub fn namespace_relay() -> Result<()> {
     let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, PROXY_PORT))?;
     let mut children: Vec<std::thread::JoinHandle<()>> = Vec::new();
     println!("ready");
-    for stream in listener.incoming() {
+    loop {
         children.retain(|t| !t.is_finished());
-        let tcp = stream?;
-        if children.len() >= 16 {
+        // Over the limit a connection waits in the backlog, as on the host.
+        if children.len() >= MAX_TUNNELS {
+            std::thread::sleep(std::time::Duration::from_millis(10));
             continue;
         }
+        let (tcp, _) = listener.accept()?;
         let unix = std::os::unix::net::UnixStream::connect(GUEST_SOCKET)?;
         children.push(std::thread::spawn(move || {
             let _ = relay(unix, tcp);
         }));
     }
-    Ok(())
 }
 
 #[cfg(not(unix))]
@@ -587,6 +634,37 @@ mod deny_bridge_tests {
         assert!(response.starts_with("HTTP/1.1 403 Forbidden"));
         drop(bridge);
         assert!(!socket.exists());
+    }
+
+    /// A download keeps its tunnel even though the client says nothing for
+    /// longer than the idle limit. (Before, a quiet client ended it.)
+    #[test]
+    fn a_long_one_way_transfer_is_not_an_idle_tunnel() {
+        use std::io::{Read, Write};
+        let (mut client, inner) = std::os::unix::net::UnixStream::pair().unwrap();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let tcp = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (mut server, _) = listener.accept().unwrap();
+        let relay = std::thread::spawn(move || super::relay(inner, tcp));
+        let seconds = super::RELAY_IDLE.as_secs() as usize + 3;
+        let sender = std::thread::spawn(move || {
+            for _ in 0..seconds {
+                server.write_all(b"x").unwrap();
+                std::thread::sleep(std::time::Duration::from_secs(1));
+            }
+            // The client's direction is still open.
+            server
+        });
+        let mut received = vec![0; seconds];
+        client.read_exact(&mut received).unwrap();
+        let mut server = sender.join().unwrap();
+        client.write_all(b"y").unwrap();
+        let mut last = [0];
+        server.read_exact(&mut last).unwrap();
+        assert_eq!(&last, b"y");
+        drop(client);
+        drop(server);
+        relay.join().unwrap().unwrap();
     }
 
     #[cfg(target_os = "linux")]

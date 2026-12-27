@@ -35,6 +35,7 @@ pub mod job;
 pub mod lifecycle;
 pub mod local;
 pub mod pack;
+pub mod registry_gateway;
 pub mod runtime_network;
 
 pub mod operations;

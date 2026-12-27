@@ -83,6 +83,8 @@ force.
 - a disposable Firecracker build VM with TAP-level egress control, on a host
   with KVM.
 
+The first of these is ADR-045 (`registry_only`).
+
 Until then the honest report is "Python Formation works, and is not open to
 untrusted sources", not "Python Formation is sandboxed".
 

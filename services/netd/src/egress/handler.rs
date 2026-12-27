@@ -40,11 +40,15 @@ use tokio::{
 };
 use tracing::debug;
 
+use super::client_hello::{self, ClientHello, MAX_CLIENT_HELLO_BYTES};
 use super::policy::{EgressPolicy, PolicyDecision, normalize_hostname};
 
 /// Maximum bytes consumed while reading CONNECT request headers.
 /// Prevents memory exhaustion from a client sending infinite headers.
 const MAX_HEADER_BYTES: usize = 16_384;
+
+/// How long a TLS-only tunnel may stay open without its ClientHello.
+const CLIENT_HELLO_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Entry point spawned per connection by [`super::EgressManager`].
 ///
@@ -94,7 +98,7 @@ async fn handle_connect_inner(
 
     // Extract any tunnel bytes already buffered beyond the headers.
     // These must be forwarded to upstream before the relay loop starts.
-    let leftovers: Vec<u8> = buf_reader.buffer().to_vec();
+    let mut leftovers: Vec<u8> = buf_reader.buffer().to_vec();
     let mut client = buf_reader.into_inner();
 
     let decided_at = unix_secs_now();
@@ -252,6 +256,27 @@ async fn handle_connect_inner(
         .await?;
     client.flush().await?;
 
+    // The CONNECT target is allowed; the TLS session must be for it too. The
+    // bytes read here are forwarded below, unchanged.
+    if policy.requires_tls_server_name()
+        && !client_hello_names(&mut client, &mut leftovers, &host).await
+    {
+        // A client that opened a tunnel and sent nothing asked for nothing.
+        if leftovers.is_empty() {
+            return Ok(());
+        }
+        let _ = receipt_tx.try_send(NetworkEgressDecision {
+            target: host,
+            port,
+            protocol: "tcp".to_string(),
+            decision: EgressDecision::DenyHost,
+            resolved_addr: Some(connect_ip),
+            decided_at_unix: decided_at,
+            stage: "tls".to_string(),
+        });
+        return Ok(());
+    }
+
     // Emit Allow receipt BEFORE the relay so tests can observe it without
     // waiting for the connection to close.
     let _ = receipt_tx.try_send(NetworkEgressDecision {
@@ -285,6 +310,31 @@ async fn handle_connect_inner(
     }
 
     Ok(())
+}
+
+/// Read the client's first flight into `received` and compare its server name
+/// with `host`. A silent, oversized or non-TLS client is a mismatch.
+async fn client_hello_names(client: &mut TcpStream, received: &mut Vec<u8>, host: &str) -> bool {
+    use tokio::io::AsyncReadExt;
+
+    let read = async {
+        loop {
+            match client_hello::read(received) {
+                ClientHello::ServerName(name) => return normalize_hostname(&name) == host,
+                ClientHello::Refused => return false,
+                ClientHello::Incomplete if received.len() > MAX_CLIENT_HELLO_BYTES => return false,
+                ClientHello::Incomplete => {}
+            }
+            let mut buffer = [0_u8; 4096];
+            match client.read(&mut buffer).await {
+                Ok(0) | Err(_) => return false,
+                Ok(n) => received.extend_from_slice(&buffer[..n]),
+            }
+        }
+    };
+    tokio::time::timeout(CLIENT_HELLO_TIMEOUT, read)
+        .await
+        .unwrap_or(false)
 }
 
 /// Relay both directions, accounting every chunk against the shared budget.
@@ -1068,6 +1118,55 @@ mod tests {
         let mut budget = MAX_HEADER_BYTES;
         let line = read_header_line(&mut reader, &mut budget).await.unwrap();
         assert!(line.is_empty());
+    }
+
+    /// A TLS-only gate carries a tunnel to the CONNECT target alone: another
+    /// server name behind the same address, or plain HTTP, never gets through.
+    #[tokio::test]
+    async fn a_tls_only_tunnel_must_ask_for_its_connect_target() {
+        use crate::egress::client_hello::tests::{hello, name};
+
+        let echo_port = start_echo_server().await;
+        for (sent, stage) in [
+            (hello(&[name("allowed.test")]), "connect"),
+            (hello(&[name("other.test")]), "tls"),
+            (
+                b"PUT /secret HTTP/1.1\r\nHost: other.test\r\n\r\n".to_vec(),
+                "tls",
+            ),
+        ] {
+            let (resolver, _) = FakeResolver::returning(vec!["127.0.0.1".parse().unwrap()]);
+            let resolver: Arc<dyn Resolver + Send + Sync> = Arc::new(resolver);
+            let (receipt_tx, mut receipt_rx) = mpsc::channel(4);
+            let policy = Arc::new(
+                EgressPolicy::permissive()
+                    .with_hostname_allow("allowed.test")
+                    .with_tls_server_name(),
+            );
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let proxy = listener.local_addr().unwrap();
+            tokio::spawn(async move {
+                let (stream, _) = listener.accept().await.unwrap();
+                handle_connect(stream, policy, resolver, receipt_tx).await;
+            });
+            let (status, mut tunnel) =
+                send_connect(proxy, &format!("allowed.test:{echo_port}")).await;
+            assert_eq!(status, 200);
+            // In two writes, so the gate has to wait for the rest.
+            tunnel.write_all(&sent[..3]).await.unwrap();
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            let _ = tunnel.write_all(&sent[3..]).await;
+            let receipt = receipt_rx.recv().await.unwrap();
+            assert_eq!(receipt.stage, stage);
+            let mut echoed = vec![0; sent.len()];
+            let read = tunnel.read_exact(&mut echoed).await;
+            if stage == "connect" {
+                read.unwrap();
+                assert_eq!(echoed, sent);
+            } else {
+                read.unwrap_err();
+            }
+        }
     }
 
     /// Test: parse_authority handles IPv6 literals correctly.

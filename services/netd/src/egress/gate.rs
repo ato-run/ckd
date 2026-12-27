@@ -99,6 +99,25 @@ impl EgressGate {
         allowance: EgressAllowance,
         budget: Arc<TransferBudget>,
     ) -> Result<Self> {
+        Self::start_inner(bind, allowance, budget, false)
+    }
+
+    /// As [`Self::start_with_budget`], for TLS only: a tunnel carries bytes
+    /// after its ClientHello names the CONNECT target, and none before.
+    pub fn start_tls_only(
+        bind: SocketAddr,
+        allowance: EgressAllowance,
+        budget: Arc<TransferBudget>,
+    ) -> Result<Self> {
+        Self::start_inner(bind, allowance, budget, true)
+    }
+
+    fn start_inner(
+        bind: SocketAddr,
+        allowance: EgressAllowance,
+        budget: Arc<TransferBudget>,
+        tls_only: bool,
+    ) -> Result<Self> {
         ensure!(
             !allowance.hosts.is_empty()
                 && !allowance.ports.is_empty()
@@ -121,6 +140,9 @@ impl EgressGate {
         }
         for port in &allowance.ports {
             policy = policy.with_port_allow(*port);
+        }
+        if tls_only {
+            policy = policy.with_tls_server_name();
         }
         for range in DENIED_RANGES {
             policy = policy.with_cidr_deny(range.parse().expect("static range"));

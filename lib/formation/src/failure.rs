@@ -122,6 +122,84 @@ impl fmt::Display for FormationFailure {
 
 impl std::error::Error for FormationFailure {}
 
+// ─── what a build failure is called ─────────────────────────────────────────
+
+/// The build needs the network and the job's policy denies it.
+pub const NETWORK_DENIED: &str = "network_denied";
+/// The platform could not provide a toolchain the build declares.
+pub const TOOLCHAIN_DOWNLOAD_FAILED: &str = "toolchain_download_failed";
+/// A step that resolves dependencies (`npm ci`, `uv sync`) exited non-zero.
+pub const DEPENDENCY_INSTALL_FAILED: &str = "dependency_install_failed";
+/// `registry_only`: a dependency is not from a public package registry.
+pub const DEPENDENCY_HOST_NOT_ALLOWED: &str = "dependency_host_not_allowed";
+/// `registry_only`: the lockfile does not pin a package's contents.
+pub const DEPENDENCY_INTEGRITY_MISSING: &str = "dependency_integrity_missing";
+/// `registry_only`: a listed registry could not be reached.
+pub const DEPENDENCY_DOWNLOAD_FAILED: &str = "dependency_download_failed";
+/// `registry_only`: the build downloaded more than one build may.
+pub const DEPENDENCY_DOWNLOAD_TOO_LARGE: &str = "dependency_download_too_large";
+/// A step that has no network (`npm run build`) exited non-zero.
+pub const BUILD_SCRIPT_FAILED: &str = "build_script_failed";
+/// The build was stopped at its wall-clock budget.
+pub const BUILD_TIME_BUDGET_EXCEEDED: &str = "build_time_budget_exceeded";
+
+/// The sentence a build failure code carries to the uploader.
+///
+/// Fixed text per code, so a report can say what failed without quoting the
+/// build: a step's output can name a path or echo a token, and it stays in the
+/// operator log.
+pub fn build_failure_sentence(code: &str) -> Option<&'static str> {
+    Some(match code {
+        NETWORK_DENIED => {
+            "This app has to download packages or build tools before it can be built, and this \
+             build is not allowed to use the network. Build it yourself and upload the output \
+             folder, with index.html at its top level."
+        }
+        TOOLCHAIN_DOWNLOAD_FAILED => {
+            "The build tools this app asks for could not be downloaded. Check that the version \
+             it declares exists, or try again later."
+        }
+        DEPENDENCY_INSTALL_FAILED => {
+            "Installing the app's dependencies failed. Check that the lockfile matches the \
+             package file and that a clean install works."
+        }
+        DEPENDENCY_HOST_NOT_ALLOWED => {
+            "This app uses a package that does not come from a public package registry, for \
+             example a Git repository or a direct download address. Use a version published on \
+             npm or PyPI, update the lockfile, and try again."
+        }
+        DEPENDENCY_INTEGRITY_MISSING => {
+            "The lockfile does not record a checksum for every package. Delete node_modules and \
+             the lockfile, install again to create a new one, and try again."
+        }
+        DEPENDENCY_DOWNLOAD_FAILED => {
+            "A package could not be downloaded because its registry did not answer. Try again in \
+             a few minutes."
+        }
+        DEPENDENCY_DOWNLOAD_TOO_LARGE => {
+            "This app's packages and build tools are larger than one build may download. Remove \
+             packages the app does not need, and try again."
+        }
+        BUILD_SCRIPT_FAILED => {
+            "The app's build script failed. Check that it runs without errors after a clean \
+             install and does not need the network."
+        }
+        BUILD_TIME_BUDGET_EXCEEDED => "The build took longer than the time allowed.",
+        _ => return None,
+    })
+}
+
+impl FormationFailure {
+    /// A build-stage failure whose message is its code's fixed sentence.
+    pub fn build(code: &'static str) -> Self {
+        Self::new(
+            code,
+            FailureStage::Build,
+            build_failure_sentence(code).unwrap_or("The app could not be built from this source."),
+        )
+    }
+}
+
 // ─── the conversions ────────────────────────────────────────────────────────
 //
 // Each one is written at the place the type is still known. That is the whole
@@ -207,6 +285,26 @@ mod tests {
         assert!(bounded.len() <= 400, "{} bytes", bounded.len());
         // And it is still valid UTF-8 that ends on a whole character.
         assert!(bounded.trim_end_matches('…').chars().all(|c| c == 'あ'));
+    }
+
+    #[test]
+    fn every_build_code_has_a_sentence_that_fits_a_report() {
+        for code in [
+            NETWORK_DENIED,
+            TOOLCHAIN_DOWNLOAD_FAILED,
+            DEPENDENCY_INSTALL_FAILED,
+            DEPENDENCY_HOST_NOT_ALLOWED,
+            DEPENDENCY_INTEGRITY_MISSING,
+            DEPENDENCY_DOWNLOAD_FAILED,
+            DEPENDENCY_DOWNLOAD_TOO_LARGE,
+            BUILD_SCRIPT_FAILED,
+            BUILD_TIME_BUDGET_EXCEEDED,
+        ] {
+            let sentence = build_failure_sentence(code).expect(code);
+            assert!(sentence.len() <= 400, "{code}: {} bytes", sentence.len());
+            assert_eq!(FormationFailure::build(code).message, sentence);
+        }
+        assert_eq!(build_failure_sentence("formation_failed"), None);
     }
 
     #[test]

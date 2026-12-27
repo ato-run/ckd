@@ -474,6 +474,10 @@ fn a_step_that_needs_the_network_under_a_policy_that_denies_it_is_refused_before
         format!("{error:#}").contains("needs the network"),
         "{error:#}"
     );
+    let failure = error
+        .downcast_ref::<ato_formation::failure::FormationFailure>()
+        .expect("typed");
+    assert_eq!(failure.code, "network_denied");
     // Not even the step before it ran.
     assert_eq!(read(&at, "marker.txt"), "<absent>");
     assert_eq!(read(&at, "dial.txt"), "<absent>");

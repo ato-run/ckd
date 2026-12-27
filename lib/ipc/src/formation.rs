@@ -230,6 +230,10 @@ pub enum FormationNetworkPolicyV1 {
     /// means unrestricted egress, so it is confined to trusted sources until a
     /// mediated path exists.
     DependencyResolution,
+    /// Steps that download reach a fixed list of package registries and
+    /// toolchain hosts, over TLS, through the builder's own gate. For a source
+    /// nobody reviewed. A builder that does not know this value refuses it.
+    RegistryOnly,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -729,15 +733,26 @@ impl FormationJobV1 {
         }
         // ADR-018. A build that needs the network cannot currently be confined
         // for an untrusted source, so the two settings together are refused
-        // rather than quietly allowed.
-        if self.policy.publish_enabled
-            && self.policy.network == FormationNetworkPolicyV1::DependencyResolution
-        {
-            return Err(invalid(
-                "CKD_ERR_FORMATION_POLICY_UNSAFE",
-                "publish_enabled with dependency_resolution network is refused: this build cannot \
-                 confine a networked untrusted source (ADR-018)",
-            ));
+        // rather than quietly allowed. A build confined to the registries is
+        // held to the same rule: publishing stays a separate decision.
+        if self.policy.publish_enabled {
+            match self.policy.network {
+                FormationNetworkPolicyV1::Denied => {}
+                FormationNetworkPolicyV1::DependencyResolution => {
+                    return Err(invalid(
+                        "CKD_ERR_FORMATION_POLICY_UNSAFE",
+                        "publish_enabled with dependency_resolution network is refused: this \
+                         build cannot confine a networked untrusted source (ADR-018)",
+                    ));
+                }
+                FormationNetworkPolicyV1::RegistryOnly => {
+                    return Err(invalid(
+                        "CKD_ERR_FORMATION_POLICY_UNSAFE",
+                        "publish_enabled with registry_only network is refused: a build that \
+                         downloads is never published by its own job (ADR-018)",
+                    ));
+                }
+            }
         }
         Ok(())
     }

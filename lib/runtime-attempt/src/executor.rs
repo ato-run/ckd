@@ -110,6 +110,7 @@ impl LocalAttemptExecutor {
                 refusal,
                 variables,
                 control: None,
+                registry: None,
             },
         )
     }
