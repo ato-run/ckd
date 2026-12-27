@@ -1085,9 +1085,20 @@ fn declared_runtimes(overrides: &AuthoredOverrides) -> impl Iterator<Item = (&st
     })
 }
 
-/// `1.2.3` or `1.2.3-rc.1`, and nothing looser.
+/// `1.2.3` or `1.2.3-rc.1`, and nothing looser: the version comes from the
+/// source and is written into a provisioning step's shell command.
 fn is_exact_version(version: &str) -> bool {
-    let core = version.split_once('-').map_or(version, |(core, _)| core);
+    let (core, prerelease) = match version.split_once('-') {
+        Some((core, prerelease)) => (core, Some(prerelease)),
+        None => (version, None),
+    };
+    if prerelease.is_some_and(|prerelease| {
+        prerelease.split('.').any(|part| {
+            part.is_empty() || !part.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        })
+    }) {
+        return false;
+    }
     let parts: Vec<_> = core.split('.').collect();
     parts.len() == 3
         && parts
@@ -2076,5 +2087,46 @@ fn python_triple(target_triple: &str) -> String {
         "x86_64-linux-gnu" => "x86_64-unknown-linux-gnu".to_owned(),
         "aarch64-linux-gnu" => "aarch64-unknown-linux-gnu".to_owned(),
         other => other.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_manager_version_from_the_source_cannot_carry_shell() {
+        for version in ["1.22.22", "10.0.0-rc.1", "4.0.0-rc-x.2"] {
+            assert!(is_exact_version(version), "{version}");
+        }
+        for version in [
+            "1.22.22-$(id)",
+            "1.22.22-a;id",
+            "1.22.22-a b",
+            "1.22.22-`id`",
+            "1.22.22-a\nid",
+            "1.22.22-a/../..",
+            "1.22.22-",
+            "1.22.22-a..b",
+        ] {
+            assert!(!is_exact_version(version), "{version}");
+            let node = NodeEvidence {
+                package_manager: Some(format!("yarn@{version}")),
+                ..NodeEvidence::default()
+            };
+            let node_runtime = SUPPORTED_NODE_RUNTIME[0].to_owned();
+            let source = resolve_toolchains(
+                Some(&node),
+                &BTreeMap::from([("node".to_owned(), node_runtime.clone())]),
+            );
+            let declared = resolve_toolchains(
+                None,
+                &BTreeMap::from([
+                    ("node".to_owned(), node_runtime),
+                    ("yarn".to_owned(), version.to_owned()),
+                ]),
+            );
+            assert!(source.is_err() && declared.is_err(), "{version}");
+        }
     }
 }

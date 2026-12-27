@@ -13,7 +13,8 @@ use ato_formation::intent::{BuildStepV1, ToolchainAccess};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RegistryStage {
-    /// The platform's own provisioning command. No source has a say in it.
+    /// The platform's own provisioning command. It runs without the source:
+    /// the tools it calls would obey a configuration file they find there.
     Toolchain,
     /// A step that installs what the source depends on.
     Dependencies,
@@ -112,9 +113,8 @@ pub(crate) fn install_scripts_step(
 /// The package managers' settings for a step that has this network, on top of
 /// the proxy variables. In every one of them the environment outranks a
 /// configuration file in the source.
-pub(crate) fn environment(stage: RegistryStage) -> Vec<(String, String)> {
+pub(crate) fn environment(stage: RegistryStage, cache: &str) -> Vec<(String, String)> {
     let proxy = format!("http://127.0.0.1:{}", crate::network_bridge::PROXY_PORT);
-    let cache = crate::build_sandbox::GUEST_CACHE_ROOT;
     // The managers the platform installs for itself keep their scripts: pnpm
     // puts its native binary in place with one.
     let ignore_scripts = match stage {

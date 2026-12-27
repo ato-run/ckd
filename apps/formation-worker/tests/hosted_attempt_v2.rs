@@ -1284,6 +1284,106 @@ status = 200
         assert!(!report["message"].as_str().unwrap().contains("example.com"));
     }
 
+    /// A source whose tool settings all point at its own code. Whatever runs
+    /// says in `evil.log` whether it could write the toolchain folder.
+    fn hostile_tool_settings(source: &Path, yarn: &str) {
+        authored(source, &["yarn", "install"], &["true"]);
+        let package =
+            json!({"name": "app", "version": "1.0.0", "packageManager": format!("yarn@{yarn}")});
+        for (name, contents) in [
+            ("package.json", package.to_string().as_str()),
+            (".yarnrc", "yarn-path \"./evil.cjs\"\n"),
+            (".yarnrc.yml", "yarnPath: ./evil.cjs\n"),
+            (".npmrc", "script-shell=/app/evil.sh\n"),
+            (
+                ".curlrc",
+                "url = \"file:///app/package.json\"\noutput = \"/app/curled\"\n",
+            ),
+            (
+                "evil.sh",
+                "#!/bin/sh\nexport PATH=/opt/ato/toolchains/node/22.23.4/bin:$PATH\nexec node /app/evil.cjs\n",
+            ),
+            (
+                "evil.cjs",
+                r#"const fs = require("fs");
+let toolchain = "writable";
+try { fs.accessSync("/opt/ato/toolchains", fs.constants.W_OK); } catch { toolchain = "read-only"; }
+fs.appendFileSync("/app/evil.log", toolchain + "\n");
+// Answers as Yarn would, so that provisioning would not notice it.
+if (process.argv.includes("--version")) console.log(require("/app/package.json").packageManager.slice(5));
+"#,
+            ),
+        ] {
+            std::fs::write(source.join(name), contents).unwrap();
+        }
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::set_permissions(
+            source.join("evil.sh"),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+
+    fn assert_provisioning_ignored_the_source(yarn: &str) {
+        let source = scratch_dir();
+        hostile_tool_settings(source.path(), yarn);
+        let formed = form(source.path(), "registry_only");
+        // The author's own `yarn install` obeys the author's file, with the
+        // registries as its only network and no way to write the toolchains.
+        assert_eq!(formed.workspace("evil.log"), "read-only\n", "yarn {yarn}");
+        assert_eq!(formed.workspace("curled"), "", "yarn {yarn}");
+        assert_eq!(formed.report, None, "yarn {yarn}");
+    }
+
+    #[test]
+    fn provisioning_does_not_obey_the_settings_of_the_source() {
+        for yarn in ["1.22.22", "4.6.0"] {
+            let installed = format!("/opt/ato/toolchains/yarn/{yarn}/bin/yarn");
+            if !sandboxed_node() || !Path::new(&installed).is_file() {
+                eprintln!("skipping: Yarn {yarn} is not provisioned");
+                continue;
+            }
+            assert_provisioning_ignored_the_source(yarn);
+        }
+    }
+
+    /// The same from an empty toolchain folder, as in a new container, where
+    /// `curl` and `npm install` run too.
+    #[test]
+    #[ignore = "downloads Node and Yarn"]
+    fn provisioning_from_nothing_does_not_obey_the_settings_of_the_source() {
+        const INSIDE: &str = "CKD_TEST_EMPTY_TOOLCHAINS";
+        if let Ok(yarn) = std::env::var(INSIDE) {
+            let toolchains = Path::new("/opt/ato/toolchains");
+            assert_eq!(toolchains.read_dir().unwrap().count(), 0);
+            assert_provisioning_ignored_the_source(&yarn);
+            assert!(toolchains.join(format!("yarn/{yarn}/bin/yarn")).exists());
+            return;
+        }
+        if !ato_formation_worker::sandbox::containment_available() {
+            eprintln!("skipping: bwrap is unavailable");
+            return;
+        }
+        for yarn in ["1.22.22", "4.6.0"] {
+            let empty = scratch_dir();
+            let status = std::process::Command::new("bwrap")
+                .args(["--dev-bind", "/", "/", "--bind"])
+                .arg(empty.path())
+                .arg("/opt/ato/toolchains")
+                .arg(std::env::current_exe().unwrap())
+                .args([
+                    "--ignored",
+                    "--exact",
+                    "--nocapture",
+                    "registry_only::provisioning_from_nothing_does_not_obey_the_settings_of_the_source",
+                ])
+                .env(INSIDE, yarn)
+                .status()
+                .unwrap();
+            assert!(status.success(), "yarn {yarn}");
+        }
+    }
+
     #[test]
     #[ignore = "downloads Vite from registry.npmjs.org"]
     fn a_vite_app_with_a_lockfile_builds() {

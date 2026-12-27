@@ -152,6 +152,9 @@ pub struct SandboxedBuildCommand {
 ///
 /// The source is read-only because a build that edits its own source produces
 /// an artifact whose closure ref no longer describes it.
+///
+/// A provisioning step under [`NetworkPolicy::RegistryOnly`] gets none of the
+/// three; see [`source_is_present`].
 pub struct BuildSandbox<'a> {
     /// Read-only inside the sandbox.
     pub source_root: &'a Path,
@@ -170,6 +173,18 @@ pub struct BuildSandbox<'a> {
     pub limits: BuildLimits,
     /// Read-only unless this step is the platform provisioning a toolchain.
     pub toolchain: ToolchainAccess,
+}
+
+/// Whether a step may see the source and what earlier steps made of it.
+///
+/// A provisioning step runs the platform's own command, but `curl`, npm and
+/// Yarn read settings from the working directory and from `$HOME`, and some of
+/// those settings name a file to execute. In the workspace, that hands an
+/// unreviewed source the toolchain gate and a writable toolchain root. Such a
+/// step needs neither the source nor the shared cache, so it runs in its own
+/// empty `/tmp`. The other policies build reviewed sources and are unchanged.
+fn source_is_present(network: NetworkPolicy, toolchain: ToolchainAccess) -> bool {
+    network != NetworkPolicy::RegistryOnly || toolchain != ToolchainAccess::Provision
 }
 
 pub fn sandboxed_build_command(
@@ -210,6 +225,12 @@ pub fn sandboxed_build_step_command(
         toolchain,
     } = *sandbox;
     ensure!(!workload_argv.is_empty(), "build step has no argv");
+    let with_source = source_is_present(network, toolchain);
+    let cache_root = cache_root.filter(|_| with_source);
+    ensure!(
+        with_source || guest_cwd.is_none(),
+        "a provisioning step has no working directory in the source"
+    );
     require_containment()?;
 
     let mut argv: Vec<String> = vec![
@@ -284,14 +305,16 @@ pub fn sandboxed_build_step_command(
         ]);
     }
 
-    let source = path_str(source_root, "source root")?;
-    let workspace = path_str(workspace_root, "workspace root")?;
-    argv.extend(["--ro-bind".to_owned(), source, GUEST_SOURCE_ROOT.to_owned()]);
-    argv.extend([
-        "--bind".to_owned(),
-        workspace,
-        GUEST_WORKSPACE_ROOT.to_owned(),
-    ]);
+    if with_source {
+        let source = path_str(source_root, "source root")?;
+        let workspace = path_str(workspace_root, "workspace root")?;
+        argv.extend(["--ro-bind".to_owned(), source, GUEST_SOURCE_ROOT.to_owned()]);
+        argv.extend([
+            "--bind".to_owned(),
+            workspace,
+            GUEST_WORKSPACE_ROOT.to_owned(),
+        ]);
+    }
     if let Some(cache) = cache_root {
         argv.extend([
             "--bind".to_owned(),
@@ -319,7 +342,7 @@ pub fn sandboxed_build_step_command(
         argv.extend(["--setenv".to_owned(), name, value]);
     }
 
-    argv.extend(["--chdir".to_owned(), GUEST_WORKSPACE_ROOT.to_owned()]);
+    argv.extend(["--chdir".to_owned(), home(network, toolchain).to_owned()]);
     argv.extend([
         "/.ckd/formation".to_owned(),
         "sandbox-exec".to_owned(),
@@ -342,9 +365,18 @@ pub fn sandboxed_build_step_command(
 
     Ok(SandboxedBuildCommand {
         argv,
-        policy: landlock_policy(cache_root.is_some(), toolchain),
+        policy: landlock_policy(with_source, cache_root.is_some(), toolchain),
         network,
     })
+}
+
+/// A step's `$HOME`, and where it starts.
+fn home(network: NetworkPolicy, toolchain: ToolchainAccess) -> &'static str {
+    if source_is_present(network, toolchain) {
+        GUEST_WORKSPACE_ROOT
+    } else {
+        "/tmp"
+    }
 }
 
 /// The env a build sees. Everything else is cleared.
@@ -361,7 +393,7 @@ fn build_environment(
         .join(":");
     let mut env = vec![
         ("PATH".to_owned(), path),
-        ("HOME".to_owned(), GUEST_WORKSPACE_ROOT.to_owned()),
+        ("HOME".to_owned(), home(network, toolchain).to_owned()),
         ("TMPDIR".to_owned(), "/tmp".to_owned()),
         // Byte-code writing off: `/src` is read-only, and CPython dies trying
         // to create `__pycache__` beside a module it imported from there.
@@ -386,10 +418,11 @@ fn build_environment(
         env.push(("no_proxy".into(), "".into()));
         env.push(("PIP_NO_INPUT".into(), "1".into()));
     }
-    let cache = if network != NetworkPolicy::Denied {
-        GUEST_CACHE_ROOT.to_owned()
+    let has_cache = network != NetworkPolicy::Denied && source_is_present(network, toolchain);
+    let cache = if has_cache {
+        GUEST_CACHE_ROOT
     } else {
-        "/tmp/.ckd-cache".to_owned()
+        "/tmp/.ckd-cache"
     };
     env.push(("npm_config_update_notifier".to_owned(), "false".to_owned()));
     env.push(("XDG_CACHE_HOME".to_owned(), format!("{cache}/xdg")));
@@ -408,6 +441,7 @@ fn build_environment(
     if network == NetworkPolicy::RegistryOnly {
         env.extend(crate::registry_network::environment(
             crate::registry_network::RegistryStage::of(toolchain),
+            cache,
         ));
     }
     if network == NetworkPolicy::DependencyResolution {
@@ -442,8 +476,15 @@ fn build_environment(
 }
 
 /// The Landlock policy the shim applies, in GUEST paths.
-fn landlock_policy(with_cache: bool, toolchain: ToolchainAccess) -> SandboxPolicy {
-    let mut writable = vec![PathBuf::from(GUEST_WORKSPACE_ROOT), PathBuf::from("/tmp")];
+fn landlock_policy(
+    with_source: bool,
+    with_cache: bool,
+    toolchain: ToolchainAccess,
+) -> SandboxPolicy {
+    let mut writable = vec![PathBuf::from("/tmp")];
+    if with_source {
+        writable.insert(0, PathBuf::from(GUEST_WORKSPACE_ROOT));
+    }
     // Provisioning writes here on a first build; every other step only reads.
     if toolchain == ToolchainAccess::Provision {
         writable.push(PathBuf::from(TOOLCHAIN_ROOT));
@@ -461,7 +502,9 @@ fn landlock_policy(with_cache: bool, toolchain: ToolchainAccess) -> SandboxPolic
         .chain(SYSTEM_CONFIG_FILES)
         .map(PathBuf::from)
         .collect();
-    readable.push(PathBuf::from(GUEST_SOURCE_ROOT));
+    if with_source {
+        readable.push(PathBuf::from(GUEST_SOURCE_ROOT));
+    }
     if toolchain == ToolchainAccess::ReadOnly {
         readable.push(PathBuf::from(TOOLCHAIN_ROOT));
     }

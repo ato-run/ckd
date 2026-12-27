@@ -30,6 +30,15 @@ the mechanism exploration already uses. The gate:
 
 TLS is end to end. The gate decrypts nothing.
 
+A provisioning step runs without the source, the workspace and the build cache:
+its home and working directory are its own empty `/tmp`. Its command is the
+platform's, but `curl`, npm and Yarn read settings from those directories, and
+`.yarnrc`, `.yarnrc.yml` and `.npmrc` can name a file to execute. With the
+source in place, an unreviewed one would get the wider host list and write
+access to the toolchains. All a source decides here is which version is
+installed: Node and Python from the worker's list, pnpm and Yarn by an exact
+version that is checked before it is written into the command.
+
 ## Rules before anything runs
 
 - An unknown policy value is refused (`network_policy_unsupported`).
