@@ -197,7 +197,10 @@ impl CandidateRealizer for FormationRealizer<'_> {
             planned: self.planned,
             shim: self.shim,
             network: self.network,
-            require_private_isolation: self.require_private_isolation,
+            // The build of a source nobody reviewed may reach the registries;
+            // the server it produced may reach nothing.
+            require_private_isolation: self.require_private_isolation
+                || self.network == NetworkPolicy::RegistryOnly,
         }
         .realize(executed, attempt_id, attempt_root)
     }

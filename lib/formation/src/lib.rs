@@ -54,6 +54,7 @@ pub mod process_binding;
 pub mod projection;
 pub mod provider_budget;
 pub mod receipt;
+pub mod registry;
 pub mod repository_evidence;
 pub mod request;
 pub mod requirements;

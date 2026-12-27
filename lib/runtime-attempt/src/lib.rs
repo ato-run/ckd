@@ -40,6 +40,7 @@ pub mod network_bridge;
 pub mod peer_broker;
 pub mod plan;
 pub mod realize;
+pub mod registry_network;
 pub mod resource_boundary;
 pub mod retained;
 pub mod scenario;

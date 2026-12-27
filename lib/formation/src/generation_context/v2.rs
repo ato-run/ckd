@@ -283,6 +283,10 @@ fn normalize(value: Option<&Value>) -> EvidenceCode {
             "formation_failed"
             | crate::failure::TOOLCHAIN_DOWNLOAD_FAILED
             | crate::failure::DEPENDENCY_INSTALL_FAILED
+            | crate::failure::DEPENDENCY_HOST_NOT_ALLOWED
+            | crate::failure::DEPENDENCY_INTEGRITY_MISSING
+            | crate::failure::DEPENDENCY_DOWNLOAD_FAILED
+            | crate::failure::DEPENDENCY_DOWNLOAD_TOO_LARGE
             | crate::failure::BUILD_SCRIPT_FAILED
             | crate::failure::BUILD_TIME_BUDGET_EXCEEDED,
         ) => EvidenceCode::Recovery(RecoveryCode::FormationFailed),

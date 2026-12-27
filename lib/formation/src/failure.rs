@@ -130,6 +130,14 @@ pub const NETWORK_DENIED: &str = "network_denied";
 pub const TOOLCHAIN_DOWNLOAD_FAILED: &str = "toolchain_download_failed";
 /// A step that resolves dependencies (`npm ci`, `uv sync`) exited non-zero.
 pub const DEPENDENCY_INSTALL_FAILED: &str = "dependency_install_failed";
+/// `registry_only`: a dependency is not from a public package registry.
+pub const DEPENDENCY_HOST_NOT_ALLOWED: &str = "dependency_host_not_allowed";
+/// `registry_only`: the lockfile does not pin a package's contents.
+pub const DEPENDENCY_INTEGRITY_MISSING: &str = "dependency_integrity_missing";
+/// `registry_only`: a listed registry could not be reached.
+pub const DEPENDENCY_DOWNLOAD_FAILED: &str = "dependency_download_failed";
+/// `registry_only`: the build downloaded more than one build may.
+pub const DEPENDENCY_DOWNLOAD_TOO_LARGE: &str = "dependency_download_too_large";
 /// A step that has no network (`npm run build`) exited non-zero.
 pub const BUILD_SCRIPT_FAILED: &str = "build_script_failed";
 /// The build was stopped at its wall-clock budget.
@@ -154,6 +162,23 @@ pub fn build_failure_sentence(code: &str) -> Option<&'static str> {
         DEPENDENCY_INSTALL_FAILED => {
             "Installing the app's dependencies failed. Check that the lockfile matches the \
              package file and that a clean install works."
+        }
+        DEPENDENCY_HOST_NOT_ALLOWED => {
+            "This app uses a package that does not come from a public package registry, for \
+             example a Git repository or a direct download address. Use a version published on \
+             npm or PyPI, update the lockfile, and try again."
+        }
+        DEPENDENCY_INTEGRITY_MISSING => {
+            "The lockfile does not record a checksum for every package. Delete node_modules and \
+             the lockfile, install again to create a new one, and try again."
+        }
+        DEPENDENCY_DOWNLOAD_FAILED => {
+            "A package could not be downloaded because its registry did not answer. Try again in \
+             a few minutes."
+        }
+        DEPENDENCY_DOWNLOAD_TOO_LARGE => {
+            "This app's packages and build tools are larger than one build may download. Remove \
+             packages the app does not need, and try again."
         }
         BUILD_SCRIPT_FAILED => {
             "The app's build script failed. Check that it runs without errors after a clean \
@@ -268,6 +293,10 @@ mod tests {
             NETWORK_DENIED,
             TOOLCHAIN_DOWNLOAD_FAILED,
             DEPENDENCY_INSTALL_FAILED,
+            DEPENDENCY_HOST_NOT_ALLOWED,
+            DEPENDENCY_INTEGRITY_MISSING,
+            DEPENDENCY_DOWNLOAD_FAILED,
+            DEPENDENCY_DOWNLOAD_TOO_LARGE,
             BUILD_SCRIPT_FAILED,
             BUILD_TIME_BUDGET_EXCEEDED,
         ] {

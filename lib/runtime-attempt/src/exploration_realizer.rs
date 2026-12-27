@@ -151,6 +151,7 @@ impl ExplorationRealizer<'_> {
                     refusal: self.network_refusal,
                     variables: self.variables,
                     control,
+                    registry: None,
                 },
             )
             .map_err(

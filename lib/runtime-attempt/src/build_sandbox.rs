@@ -86,15 +86,25 @@ pub enum NetworkPolicy {
     DependencyResolution,
     /// No external network interface; CONNECT goes through an owner socket.
     Scoped,
+    /// As `Scoped`, to a fixed list of package registries and toolchain
+    /// hosts. For a source nobody reviewed: install scripts do not run while
+    /// a step has this network, and a candidate process gets none.
+    RegistryOnly,
 }
 
 impl NetworkPolicy {
+    /// Whether a step's only way out is the owner's gate socket.
+    fn gated(self) -> bool {
+        matches!(self, Self::Scoped | Self::RegistryOnly)
+    }
+
     /// The exact string recorded in provenance, so a later reader can tell
     /// whether an artifact was built under isolation or not.
     pub fn provenance(self) -> &'static str {
         match self {
             Self::Denied => "bubblewrap+landlock;network=denied",
             Self::Scoped => "bubblewrap+landlock;network=phase-scoped-connect",
+            Self::RegistryOnly => "bubblewrap+landlock;network=registry-only",
             Self::DependencyResolution => {
                 "bubblewrap+landlock;network=host-unrestricted;trusted-only"
             }
@@ -251,8 +261,8 @@ pub fn sandboxed_build_step_command(
         BUILD_ASSET_ROOT.to_owned(),
     ]);
 
-    if network == NetworkPolicy::Scoped {
-        let socket = broker_socket.context("scoped step has no phase gate")?;
+    if network.gated() {
+        let socket = broker_socket.context("gated step has no gate socket")?;
         argv.extend([
             "--ro-bind".into(),
             path_str(socket, "phase gate")?,
@@ -261,7 +271,7 @@ pub fn sandboxed_build_step_command(
     } else {
         ensure!(
             broker_socket.is_none(),
-            "a non-scoped step cannot receive a gate socket"
+            "a step without a gated network cannot receive a gate socket"
         );
     }
     // Every credential directory becomes an empty tmpfs. `--unshare-all` plus
@@ -305,7 +315,7 @@ pub fn sandboxed_build_step_command(
     // ambient token in the worker's environment is exactly what an untrusted
     // build would go looking for.
     argv.push("--clearenv".to_owned());
-    for (name, value) in build_environment(network, toolchain_path) {
+    for (name, value) in build_environment(network, toolchain_path, toolchain) {
         argv.extend(["--setenv".to_owned(), name, value]);
     }
 
@@ -324,7 +334,7 @@ pub fn sandboxed_build_step_command(
     for (name, value) in workload_env {
         argv.extend(["--env".to_owned(), format!("{name}={value}")]);
     }
-    if network == NetworkPolicy::Scoped {
+    if network.gated() {
         argv.push("--scoped-network".into());
     }
     argv.push("--".to_owned());
@@ -338,7 +348,11 @@ pub fn sandboxed_build_step_command(
 }
 
 /// The env a build sees. Everything else is cleared.
-fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(String, String)> {
+fn build_environment(
+    network: NetworkPolicy,
+    toolchain_path: &[String],
+    toolchain: ToolchainAccess,
+) -> Vec<(String, String)> {
     let path = toolchain_path
         .iter()
         .map(String::as_str)
@@ -361,7 +375,7 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
     // `$HOME` here IS the workspace — which becomes the artifact. Every one of
     // them is pointed elsewhere: the cache mount when this step may fill it,
     // the step's own /tmp when it may not.
-    if network == NetworkPolicy::Scoped {
+    if network.gated() {
         for name in ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] {
             env.push((
                 name.into(),
@@ -390,6 +404,11 @@ fn build_environment(network: NetworkPolicy, toolchain_path: &[String]) -> Vec<(
     ));
     if network != NetworkPolicy::DependencyResolution {
         env.push(("npm_config_cache".to_owned(), format!("{cache}/npm")));
+    }
+    if network == NetworkPolicy::RegistryOnly {
+        env.extend(crate::registry_network::environment(
+            crate::registry_network::RegistryStage::of(toolchain),
+        ));
     }
     if network == NetworkPolicy::DependencyResolution {
         env.push(("UV_CACHE_DIR".to_owned(), GUEST_CACHE_ROOT.to_owned()));

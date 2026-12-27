@@ -33,6 +33,9 @@ use ato_formation::{
 use crate::build_sandbox::{
     BuildSandbox, GUEST_WORKSPACE_ROOT, NetworkPolicy, sandboxed_build_step_command,
 };
+use crate::registry_network::{
+    INSTALL_SCRIPTS_BUDGET, RegistryNetwork, RegistryStage, install_scripts_step, without_scripts,
+};
 
 /// The owner observes positive refusals from the phase gate. Workload output
 /// never controls this callback; absence of a record does not imply permission.
@@ -80,10 +83,16 @@ fn step_failure_code(action: &BuildAction, step: &BuildStepV1) -> &'static str {
 }
 
 /// Name a step's failure for the uploader and keep its cause for the operator.
-/// An error that is not about the step itself stays anonymous.
-fn typed_failure(error: anyhow::Error, action: &BuildAction, step: &BuildStepV1) -> anyhow::Error {
+/// An error that is not about the step itself stays anonymous. `gate` is what
+/// the step's registry gate reported, which explains more than its exit does.
+fn typed_failure(
+    error: anyhow::Error,
+    action: &BuildAction,
+    step: &BuildStepV1,
+    gate: Option<&'static str>,
+) -> anyhow::Error {
     let code = match error.downcast_ref::<StepFailure>() {
-        Some(StepFailure::Exited(_)) => step_failure_code(action, step),
+        Some(StepFailure::Exited(_)) => gate.unwrap_or_else(|| step_failure_code(action, step)),
         Some(StepFailure::TimedOut(_)) => failure::BUILD_TIME_BUDGET_EXCEEDED,
         None => return error,
     };
@@ -218,6 +227,7 @@ pub fn run_build_with_variables(
             refusal,
             variables,
             control: None,
+            registry: None,
         },
     )
 }
@@ -227,6 +237,8 @@ pub struct BuildContext<'a> {
     pub refusal: Option<&'a NetworkRefusalObserver<'a>>,
     pub variables: &'a [crate::variables::ResolvedVariable],
     pub control: Option<&'a crate::control::ExecutionControl>,
+    /// Required by [`NetworkPolicy::RegistryOnly`], and read by nothing else.
+    pub registry: Option<&'a dyn RegistryNetwork>,
 }
 
 pub fn run_build_controlled(
@@ -242,6 +254,7 @@ pub fn run_build_controlled(
         refusal,
         variables,
         control,
+        registry,
     } = context;
     let (source_root, workspace_root, cache_root, shim, network, limits) = (
         sandbox.source_root,
@@ -318,59 +331,77 @@ pub fn run_build_controlled(
         // one of them may have created the directory, or a link in its place.
         let guest_cwd = resolve_step_cwd(workspace_root, step)?;
 
-        let command = sandboxed_build_step_command(
-            &step.argv,
-            guest_cwd.as_deref(),
-            &step.env,
-            &plan.toolchain_path,
-            &BuildSandbox {
-                source_root,
-                workspace_root,
-                cache_root,
-                shim,
-                policy_host_path: policy_path,
-                network: step_network,
-                broker_socket: if step_network == NetworkPolicy::Scoped {
-                    Some(
-                        gates
-                            .get(&step.network_phase.unwrap_or(
-                                ato_formation::requirements::ExecutionPhase::Dependencies,
-                            ))
-                            .context("phase gate unavailable")?
-                            .as_path(),
+        let stage = RegistryStage::of(step.toolchain_access);
+        let broker_socket = match step_network {
+            NetworkPolicy::Denied | NetworkPolicy::DependencyResolution => None,
+            NetworkPolicy::Scoped => Some(
+                gates
+                    .get(
+                        &step
+                            .network_phase
+                            .unwrap_or(ato_formation::requirements::ExecutionPhase::Dependencies),
                     )
-                } else {
-                    None
-                },
-                limits,
-                toolchain: step.toolchain_access,
-            },
-        )?;
-        std::fs::write(
-            policy_path,
-            serde_json::to_vec_pretty(&command.policy)
-                .context("cannot serialize the build sandbox policy")?,
-        )
-        .context("cannot write the build sandbox policy")?;
-
-        let configured_remaining = deadline.saturating_duration_since(Instant::now());
-        let remaining = match control {
-            Some(c) => c.cap(phase, configured_remaining)?,
-            None => configured_remaining,
+                    .context("phase gate unavailable")?
+                    .as_path(),
+            ),
+            NetworkPolicy::RegistryOnly => {
+                Some(registry.context("registry gate unavailable")?.socket(stage))
+            }
         };
-        if remaining.is_zero() {
-            return Err(anyhow::anyhow!(
-                "the build exceeded its {}s budget",
-                limits.wall_clock_seconds
+        let prepare = |step: &BuildStepV1, network, broker_socket| -> Result<Vec<String>> {
+            let yarn = plan.package_manager.as_ref().map(|m| m.version.as_str());
+            let workload = match network {
+                NetworkPolicy::RegistryOnly => without_scripts(step, yarn),
+                _ => step.argv.clone(),
+            };
+            let command = sandboxed_build_step_command(
+                &workload,
+                guest_cwd.as_deref(),
+                &step.env,
+                &plan.toolchain_path,
+                &BuildSandbox {
+                    source_root,
+                    workspace_root,
+                    cache_root,
+                    shim,
+                    policy_host_path: policy_path,
+                    network,
+                    broker_socket,
+                    limits,
+                    toolchain: step.toolchain_access,
+                },
+            )?;
+            std::fs::write(
+                policy_path,
+                serde_json::to_vec_pretty(&command.policy)
+                    .context("cannot serialize the build sandbox policy")?,
             )
-            .context(FormationFailure::build(failure::BUILD_TIME_BUDGET_EXCEEDED)));
-        }
+            .context("cannot write the build sandbox policy")?;
+            Ok(command.argv)
+        };
+        let argv = prepare(step, step_network, broker_socket)?;
+
+        let time_left = || -> Result<Duration> {
+            let configured = deadline.saturating_duration_since(Instant::now());
+            let remaining = match control {
+                Some(c) => c.cap(phase, configured)?,
+                None => configured,
+            };
+            if remaining.is_zero() {
+                return Err(anyhow::anyhow!(
+                    "the build exceeded its {}s budget",
+                    limits.wall_clock_seconds
+                )
+                .context(FormationFailure::build(failure::BUILD_TIME_BUDGET_EXCEEDED)));
+            }
+            Ok(remaining)
+        };
         let facts = (network == NetworkPolicy::Scoped)
             .then(|| policy_path.with_file_name("execution-facts.jsonl"));
         let result = run_step_with_variables(
             step,
-            &command.argv,
-            remaining,
+            &argv,
+            time_left()?,
             facts.as_deref(),
             *refusal,
             variables,
@@ -382,11 +413,37 @@ pub fn run_build_controlled(
         {
             control.remaining(phase)?;
         }
-        let output = result.map_err(|error| typed_failure(error, action, step))?;
+        let output = result.map_err(|error| {
+            let gate = registry
+                .filter(|_| step_network == NetworkPolicy::RegistryOnly)
+                .and_then(|registry| registry.failure(stage));
+            typed_failure(error, action, step, gate)
+        })?;
         diagnostics.push(crate::variables::redact(
             &bounded_diagnostic(&step.name, &output),
             variables,
         ));
+
+        if step_network == NetworkPolicy::RegistryOnly
+            && let Some(scripts) = install_scripts_step(action, step)
+        {
+            let argv = prepare(&scripts, NetworkPolicy::Denied, None)?;
+            let budget = time_left()?.min(INSTALL_SCRIPTS_BUDGET);
+            match run_step_with_variables(&scripts, &argv, budget, None, None, variables) {
+                Ok(output) => diagnostics.push(crate::variables::redact(
+                    &bounded_diagnostic(&scripts.name, &output),
+                    variables,
+                )),
+                // The build script decides whether the app needed them.
+                Err(error)
+                    if error.downcast_ref::<StepFailure>().is_some()
+                        || error.downcast_ref::<FormationFailure>().is_some() =>
+                {
+                    diagnostics.push(format!("{error:#}"));
+                }
+                Err(error) => return Err(error),
+            }
+        }
     }
 
     Ok(BuildOutcome {
@@ -964,7 +1021,7 @@ mod tests {
     fn code_of(action: &BuildAction, step: &BuildStepV1, script: &str, budget: Duration) -> String {
         let argv = vec!["sh".to_owned(), "-c".to_owned(), script.to_owned()];
         let error = run_step_with_facts(step, &argv, budget, None, None).unwrap_err();
-        let error = typed_failure(error, action, step);
+        let error = typed_failure(error, action, step, None);
         // The cause is still there for the operator's log.
         assert!(format!("{error:#}").contains("build step"), "{error:#}");
         let failure = error.downcast_ref::<FormationFailure>().expect("typed");
@@ -1020,7 +1077,7 @@ mod tests {
         let argv = vec!["/nonexistent/program".to_owned()];
         let error =
             run_step_with_facts(&step, &argv, Duration::from_secs(5), None, None).unwrap_err();
-        let error = typed_failure(error, &BuildAction::Authored { step: 0 }, &step);
+        let error = typed_failure(error, &BuildAction::Authored { step: 0 }, &step, None);
         assert!(error.downcast_ref::<FormationFailure>().is_none());
     }
 

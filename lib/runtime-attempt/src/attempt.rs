@@ -1059,6 +1059,7 @@ pub fn network_name(network: NetworkPolicy) -> &'static str {
     match network {
         NetworkPolicy::Denied => "denied",
         NetworkPolicy::Scoped => "phase-scoped-connect",
+        NetworkPolicy::RegistryOnly => "registry-only",
         NetworkPolicy::DependencyResolution => "dependency-resolution",
     }
 }

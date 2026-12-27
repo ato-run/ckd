@@ -162,9 +162,11 @@ pub(crate) fn run(mut request: V2Request<'_>) -> Result<JobOutcome> {
     // 5. An OCI route pulls its pinned image. This Runtime may only do that
     //    under an admitted policy; `denied` is an admission refusal, not a
     //    build failure, and it names itself.
-    let network = match request.network_policy {
-        "dependency_resolution" => NetworkPolicy::DependencyResolution,
-        _ => NetworkPolicy::Denied,
+    //    `registry_only` admits no image registry, and the portable adapters
+    //    have no gate: they run under it with no network.
+    let network = match crate::job::network_policy(Some(request.network_policy))? {
+        NetworkPolicy::RegistryOnly => NetworkPolicy::Denied,
+        network => network,
     };
     if request.native_title.is_none()
         && matches!(
@@ -663,11 +665,7 @@ fn compose_result(
             "formation_service_version": env!("CARGO_PKG_VERSION"),
             "builder_catalog_version": "catalog-2026-09",
             "policy_version": "formation-policy-v1",
-            "network_policy": match network {
-                NetworkPolicy::Denied => "denied",
-                NetworkPolicy::DependencyResolution => "dependency_resolution",
-                NetworkPolicy::Scoped => "phase_scoped_connect",
-            },
+            "network_policy": crate::job::network_policy_name(network),
             "isolation": if request.native_title.is_some() { "oci-network-none;native-pixel" } else { network.provenance() },
             "field_origins": {},
         },

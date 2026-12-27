@@ -226,6 +226,63 @@ fn private_isolation_policy(job: &serde_json::Value) -> Result<bool> {
     Ok(enabled)
 }
 
+/// What `policy.network` allows. A value this worker does not know is refused:
+/// it must never run as a wider or a narrower policy than the job was given.
+pub(crate) fn network_policy(value: Option<&str>) -> Result<NetworkPolicy> {
+    match value {
+        None | Some("denied") => Ok(NetworkPolicy::Denied),
+        Some("dependency_resolution") => Ok(NetworkPolicy::DependencyResolution),
+        Some("registry_only") => Ok(NetworkPolicy::RegistryOnly),
+        Some(_) => Err(FormationFailure::new(
+            "network_policy_unsupported",
+            FailureStage::Admission,
+            "This builder does not support the network policy of this build.",
+        )
+        .into()),
+    }
+}
+
+/// The name of a policy in a result's provenance.
+pub(crate) fn network_policy_name(network: NetworkPolicy) -> &'static str {
+    match network {
+        NetworkPolicy::Denied => "denied",
+        NetworkPolicy::DependencyResolution => "dependency_resolution",
+        NetworkPolicy::RegistryOnly => "registry_only",
+        NetworkPolicy::Scoped => "phase_scoped_connect",
+    }
+}
+
+/// What a `registry_only` job must satisfy before anything of it runs.
+fn admit_registry_only(
+    job: &serde_json::Value,
+    planned: &PlannedCandidate,
+    source_root: &Path,
+) -> Result<()> {
+    // Nobody reviewed this source. A server it declares is not started to be
+    // refused afterwards: the job has to ask for one.
+    let server_requested = job["requested_outputs"]
+        .as_array()
+        .is_some_and(|outputs| outputs.iter().any(|o| o == "process_workspace"));
+    if planned.plan.lane.is_process() && !server_requested {
+        return Err(FormationFailure::new(
+            "formation_output_not_admitted",
+            FailureStage::Admission,
+            "This app needs a server, and this build may only produce an app that runs in the \
+             browser.",
+        )
+        .into());
+    }
+    if let Some(code) = ato_formation::registry::dependency_refusal(&planned.plan, source_root) {
+        return Err(FormationFailure::new(
+            code,
+            FailureStage::Admission,
+            failure::build_failure_sentence(code).expect("a dependency refusal has a sentence"),
+        )
+        .into());
+    }
+    Ok(())
+}
+
 fn validate_native_outputs(job: &serde_json::Value, native: bool) -> Result<()> {
     let outputs = job["requested_outputs"].as_array();
     let portable = outputs.is_some_and(|outputs| {
@@ -373,6 +430,7 @@ pub fn run_claimed_job_with_ledger(
         Some(text) => Some(text.to_owned()),
         None => read_capsule_toml(&source_root).map_err(FormationFailure::from)?,
     };
+    let network = network_policy(job["policy"]["network"].as_str())?;
     // Check the admission mode before either frontend can start work. A
     // private source must never fall through to another realization profile.
     let private_isolated = private_isolation_policy(job)?;
@@ -450,9 +508,7 @@ pub fn run_claimed_job_with_ledger(
                 // whose policy denies the network. Saying so by name beats letting
                 // `npm ci` fail three steps later with a DNS error the person who
                 // uploaded a folder has no way to interpret.
-                if preset.resolves_dependencies()
-                    && job["policy"]["network"].as_str() != Some("dependency_resolution")
-                {
+                if preset.resolves_dependencies() && network == NetworkPolicy::Denied {
                     // The code the admission of an authored route gives the
                     // same refusal.
                     return Err(FormationFailure::new(
@@ -535,10 +591,9 @@ pub fn run_claimed_job_with_ledger(
         triple,
     )?;
 
-    let network = match job["policy"]["network"].as_str() {
-        Some("dependency_resolution") => NetworkPolicy::DependencyResolution,
-        _ => NetworkPolicy::Denied,
-    };
+    if network == NetworkPolicy::RegistryOnly {
+        admit_registry_only(job, &planned, &source_root)?;
+    }
     let builder = HostedBuildExecutor {
         executor: LocalAttemptExecutor {
             shim: context.shim.to_owned(),
@@ -853,8 +908,28 @@ struct HostedBuildExecutor {
 }
 impl AttemptExecutor for HostedBuildExecutor {
     fn execute(&self, execution: &AttemptExecution<'_>) -> Result<ExecutedCandidate> {
-        self.executor
-            .execute_with_identity(execution, self.attempt.clone())
+        if self.executor.network != NetworkPolicy::RegistryOnly {
+            return self
+                .executor
+                .execute_with_identity(execution, self.attempt.clone());
+        }
+        // Beside the build policy: outside everything a step can write.
+        let gateway = crate::registry_gateway::RegistryGateway::start(
+            &execution.attempt_root.join("control"),
+        )?;
+        let executed = self.executor.execute_controlled(
+            execution,
+            self.attempt.clone(),
+            &ato_runtime_attempt::build::BuildContext {
+                gates: &BTreeMap::new(),
+                refusal: None,
+                variables: &[],
+                control: None,
+                registry: Some(&gateway),
+            },
+        );
+        eprintln!("[formation] {}", gateway.log_line());
+        executed
     }
 }
 
@@ -1030,11 +1105,7 @@ fn compose_result(
             "formation_service_version": env!("CARGO_PKG_VERSION"),
             "builder_catalog_version": "catalog-2026-09",
             "policy_version": "formation-policy-v1",
-            "network_policy": match network {
-                NetworkPolicy::Denied => "denied",
-                NetworkPolicy::DependencyResolution => "dependency_resolution",
-                NetworkPolicy::Scoped => "phase_scoped_connect",
-            },
+            "network_policy": network_policy_name(network),
             // What was ACTUALLY in force, so a later reader can tell whether
             // this artifact was built under isolation.
             "isolation": if plan.lane == Lane::StaticWeb && plan.actions.is_empty() { "static-loopback;no-build" } else { network.provenance() },
@@ -1095,8 +1166,8 @@ pub fn attempt_root(work_root: &Path, attempt_id: &str) -> PathBuf {
 
 /// Refuse a job this worker cannot honour before claiming it.
 pub fn preflight(job: &serde_json::Value) -> Result<()> {
-    if job["policy"]["publish_enabled"].as_bool() == Some(true)
-        && job["policy"]["network"].as_str() == Some("dependency_resolution")
+    let network = network_policy(job["policy"]["network"].as_str())?;
+    if job["policy"]["publish_enabled"].as_bool() == Some(true) && network != NetworkPolicy::Denied
     {
         // ADR-018. The contract refuses this too; refusing here as well means
         // a worker running against an older control plane still will not do it.
