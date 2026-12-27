@@ -459,19 +459,41 @@ fn the_realizer_accepts_font_and_style_rows_of_a_static_app_only() {
     assert_eq!(realizer_refusal(&process, true).as_deref(), REFUSED);
 }
 
-/// The realizer is the second gate. The first, attempt admission, asks for an
-/// authorization of any D that states requirements, and an unattended
-/// Formation has none. Page rows do not change that gate.
+/// Attempt admission and the realizer agree on every kind of row.
 #[test]
-fn an_unattended_attempt_with_page_rows_still_needs_authorization() {
-    let route = format!(
-        "{}\n[[requirements.page]]\nuse = \"style\"\nhost = \"fonts.googleapis.com\"\n",
-        STATIC_ROUTE.replace("PATH", "/")
-    );
-    let site = fixture(&[("index.html", "<!doctype html><h1>hi</h1>")], &route);
-    let outcome = attempt(&site, Continuation::Stop, NetworkPolicy::Denied);
-    assert_eq!(
-        outcome.attempt.failure.expect("refused").code,
-        "execution_authority_required"
-    );
+fn an_unattended_attempt_runs_a_static_app_with_font_rows_and_nothing_wider() {
+    let site = STATIC_ROUTE.replace("PATH", "/");
+    let row = |usage: &str| {
+        format!("\n[[requirements.page]]\nuse = \"{usage}\"\nhost = \"fonts.example.com\"\n")
+    };
+    let run = |route: &str| {
+        let app = fixture(
+            &[
+                ("index.html", "<!doctype html><h1>hi</h1>"),
+                ("server.py", SERVER),
+            ],
+            route,
+        );
+        let outcome = attempt(&app, Continuation::Stop, NetworkPolicy::Denied);
+        (
+            outcome.attempt.status,
+            outcome.attempt.failure.map(|failure| failure.code),
+        )
+    };
+    let fonts = format!("{site}{}{}", row("style"), row("font"));
+    assert_eq!(run(&fonts), (AttemptStatus::Verified, None));
+
+    let network =
+        "\n[[requirements.network]]\nphase = \"build\"\nhost = \"pypi.org\"\nport = 443\n";
+    for refused in [
+        format!("{site}{}", row("connect")),
+        format!("{fonts}{network}"),
+        format!("{PROCESS_ROUTE}{}", row("style")),
+    ] {
+        assert_eq!(
+            run(&refused).1.as_deref(),
+            Some("execution_authority_required"),
+            "{refused}"
+        );
+    }
 }

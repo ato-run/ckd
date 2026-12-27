@@ -186,6 +186,88 @@ fn packs_a_single_html_source_from_a_preset_and_runs_it() {
 }
 
 #[test]
+fn a_packed_static_app_with_font_rows_runs() {
+    let root = tempfile::tempdir().expect("temporary root");
+    let source = root.path().join("site");
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("index.html"), "<!doctype html><h1>Fonts</h1>").unwrap();
+    fs::write(
+        source.join("capsule.toml"),
+        r#"schema = "ckd.capsule/2"
+
+[application]
+title = "Fonts"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[contract]
+
+[[contract.observation]]
+id = "root"
+use = "ckd.contract.http@1"
+port = "app.http"
+path = "/"
+status = 200
+
+[[derivation]]
+id = "web"
+use = "ckd.browser@1"
+runtimes = {}
+entry = "index.html"
+
+[[derivation.page]]
+use = "style"
+host = "fonts.googleapis.com"
+
+[[derivation.page]]
+use = "font"
+host = "fonts.gstatic.com"
+
+[effects]
+default = "pure"
+"#,
+    )
+    .unwrap();
+    let home = root.path().join("home");
+    let capsule = root.path().join("fonts.capsule");
+    let packed = ato()
+        .env("CKD_HOME", &home)
+        .arg("pack")
+        .arg(&source)
+        .arg("--output")
+        .arg(&capsule)
+        .output()
+        .expect("ckd pack runs");
+    assert!(
+        packed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&packed.stderr)
+    );
+    let receipt_path = root.path().join("receipt.json");
+    let run = ato()
+        .env("CKD_HOME", &home)
+        .arg("run")
+        .arg(&capsule)
+        .args(["--no-open", "--accept-permissions"])
+        .arg("--verification-receipt")
+        .arg(&receipt_path)
+        .output()
+        .expect("ckd run runs");
+    assert!(
+        run.status.success(),
+        "stdout={} stderr={}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(&receipt_path).expect("receipt exists")).unwrap();
+    assert_eq!(receipt["fully_satisfied"], true);
+}
+
+#[test]
 fn refuses_a_preset_when_the_source_has_a_manifest() {
     let output_dir = tempfile::tempdir().expect("temporary output directory");
     let output = output_dir.path().join("static.capsule");
