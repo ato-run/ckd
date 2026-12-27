@@ -2498,6 +2498,23 @@ fn bound_authored_derivation(
             )
         }
     };
+    let requirements = ato_formation::requirements::ExecutionRequirements {
+        host: route.host.clone(),
+        startup: route.startup.clone(),
+        network: route_network(route),
+        page: route.page.clone(),
+        ..Default::default()
+    }
+    .canonicalized()
+    .map_err(|error| profile(error.0))?;
+    // `effects.default` speaks for the routes that reach outside. A tcp-egress
+    // Binding belongs to the Application, so to all of them; a declared host
+    // belongs to its own route, and a route without either is `pure`.
+    let reaches_outside = requirements.declares_outbound_effect()
+        || spec
+            .bindings
+            .iter()
+            .any(|binding| binding.protocol == TCP_EGRESS_PROTOCOL);
     Ok(BoundDerivation {
         native_surface: route
             .native
@@ -2505,15 +2522,7 @@ fn bound_authored_derivation(
             .and_then(|native| native.native_surface.clone()),
         runtime_port_operations: vec![],
         variable_bindings: vec![],
-        requirements: ato_formation::requirements::ExecutionRequirements {
-            host: route.host.clone(),
-            startup: route.startup.clone(),
-            network: route_network(route),
-            page: route.page.clone(),
-            ..Default::default()
-        }
-        .canonicalized()
-        .map_err(|error| profile(error.0))?,
+        requirements,
         schema: BOUND_DERIVATION_SCHEMA.to_owned(),
         inputs: route_inputs.to_vec(),
         runtimes: route.execution.runtimes.clone(),
@@ -2536,7 +2545,11 @@ fn bound_authored_derivation(
         workspace_build: None,
         workspace_compiler: None,
         source_oci: None,
-        effects: spec.effects,
+        effects: if reaches_outside {
+            spec.effects
+        } else {
+            EffectClass::Pure
+        },
     })
 }
 
@@ -4929,6 +4942,41 @@ default = "pure"
         // Omitting the table keeps the bound route declaration-free.
         let omitted = build_group(SERVICE_GROUP_TOML).unwrap();
         assert_eq!(omitted[0].derivation.state[0].save, None);
+    }
+
+    #[test]
+    fn only_the_route_that_declares_an_outside_host_needs_confirmation() {
+        let second = SERVICE_GROUP_TOML
+            .split_once("[[derivation]]")
+            .and_then(|(_, tail)| tail.split_once("[effects]"))
+            .map(|(route, _)| format!("[[derivation]]{route}"))
+            .unwrap()
+            .replace("id = \"group\"", "id = \"offline\"");
+        let two = |rows: &str, effect: &str| {
+            SERVICE_GROUP_TOML
+                .replace("[effects]", &format!("{rows}\n{second}[effects]"))
+                .replace("default = \"pure\"", &format!("default = \"{effect}\""))
+        };
+        let connect = "[[derivation.page]]\nuse = \"connect\"\nhost = \"api.example.com\"\n";
+        let program =
+            "[[derivation.network]]\nphase = \"runtime\"\nhost = \"api.example.com\"\nport = 443\n";
+        for rows in [connect, program] {
+            assert!(build_group(&two(rows, "pure")).is_err());
+            let routes = build_group(&two(rows, "requires-confirmation")).unwrap();
+            assert_eq!(routes.len(), 2);
+            for route in &routes {
+                let outside = route.derivation.requirements.declares_outbound_effect();
+                assert_eq!(
+                    route.derivation.effects,
+                    if outside {
+                        EffectClass::RequiresConfirmation
+                    } else {
+                        EffectClass::Pure
+                    }
+                );
+            }
+            assert_ne!(routes[0].derivation.effects, routes[1].derivation.effects);
+        }
     }
 
     fn authored_root(toml: &str) -> tempfile::TempDir {
