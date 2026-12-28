@@ -3709,5 +3709,12 @@ mod runtime_egress_tests {
         );
         requirements.network[0].phase = ato_formation::requirements::ExecutionPhase::Runtime;
         assert!(declares_runtime_egress(&requirements));
+        // What the page in the browser contacts is not the process's egress.
+        requirements.network.clear();
+        requirements.page = vec![ato_formation::requirements::PageRequirement {
+            usage: ato_formation::requirements::PageUse::Connect,
+            host: "api.example.com".to_owned(),
+        }];
+        assert!(!declares_runtime_egress(&requirements));
     }
 }

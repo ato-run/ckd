@@ -15,7 +15,7 @@ layer = "lib"
 [features]
 default = ["planning"]
 # Receipt authority can be built without archive decoders or source planning.
-planning = ["dep:flate2", "dep:tar", "dep:zstd"]
+planning = ["dep:flate2", "dep:tar", "dep:url", "dep:zstd"]
 
 [dependencies]
 anyhow = "1"
@@ -30,6 +30,7 @@ tar = { version = "0.4", optional = true }
 zstd = { version = "0.13", optional = true }
 thiserror = "2"
 toml = "0.8"
+url = { version = "2", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

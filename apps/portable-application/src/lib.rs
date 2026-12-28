@@ -492,6 +492,10 @@ pub struct PortableDynamicRouteSpec {
     /// Runner that runs this route is admitted against; it grants nothing.
     pub host: Option<ato_formation::requirements::HostRequirement>,
     pub startup: Option<ato_formation::requirements::StartupRequirement>,
+    /// Bound as `requirements.network`: hosts the app's own program uses.
+    pub network: Vec<ato_formation::requirements::NetworkRequirement>,
+    /// Bound as `requirements.page`: hosts the page in the browser uses.
+    pub page: Vec<ato_formation::requirements::PageRequirement>,
 }
 
 /// One native route as a bundle builder sees it: the exact artifact bytes plus
@@ -1501,6 +1505,8 @@ pub fn build_dynamic_process_oci_bundle(
                     services: Vec::new(),
                     host: None,
                     startup: None,
+                    network: Vec::new(),
+                    page: Vec::new(),
                 },
                 PortableDynamicRouteSpec {
                     realization: PortableRealizationKind::OciContainer,
@@ -1512,6 +1518,8 @@ pub fn build_dynamic_process_oci_bundle(
                     services: Vec::new(),
                     host: None,
                     startup: None,
+                    network: Vec::new(),
+                    page: Vec::new(),
                 },
             ],
             filesystem_state: spec.filesystem_state.clone(),
@@ -1782,6 +1790,8 @@ fn authored_bundle_spec_v2(
                     .collect(),
                 host: derivation.host,
                 startup: derivation.startup,
+                network: derivation.network,
+                page: derivation.page,
             })
         })
         .collect::<Result<Vec<_>, PortableApplicationError>>()?;
@@ -2000,6 +2010,21 @@ fn native_build_network_for(
             .cmp(&right.host)
             .then_with(|| left.port.cmp(&right.port))
     });
+    network
+}
+
+/// The route's declared program access plus the fixed build egress of a native
+/// source route. A manifest that repeats one of those fixed rows says nothing
+/// new, so it is not a duplicate.
+fn route_network(
+    route: &PortableDynamicRouteSpec,
+) -> Vec<ato_formation::requirements::NetworkRequirement> {
+    let mut network = route.network.clone();
+    for row in native_build_network(route) {
+        if !network.contains(&row) {
+            network.push(row);
+        }
+    }
     network
 }
 
@@ -2473,6 +2498,23 @@ fn bound_authored_derivation(
             )
         }
     };
+    let requirements = ato_formation::requirements::ExecutionRequirements {
+        host: route.host.clone(),
+        startup: route.startup.clone(),
+        network: route_network(route),
+        page: route.page.clone(),
+        ..Default::default()
+    }
+    .canonicalized()
+    .map_err(|error| profile(error.0))?;
+    // `effects.default` speaks for the routes that reach outside. A tcp-egress
+    // Binding belongs to the Application, so to all of them; a declared host
+    // belongs to its own route, and a route without either is `pure`.
+    let reaches_outside = requirements.declares_outbound_effect()
+        || spec
+            .bindings
+            .iter()
+            .any(|binding| binding.protocol == TCP_EGRESS_PROTOCOL);
     Ok(BoundDerivation {
         native_surface: route
             .native
@@ -2480,12 +2522,7 @@ fn bound_authored_derivation(
             .and_then(|native| native.native_surface.clone()),
         runtime_port_operations: vec![],
         variable_bindings: vec![],
-        requirements: ato_formation::requirements::ExecutionRequirements {
-            host: route.host.clone(),
-            startup: route.startup.clone(),
-            network: native_build_network(route),
-            ..Default::default()
-        },
+        requirements,
         schema: BOUND_DERIVATION_SCHEMA.to_owned(),
         inputs: route_inputs.to_vec(),
         runtimes: route.execution.runtimes.clone(),
@@ -2508,7 +2545,11 @@ fn bound_authored_derivation(
         workspace_build: None,
         workspace_compiler: None,
         source_oci: None,
-        effects: spec.effects,
+        effects: if reaches_outside {
+            spec.effects
+        } else {
+            EffectClass::Pure
+        },
     })
 }
 
@@ -3193,6 +3234,19 @@ fn validate_route_profile(
             "the initial profile permits at most one state and forbids builds and non-pure effects",
         ));
     }
+    // A page that calls another host is not `pure`, and this profile admits
+    // nothing else, so `connect` rows are refused here until the platform can
+    // ask the user to confirm the hosts. Fonts and stylesheets stay `pure`.
+    if derivation
+        .requirements
+        .page
+        .iter()
+        .any(|row| row.usage == ato_formation::requirements::PageUse::Connect)
+    {
+        return Err(profile(
+            "a page `connect` row needs a confirmation this profile does not have yet",
+        ));
+    }
     let input =
         workspace_input(derivation).ok_or_else(|| profile("route omitted its workspace input"))?;
     let step = &derivation.steps[0];
@@ -3665,7 +3719,8 @@ fn validate_service_group_structure<'a>(
         .bindings
         .iter()
         .any(|binding| binding.protocol == TCP_EGRESS_PROTOCOL);
-    let valid_effect = if has_tcp_egress {
+    let outbound = has_tcp_egress || derivation.requirements.declares_outbound_effect();
+    let valid_effect = if outbound {
         matches!(
             derivation.effects,
             EffectClass::RequiresConfirmation | EffectClass::NonRepeatable
@@ -3674,10 +3729,10 @@ fn validate_service_group_structure<'a>(
         derivation.effects == EffectClass::Pure
     };
     if !valid_effect {
-        return Err(profile(if has_tcp_egress {
-            "a service group with tcp-egress requires confirmation or is non-repeatable"
+        return Err(profile(if outbound {
+            "a service group with tcp-egress or a declared outbound host requires confirmation or is non-repeatable"
         } else {
-            "a service group without tcp-egress must be pure"
+            "a service group without tcp-egress or a declared outbound host must be pure"
         }));
     }
 
@@ -4887,6 +4942,41 @@ default = "pure"
         // Omitting the table keeps the bound route declaration-free.
         let omitted = build_group(SERVICE_GROUP_TOML).unwrap();
         assert_eq!(omitted[0].derivation.state[0].save, None);
+    }
+
+    #[test]
+    fn only_the_route_that_declares_an_outside_host_needs_confirmation() {
+        let second = SERVICE_GROUP_TOML
+            .split_once("[[derivation]]")
+            .and_then(|(_, tail)| tail.split_once("[effects]"))
+            .map(|(route, _)| format!("[[derivation]]{route}"))
+            .unwrap()
+            .replace("id = \"group\"", "id = \"offline\"");
+        let two = |rows: &str, effect: &str| {
+            SERVICE_GROUP_TOML
+                .replace("[effects]", &format!("{rows}\n{second}[effects]"))
+                .replace("default = \"pure\"", &format!("default = \"{effect}\""))
+        };
+        let connect = "[[derivation.page]]\nuse = \"connect\"\nhost = \"api.example.com\"\n";
+        let program =
+            "[[derivation.network]]\nphase = \"runtime\"\nhost = \"api.example.com\"\nport = 443\n";
+        for rows in [connect, program] {
+            assert!(build_group(&two(rows, "pure")).is_err());
+            let routes = build_group(&two(rows, "requires-confirmation")).unwrap();
+            assert_eq!(routes.len(), 2);
+            for route in &routes {
+                let outside = route.derivation.requirements.declares_outbound_effect();
+                assert_eq!(
+                    route.derivation.effects,
+                    if outside {
+                        EffectClass::RequiresConfirmation
+                    } else {
+                        EffectClass::Pure
+                    }
+                );
+            }
+            assert_ne!(routes[0].derivation.effects, routes[1].derivation.effects);
+        }
     }
 
     fn authored_root(toml: &str) -> tempfile::TempDir {

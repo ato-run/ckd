@@ -135,7 +135,12 @@ impl CandidateRealizer for FormationRealizer<'_> {
         if planned.derivation.source_oci.is_some()
             || planned.derivation.runtimes.contains_key("oci.image")
             || (!planned.derivation.requirements.is_empty()
+                && !crate::admission::is_static_page_assets_only(
+                    &planned.derivation,
+                    planned.attempt_spec().shape,
+                )
                 && (!self.require_private_isolation
+                    || !planned.derivation.requirements.page.is_empty()
                     || planned.derivation.requirements.startup.is_some()
                     || planned
                         .derivation

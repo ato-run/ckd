@@ -284,6 +284,7 @@ mod tests {
             network: vec![],
             authority: required_isolated_authority(&d),
             host: None,
+            page: vec![],
         };
         assert!(admit_isolated_authority(&d, &ceiling).is_none());
         d.steps[0].network = StepNetwork::ScopedDependencies;

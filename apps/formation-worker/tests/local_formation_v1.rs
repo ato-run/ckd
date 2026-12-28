@@ -994,6 +994,45 @@ fn a_route_whose_effects_are_not_authorized_never_reaches_the_executor() {
 }
 
 #[test]
+fn a_static_app_with_font_rows_is_formed_and_its_manifest_names_the_hosts() {
+    let dir = site(&[("index.html", "<!doctype html><h1>hi</h1>")]);
+    let scratch = tempfile::tempdir().expect("tempdir");
+    let rows = "[[requirements.page]]\nuse = \"style\"\nhost = \"fonts.googleapis.com\"\n\n\
+                [[requirements.page]]\nuse = \"font\"\nhost = \"fonts.gstatic.com\"\n";
+    let result = local::run(
+        &authored(
+            dir.path(),
+            static_route(&http_requirement("root", "/", "status = 200"), rows),
+        ),
+        &formation(&scratch),
+    )
+    .expect("the driver ran");
+    assert!(
+        matches!(result, FormationResult::Formed { .. }),
+        "{result:?}"
+    );
+    let mut policies = Vec::new();
+    visit(&scratch.path().join("out/bundles"), &mut |path| {
+        let manifest = std::fs::read(path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
+        if let Some(security) = manifest.as_ref().and_then(|m| m.get("security")) {
+            policies.push(security.clone());
+        }
+    });
+    assert_eq!(policies.len(), 1, "one site manifest");
+    assert_eq!(policies[0]["connect_src"], serde_json::json!([]));
+    assert_eq!(
+        policies[0]["style_src"],
+        serde_json::json!(["https://fonts.googleapis.com"])
+    );
+    assert_eq!(
+        policies[0]["font_src"],
+        serde_json::json!(["https://fonts.gstatic.com"])
+    );
+}
+
+#[test]
 fn a_static_candidate_is_verified_by_requesting_it_not_by_its_file_list() {
     let proof = b"proof of the served bytes\n";
     let dir = site(&[

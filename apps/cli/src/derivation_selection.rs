@@ -19,7 +19,7 @@ use std::path::Path;
 
 use ato_formation::authoring::{BoundDerivation, StateAccess, StepNetwork};
 use ato_formation::native_surface::NativePresentation;
-use ato_formation::requirements::{ExecutionPhase, ResourceOperation};
+use ato_formation::requirements::{ExecutionPhase, PageUse, ResourceOperation};
 use ato_host_facts::{CapabilityState, ExecutionRequirements, HostFacts, Reason};
 use ato_objects::PortableApplicationBundle;
 use ato_portable_application::portable_run::execution_requirements_for;
@@ -538,6 +538,12 @@ fn permissions(
             ),
         });
     }
+    for requirement in &derivation.requirements.page {
+        permissions.push(CandidatePermission {
+            kind: "page",
+            detail: format!("{} {}", page_use_token(requirement.usage), requirement.host),
+        });
+    }
     for step in &derivation.steps {
         if !step.network.is_denied() {
             permissions.push(CandidatePermission {
@@ -563,6 +569,14 @@ fn permissions(
         });
     }
     permissions
+}
+
+fn page_use_token(usage: PageUse) -> &'static str {
+    match usage {
+        PageUse::Connect => "connect",
+        PageUse::Font => "font",
+        PageUse::Style => "style",
+    }
 }
 
 fn phase_token(phase: ExecutionPhase) -> &'static str {
@@ -1210,5 +1224,23 @@ mod tests {
         );
         assert!(candidate_capability_lines(&candidates.derivations[0]).is_empty());
         candidates.derivations.clear();
+    }
+
+    #[test]
+    fn a_route_lists_the_hosts_its_page_uses() {
+        let bundle = native_multi();
+        let mut route = ato_portable_application::validate_all_derivations(&bundle)
+            .unwrap()
+            .into_iter()
+            .find(|route| route.native.is_none())
+            .expect("the static route");
+        route.derivation.requirements.page = vec![ato_formation::requirements::PageRequirement {
+            usage: PageUse::Font,
+            host: "fonts.gstatic.com".to_owned(),
+        }];
+        assert_eq!(
+            permissions(&route, &ExecutionRequirements::default()),
+            vec![permission("page", "font fonts.gstatic.com")]
+        );
     }
 }

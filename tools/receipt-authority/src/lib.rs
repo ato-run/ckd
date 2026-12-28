@@ -1301,6 +1301,17 @@ mod exploration_submission_tests {
             creation_attempt_id: submission.attempt_id.clone(),
             validation_profile: "ckd.retained-process-workspace/1".into(),
         };
+        // A page row changes D but is no access of the retained process, so it
+        // does not stop the registration a runtime network row would.
+        let mut paged = descriptor.clone();
+        paged.derivation.requirements.page =
+            vec![serde_json::from_value(json!({"use":"font","host":"fonts.gstatic.com"})).unwrap()];
+        paged.derivation_ref = paged.derivation.derivation_ref().unwrap();
+        assert_ne!(paged.derivation_ref, descriptor.derivation_ref);
+        assert_eq!(
+            paged.process_registration().unwrap()["argv"],
+            descriptor.process_registration().unwrap()["argv"]
+        );
         let mut state = r["state"].clone();
         state["attempts"][0]["route_accepted"] = json!(true);
         let mut req = json!({"operation":"project_retained_registration","state":state,"submission":submission,"retained_ref":descriptor.retained_ref().unwrap(),"descriptor_json":String::from_utf8(descriptor.canonical_bytes().unwrap()).unwrap()});

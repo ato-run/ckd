@@ -9,7 +9,7 @@
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
-use crate::{StaticWebSecurityV1, validate_connect_source, validate_relative_path};
+use crate::{StaticWebPageSources, StaticWebSecurityV1, validate_relative_path};
 use anyhow::{Context, Result, bail};
 use tempfile::TempDir;
 
@@ -51,7 +51,7 @@ pub struct StaticWebOutputPlan {
     pub entry_path: String,
     pub spa_fallback: bool,
     /// Exact public origins. Frame ancestors are fixed by the v1 contract.
-    pub connect_src: Vec<String>,
+    pub sources: StaticWebPageSources,
 }
 
 impl StaticWebOutputPlan {
@@ -67,17 +67,11 @@ impl StaticWebOutputPlan {
         }
         validate_output_root(&self.image_output_root)?;
         validate_relative_path(&self.entry_path).map_err(anyhow::Error::from)?;
-        for origin in &self.connect_src {
-            validate_connect_source(origin).map_err(anyhow::Error::from)?;
-        }
-        if has_duplicates(&self.connect_src) {
-            bail!("static web connect_src contains a duplicate origin");
-        }
-        Ok(())
+        self.security().map(|_| ())
     }
 
     pub fn security(&self) -> Result<StaticWebSecurityV1> {
-        StaticWebSecurityV1::producer_policy(self.connect_src.clone()).map_err(anyhow::Error::from)
+        StaticWebSecurityV1::producer_policy(self.sources.clone()).map_err(anyhow::Error::from)
     }
 }
 
@@ -246,11 +240,6 @@ fn validate_output_root(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn has_duplicates(values: &[String]) -> bool {
-    let mut unique = std::collections::BTreeSet::new();
-    values.iter().any(|value| !unique.insert(value))
-}
-
 fn copy_tree_no_links(
     source: &Path,
     destination: &Path,
@@ -335,7 +324,10 @@ mod tests {
             image_output_root: PathBuf::from("srv/app/dist"),
             entry_path: "index.html".into(),
             spa_fallback: true,
-            connect_src: vec!["https://api.example.com".into()],
+            sources: StaticWebPageSources {
+                connect_src: vec!["https://api.example.com".into()],
+                ..Default::default()
+            },
         }
     }
 

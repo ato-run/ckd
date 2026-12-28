@@ -9,7 +9,7 @@
 //! Derivation or the request's authorization, never a guess about the
 //! outcome, and every refusal happens before anything of the candidate runs.
 
-use ato_formation::authoring::EffectClass;
+use ato_formation::authoring::{BROWSER_PROTOCOL, BoundDerivation, EffectClass};
 use ato_formation::request::AttemptFailure;
 use ato_formation::requirements::{
     AuthorityRequirement, ExecutionPhase, ExecutionRequirements, ResourceOperation,
@@ -106,6 +106,28 @@ pub fn private_http_bind_ceiling() -> ExecutionRequirements {
         }],
         ..Default::default()
     }
+}
+
+/// Whether D is a static page that asks for nothing but fonts and stylesheets.
+///
+/// Those rows ask the Runtime for nothing, so they need no execution
+/// authority: a static candidate has no program, and its rows are sealed into
+/// the site manifest for the host that serves it. Which hosts an app offered to
+/// others may use is the control plane's decision.
+///
+/// The one rule attempt admission and the Formation realizer share. `connect`
+/// rows stay out until a user can confirm the hosts before the app may call
+/// them; that is where they plug in. Every other requirement and every process
+/// route stays out too, whatever shape the caller states.
+pub fn is_static_page_assets_only(derivation: &BoundDerivation, shape: CandidateShape) -> bool {
+    let mut serving = derivation.steps.iter().filter(|step| step.op == "serve");
+    shape == CandidateShape::StaticWeb
+        && serving
+            .next()
+            .is_some_and(|step| step.protocol == BROWSER_PROTOCOL)
+        && serving.next().is_none()
+        && derivation.requirements.is_page_only()
+        && !derivation.requirements.declares_outbound_effect()
 }
 
 fn refused(code: &str, message: impl Into<String>) -> Option<AttemptFailure> {
@@ -227,7 +249,9 @@ pub fn admit_with_model_delivery(
                 );
             }
         }
-        _ if !spec.derivation.requirements.is_empty() => {
+        _ if !spec.derivation.requirements.is_empty()
+            && !is_static_page_assets_only(spec.derivation, spec.shape) =>
+        {
             return refused(
                 "execution_authority_required",
                 "requirements in D do not grant normal execution; risk assessment and authorization for this D digest are required",
@@ -596,6 +620,86 @@ mod tests {
             .map(|failure| failure.code)
             .as_deref(),
             Some("authorization_mismatch")
+        );
+    }
+
+    #[test]
+    fn only_font_and_style_rows_of_a_static_page_need_no_authorization() {
+        let contract = BoundContract {
+            schema: "ckd.contract/1".to_owned(),
+            requirements: Vec::new(),
+        };
+        let check = |requirements: serde_json::Value, protocol: &str, shape| {
+            let mut d = derivation(EffectClass::Pure);
+            d.requirements = serde_json::from_value(requirements).unwrap();
+            let mut step = node_step("22.23.4");
+            step.op = "serve".to_owned();
+            step.protocol = protocol.to_owned();
+            step.runtimes.clear();
+            d.steps = vec![step];
+            let spec = AttemptSpec {
+                contract: &contract,
+                contract_ref: "sha256:k",
+                derivation: &d,
+                derivation_ref: "sha256:d",
+                shape,
+                input_refs: Default::default(),
+                instance_snapshot_ref: None,
+                scenarios: Vec::new(),
+            };
+            let codes = [
+                EffectAuthorization::Unattended,
+                EffectAuthorization::UserInvoked {
+                    derivation_ref: "sha256:d",
+                },
+            ]
+            .map(|authorization| admit(&spec, authorization, None).map(|f| f.code));
+            assert_eq!(codes[0], codes[1]);
+            codes[0].clone()
+        };
+        let row = |usage: &str| serde_json::json!({"use": usage, "host": "fonts.example.com"});
+        let assets = serde_json::json!({"page": [row("font"), row("style")]});
+        let web = CandidateShape::StaticWeb;
+        assert_eq!(check(assets.clone(), BROWSER_PROTOCOL, web), None);
+
+        let refused = Some("execution_authority_required");
+        // Neither the stated shape nor the serving step alone makes a page.
+        for (protocol, shape) in [
+            ("ckd.process@1", CandidateShape::Process),
+            ("ckd.process@1", web),
+            (BROWSER_PROTOCOL, CandidateShape::Process),
+        ] {
+            assert_eq!(check(assets.clone(), protocol, shape).as_deref(), refused);
+        }
+        for (what, extra) in [
+            ("page", serde_json::json!([row("font"), row("connect")])),
+            (
+                "network",
+                serde_json::json!([{"phase":"build","host":"pypi.org","port":443}]),
+            ),
+            (
+                "authority",
+                serde_json::json!([{"phase":"runtime","protocol":"ckd.http@1",
+                    "resource":"app.http","operation":"bind"}]),
+            ),
+            (
+                "startup",
+                serde_json::json!({"port":"app.http","path":"/","timeout_ms":1000}),
+            ),
+        ] {
+            let mut requirements = assets.clone();
+            requirements[what] = extra;
+            assert_eq!(
+                check(requirements, BROWSER_PROTOCOL, web).as_deref(),
+                refused,
+                "{what}"
+            );
+        }
+        let mut host = assets;
+        host["host"] = serde_json::json!({"os":"linux","arch":"x86_64"});
+        assert_eq!(
+            check(host, BROWSER_PROTOCOL, web).as_deref(),
+            Some(COMPATIBLE_RUNTIME_UNAVAILABLE)
         );
     }
 

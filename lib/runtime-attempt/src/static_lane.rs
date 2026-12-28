@@ -22,12 +22,17 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use ato_formation::{authoring::BoundDerivation, execution::ExecutionPlan, intent::Lane};
+use ato_formation::{
+    authoring::BoundDerivation,
+    execution::ExecutionPlan,
+    intent::Lane,
+    requirements::{ExecutionRequirements, PageUse},
+};
 #[cfg(test)]
 use ato_materializer_static_web::INSTANCE_STATE_BRIDGE_PATH;
 use ato_materializer_static_web::{
     ProducedStaticWebBundle, StaticWebInstrumentation, StaticWebManifestV1, StaticWebOutputPlan,
-    extract_static_web_output_instrumented_guarded, media_type_for,
+    StaticWebPageSources, extract_static_web_output_instrumented_guarded, media_type_for,
     produce_static_web_bundle_guarded,
 };
 
@@ -47,6 +52,26 @@ pub struct StaticFormationOutput {
     /// to the output root and sorted. Reported with the attempt, so the
     /// publisher sees what the app does not contain.
     pub dropped_paths: Vec<String>,
+}
+
+/// The page rows of a route as the site manifest's origins.
+///
+/// The one place that turns a declaration into manifest bytes, so a site
+/// formed from source and one imported as a bundle seal the same policy.
+pub fn page_sources(requirements: &ExecutionRequirements) -> StaticWebPageSources {
+    let hosts = |usage: PageUse| {
+        requirements
+            .page
+            .iter()
+            .filter(|row| row.usage == usage)
+            .map(|row| format!("https://{}", row.host))
+            .collect()
+    };
+    StaticWebPageSources {
+        connect_src: hosts(PageUse::Connect),
+        style_src: hosts(PageUse::Style),
+        font_src: hosts(PageUse::Font),
+    }
 }
 
 /// Turn a built workspace into a Static Web materialization.
@@ -113,10 +138,11 @@ pub fn materialize_static_controlled(
             .clone()
             .unwrap_or_else(|| "index.html".to_owned()),
         spa_fallback: serve.spa_fallback.unwrap_or(false),
-        // Empty on purpose: a connect-src is a deployment decision the control
-        // plane owns, and a Formation that guessed one would publish a policy
-        // nobody chose.
-        connect_src: Vec::new(),
+        // Exactly what the route declares, never a guess. Sealing a host here
+        // does not allow it: whether an app with these rows may be offered to
+        // others, and which hosts the page is then given, stays the control
+        // plane's decision.
+        sources: page_sources(&derivation.requirements),
     };
 
     // EXTRACT first, then produce.
@@ -440,5 +466,57 @@ mod tests {
             2,
             "expected the State-lane and Operation-lane bridges, found {bridges:?}"
         );
+    }
+
+    #[test]
+    fn page_rows_are_sealed_into_the_site_manifest_and_nothing_else_is() {
+        let form = |page: serde_json::Value| {
+            let (mut derivation, plan) = fixture();
+            derivation.requirements =
+                serde_json::from_value(serde_json::json!({ "page": page })).unwrap();
+            let workspace = workspace();
+            let destination = tempfile::tempdir().unwrap();
+            let formed = materialize_static(
+                &derivation,
+                &plan,
+                workspace.path(),
+                destination.path(),
+                "swm_fixture",
+                &[],
+            )
+            .unwrap();
+            let manifest: serde_json::Value =
+                serde_json::from_slice(&formed.bundle.manifest_bytes).unwrap();
+            (formed.manifest_digest, manifest["security"].clone())
+        };
+
+        // Without rows the policy object has exactly the members it always had.
+        let (plain_digest, plain) = form(serde_json::json!([]));
+        assert_eq!(plain["connect_src"], serde_json::json!([]));
+        assert_eq!(
+            plain.as_object().unwrap().keys().collect::<Vec<_>>(),
+            ["connect_src", "frame_ancestors"]
+        );
+
+        let (digest, sealed) = form(serde_json::json!([
+            {"use": "connect", "host": "api.example.com"},
+            {"use": "font", "host": "fonts.gstatic.com"},
+            {"use": "style", "host": "fonts.bunny.net"},
+            {"use": "style", "host": "fonts.googleapis.com"}
+        ]));
+        assert_ne!(digest, plain_digest);
+        assert_eq!(
+            sealed["connect_src"],
+            serde_json::json!(["https://api.example.com"])
+        );
+        assert_eq!(
+            sealed["font_src"],
+            serde_json::json!(["https://fonts.gstatic.com"])
+        );
+        assert_eq!(
+            sealed["style_src"],
+            serde_json::json!(["https://fonts.bunny.net", "https://fonts.googleapis.com"])
+        );
+        assert_eq!(sealed["frame_ancestors"], plain["frame_ancestors"]);
     }
 }

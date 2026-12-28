@@ -204,6 +204,15 @@ impl ExplorationSubmission {
             .requirements
             .within(&self.derivation.requirements)
             .map_err(|_| SearchError("reduction_expands_requirements"))?;
+        // `within` leaves page rows out, so a reduction is checked for them here.
+        if candidate
+            .requirements
+            .page
+            .iter()
+            .any(|row| !self.derivation.requirements.page.contains(row))
+        {
+            return Err(SearchError("reduction_expands_requirements"));
+        }
         if candidate.requirements == self.derivation.requirements {
             return Err(SearchError("no_progress"));
         }

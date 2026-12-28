@@ -169,6 +169,7 @@ impl ScopedGates {
                     network: vec![requirement.clone()],
                     authority: vec![],
                     host: None,
+                    page: vec![],
                 }
                 .validate()
                 .is_ok()
@@ -308,5 +309,43 @@ mod tests {
         let refusal = gates.first_refusal(ExecutionPhase::Dependencies).unwrap();
         assert_eq!(refusal.code, "exploration_network_budget_exhausted");
         assert!(gates.first_refusal(ExecutionPhase::Build).is_none());
+    }
+
+    /// A page row is access of the browser page. The runtime gate must not
+    /// open its host to the program.
+    #[test]
+    fn a_page_row_opens_no_host_in_any_phase() {
+        let declared: ExecutionRequirements = serde_json::from_value(serde_json::json!({
+            "page": [{"use": "connect", "host": "api.example.com"}]
+        }))
+        .unwrap();
+        let ticket = ExplorationTicket {
+            search_id: "page-row".into(),
+            ceiling: Default::default(),
+            network_transfer_bytes: 4096,
+            max_retries: 0,
+            deadline_ms: None,
+        };
+        let configured = ExplorationSandbox {
+            ceiling: Default::default(),
+            max_network_transfer_bytes_per_attempt: 4096,
+            source_oci: None,
+        };
+        let control = tempfile::tempdir().unwrap();
+        let gates =
+            ScopedGates::start(&ticket, Some(&configured), &declared, control.path()).unwrap();
+        assert_eq!(gates.gates.len(), 3);
+        for (phase, gate) in &gates.gates {
+            let mut stream = std::net::TcpStream::connect(gate.address()).unwrap();
+            stream
+                .write_all(
+                    b"CONNECT api.example.com:443 HTTP/1.1\r\nHost: api.example.com:443\r\n\r\n",
+                )
+                .unwrap();
+            let mut response = [0; 512];
+            let n = stream.read(&mut response).unwrap();
+            let response = String::from_utf8_lossy(&response[..n]);
+            assert!(response.contains("403"), "{phase:?}: {response}");
+        }
     }
 }

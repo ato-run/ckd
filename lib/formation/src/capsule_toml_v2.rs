@@ -26,7 +26,10 @@ use crate::native_desktop::{
 use crate::native_surface::{
     NativePresentation, NativeProbeOperation, NativeSurfaceAdapter, terminal_size_in_bounds,
 };
-use crate::requirements::HostRequirement;
+use crate::requirements::{
+    ExecutionPhase, ExecutionRequirements, HostRequirement, NetworkRequirement, PageRequirement,
+    is_platform_host, is_url_domain,
+};
 
 pub const CAPSULE_SCHEMA_V2: &str = "ckd.capsule/2";
 pub const OCI_PROTOCOL: &str = "ckd.oci@1";
@@ -212,6 +215,10 @@ pub struct PortableDerivationDraftV2 {
     /// Derivation. Validated; absent means no host condition.
     pub host: Option<HostRequirement>,
     pub startup: Option<crate::requirements::StartupRequirement>,
+    /// Hosts the app's own program uses, bound as `requirements.network`.
+    pub network: Vec<NetworkRequirement>,
+    /// Hosts the page in the browser uses, bound as `requirements.page`.
+    pub page: Vec<PageRequirement>,
     /// `ckd.browser@1` only: the entry document inside the workspace tree.
     pub entry: Option<String>,
     /// `ckd.browser@1` only: whether an unknown path falls back to `entry`.
@@ -394,6 +401,12 @@ struct Derivation {
     host: Option<HostRequirement>,
     #[serde(default)]
     startup: Option<crate::requirements::StartupRequirement>,
+    /// `[[derivation.network]]`: a build step, or the server process.
+    #[serde(default)]
+    network: Vec<NetworkRequirement>,
+    /// `[[derivation.page]]`: the page in the browser.
+    #[serde(default)]
+    page: Vec<PageRequirement>,
     // ── `ckd.browser@1` only ─────────────────────────────────────────
     /// The entry document inside the workspace tree.
     #[serde(default)]
@@ -694,7 +707,14 @@ fn parse_capsule_toml_v2_impl(
     let has_tcp_egress = bindings
         .iter()
         .any(|binding| binding.protocol == TCP_EGRESS_PROTOCOL);
-    if has_tcp_egress
+    let declares_outbound = document
+        .derivation
+        .iter()
+        .map(network_policy)
+        .collect::<Result<Vec<_>, _>>()?
+        .iter()
+        .any(ExecutionRequirements::declares_outbound_effect);
+    if (has_tcp_egress || declares_outbound)
         && !matches!(
             effects,
             EffectClass::RequiresConfirmation | EffectClass::NonRepeatable
@@ -702,13 +722,15 @@ fn parse_capsule_toml_v2_impl(
     {
         return Err(invalid(
             "effects.default",
-            "a tcp-egress Binding requires `requires-confirmation` or `non-repeatable`",
+            "a tcp-egress Binding, a page `connect` row or a runtime network row requires \
+             `requires-confirmation` or `non-repeatable`",
         ));
     }
-    if !has_tcp_egress && effects != EffectClass::Pure {
+    if !has_tcp_egress && !declares_outbound && effects != EffectClass::Pure {
         return Err(invalid(
             "effects.default",
-            "must be `pure` when no tcp-egress Binding is declared",
+            "must be `pure` when no tcp-egress Binding, page `connect` row or runtime network \
+             row is declared",
         ));
     }
 
@@ -1029,6 +1051,8 @@ fn parse_capsule_toml_v2_impl(
             }
             let host = derivation.host.clone();
             let startup = derivation.startup.clone();
+            let network = derivation.network.clone();
+            let page = derivation.page.clone();
             if let Some(startup) = &startup {
                 startup
                     .validate()
@@ -1081,6 +1105,8 @@ fn parse_capsule_toml_v2_impl(
             Ok(PortableDerivationDraftV2 {
                 host,
                 startup,
+                network,
+                page,
                 ..route
             })
         })
@@ -1106,6 +1132,73 @@ fn parse_capsule_toml_v2_impl(
         scenarios,
         tls_observations,
         terminal_observations,
+    })
+}
+
+/// The two network tables of one route, checked with the same rules the bound
+/// Derivation applies, plus the refusals only this frontend can state.
+///
+/// This decides what may be *written*. Whether a host is allowed for an app
+/// that is offered to others is the control plane's policy, not the grammar's.
+fn network_policy(derivation: &Derivation) -> Result<ExecutionRequirements, CapsuleTomlV2Error> {
+    let page = ExecutionRequirements {
+        page: derivation.page.clone(),
+        ..Default::default()
+    };
+    page.validate()
+        .map_err(|error| invalid("derivation.page", error.0))?;
+    if page.page.iter().any(|row| !is_url_domain(&row.host)) {
+        return Err(invalid(
+            "derivation.page",
+            "a host must be a domain name, not an address or an invalid name",
+        ));
+    }
+    let network = ExecutionRequirements {
+        network: derivation.network.clone(),
+        ..Default::default()
+    };
+    network
+        .validate()
+        .map_err(|error| invalid("derivation.network", error.0))?;
+    if network.network.iter().any(|row| !is_url_domain(&row.host)) {
+        return Err(invalid(
+            "derivation.network",
+            "a host must be a domain name, not an address or an invalid name",
+        ));
+    }
+    if derivation
+        .network
+        .iter()
+        .any(|row| is_platform_host(&row.host))
+    {
+        return Err(invalid(
+            "derivation.network",
+            "must not name one of the platform's own domains",
+        ));
+    }
+    if derivation.protocol == BROWSER_PROTOCOL
+        && derivation
+            .network
+            .iter()
+            .any(|row| row.phase == ExecutionPhase::Runtime)
+    {
+        return Err(invalid(
+            "derivation.network",
+            "a static-web route runs no program; what its page loads belongs in derivation.page",
+        ));
+    }
+    // A native app runs on the user's desktop, where nothing applies a page
+    // policy. Accepting the rows would promise a rule nobody enforces.
+    if derivation.protocol == NATIVE_PROTOCOL && !derivation.page.is_empty() {
+        return Err(invalid(
+            "derivation.page",
+            "a native route has no page served by the platform",
+        ));
+    }
+    Ok(ExecutionRequirements {
+        network: network.network,
+        page: page.page,
+        ..Default::default()
     })
 }
 
@@ -1601,6 +1694,8 @@ fn parse_single_route(
         services: Vec::new(),
         host: None,
         startup: None,
+        network: Vec::new(),
+        page: Vec::new(),
         entry: static_entry,
         spa_fallback: static_spa_fallback,
         native,
@@ -1754,6 +1849,8 @@ fn parse_service_group(
         services,
         host: None,
         startup: None,
+        network: Vec::new(),
+        page: Vec::new(),
         entry: None,
         spa_fallback: false,
         native: None,
@@ -3239,6 +3336,139 @@ default = "pure"
             ),
         ] {
             assert!(parse_capsule_toml_v2(&text).is_err(), "{what}");
+        }
+    }
+
+    const PAGE_FONTS: &str = r#"[[derivation.page]]
+use = "style"
+host = "fonts.googleapis.com"
+
+[[derivation.page]]
+use = "font"
+host = "fonts.gstatic.com"
+"#;
+
+    /// `rows` below the static route of [`NATIVE_MIXED`].
+    fn static_route_with(rows: &str) -> String {
+        NATIVE_MIXED.replacen(
+            "entry = \"index.html\"\n",
+            &format!("entry = \"index.html\"\n\n{rows}"),
+            1,
+        )
+    }
+
+    fn page_row(usage: &str, host: &str) -> String {
+        format!("[[derivation.page]]\nuse = \"{usage}\"\nhost = \"{host}\"\n")
+    }
+
+    fn network_row(phase: &str, host: &str) -> String {
+        format!("[[derivation.network]]\nphase = \"{phase}\"\nhost = \"{host}\"\nport = 443\n")
+    }
+
+    #[test]
+    fn a_route_declares_the_hosts_its_page_loads_from() {
+        let draft = parse_capsule_toml_v2(&static_route_with(PAGE_FONTS)).unwrap();
+        assert_eq!(draft.effects, EffectClass::Pure);
+        assert_eq!(
+            draft.derivations[0]
+                .page
+                .iter()
+                .map(|row| row.host.as_str())
+                .collect::<Vec<_>>(),
+            ["fonts.googleapis.com", "fonts.gstatic.com"]
+        );
+        assert!(draft.derivations[0].network.is_empty());
+        assert!(draft.derivations[1].page.is_empty());
+        // A valid internationalized name, and a digit that is not the last label.
+        for host in ["xn--bcher-kva.example", "1.fonts.example.com"] {
+            parse_capsule_toml_v2(&static_route_with(&page_row("style", host))).unwrap();
+        }
+
+        for rows in [
+            page_row("style", "*.example.com"),
+            page_row("style", "192.0.2.1"),
+            page_row("style", "127.1"),
+            page_row("font", "10.1"),
+            page_row("font", "0x7f.0.0.1"),
+            page_row("font", "0177.0.0.1"),
+            page_row("connect", "xn--a.com"),
+            page_row("font", "stg.openexplore.app"),
+            page_row("script", "cdn.example.com"),
+            page_row("style", "a.example.com") + "port = 443\n",
+            page_row("style", "a.example.com") + &page_row("style", "a.example.com"),
+        ] {
+            assert!(
+                parse_capsule_toml_v2(&static_route_with(&rows)).is_err(),
+                "{rows}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_native_route_declares_no_page() {
+        let text = NATIVE_MIXED.replacen(
+            "entry = \"app/run.sh\"\n",
+            &format!("entry = \"app/run.sh\"\n\n{PAGE_FONTS}"),
+            1,
+        );
+        // Keep `signature` in the route's own table, above the new rows.
+        let text = text.replacen("signature = \"require-valid-or-local-override\"\n", "", 1);
+        assert!(matches!(
+            parse_capsule_toml_v2(&text).unwrap_err(),
+            CapsuleTomlV2Error::Invalid { path, .. } if path == "derivation.page"
+        ));
+    }
+
+    #[test]
+    fn calling_another_host_requires_a_declared_external_effect() {
+        for (text, outbound) in [
+            (static_route_with(PAGE_FONTS), false),
+            (
+                static_route_with(&network_row("dependencies", "registry.npmjs.org")),
+                false,
+            ),
+            (
+                static_route_with(&page_row("connect", "api.example.com")),
+                true,
+            ),
+            (
+                SERVICE_GROUP.replace(
+                    "[effects]",
+                    &format!("{}\n[effects]", network_row("runtime", "api.example.com")),
+                ),
+                true,
+            ),
+        ] {
+            let confirmed =
+                text.replace("default = \"pure\"", "default = \"requires-confirmation\"");
+            assert_eq!(parse_capsule_toml_v2(&text).is_ok(), !outbound, "{text}");
+            assert_eq!(
+                parse_capsule_toml_v2(&confirmed).is_ok(),
+                outbound,
+                "{confirmed}"
+            );
+        }
+    }
+
+    #[test]
+    fn program_hosts_are_exact_and_a_static_route_has_no_program() {
+        let confirmed = |rows: &str| {
+            static_route_with(rows)
+                .replace("default = \"pure\"", "default = \"requires-confirmation\"")
+        };
+        for rows in [
+            network_row("runtime", "api.example.com"),
+            network_row("build", "*.example.com"),
+            network_row("build", "192.0.2.1"),
+            network_row("build", "127.1"),
+            network_row("build", "0x7f.1"),
+            network_row("build", "0177.0.0.1"),
+            network_row("build", "xn--a.com"),
+            network_row("build", "api.openexplore.app"),
+            network_row("build", "example.com").replace("443", "8443"),
+        ] {
+            assert!(parse_capsule_toml_v2(&static_route_with(&rows)).is_err());
+            assert!(parse_capsule_toml_v2(&confirmed(&rows)).is_err(), "{rows}");
         }
     }
 }
